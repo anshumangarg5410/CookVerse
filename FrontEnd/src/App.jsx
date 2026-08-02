@@ -4,8 +4,8 @@ import UnderDevelopment from "./pages/UnderDevelopment/UnderDevelopment";
 import AuthDemo from "./pages/Auth/AuthDemo";
 
 export default function App() {
-  // Views: 'home' | 'login' | 'signup' | 'under-development'
-  const [view, setView] = useState("home");
+  Views: 'home' | 'login' | 'signup' | 'under-development'
+  // const [view, setView] = useState("home");
 
   if (view === "under-development") {
     return <UnderDevelopment onBackToHome={() => setView("home")} />;
