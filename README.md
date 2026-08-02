@@ -20,7 +20,7 @@
 
 # 🖥️ Live Preview
 
-🌐 **Coming Soon**
+🌐 **Live Demo:** [cookverse5410.vercel.app](https://cookverse5410.vercel.app)
 
 ---
 
