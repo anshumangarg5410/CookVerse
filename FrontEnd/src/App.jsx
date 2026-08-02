@@ -5,9 +5,10 @@ import AuthDemo from "./pages/Auth/AuthDemo";
 
 export default function App() {
   Views: 'home' | 'login' | 'signup' | 'under-development'
+  const [view, setView] = useState("ud");
   // const [view, setView] = useState("home");
 
-  if (view === "under-development") {
+  if (view === "ud") {
     return <UnderDevelopment onBackToHome={() => setView("home")} />;
   }
 
