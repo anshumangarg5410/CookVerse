@@ -291,7 +291,7 @@ for the entire week.
 
 --- -->
 
-### 👥 Community
+<!-- ### 👥 Community
 
 - Share recipes
 - Upload experiments
@@ -299,7 +299,7 @@ for the entire week.
 - Weekly challenges
 - Recipe remixing
 
----
+--- -->
 
 # 🛠 Tech Stack
 
