@@ -1,11 +1,33 @@
 import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Sparkles, Mail, Lock, Eye, EyeOff, Check, ArrowRight } from "lucide-react";
 import AuthShell from "./components/AuthShell";
 import { Divider, SocialButtons, InputField } from "./components/AuthInputs";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Login({ onSwitch, onLoggedIn }) {
   const [showPw, setShowPw] = useState(false);
   const [remember, setRemember] = useState(true);
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const handleLoginSuccess = () => {
+    login({ name: "Chef Anshuman", email: "anshuman@cookverse.com" });
+    if (onLoggedIn) {
+      onLoggedIn();
+    } else {
+      navigate("/");
+    }
+  };
+
+  const handleSwitchToSignup = () => {
+    if (onSwitch) {
+      onSwitch();
+    } else {
+      navigate("/signup");
+    }
+  };
+
 
   return (
     <AuthShell>
@@ -23,7 +45,7 @@ export default function Login({ onSwitch, onLoggedIn }) {
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          onLoggedIn && onLoggedIn();
+          handleLoginSuccess();
         }}
       >
         <InputField icon={Mail} type="email" placeholder="Email address" />
@@ -76,7 +98,8 @@ export default function Login({ onSwitch, onLoggedIn }) {
       <p className="text-center text-sm text-neutral-500 mt-8">
         Don't have an account?{" "}
         <button
-          onClick={onSwitch}
+          type="button"
+          onClick={handleSwitchToSignup}
           className="text-amber-400 hover:text-amber-300 font-semibold"
         >
           Sign up free
@@ -85,3 +108,4 @@ export default function Login({ onSwitch, onLoggedIn }) {
     </AuthShell>
   );
 }
+

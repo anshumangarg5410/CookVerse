@@ -1,11 +1,33 @@
 import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Star, User, Mail, Lock, Eye, EyeOff, Check, ArrowRight } from "lucide-react";
 import AuthShell from "./components/AuthShell";
 import { Divider, SocialButtons, InputField } from "./components/AuthInputs";
+import { useAuth } from "../../context/AuthContext";
 
 export default function SignUp({ onSwitch, onSignedUp }) {
   const [showPw, setShowPw] = useState(false);
   const [agree, setAgree] = useState(false);
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const handleSignupSuccess = () => {
+    login({ name: "New Chef", email: "newchef@cookverse.com" });
+    if (onSignedUp) {
+      onSignedUp();
+    } else {
+      navigate("/");
+    }
+  };
+
+  const handleSwitchToLogin = () => {
+    if (onSwitch) {
+      onSwitch();
+    } else {
+      navigate("/login");
+    }
+  };
+
 
   return (
     <AuthShell>
@@ -23,7 +45,7 @@ export default function SignUp({ onSwitch, onSignedUp }) {
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          onSignedUp && onSignedUp();
+          handleSignupSuccess();
         }}
       >
         <InputField icon={User} placeholder="Full name" />
@@ -70,7 +92,7 @@ export default function SignUp({ onSwitch, onSignedUp }) {
         <button
           type="submit"
           disabled={!agree}
-          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mt-2"
+          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mt-2 text-white"
         >
           Create Account <ArrowRight size={16} />
         </button>
@@ -82,7 +104,8 @@ export default function SignUp({ onSwitch, onSignedUp }) {
       <p className="text-center text-sm text-neutral-500 mt-8">
         Already have an account?{" "}
         <button
-          onClick={onSwitch}
+          type="button"
+          onClick={handleSwitchToLogin}
           className="text-amber-400 hover:text-amber-300 font-semibold"
         >
           Sign in
@@ -91,3 +114,4 @@ export default function SignUp({ onSwitch, onSignedUp }) {
     </AuthShell>
   );
 }
+

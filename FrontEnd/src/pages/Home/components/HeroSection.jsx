@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Star,
   ArrowRight,
@@ -13,7 +14,7 @@ import {
 import { PANTRY_ITEMS, QUICK_ACTIONS } from "../../../constants/landingData";
 import LiveCookingTimer from "../../../components/common/LiveCookingTimer";
 
-export default function HeroSection({ onOpenAuth }) {
+export default function HeroSection() {
   const [name, setName] = useState("Anshuman");
 
   return (
@@ -61,16 +62,16 @@ export default function HeroSection({ onOpenAuth }) {
         </p>
 
         <div className="flex flex-wrap items-center gap-4 mb-9">
-          <button
-            onClick={() => onOpenAuth && onOpenAuth("signup")}
-            className="group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold px-7 py-3.5 rounded-full shadow-xl shadow-orange-900/40"
+          <Link
+            to="/signup"
+            className="group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold px-7 py-3.5 rounded-full shadow-xl shadow-orange-900/40 text-white"
           >
             Start Cooking Free
             <ArrowRight
               size={17}
               className="group-hover:translate-x-1 transition-transform"
             />
-          </button>
+          </Link>
           <button className="flex items-center gap-3 border border-white/20 hover:bg-white/5 transition-all font-semibold pl-6 pr-2 py-2 rounded-full">
             Watch Demo
             <span className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center">
@@ -162,26 +163,26 @@ export default function HeroSection({ onOpenAuth }) {
                 <span>⏱ 30 min</span>
                 <span>📊 Medium</span>
               </div>
-              <button
-                onClick={() => onOpenAuth && onOpenAuth("login")}
-                className="flex items-center gap-1 bg-gradient-to-r from-orange-500 to-amber-500 text-[10px] font-semibold px-3 py-1.5 rounded-full"
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1 bg-gradient-to-r from-orange-500 to-amber-500 text-[10px] font-semibold px-3 py-1.5 rounded-full text-white"
               >
                 Start Cooking <ArrowRight size={10} />
-              </button>
+              </Link>
               <div className="absolute -right-2 -bottom-2 w-24 h-24 rounded-full bg-gradient-to-br from-orange-400/30 to-red-500/20 blur-sm" />
             </div>
 
             <p className="text-[10px] text-neutral-400 mb-3">Quick Actions</p>
             <div className="grid grid-cols-4 gap-2">
               {QUICK_ACTIONS.map(({ label, icon: Icon }) => (
-                <div
+                <Link
                   key={label}
-                  onClick={() => onOpenAuth && onOpenAuth("login")}
+                  to="/login"
                   className="flex flex-col items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl py-3 cursor-pointer hover:bg-white/10 transition"
                 >
                   <Icon size={15} className="text-amber-400" />
                   <span className="text-[8px] text-neutral-400">{label}</span>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

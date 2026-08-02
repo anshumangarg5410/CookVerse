@@ -9,7 +9,7 @@ import CtaBanner from "./components/CtaBanner";
 import Footer from "../../components/layout/Footer";
 import heroBg from "../../assets/bg3.jpg";
 
-export default function Home({ onOpenAuth }) {
+export default function Home() {
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-hidden">
       {/* Ambient background */}
@@ -22,13 +22,13 @@ export default function Home({ onOpenAuth }) {
         />
 
         <div className="relative z-10">
-          <Navbar onOpenAuth={onOpenAuth} />
-          <HeroSection onOpenAuth={onOpenAuth} />
+          <Navbar />
+          <HeroSection />
           <FeatureStrip />
           <FoodieFeatures />
           <PopularRecipes />
           <Testimonials />
-          <CtaBanner onOpenAuth={onOpenAuth} />
+          <CtaBanner />
         </div>
       </div>
 
@@ -43,3 +43,4 @@ export default function Home({ onOpenAuth }) {
     </div>
   );
 }
+

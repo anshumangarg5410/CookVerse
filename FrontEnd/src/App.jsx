@@ -1,25 +1,20 @@
-import React, { useState } from "react";
+import React from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home/Home";
 import UnderDevelopment from "./pages/UnderDevelopment/UnderDevelopment";
 import AuthDemo from "./pages/Auth/AuthDemo";
 
 export default function App() {
-  Views: 'home' | 'login' | 'signup' | 'under-development'
-  const [view, setView] = useState("ud");
-  // const [view, setView] = useState("home");
-
-  if (view === "ud") {
-    return <UnderDevelopment onBackToHome={() => setView("home")} />;
-  }
-
-  if (view === "login" || view === "signup") {
-    return (
-      <AuthDemo
-        initialView={view}
-        onBackToHome={() => setView("home")}
-      />
-    );
-  }
-
-  return <Home onOpenAuth={(targetView = "login") => setView(targetView)} />;
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<AuthDemo initialView="login" />} />
+      <Route path="/signup" element={<AuthDemo initialView="signup" />} />
+      <Route path="/logout" element={<AuthDemo initialView="logout" />} />
+      <Route path="/under-development" element={<UnderDevelopment />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
+
+
