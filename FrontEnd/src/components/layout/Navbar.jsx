@@ -1,0 +1,46 @@
+import React from "react";
+import { ChefHat, Search, ArrowRight } from "lucide-react";
+import { NAV_LINKS } from "../../constants/landingData";
+
+export default function Navbar() {
+  return (
+    <nav className="flex items-center justify-between px-6 md:px-12 py-5 max-w-[1600px] mx-auto">
+      {/* Brand Logo */}
+      <div className="flex items-center gap-2">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-900/40">
+          <ChefHat size={20} className="text-white" strokeWidth={2.2} />
+        </div>
+        <span className="text-xl font-bold tracking-tight">
+          Cook<span className="text-amber-500">Verse</span>
+        </span>
+      </div>
+
+      {/* Nav Links */}
+      <div className="hidden lg:flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-2 py-1.5 backdrop-blur-sm">
+        {NAV_LINKS.map((link, i) => (
+          <a
+            key={link}
+            href="#"
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+              i === 0
+                ? "bg-white/10 text-white"
+                : "text-neutral-400 hover:text-white"
+            }`}
+          >
+            {link}
+          </a>
+        ))}
+      </div>
+
+      {/* Right Actions */}
+      <div className="flex items-center gap-3">
+        <button className="hidden sm:flex w-10 h-10 rounded-full border border-white/15 items-center justify-center text-neutral-300 hover:bg-white/5 transition">
+          <Search size={17} />
+        </button>
+        <button className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 transition-all text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg shadow-orange-900/40">
+          Start Cooking <ArrowRight size={15} />
+        </button>
+      </div>
+    </nav>
+  );
+}
