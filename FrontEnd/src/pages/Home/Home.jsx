@@ -7,6 +7,7 @@ import PopularRecipes from "./components/PopularRecipes";
 import Testimonials from "./components/Testimonials";
 import CtaBanner from "./components/CtaBanner";
 import Footer from "../../components/layout/Footer";
+import heroBg from "../../assets/bg3.jpg";
 
 export default function Home() {
   return (
@@ -14,10 +15,11 @@ export default function Home() {
       {/* Ambient background */}
       <div className="relative">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-40"
+          className="absolute inset-0 bg-repeat bg-center opacity-[0.12]"
           style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 10%, rgba(43, 228, 37, 0.18), transparent 40%), radial-gradient(circle at 85% 30%, rgba(190,60,20,0.15), transparent 45%), linear-gradient(180deg, #193c19ff 0%, #041f45ff 60%, #a5611cff 100%)",
+            // backgroundImage:
+            //   "radial-gradient(circle at 20% 10%, rgba(43, 228, 37, 0.18), transparent 40%), radial-gradient(circle at 85% 30%, rgba(190,60,20,0.15), transparent 45%), linear-gradient(180deg, #193c19ff 0%, #041f45ff 60%, #a5611cff 100%)",
+            backgroundImage: `url(${heroBg})`,
           }}
         />
 
