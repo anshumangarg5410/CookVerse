@@ -43,7 +43,26 @@ It becomes your personal AI kitchen companion that helps you:
 
 ---
 
-# ✨ Core Features
+# ✨ Features
+
+| Feature | Description |
+|---------|-------------|
+| 📚 **Recipe Vault** | Save, organize, search, and manage your personal recipes. |
+| 🧪 **Recipe Lab** | Experiment with recipes, track versions, and mark attempts as success or failure. |
+| 🤖 **AI Recipe Generator** | Generate recipes based on available ingredients, budget, cuisine, and dietary goals. |
+| 👨‍🍳 **Live Cooking Simulator** | Follow interactive, step-by-step cooking guidance in real time. |
+| 📷 **AI Food Scanner** | Scan packaged food, simplify ingredients, and receive health insights. |
+| 🥗 **AI Diet Planner** | Create personalized meal plans based on your goals and favorite recipes. |
+| 🛒 **Pantry Manager** | Track pantry items, expiry dates, and generate smart shopping lists. |
+| 🎙 **Voice Assistant** | Hands-free cooking with voice commands and smart timers. *(Coming Soon)* |
+| 🧠 **AI Recipe Improver** | Get AI suggestions to enhance taste, texture, and nutrition. *(Planned)* |
+| 🥡 **Leftover Recipe Generator** | Turn leftover ingredients into delicious new recipes. *(Planned)* |
+| 📸 **AI Camera Chef** | Let AI analyze your cooking progress using your phone's camera. *(Planned)* |
+| 👥 **Community** | Share recipes, cooking experiments, reviews, and participate in challenges. *(Planned)* |
+
+---
+
+<!-- # ✨ Core Features
 
 ## 📚 Recipe Vault
 
@@ -270,7 +289,7 @@ Automatically generates
 
 for the entire week.
 
----
+--- -->
 
 ### 👥 Community
 
