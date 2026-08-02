@@ -37,7 +37,7 @@ export default function UnderDevelopment({ onBackToHome }) {
 
       {/* Main Glass Card */}
       <div className="relative z-10 max-w-2xl w-full bg-[#16120e]/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 sm:p-12 text-center shadow-2xl shadow-black/80">
-        
+
         {/* Status Badge */}
         <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 text-amber-400 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-8">
           <span className="relative flex h-2 w-2">
@@ -119,14 +119,14 @@ export default function UnderDevelopment({ onBackToHome }) {
         </div>
 
         {/* Optional Back to Home Button if provided */}
-        {onBackToHome && (
+        {/* {onBackToHome && (
           <button
             onClick={onBackToHome}
             className="inline-flex items-center gap-2 text-xs font-medium text-neutral-400 hover:text-white transition"
           >
             <HomeIcon size={14} /> Back to Preview Page
           </button>
-        )}
+        )} */}
 
         {/* Footer info */}
         <div className="mt-8 pt-6 border-t border-white/10 text-xs text-neutral-500">
