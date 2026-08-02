@@ -9,7 +9,7 @@ import CtaBanner from "./components/CtaBanner";
 import Footer from "../../components/layout/Footer";
 import heroBg from "../../assets/bg3.jpg";
 
-export default function Home() {
+export default function Home({ onOpenAuth }) {
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-hidden">
       {/* Ambient background */}
@@ -17,20 +17,18 @@ export default function Home() {
         <div
           className="absolute inset-0 bg-repeat bg-center opacity-[0.12]"
           style={{
-            // backgroundImage:
-            //   "radial-gradient(circle at 20% 10%, rgba(43, 228, 37, 0.18), transparent 40%), radial-gradient(circle at 85% 30%, rgba(190,60,20,0.15), transparent 45%), linear-gradient(180deg, #193c19ff 0%, #041f45ff 60%, #a5611cff 100%)",
             backgroundImage: `url(${heroBg})`,
           }}
         />
 
         <div className="relative z-10">
-          <Navbar />
-          <HeroSection />
+          <Navbar onOpenAuth={onOpenAuth} />
+          <HeroSection onOpenAuth={onOpenAuth} />
           <FeatureStrip />
           <FoodieFeatures />
           <PopularRecipes />
           <Testimonials />
-          <CtaBanner />
+          <CtaBanner onOpenAuth={onOpenAuth} />
         </div>
       </div>
 

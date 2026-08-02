@@ -1,14 +1,24 @@
 import React, { useState } from "react";
 import Home from "./pages/Home/Home";
 import UnderDevelopment from "./pages/UnderDevelopment/UnderDevelopment";
+import AuthDemo from "./pages/Auth/AuthDemo";
 
 export default function App() {
-  // const [view, setView] = useState("UD");
-  const [view, setView] = useState("Working");
+  // Views: 'home' | 'login' | 'signup' | 'under-development'
+  const [view, setView] = useState("home");
 
-  if (view === "UD") {
+  if (view === "under-development") {
     return <UnderDevelopment onBackToHome={() => setView("home")} />;
   }
 
-  return <Home />;
+  if (view === "login" || view === "signup") {
+    return (
+      <AuthDemo
+        initialView={view}
+        onBackToHome={() => setView("home")}
+      />
+    );
+  }
+
+  return <Home onOpenAuth={(targetView = "login") => setView(targetView)} />;
 }

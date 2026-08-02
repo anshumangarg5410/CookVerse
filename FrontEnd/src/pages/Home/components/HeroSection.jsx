@@ -13,7 +13,7 @@ import {
 import { PANTRY_ITEMS, QUICK_ACTIONS } from "../../../constants/landingData";
 import LiveCookingTimer from "../../../components/common/LiveCookingTimer";
 
-export default function HeroSection() {
+export default function HeroSection({ onOpenAuth }) {
   const [name, setName] = useState("Anshuman");
 
   return (
@@ -61,7 +61,10 @@ export default function HeroSection() {
         </p>
 
         <div className="flex flex-wrap items-center gap-4 mb-9">
-          <button className="group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold px-7 py-3.5 rounded-full shadow-xl shadow-orange-900/40">
+          <button
+            onClick={() => onOpenAuth && onOpenAuth("signup")}
+            className="group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold px-7 py-3.5 rounded-full shadow-xl shadow-orange-900/40"
+          >
             Start Cooking Free
             <ArrowRight
               size={17}
@@ -159,7 +162,10 @@ export default function HeroSection() {
                 <span>⏱ 30 min</span>
                 <span>📊 Medium</span>
               </div>
-              <button className="flex items-center gap-1 bg-gradient-to-r from-orange-500 to-amber-500 text-[10px] font-semibold px-3 py-1.5 rounded-full">
+              <button
+                onClick={() => onOpenAuth && onOpenAuth("login")}
+                className="flex items-center gap-1 bg-gradient-to-r from-orange-500 to-amber-500 text-[10px] font-semibold px-3 py-1.5 rounded-full"
+              >
                 Start Cooking <ArrowRight size={10} />
               </button>
               <div className="absolute -right-2 -bottom-2 w-24 h-24 rounded-full bg-gradient-to-br from-orange-400/30 to-red-500/20 blur-sm" />
@@ -170,7 +176,8 @@ export default function HeroSection() {
               {QUICK_ACTIONS.map(({ label, icon: Icon }) => (
                 <div
                   key={label}
-                  className="flex flex-col items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl py-3"
+                  onClick={() => onOpenAuth && onOpenAuth("login")}
+                  className="flex flex-col items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl py-3 cursor-pointer hover:bg-white/10 transition"
                 >
                   <Icon size={15} className="text-amber-400" />
                   <span className="text-[8px] text-neutral-400">{label}</span>

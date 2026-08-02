@@ -1,12 +1,12 @@
 import React from "react";
-import { ChefHat, Search, ArrowRight } from "lucide-react";
+import { ChefHat, Search, ArrowRight, User } from "lucide-react";
 import { NAV_LINKS } from "../../constants/landingData";
 
-export default function Navbar() {
+export default function Navbar({ onOpenAuth }) {
   return (
     <nav className="flex items-center justify-between px-6 md:px-12 py-5 max-w-[1600px] mx-auto">
       {/* Brand Logo */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 cursor-pointer" onClick={() => onOpenAuth && onOpenAuth("home")}>
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-900/40">
           <ChefHat size={20} className="text-white" strokeWidth={2.2} />
         </div>
@@ -37,7 +37,20 @@ export default function Navbar() {
         <button className="hidden sm:flex w-10 h-10 rounded-full border border-white/15 items-center justify-center text-neutral-300 hover:bg-white/5 transition">
           <Search size={17} />
         </button>
-        <button className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 transition-all text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg shadow-orange-900/40">
+
+        {/* Sign In Button */}
+        <button
+          onClick={() => onOpenAuth && onOpenAuth("login")}
+          className="hidden sm:flex items-center gap-1.5 text-sm font-semibold text-neutral-300 hover:text-white px-4 py-2 rounded-full hover:bg-white/5 transition"
+        >
+          <User size={15} /> Sign In
+        </button>
+
+        {/* Start Cooking CTA */}
+        <button
+          onClick={() => onOpenAuth && onOpenAuth("signup")}
+          className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 transition-all text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg shadow-orange-900/40"
+        >
           Start Cooking <ArrowRight size={15} />
         </button>
       </div>
