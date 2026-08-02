@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CookVerse — Something Delicious is Brewing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="background-glow glow-1"></div>
+  <div class="background-glow glow-2"></div>
+  <div class="background-pattern"></div>
+
+  <main class="container">
+    <div class="glass-card">
+      <div class="badge">
+        <span class="status-dot"></span>
+        <span>Work in Progress</span>
+      </div>
+
+      <div class="icon-container">
+        <svg class="chef-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 10.58 0A4 4 0 0 1 18 13.87V21H6z"/>
+          <line x1="6" y1="17" x2="18" y2="17"/>
+        </svg>
+      </div>
+
+      <h1 class="brand-title">Cook<span>Verse</span></h1>
+      
+      <h2 class="headline">Something Delicious is Brewing</h2>
+      
+      <p class="description">
+        We are crafting an exceptional culinary experience. CookVerse is undergoing development to bring you smart recipes, personalized meal plans, and a vibrant community of food lovers.
+      </p>
+
+      <div class="feature-pills">
+        <span class="pill">✨ AI Recipe Assistant</span>
+        <span class="pill">🥘 Smart Pantry</span>
+        <span class="pill">👨‍🍳 Chef Community</span>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span>Kitchen Preparation</span>
+          <span class="percentage">75%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <form class="notify-form" onsubmit="event.preventDefault(); alert('Thank you! We will notify you when CookVerse launches.');">
+        <div class="input-group">
+          <input type="email" placeholder="Enter your email for early access" required />
+          <button type="submit">Notify Me</button>
+        </div>
+      </form>
+
+      <footer class="card-footer">
+        <p>&copy; 2026 CookVerse. All rights reserved.</p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
