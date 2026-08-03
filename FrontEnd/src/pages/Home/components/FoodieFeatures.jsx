@@ -19,7 +19,7 @@ export default function FoodieFeatures() {
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {FOODIE_FEATURES.map(function (feature) {
+        {FOODIE_FEATURES.map((feature) => {
           const IconComponent = feature.icon;
           const title = feature.title;
           const description = feature.desc;
@@ -63,4 +63,5 @@ export default function FoodieFeatures() {
     </section>
   );
 }
+
 

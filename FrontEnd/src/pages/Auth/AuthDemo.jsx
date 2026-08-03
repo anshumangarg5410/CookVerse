@@ -28,17 +28,9 @@ export default function AuthDemo(props) {
   }
 
   // Navigation handlers
-  function handleGoToSignup() {
-    navigate("/signup");
-  }
-
-  function handleGoToLogin() {
-    navigate("/login");
-  }
-
-  function handleGoToHome() {
-    navigate("/");
-  }
+  const handleGoToSignup = () => navigate("/signup");
+  const handleGoToLogin = () => navigate("/login");
+  const handleGoToHome = () => navigate("/");
 
   return (
     <div>
@@ -52,7 +44,7 @@ export default function AuthDemo(props) {
         </Link>
         <span className="w-px h-4 bg-white/20" />
 
-        {AUTH_TABS.map(function (tab) {
+        {AUTH_TABS.map((tab) => {
           const isSelected = activeView === tab.id;
           let linkStyle = "px-4 py-1.5 rounded-full text-xs font-medium transition ";
           if (isSelected) {
@@ -84,6 +76,7 @@ export default function AuthDemo(props) {
     </div>
   );
 }
+
 
 
 

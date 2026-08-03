@@ -25,7 +25,7 @@ export default function PopularRecipes() {
       </div>
 
       <div className="grid lg:grid-cols-[1fr_1fr_1fr_1fr_auto] gap-5">
-        {RECIPES.map(function (recipe) {
+        {RECIPES.map((recipe) => {
           const title = recipe.title;
           const time = recipe.time;
           const difficulty = recipe.difficulty;
@@ -64,7 +64,7 @@ export default function PopularRecipes() {
 
         {/* Stats Block */}
         <div className="grid grid-cols-2 gap-3 lg:w-52">
-          {STATS.map(function (statItem) {
+          {STATS.map((statItem) => {
             const IconComponent = statItem.icon;
             const displayValue = statItem.value;
             const label = statItem.label;
@@ -88,4 +88,5 @@ export default function PopularRecipes() {
     </section>
   );
 }
+
 

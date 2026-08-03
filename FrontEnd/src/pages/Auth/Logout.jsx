@@ -12,22 +12,22 @@ export default function Logout(props) {
   const navigate = useNavigate();
 
   // Navigate user back to login page
-  function handleLogBackIn() {
+  const handleLogBackIn = () => {
     if (onSwitch) {
       onSwitch();
     } else {
       navigate("/login");
     }
-  }
+  };
 
   // Navigate user back to main home page
-  function handleReturnHome() {
+  const handleReturnHome = () => {
     if (onBackToHome) {
       onBackToHome();
     } else {
       navigate("/");
     }
-  }
+  };
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative">
@@ -81,5 +81,6 @@ export default function Logout(props) {
     </div>
   );
 }
+
 
 

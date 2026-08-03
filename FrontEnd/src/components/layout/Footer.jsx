@@ -25,25 +25,23 @@ export default function Footer() {
           <p className="text-sm text-neutral-500">Cooking smarter, together.</p>
         </div>
 
-        {footerSections.map(function (sectionTitle) {
+        {footerSections.map((sectionTitle) => {
           const linksList = FOOTER_LINKS[sectionTitle];
 
           return (
             <div key={sectionTitle}>
               <h4 className="text-sm font-semibold mb-4">{sectionTitle}</h4>
               <ul className="space-y-2.5">
-                {linksList.map(function (linkItemTitle) {
-                  return (
-                    <li key={linkItemTitle}>
-                      <a
-                        href="#"
-                        className="text-sm text-neutral-500 hover:text-amber-400 transition"
-                      >
-                        {linkItemTitle}
-                      </a>
-                    </li>
-                  );
-                })}
+                {linksList.map((linkItemTitle) => (
+                  <li key={linkItemTitle}>
+                    <a
+                      href="#"
+                      className="text-sm text-neutral-500 hover:text-amber-400 transition"
+                    >
+                      {linkItemTitle}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
           );
@@ -65,17 +63,15 @@ export default function Footer() {
             </button>
           </div>
           <div className="flex items-center gap-3">
-            {SOCIAL_ICONS.map(function (IconComponent, index) {
-              return (
-                <a
-                  key={index}
-                  href="#"
-                  className="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-neutral-400 hover:text-white hover:border-white/30 transition"
-                >
-                  <IconComponent size={13} />
-                </a>
-              );
-            })}
+            {SOCIAL_ICONS.map((IconComponent, index) => (
+              <a
+                key={index}
+                href="#"
+                className="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-neutral-400 hover:text-white hover:border-white/30 transition"
+              >
+                <IconComponent size={13} />
+              </a>
+            ))}
           </div>
         </div>
       </div>
@@ -86,4 +82,5 @@ export default function Footer() {
     </footer>
   );
 }
+
 

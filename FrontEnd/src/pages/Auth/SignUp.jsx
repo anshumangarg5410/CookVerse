@@ -19,21 +19,17 @@ export default function SignUp(props) {
   const auth = useAuth();
 
   // Toggle password visibility handler
-  function handleTogglePassword() {
-    setShowPassword(function (currentState) {
-      return !currentState;
-    });
-  }
+  const handleTogglePassword = () => {
+    setShowPassword((prev) => !prev);
+  };
 
   // Toggle terms agreement checkbox handler
-  function handleToggleAgreement() {
-    setAgreedToTerms(function (currentState) {
-      return !currentState;
-    });
-  }
+  const handleToggleAgreement = () => {
+    setAgreedToTerms((prev) => !prev);
+  };
 
   // Handle successful account registration
-  function handleSignupSuccess() {
+  const handleSignupSuccess = () => {
     const userPayload = {
       name: "New Chef",
       email: "newchef@cookverse.com",
@@ -45,22 +41,22 @@ export default function SignUp(props) {
     } else {
       navigate("/");
     }
-  }
+  };
 
   // Switch to sign in view
-  function handleSwitchToLogin() {
+  const handleSwitchToLogin = () => {
     if (onSwitch) {
       onSwitch();
     } else {
       navigate("/login");
     }
-  }
+  };
 
   // Form submit event handler
-  function handleSubmitForm(event) {
+  const handleSubmitForm = (event) => {
     event.preventDefault();
     handleSignupSuccess();
-  }
+  };
 
   // Compute CSS checkbox styles
   let checkboxClass = "w-4 h-4 mt-0.5 shrink-0 rounded flex items-center justify-center border transition ";
@@ -148,5 +144,6 @@ export default function SignUp(props) {
     </AuthShell>
   );
 }
+
 
 

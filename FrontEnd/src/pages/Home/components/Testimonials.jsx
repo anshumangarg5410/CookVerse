@@ -18,7 +18,7 @@ export default function Testimonials() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
-        {TESTIMONIALS.map(function (item) {
+        {TESTIMONIALS.map((item) => {
           const quoteText = item.quote;
           const authorName = item.name;
           const authorRole = item.role;
@@ -36,15 +36,13 @@ export default function Testimonials() {
               </p>
 
               <div className="flex items-center gap-0.5 mb-4">
-                {starIndexes.map(function (starIndex) {
-                  return (
-                    <Star
-                      key={starIndex}
-                      size={13}
-                      className="fill-amber-400 text-amber-400"
-                    />
-                  );
-                })}
+                {starIndexes.map((starIndex) => (
+                  <Star
+                    key={starIndex}
+                    size={13}
+                    className="fill-amber-400 text-amber-400"
+                  />
+                ))}
               </div>
 
               <div className="flex items-center gap-3">
@@ -66,4 +64,5 @@ export default function Testimonials() {
     </section>
   );
 }
+
 

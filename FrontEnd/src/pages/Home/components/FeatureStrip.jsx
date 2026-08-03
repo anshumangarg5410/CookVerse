@@ -8,7 +8,7 @@ export default function FeatureStrip() {
   return (
     <div className="max-w-[1600px] mx-auto px-6 md:px-12 pb-16">
       <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-4 md:p-6 backdrop-blur-sm grid grid-cols-2 md:grid-cols-5 gap-4">
-        {FEATURES.map(function (featureItem) {
+        {FEATURES.map((featureItem) => {
           const IconComponent = featureItem.icon;
           const title = featureItem.title;
           const colorGradient = featureItem.color;
@@ -39,4 +39,5 @@ export default function FeatureStrip() {
     </div>
   );
 }
+
 

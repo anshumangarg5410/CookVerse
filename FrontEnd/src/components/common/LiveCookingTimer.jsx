@@ -11,35 +11,20 @@ export default function LiveCookingTimer(props) {
   const [isRunning, setIsRunning] = useState(true);
 
   // Timer interval effect
-  useEffect(
-    function () {
-      if (!isRunning) {
-        return;
-      }
+  useEffect(() => {
+    if (!isRunning) return;
 
-      const intervalId = setInterval(function () {
-        setRemainingSeconds(function (previousSeconds) {
-          if (previousSeconds > 0) {
-            return previousSeconds - 1;
-          } else {
-            return 0;
-          }
-        });
-      }, 1000);
+    const intervalId = setInterval(() => {
+      setRemainingSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
 
-      return function () {
-        clearInterval(intervalId);
-      };
-    },
-    [isRunning]
-  );
+    return () => clearInterval(intervalId);
+  }, [isRunning]);
 
   // Toggle timer state function
-  function handleToggleTimer() {
-    setIsRunning(function (currentState) {
-      return !currentState;
-    });
-  }
+  const handleToggleTimer = () => {
+    setIsRunning((prev) => !prev);
+  };
 
   // Format minutes and seconds for display
   const minutesNumber = Math.floor(remainingSeconds / 60);
@@ -72,4 +57,5 @@ export default function LiveCookingTimer(props) {
     </div>
   );
 }
+
 

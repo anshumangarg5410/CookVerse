@@ -18,22 +18,18 @@ export default function Login(props) {
   const navigate = useNavigate();
   const auth = useAuth();
 
-  // Toggle password visibility state handler
-  function handleTogglePassword() {
-    setShowPassword(function (currentState) {
-      return !currentState;
-    });
-  }
+  // Toggle password visibility handler
+  const handleTogglePassword = () => {
+    setShowPassword((prev) => !prev);
+  };
 
   // Toggle remember me checkbox handler
-  function handleToggleRemember() {
-    setRememberMe(function (currentState) {
-      return !currentState;
-    });
-  }
+  const handleToggleRemember = () => {
+    setRememberMe((prev) => !prev);
+  };
 
   // Handle successful login action
-  function handleLoginSuccess() {
+  const handleLoginSuccess = () => {
     const userPayload = {
       name: "Chef Anshuman",
       email: "anshuman@cookverse.com",
@@ -45,22 +41,22 @@ export default function Login(props) {
     } else {
       navigate("/");
     }
-  }
+  };
 
   // Switch to sign up view
-  function handleSwitchToSignup() {
+  const handleSwitchToSignup = () => {
     if (onSwitch) {
       onSwitch();
     } else {
       navigate("/signup");
     }
-  }
+  };
 
   // Form submit handler
-  function handleSubmitForm(event) {
+  const handleSubmitForm = (event) => {
     event.preventDefault();
     handleLoginSuccess();
-  }
+  };
 
   // Compute CSS classes for remember me checkbox button
   let checkboxClass = "w-4 h-4 rounded flex items-center justify-center border transition ";
@@ -143,5 +139,6 @@ export default function Login(props) {
     </AuthShell>
   );
 }
+
 
 

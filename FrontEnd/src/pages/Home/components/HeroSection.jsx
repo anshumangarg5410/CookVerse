@@ -96,7 +96,7 @@ export default function HeroSection() {
 
         <div className="flex items-center gap-3">
           <div className="flex -space-x-3">
-            {USER_AVATAR_COLORS.map(function (colorHex, index) {
+            {USER_AVATAR_COLORS.map((colorHex, index) => {
               const letter = String.fromCharCode(65 + index);
               return (
                 <div
@@ -137,20 +137,18 @@ export default function HeroSection() {
             <ChevronRight size={15} className="text-green-400" />
           </div>
           <div className="space-y-2">
-            {PANTRY_ITEMS.map(function (pantryItemName) {
-              return (
-                <div
-                  key={pantryItemName}
-                  className="flex items-center justify-between text-xs text-neutral-300"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Check size={12} className="text-green-400" />
-                    {pantryItemName}
-                  </span>
-                  <ChevronRight size={11} className="text-neutral-500" />
-                </div>
-              );
-            })}
+            {PANTRY_ITEMS.map((pantryItemName) => (
+              <div
+                key={pantryItemName}
+                className="flex items-center justify-between text-xs text-neutral-300"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Check size={12} className="text-green-400" />
+                  {pantryItemName}
+                </span>
+                <ChevronRight size={11} className="text-neutral-500" />
+              </div>
+            ))}
           </div>
         </div>
 
@@ -193,7 +191,7 @@ export default function HeroSection() {
 
             <p className="text-[10px] text-neutral-400 mb-3">Quick Actions</p>
             <div className="grid grid-cols-4 gap-2">
-              {QUICK_ACTIONS.map(function (action) {
+              {QUICK_ACTIONS.map((action) => {
                 const actionLabel = action.label;
                 const IconComponent = action.icon;
                 return (
@@ -229,20 +227,18 @@ export default function HeroSection() {
           <p className="text-xl font-bold mb-2">
             520 <span className="text-xs text-neutral-400">kcal</span>
           </p>
-          {NUTRITION_METRICS.map(function (metric) {
-            return (
-              <div
-                key={metric.label}
-                className="flex items-center justify-between text-[10px] text-neutral-300 py-0.5"
-              >
-                <span className="flex items-center gap-1.5">
-                  <span className={"w-1.5 h-1.5 rounded-full " + metric.dotColorClass} />
-                  {metric.label}
-                </span>
-                <span>{metric.amount}</span>
-              </div>
-            );
-          })}
+          {NUTRITION_METRICS.map((metric) => (
+            <div
+              key={metric.label}
+              className="flex items-center justify-between text-[10px] text-neutral-300 py-0.5"
+            >
+              <span className="flex items-center gap-1.5">
+                <span className={"w-1.5 h-1.5 rounded-full " + metric.dotColorClass} />
+                {metric.label}
+              </span>
+              <span>{metric.amount}</span>
+            </div>
+          ))}
         </div>
 
         {/* Live Cooking Timer Widget */}
@@ -251,4 +247,5 @@ export default function HeroSection() {
     </div>
   );
 }
+
 

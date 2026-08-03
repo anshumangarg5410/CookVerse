@@ -22,10 +22,10 @@ export default function Navbar() {
   }
 
   // Logout action handler
-  function handleLogoutClick() {
+  const handleLogoutClick = () => {
     logout();
     navigate("/logout");
-  }
+  };
 
   return (
     <nav className="flex items-center justify-between px-6 md:px-12 py-5 max-w-[1600px] mx-auto">
@@ -41,7 +41,7 @@ export default function Navbar() {
 
       {/* Navigation Links */}
       <div className="hidden lg:flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-2 py-1.5 backdrop-blur-sm">
-        {NAV_LINKS.map(function (linkTitle, index) {
+        {NAV_LINKS.map((linkTitle, index) => {
           let linkClass = "px-4 py-1.5 rounded-full text-sm font-medium transition-all ";
           if (index === 0) {
             linkClass += "bg-white/10 text-white";
@@ -100,6 +100,7 @@ export default function Navbar() {
     </nav>
   );
 }
+
 
 
 

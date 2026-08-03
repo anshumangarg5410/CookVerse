@@ -25,17 +25,17 @@ export default function UnderDevelopment(props) {
   const [isSubscribed, setIsSubscribed] = useState(false);
 
   // Email input change handler
-  function handleEmailInputChange(event) {
+  const handleEmailInputChange = (event) => {
     setEmailAddress(event.target.value);
-  }
+  };
 
   // Subscribe form submit handler
-  function handleSubscribeFormSubmit(event) {
+  const handleSubscribeFormSubmit = (event) => {
     event.preventDefault();
     if (emailAddress.trim().length > 0) {
       setIsSubscribed(true);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative overflow-hidden">
@@ -90,16 +90,14 @@ export default function UnderDevelopment(props) {
 
         {/* Feature Pills */}
         <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {FEATURE_PILLS.map(function (pillTitle) {
-            return (
-              <span
-                key={pillTitle}
-                className="bg-white/5 border border-white/10 text-neutral-300 hover:border-amber-500/40 text-xs font-medium px-3.5 py-1.5 rounded-xl transition"
-              >
-                {pillTitle}
-              </span>
-            );
-          })}
+          {FEATURE_PILLS.map((pillTitle) => (
+            <span
+              key={pillTitle}
+              className="bg-white/5 border border-white/10 text-neutral-300 hover:border-amber-500/40 text-xs font-medium px-3.5 py-1.5 rounded-xl transition"
+            >
+              {pillTitle}
+            </span>
+          ))}
         </div>
 
         {/* Email Notification Form */}
@@ -136,4 +134,5 @@ export default function UnderDevelopment(props) {
     </div>
   );
 }
+
 

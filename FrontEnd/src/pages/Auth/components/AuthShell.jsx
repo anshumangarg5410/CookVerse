@@ -58,11 +58,9 @@ export default function AuthShell(props) {
 
           <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5 backdrop-blur-sm max-w-sm">
             <div className="flex items-center gap-0.5 mb-3">
-              {starIndexes.map(function (starIndex) {
-                return (
-                  <Star key={starIndex} size={13} className="fill-amber-400 text-amber-400" />
-                );
-              })}
+              {starIndexes.map((starIndex) => (
+                <Star key={starIndex} size={13} className="fill-amber-400 text-amber-400" />
+              ))}
             </div>
             <p className="text-sm text-neutral-300 leading-relaxed mb-4">
               "The live cooking simulator is a game changer! I feel like a real chef now."
@@ -80,7 +78,7 @@ export default function AuthShell(props) {
 
           <div className="flex items-center gap-3">
             <div className="flex -space-x-3">
-              {AVATAR_COLORS.map(function (colorHex, index) {
+              {AVATAR_COLORS.map((colorHex, index) => {
                 const avatarLetter = String.fromCharCode(65 + index);
                 return (
                   <div
@@ -111,4 +109,5 @@ export default function AuthShell(props) {
     </div>
   );
 }
+
 
