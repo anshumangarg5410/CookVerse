@@ -14,12 +14,26 @@ import {
 import { PANTRY_ITEMS, QUICK_ACTIONS } from "../../../constants/landingData";
 import LiveCookingTimer from "../../../components/common/LiveCookingTimer";
 
+// Avatar colors array for user counter section
+const USER_AVATAR_COLORS = ["#f59e0b", "#ef4444", "#22c55e", "#8b5cf6"];
+
+// Structured nutrition metrics array
+const NUTRITION_METRICS = [
+  { label: "Protein", amount: "28g", dotColorClass: "bg-orange-500" },
+  { label: "Carbs", amount: "54g", dotColorClass: "bg-green-500" },
+  { label: "Fats", amount: "18g", dotColorClass: "bg-yellow-500" },
+  { label: "Fiber", amount: "6g", dotColorClass: "bg-red-500" },
+];
+
+/**
+ * Landing Page Hero Section Component.
+ */
 export default function HeroSection() {
-  const [name, setName] = useState("Anshuman");
+  const [userName, setUserName] = useState("Anshuman");
 
   return (
     <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 pt-8 pb-20 grid lg:grid-cols-2 gap-10 items-center">
-      {/* Left Content */}
+      {/* Left Content Column */}
       <div className="relative z-20">
         <div className="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full px-4 py-1.5 mb-7">
           <Star size={13} className="fill-amber-400 text-amber-400" />
@@ -82,15 +96,18 @@ export default function HeroSection() {
 
         <div className="flex items-center gap-3">
           <div className="flex -space-x-3">
-            {["#f59e0b", "#ef4444", "#22c55e", "#8b5cf6"].map((c, i) => (
-              <div
-                key={i}
-                className="w-9 h-9 rounded-full border-2 border-[#0b0a09] flex items-center justify-center text-[10px] font-bold"
-                style={{ backgroundColor: c }}
-              >
-                {String.fromCharCode(65 + i)}
-              </div>
-            ))}
+            {USER_AVATAR_COLORS.map(function (colorHex, index) {
+              const letter = String.fromCharCode(65 + index);
+              return (
+                <div
+                  key={index}
+                  className="w-9 h-9 rounded-full border-2 border-[#0b0a09] flex items-center justify-center text-[10px] font-bold"
+                  style={{ backgroundColor: colorHex }}
+                >
+                  {letter}
+                </div>
+              );
+            })}
           </div>
           <span className="text-sm text-neutral-400">
             Loved by <span className="text-white font-semibold">50,000+</span> food lovers
@@ -98,9 +115,9 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Right Visual Mockup */}
+      {/* Right Visual Mockup Column */}
       <div className="relative h-[600px] hidden md:block">
-        {/* AI bubble */}
+        {/* AI Notification Bubble */}
         <div className="absolute top-0 left-2 w-60 bg-[#1a1512]/90 backdrop-blur-md border border-amber-500/20 rounded-2xl p-4 shadow-2xl z-20 animate-[float_6s_ease-in-out_infinite]">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center">
@@ -113,35 +130,37 @@ export default function HeroSection() {
           </p>
         </div>
 
-        {/* Pantry card */}
+        {/* Pantry Card */}
         <div className="absolute top-52 left-0 w-52 bg-[#131a10]/90 backdrop-blur-md border border-green-500/20 rounded-2xl p-4 shadow-2xl z-20">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-semibold text-green-300">Pantry</span>
             <ChevronRight size={15} className="text-green-400" />
           </div>
           <div className="space-y-2">
-            {PANTRY_ITEMS.map((item) => (
-              <div
-                key={item}
-                className="flex items-center justify-between text-xs text-neutral-300"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Check size={12} className="text-green-400" />
-                  {item}
-                </span>
-                <ChevronRight size={11} className="text-neutral-500" />
-              </div>
-            ))}
+            {PANTRY_ITEMS.map(function (pantryItemName) {
+              return (
+                <div
+                  key={pantryItemName}
+                  className="flex items-center justify-between text-xs text-neutral-300"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Check size={12} className="text-green-400" />
+                    {pantryItemName}
+                  </span>
+                  <ChevronRight size={11} className="text-neutral-500" />
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Phone mockup */}
+        {/* Mobile Phone Interface Mockup */}
         <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[280px] h-[580px] bg-[#0f0d1a] rounded-[2.5rem] border-4 border-neutral-800 shadow-2xl z-10 overflow-hidden">
           <div className="p-4 pt-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <p className="text-[10px] text-neutral-400">Good Morning,</p>
-                <p className="text-sm font-semibold">Chef {name} 👋</p>
+                <p className="text-sm font-semibold">Chef {userName} 👋</p>
               </div>
               <div className="flex items-center gap-2 text-neutral-400">
                 <Search size={14} />
@@ -174,21 +193,25 @@ export default function HeroSection() {
 
             <p className="text-[10px] text-neutral-400 mb-3">Quick Actions</p>
             <div className="grid grid-cols-4 gap-2">
-              {QUICK_ACTIONS.map(({ label, icon: Icon }) => (
-                <Link
-                  key={label}
-                  to="/login"
-                  className="flex flex-col items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl py-3 cursor-pointer hover:bg-white/10 transition"
-                >
-                  <Icon size={15} className="text-amber-400" />
-                  <span className="text-[8px] text-neutral-400">{label}</span>
-                </Link>
-              ))}
+              {QUICK_ACTIONS.map(function (action) {
+                const actionLabel = action.label;
+                const IconComponent = action.icon;
+                return (
+                  <Link
+                    key={actionLabel}
+                    to="/login"
+                    className="flex flex-col items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl py-3 cursor-pointer hover:bg-white/10 transition"
+                  >
+                    <IconComponent size={15} className="text-amber-400" />
+                    <span className="text-[8px] text-neutral-400">{actionLabel}</span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Health score card */}
+        {/* Health Score Card */}
         <div className="absolute top-6 right-0 w-44 bg-[#0e1a10]/90 backdrop-blur-md border border-green-500/20 rounded-2xl p-4 shadow-2xl z-20">
           <div className="flex items-center gap-1.5 mb-2 text-green-300">
             <Heart size={12} className="fill-green-400 text-green-400" />
@@ -200,29 +223,26 @@ export default function HeroSection() {
           <p className="text-[10px] text-green-400 mt-1">Very Good →</p>
         </div>
 
-        {/* Nutrition card */}
+        {/* Nutrition Info Card */}
         <div className="absolute top-64 right-0 w-48 bg-[#15111f]/90 backdrop-blur-md border border-violet-500/20 rounded-2xl p-4 shadow-2xl z-20">
           <p className="text-[10px] text-neutral-400 mb-2">Nutrition</p>
           <p className="text-xl font-bold mb-2">
             520 <span className="text-xs text-neutral-400">kcal</span>
           </p>
-          {[
-            ["Protein", "28g", "bg-orange-500"],
-            ["Carbs", "54g", "bg-green-500"],
-            ["Fats", "18g", "bg-yellow-500"],
-            ["Fiber", "6g", "bg-red-500"],
-          ].map(([label, val, dot]) => (
-            <div
-              key={label}
-              className="flex items-center justify-between text-[10px] text-neutral-300 py-0.5"
-            >
-              <span className="flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
-                {label}
-              </span>
-              <span>{val}</span>
-            </div>
-          ))}
+          {NUTRITION_METRICS.map(function (metric) {
+            return (
+              <div
+                key={metric.label}
+                className="flex items-center justify-between text-[10px] text-neutral-300 py-0.5"
+              >
+                <span className="flex items-center gap-1.5">
+                  <span className={"w-1.5 h-1.5 rounded-full " + metric.dotColorClass} />
+                  {metric.label}
+                </span>
+                <span>{metric.amount}</span>
+              </div>
+            );
+          })}
         </div>
 
         {/* Live Cooking Timer Widget */}
@@ -231,3 +251,4 @@ export default function HeroSection() {
     </div>
   );
 }
+

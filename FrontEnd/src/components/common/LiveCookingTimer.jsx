@@ -1,20 +1,52 @@
 import React, { useState, useEffect } from "react";
 import { Pause, Play } from "lucide-react";
 
-export default function LiveCookingTimer({ initialSeconds = 600 }) {
-  const [timer, setTimer] = useState(initialSeconds);
-  const [running, setRunning] = useState(true);
+/**
+ * Live Cooking Timer Widget Component.
+ */
+export default function LiveCookingTimer(props) {
+  const initialSeconds = props.initialSeconds ? props.initialSeconds : 600;
 
-  useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => {
-      setTimer((t) => (t > 0 ? t - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [running]);
+  const [remainingSeconds, setRemainingSeconds] = useState(initialSeconds);
+  const [isRunning, setIsRunning] = useState(true);
 
-  const mm = String(Math.floor(timer / 60)).padStart(2, "0");
-  const ss = String(timer % 60).padStart(2, "0");
+  // Timer interval effect
+  useEffect(
+    function () {
+      if (!isRunning) {
+        return;
+      }
+
+      const intervalId = setInterval(function () {
+        setRemainingSeconds(function (previousSeconds) {
+          if (previousSeconds > 0) {
+            return previousSeconds - 1;
+          } else {
+            return 0;
+          }
+        });
+      }, 1000);
+
+      return function () {
+        clearInterval(intervalId);
+      };
+    },
+    [isRunning]
+  );
+
+  // Toggle timer state function
+  function handleToggleTimer() {
+    setIsRunning(function (currentState) {
+      return !currentState;
+    });
+  }
+
+  // Format minutes and seconds for display
+  const minutesNumber = Math.floor(remainingSeconds / 60);
+  const secondsNumber = remainingSeconds % 60;
+
+  const formattedMinutes = String(minutesNumber).padStart(2, "0");
+  const formattedSeconds = String(secondsNumber).padStart(2, "0");
 
   return (
     <div className="absolute bottom-0 right-4 w-44 bg-[#1a1207]/90 backdrop-blur-md border border-amber-500/20 rounded-2xl p-4 shadow-2xl z-20">
@@ -22,15 +54,15 @@ export default function LiveCookingTimer({ initialSeconds = 600 }) {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xl font-bold tabular-nums">
-            {mm}:{ss}
+            {formattedMinutes}:{formattedSeconds}
           </p>
           <p className="text-[9px] text-neutral-400">min left</p>
         </div>
         <button
-          onClick={() => setRunning((r) => !r)}
+          onClick={handleToggleTimer}
           className="w-9 h-9 rounded-full bg-amber-500 flex items-center justify-center hover:bg-amber-400 transition"
         >
-          {running ? (
+          {isRunning ? (
             <Pause size={14} className="fill-black text-black" />
           ) : (
             <Play size={14} className="fill-black text-black ml-0.5" />
@@ -40,3 +72,4 @@ export default function LiveCookingTimer({ initialSeconds = 600 }) {
     </div>
   );
 }
+

@@ -1,5 +1,8 @@
 import React from "react";
 
+/**
+ * Section divider component with "or continue with" text.
+ */
 export function Divider() {
   return (
     <div className="flex items-center gap-3 my-6">
@@ -10,6 +13,9 @@ export function Divider() {
   );
 }
 
+/**
+ * Third-party social authentication buttons (Google, Apple).
+ */
 export function SocialButtons() {
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -44,23 +50,40 @@ export function SocialButtons() {
   );
 }
 
-export function InputField({ icon: Icon, type = "text", placeholder, value, onChange, rightSlot }) {
+/**
+ * Reusable form input component with left icon and optional right slot element.
+ */
+export function InputField(props) {
+  const IconComponent = props.icon;
+  const inputType = props.type ? props.type : "text";
+  const placeholderText = props.placeholder;
+  const inputValue = props.value;
+  const onChangeHandler = props.onChange;
+  const rightSlotElement = props.rightSlot;
+
   return (
     <div className="relative">
-      <Icon
-        size={16}
-        className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500"
-      />
+      {IconComponent ? (
+        <IconComponent
+          size={16}
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500"
+        />
+      ) : null}
+
       <input
-        type={type}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
+        type={inputType}
+        placeholder={placeholderText}
+        value={inputValue}
+        onChange={onChangeHandler}
         className="w-full bg-white/5 border border-white/10 rounded-xl pl-11 pr-11 py-3 text-sm placeholder:text-neutral-600 focus:outline-none focus:border-amber-500/50 focus:bg-white/[0.07] transition"
       />
-      {rightSlot && (
-        <div className="absolute right-3 top-1/2 -translate-y-1/2">{rightSlot}</div>
-      )}
+
+      {rightSlotElement ? (
+        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+          {rightSlotElement}
+        </div>
+      ) : null}
     </div>
   );
 }
+

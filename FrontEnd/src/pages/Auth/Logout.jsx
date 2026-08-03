@@ -1,25 +1,33 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ChefHat, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
 
-export default function Logout({ onSwitch, onBackToHome }) {
+/**
+ * Logout confirmation component.
+ */
+export default function Logout(props) {
+  const onSwitch = props.onSwitch;
+  const onBackToHome = props.onBackToHome;
+
   const navigate = useNavigate();
 
-  const handleLogBackIn = () => {
+  // Navigate user back to login page
+  function handleLogBackIn() {
     if (onSwitch) {
       onSwitch();
     } else {
       navigate("/login");
     }
-  };
+  }
 
-  const handleReturnHome = () => {
+  // Navigate user back to main home page
+  function handleReturnHome() {
     if (onBackToHome) {
       onBackToHome();
     } else {
       navigate("/");
     }
-  };
+  }
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative">
@@ -53,7 +61,7 @@ export default function Logout({ onSwitch, onBackToHome }) {
 
           <button
             onClick={handleLogBackIn}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mb-3"
+            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mb-3 text-white"
           >
             Log back in <ArrowRight size={16} />
           </button>
@@ -73,4 +81,5 @@ export default function Logout({ onSwitch, onBackToHome }) {
     </div>
   );
 }
+
 

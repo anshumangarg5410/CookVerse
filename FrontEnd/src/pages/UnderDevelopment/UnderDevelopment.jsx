@@ -1,32 +1,41 @@
 import React, { useState } from "react";
 import {
   ChefHat,
-  Sparkles,
-  ArrowRight,
   Send,
   CheckCircle2,
   Clock,
-  Home as HomeIcon,
 } from "lucide-react";
 
-export default function UnderDevelopment({ onBackToHome }) {
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+// Feature pills list
+const FEATURE_PILLS = [
+  "✨ AI Recipe Generator",
+  "🥘 Smart Pantry",
+  "👨‍🍳 Live Cooking Simulator",
+  "📷 Food Barcode Scanner",
+  "🥗 AI Diet Planner",
+];
 
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (email) {
-      setSubscribed(true);
+/**
+ * Under Development placeholder page component.
+ */
+export default function UnderDevelopment(props) {
+  const onBackToHome = props.onBackToHome;
+
+  const [emailAddress, setEmailAddress] = useState("");
+  const [isSubscribed, setIsSubscribed] = useState(false);
+
+  // Email input change handler
+  function handleEmailInputChange(event) {
+    setEmailAddress(event.target.value);
+  }
+
+  // Subscribe form submit handler
+  function handleSubscribeFormSubmit(event) {
+    event.preventDefault();
+    if (emailAddress.trim().length > 0) {
+      setIsSubscribed(true);
     }
-  };
-
-  const featurePills = [
-    "✨ AI Recipe Generator",
-    "🥘 Smart Pantry",
-    "👨‍🍳 Live Cooking Simulator",
-    "📷 Food Barcode Scanner",
-    "🥗 AI Diet Planner",
-  ];
+  }
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative overflow-hidden">
@@ -37,7 +46,6 @@ export default function UnderDevelopment({ onBackToHome }) {
 
       {/* Main Glass Card */}
       <div className="relative z-10 max-w-2xl w-full bg-[#16120e]/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 sm:p-12 text-center shadow-2xl shadow-black/80">
-
         {/* Status Badge */}
         <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 text-amber-400 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-8">
           <span className="relative flex h-2 w-2">
@@ -82,28 +90,30 @@ export default function UnderDevelopment({ onBackToHome }) {
 
         {/* Feature Pills */}
         <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {featurePills.map((pill) => (
-            <span
-              key={pill}
-              className="bg-white/5 border border-white/10 text-neutral-300 hover:border-amber-500/40 text-xs font-medium px-3.5 py-1.5 rounded-xl transition"
-            >
-              {pill}
-            </span>
-          ))}
+          {FEATURE_PILLS.map(function (pillTitle) {
+            return (
+              <span
+                key={pillTitle}
+                className="bg-white/5 border border-white/10 text-neutral-300 hover:border-amber-500/40 text-xs font-medium px-3.5 py-1.5 rounded-xl transition"
+              >
+                {pillTitle}
+              </span>
+            );
+          })}
         </div>
 
         {/* Email Notification Form */}
         <div className="max-w-md mx-auto mb-8">
-          {subscribed ? (
+          {isSubscribed ? (
             <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
               <CheckCircle2 size={18} /> You're on the early access list! We'll keep you posted.
             </div>
           ) : (
-            <form onSubmit={handleSubscribe} className="flex gap-2 bg-black/40 border border-white/10 p-1.5 rounded-2xl focus-within:border-amber-500/50 transition">
+            <form onSubmit={handleSubscribeFormSubmit} className="flex gap-2 bg-black/40 border border-white/10 p-1.5 rounded-2xl focus-within:border-amber-500/50 transition">
               <input
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={emailAddress}
+                onChange={handleEmailInputChange}
                 placeholder="Enter your email for early access"
                 required
                 className="flex-1 bg-transparent px-4 py-2 text-sm text-white placeholder:text-neutral-500 outline-none"
@@ -118,22 +128,12 @@ export default function UnderDevelopment({ onBackToHome }) {
           )}
         </div>
 
-        {/* Optional Back to Home Button if provided */}
-        {/* {onBackToHome && (
-          <button
-            onClick={onBackToHome}
-            className="inline-flex items-center gap-2 text-xs font-medium text-neutral-400 hover:text-white transition"
-          >
-            <HomeIcon size={14} /> Back to Preview Page
-          </button>
-        )} */}
-
-        {/* Footer info */}
+        {/* Footer Info */}
         <div className="mt-8 pt-6 border-t border-white/10 text-xs text-neutral-500">
           © 2026 CookVerse. All rights reserved. 💚
         </div>
-
       </div>
     </div>
   );
 }
+

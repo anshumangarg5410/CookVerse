@@ -5,29 +5,81 @@ import AuthShell from "./components/AuthShell";
 import { Divider, SocialButtons, InputField } from "./components/AuthInputs";
 import { useAuth } from "../../context/AuthContext";
 
-export default function Login({ onSwitch, onLoggedIn }) {
-  const [showPw, setShowPw] = useState(false);
-  const [remember, setRemember] = useState(true);
-  const navigate = useNavigate();
-  const { login } = useAuth();
+/**
+ * Login form component.
+ */
+export default function Login(props) {
+  const onSwitch = props.onSwitch;
+  const onLoggedIn = props.onLoggedIn;
 
-  const handleLoginSuccess = () => {
-    login({ name: "Chef Anshuman", email: "anshuman@cookverse.com" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+
+  const navigate = useNavigate();
+  const auth = useAuth();
+
+  // Toggle password visibility state handler
+  function handleTogglePassword() {
+    setShowPassword(function (currentState) {
+      return !currentState;
+    });
+  }
+
+  // Toggle remember me checkbox handler
+  function handleToggleRemember() {
+    setRememberMe(function (currentState) {
+      return !currentState;
+    });
+  }
+
+  // Handle successful login action
+  function handleLoginSuccess() {
+    const userPayload = {
+      name: "Chef Anshuman",
+      email: "anshuman@cookverse.com",
+    };
+    auth.login(userPayload);
+
     if (onLoggedIn) {
       onLoggedIn();
     } else {
       navigate("/");
     }
-  };
+  }
 
-  const handleSwitchToSignup = () => {
+  // Switch to sign up view
+  function handleSwitchToSignup() {
     if (onSwitch) {
       onSwitch();
     } else {
       navigate("/signup");
     }
-  };
+  }
 
+  // Form submit handler
+  function handleSubmitForm(event) {
+    event.preventDefault();
+    handleLoginSuccess();
+  }
+
+  // Compute CSS classes for remember me checkbox button
+  let checkboxClass = "w-4 h-4 rounded flex items-center justify-center border transition ";
+  if (rememberMe) {
+    checkboxClass += "bg-amber-500 border-amber-500";
+  } else {
+    checkboxClass += "border-white/20 bg-white/5";
+  }
+
+  // Create password field toggle button element
+  const passwordToggleButton = (
+    <button
+      type="button"
+      onClick={handleTogglePassword}
+      className="text-neutral-500 hover:text-neutral-300"
+    >
+      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+    </button>
+  );
 
   return (
     <AuthShell>
@@ -41,41 +93,24 @@ export default function Login({ onSwitch, onLoggedIn }) {
         Pick up right where you left off in the kitchen.
       </p>
 
-      <form
-        className="space-y-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleLoginSuccess();
-        }}
-      >
+      <form className="space-y-4" onSubmit={handleSubmitForm}>
         <InputField icon={Mail} type="email" placeholder="Email address" />
+
         <InputField
           icon={Lock}
-          type={showPw ? "text" : "password"}
+          type={showPassword ? "text" : "password"}
           placeholder="Password"
-          rightSlot={
-            <button
-              type="button"
-              onClick={() => setShowPw((s) => !s)}
-              className="text-neutral-500 hover:text-neutral-300"
-            >
-              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          }
+          rightSlot={passwordToggleButton}
         />
 
         <div className="flex items-center justify-between text-sm pt-1">
           <label className="flex items-center gap-2 text-neutral-400 cursor-pointer select-none">
             <button
               type="button"
-              onClick={() => setRemember((r) => !r)}
-              className={`w-4 h-4 rounded flex items-center justify-center border transition ${
-                remember
-                  ? "bg-amber-500 border-amber-500"
-                  : "border-white/20 bg-white/5"
-              }`}
+              onClick={handleToggleRemember}
+              className={checkboxClass}
             >
-              {remember && <Check size={11} className="text-black" />}
+              {rememberMe ? <Check size={11} className="text-black" /> : null}
             </button>
             Remember me
           </label>
@@ -86,7 +121,7 @@ export default function Login({ onSwitch, onLoggedIn }) {
 
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mt-2"
+          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mt-2 text-white"
         >
           Sign In <ArrowRight size={16} />
         </button>
@@ -108,4 +143,5 @@ export default function Login({ onSwitch, onLoggedIn }) {
     </AuthShell>
   );
 }
+
 

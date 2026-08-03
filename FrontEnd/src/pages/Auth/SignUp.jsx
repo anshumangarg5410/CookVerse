@@ -5,29 +5,81 @@ import AuthShell from "./components/AuthShell";
 import { Divider, SocialButtons, InputField } from "./components/AuthInputs";
 import { useAuth } from "../../context/AuthContext";
 
-export default function SignUp({ onSwitch, onSignedUp }) {
-  const [showPw, setShowPw] = useState(false);
-  const [agree, setAgree] = useState(false);
-  const navigate = useNavigate();
-  const { login } = useAuth();
+/**
+ * Sign Up registration form component.
+ */
+export default function SignUp(props) {
+  const onSwitch = props.onSwitch;
+  const onSignedUp = props.onSignedUp;
 
-  const handleSignupSuccess = () => {
-    login({ name: "New Chef", email: "newchef@cookverse.com" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+
+  const navigate = useNavigate();
+  const auth = useAuth();
+
+  // Toggle password visibility handler
+  function handleTogglePassword() {
+    setShowPassword(function (currentState) {
+      return !currentState;
+    });
+  }
+
+  // Toggle terms agreement checkbox handler
+  function handleToggleAgreement() {
+    setAgreedToTerms(function (currentState) {
+      return !currentState;
+    });
+  }
+
+  // Handle successful account registration
+  function handleSignupSuccess() {
+    const userPayload = {
+      name: "New Chef",
+      email: "newchef@cookverse.com",
+    };
+    auth.login(userPayload);
+
     if (onSignedUp) {
       onSignedUp();
     } else {
       navigate("/");
     }
-  };
+  }
 
-  const handleSwitchToLogin = () => {
+  // Switch to sign in view
+  function handleSwitchToLogin() {
     if (onSwitch) {
       onSwitch();
     } else {
       navigate("/login");
     }
-  };
+  }
 
+  // Form submit event handler
+  function handleSubmitForm(event) {
+    event.preventDefault();
+    handleSignupSuccess();
+  }
+
+  // Compute CSS checkbox styles
+  let checkboxClass = "w-4 h-4 mt-0.5 shrink-0 rounded flex items-center justify-center border transition ";
+  if (agreedToTerms) {
+    checkboxClass += "bg-amber-500 border-amber-500";
+  } else {
+    checkboxClass += "border-white/20 bg-white/5";
+  }
+
+  // Password toggle element
+  const passwordToggleButton = (
+    <button
+      type="button"
+      onClick={handleTogglePassword}
+      className="text-neutral-500 hover:text-neutral-300"
+    >
+      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+    </button>
+  );
 
   return (
     <AuthShell>
@@ -41,41 +93,23 @@ export default function SignUp({ onSwitch, onSignedUp }) {
         Join 50,000+ food lovers cooking smarter with AI.
       </p>
 
-      <form
-        className="space-y-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSignupSuccess();
-        }}
-      >
+      <form className="space-y-4" onSubmit={handleSubmitForm}>
         <InputField icon={User} placeholder="Full name" />
         <InputField icon={Mail} type="email" placeholder="Email address" />
         <InputField
           icon={Lock}
-          type={showPw ? "text" : "password"}
+          type={showPassword ? "text" : "password"}
           placeholder="Create password"
-          rightSlot={
-            <button
-              type="button"
-              onClick={() => setShowPw((s) => !s)}
-              className="text-neutral-500 hover:text-neutral-300"
-            >
-              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          }
+          rightSlot={passwordToggleButton}
         />
 
         <label className="flex items-start gap-2.5 text-xs text-neutral-500 cursor-pointer select-none pt-1">
           <button
             type="button"
-            onClick={() => setAgree((a) => !a)}
-            className={`w-4 h-4 mt-0.5 shrink-0 rounded flex items-center justify-center border transition ${
-              agree
-                ? "bg-amber-500 border-amber-500"
-                : "border-white/20 bg-white/5"
-            }`}
+            onClick={handleToggleAgreement}
+            className={checkboxClass}
           >
-            {agree && <Check size={11} className="text-black" />}
+            {agreedToTerms ? <Check size={11} className="text-black" /> : null}
           </button>
           <span>
             I agree to the{" "}
@@ -91,7 +125,7 @@ export default function SignUp({ onSwitch, onSignedUp }) {
 
         <button
           type="submit"
-          disabled={!agree}
+          disabled={!agreedToTerms}
           className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mt-2 text-white"
         >
           Create Account <ArrowRight size={16} />
@@ -114,4 +148,5 @@ export default function SignUp({ onSwitch, onSignedUp }) {
     </AuthShell>
   );
 }
+
 

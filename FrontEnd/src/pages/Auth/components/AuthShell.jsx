@@ -1,10 +1,21 @@
 import React from "react";
 import { ChefHat, Star } from "lucide-react";
 
-export default function AuthShell({ children }) {
+// User avatar background colors for testimonial strip
+const AVATAR_COLORS = ["#f59e0b", "#ef4444", "#22c55e", "#8b5cf6"];
+
+/**
+ * Shell container layout for authentication pages.
+ */
+export default function AuthShell(props) {
+  const children = props.children;
+
+  // Generate 5 rating stars
+  const starIndexes = [0, 1, 2, 3, 4];
+
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex">
-      {/* Ambient glow */}
+      {/* Ambient background glow */}
       <div
         className="fixed inset-0 pointer-events-none"
         style={{
@@ -13,7 +24,7 @@ export default function AuthShell({ children }) {
         }}
       />
 
-      {/* LEFT BRAND PANEL */}
+      {/* Left Branding Panel */}
       <div className="hidden lg:flex w-[44%] relative flex-col justify-between p-12 border-r border-white/10 overflow-hidden">
         <div
           className="absolute inset-0 opacity-70"
@@ -47,9 +58,11 @@ export default function AuthShell({ children }) {
 
           <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-5 backdrop-blur-sm max-w-sm">
             <div className="flex items-center gap-0.5 mb-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={13} className="fill-amber-400 text-amber-400" />
-              ))}
+              {starIndexes.map(function (starIndex) {
+                return (
+                  <Star key={starIndex} size={13} className="fill-amber-400 text-amber-400" />
+                );
+              })}
             </div>
             <p className="text-sm text-neutral-300 leading-relaxed mb-4">
               "The live cooking simulator is a game changer! I feel like a real chef now."
@@ -67,15 +80,18 @@ export default function AuthShell({ children }) {
 
           <div className="flex items-center gap-3">
             <div className="flex -space-x-3">
-              {["#f59e0b", "#ef4444", "#22c55e", "#8b5cf6"].map((c, i) => (
-                <div
-                  key={i}
-                  className="w-8 h-8 rounded-full border-2 border-[#0b0a09] flex items-center justify-center text-[10px] font-bold"
-                  style={{ backgroundColor: c }}
-                >
-                  {String.fromCharCode(65 + i)}
-                </div>
-              ))}
+              {AVATAR_COLORS.map(function (colorHex, index) {
+                const avatarLetter = String.fromCharCode(65 + index);
+                return (
+                  <div
+                    key={index}
+                    className="w-8 h-8 rounded-full border-2 border-[#0b0a09] flex items-center justify-center text-[10px] font-bold"
+                    style={{ backgroundColor: colorHex }}
+                  >
+                    {avatarLetter}
+                  </div>
+                );
+              })}
             </div>
             <span className="text-xs text-neutral-500">
               Loved by <span className="text-white font-semibold">50,000+</span> food lovers
@@ -88,10 +104,11 @@ export default function AuthShell({ children }) {
         </p>
       </div>
 
-      {/* RIGHT CONTENT */}
+      {/* Right Content Panel */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12 relative z-10">
         <div className="w-full max-w-[420px]">{children}</div>
       </div>
     </div>
   );
 }
+
