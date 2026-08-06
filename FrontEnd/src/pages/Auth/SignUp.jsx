@@ -3,47 +3,24 @@ import { Link, useNavigate } from "react-router-dom";
 import { Star, User, Mail, Lock, Eye, EyeOff, Check, ArrowRight } from "lucide-react";
 import AuthShell from "./components/AuthShell";
 import { Divider, SocialButtons, InputField } from "./components/AuthInputs";
-import { useAuth } from "../../context/AuthContext";
 
-/**
- * Sign Up registration form component.
- */
 export default function SignUp(props) {
   const onSwitch = props.onSwitch;
-  const onSignedUp = props.onSignedUp;
+  const onSubmit = props.onSubmit;
 
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const navigate = useNavigate();
-  const auth = useAuth();
 
-  // Toggle password visibility handler
   const handleTogglePassword = () => {
     setShowPassword((prev) => !prev);
   };
 
-  // Toggle terms agreement checkbox handler
   const handleToggleAgreement = () => {
     setAgreedToTerms((prev) => !prev);
   };
 
-  // Handle successful account registration
-  const handleSignupSuccess = () => {
-    const userPayload = {
-      name: "New Chef",
-      email: "newchef@cookverse.com",
-    };
-    auth.login(userPayload);
-
-    if (onSignedUp) {
-      onSignedUp();
-    } else {
-      navigate("/");
-    }
-  };
-
-  // Switch to sign in view
   const handleSwitchToLogin = () => {
     if (onSwitch) {
       onSwitch();
@@ -52,13 +29,13 @@ export default function SignUp(props) {
     }
   };
 
-  // Form submit event handler
   const handleSubmitForm = (event) => {
     event.preventDefault();
-    handleSignupSuccess();
+    if (onSubmit) {
+      onSubmit(event);
+    }
   };
 
-  // Compute CSS checkbox styles
   let checkboxClass = "w-4 h-4 mt-0.5 shrink-0 rounded flex items-center justify-center border transition ";
   if (agreedToTerms) {
     checkboxClass += "bg-amber-500 border-amber-500";
@@ -66,7 +43,6 @@ export default function SignUp(props) {
     checkboxClass += "border-white/20 bg-white/5";
   }
 
-  // Password toggle element
   const passwordToggleButton = (
     <button
       type="button"

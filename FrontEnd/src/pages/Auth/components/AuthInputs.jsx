@@ -1,8 +1,5 @@
 import React from "react";
 
-/**
- * Section divider component with "or continue with" text.
- */
 export function Divider() {
   return (
     <div className="flex items-center gap-3 my-6">
@@ -13,9 +10,6 @@ export function Divider() {
   );
 }
 
-/**
- * Third-party social authentication buttons (Google, Apple).
- */
 export function SocialButtons() {
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -50,9 +44,6 @@ export function SocialButtons() {
   );
 }
 
-/**
- * Reusable form input component with left icon and optional right slot element.
- */
 export function InputField(props) {
   const IconComponent = props.icon;
   const inputType = props.type ? props.type : "text";

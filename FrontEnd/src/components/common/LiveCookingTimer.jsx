@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Pause, Play } from "lucide-react";
 
-/**
- * Live Cooking Timer Widget Component.
- */
 export default function LiveCookingTimer(props) {
   const initialSeconds = props.initialSeconds ? props.initialSeconds : 600;
 
   const [remainingSeconds, setRemainingSeconds] = useState(initialSeconds);
   const [isRunning, setIsRunning] = useState(true);
 
-  // Timer interval effect
   useEffect(() => {
     if (!isRunning) return;
 
@@ -21,12 +17,10 @@ export default function LiveCookingTimer(props) {
     return () => clearInterval(intervalId);
   }, [isRunning]);
 
-  // Toggle timer state function
   const handleToggleTimer = () => {
     setIsRunning((prev) => !prev);
   };
 
-  // Format minutes and seconds for display
   const minutesNumber = Math.floor(remainingSeconds / 60);
   const secondsNumber = remainingSeconds % 60;
 

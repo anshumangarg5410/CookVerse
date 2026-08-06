@@ -1,9 +1,6 @@
 import React from "react";
 import { FEATURES } from "../../../constants/landingData";
 
-/**
- * Feature highlights strip display component.
- */
 export default function FeatureStrip() {
   return (
     <div className="max-w-[1600px] mx-auto px-6 md:px-12 pb-16">

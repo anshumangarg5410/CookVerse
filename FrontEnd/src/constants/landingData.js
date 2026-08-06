@@ -16,13 +16,10 @@ import {
   Users,
 } from "lucide-react";
 
-/** Global Header Navigation Links */
 export const NAV_LINKS = ["Home", "Features", "Recipes", "Diet Planner", "Blog", "About"];
 
-/** Sample Pantry Items List */
 export const PANTRY_ITEMS = ["Tomato", "Onion", "Paneer", "Capsicum", "Soya"];
 
-/** Quick Action Links for Hero Phone Mockup */
 export const QUICK_ACTIONS = [
   { label: "Recipes", icon: ClipboardList },
   { label: "AI Chef", icon: ChefHat },
@@ -30,7 +27,6 @@ export const QUICK_ACTIONS = [
   { label: "Diet Plan", icon: FlaskConical },
 ];
 
-/** Core App Features for Feature Strip */
 export const FEATURES = [
   {
     icon: ChefHat,
@@ -69,7 +65,6 @@ export const FEATURES = [
   },
 ];
 
-/** Feature Cards Data for Foodie Features Grid */
 export const FOODIE_FEATURES = [
   {
     icon: BookOpen,
@@ -129,7 +124,6 @@ export const FOODIE_FEATURES = [
   },
 ];
 
-/** Popular Recipe Showcase List */
 export const RECIPES = [
   {
     title: "Protein Oats Bowl",
@@ -165,7 +159,6 @@ export const RECIPES = [
   },
 ];
 
-/** Statistical Achievements Counter Data */
 export const STATS = [
   { icon: Utensils, value: "50K+", label: "Recipes Created", color: "text-orange-400" },
   { icon: Trophy, value: "120K+", label: "Meals Cooked", color: "text-amber-400" },
@@ -173,7 +166,6 @@ export const STATS = [
   { icon: Users, value: "25K+", label: "Active Foodies", color: "text-violet-400" },
 ];
 
-/** Customer Reviews and Testimonials List */
 export const TESTIMONIALS = [
   {
     quote: "The live cooking simulator is a game changer! I feel like a real chef now.",
@@ -195,7 +187,6 @@ export const TESTIMONIALS = [
   },
 ];
 
-/** Footer Links Categorized Mapping */
 export const FOOTER_LINKS = {
   Product: ["Features", "Recipes", "Diet Planner", "Pricing", "What's New"],
   Resources: ["Blog", "Guides", "Help Center", "Community", "API"],

@@ -2,9 +2,6 @@ import React from "react";
 import { Heart, Quote, Star } from "lucide-react";
 import { TESTIMONIALS } from "../../../constants/landingData";
 
-/**
- * User testimonials section component.
- */
 export default function Testimonials() {
   const starIndexes = [0, 1, 2, 3, 4];
 

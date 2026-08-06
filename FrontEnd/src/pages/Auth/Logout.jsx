@@ -2,16 +2,12 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ChefHat, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
 
-/**
- * Logout confirmation component.
- */
 export default function Logout(props) {
   const onSwitch = props.onSwitch;
   const onBackToHome = props.onBackToHome;
 
   const navigate = useNavigate();
 
-  // Navigate user back to login page
   const handleLogBackIn = () => {
     if (onSwitch) {
       onSwitch();
@@ -20,7 +16,6 @@ export default function Logout(props) {
     }
   };
 
-  // Navigate user back to main home page
   const handleReturnHome = () => {
     if (onBackToHome) {
       onBackToHome();

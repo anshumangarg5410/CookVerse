@@ -6,7 +6,6 @@ import {
   Clock,
 } from "lucide-react";
 
-// Feature pills list
 const FEATURE_PILLS = [
   "✨ AI Recipe Generator",
   "🥘 Smart Pantry",
@@ -15,21 +14,16 @@ const FEATURE_PILLS = [
   "🥗 AI Diet Planner",
 ];
 
-/**
- * Under Development placeholder page component.
- */
 export default function UnderDevelopment(props) {
   const onBackToHome = props.onBackToHome;
 
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
 
-  // Email input change handler
   const handleEmailInputChange = (event) => {
     setEmailAddress(event.target.value);
   };
 
-  // Subscribe form submit handler
   const handleSubscribeFormSubmit = (event) => {
     event.preventDefault();
     if (emailAddress.trim().length > 0) {
@@ -39,14 +33,11 @@ export default function UnderDevelopment(props) {
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Ambient background glows */}
       <div className="absolute top-1/4 -left-20 w-96 h-96 bg-orange-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-amber-500/15 rounded-full blur-[120px] pointer-events-none animate-pulse delay-700" />
       <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
 
-      {/* Main Glass Card */}
       <div className="relative z-10 max-w-2xl w-full bg-[#16120e]/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 sm:p-12 text-center shadow-2xl shadow-black/80">
-        {/* Status Badge */}
         <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 text-amber-400 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-8">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
@@ -55,27 +46,22 @@ export default function UnderDevelopment(props) {
           Under Active Development
         </div>
 
-        {/* Logo / Chef Icon */}
         <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-xl shadow-orange-900/40 transform hover:scale-105 transition duration-300">
           <ChefHat size={42} className="text-white" strokeWidth={2} />
         </div>
 
-        {/* Brand Header */}
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-2">
           Cook<span className="text-amber-500">Verse</span>
         </h1>
 
-        {/* Title */}
         <h2 className="text-xl sm:text-2xl font-bold text-neutral-200 mb-4">
           Something Delicious is Brewing 🍳
         </h2>
 
-        {/* Description */}
         <p className="text-neutral-400 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-8">
           We are crafting an exceptional AI-powered cooking ecosystem. Features like smart recipes, live cooking guidance, and food scanner are currently being prepared.
         </p>
 
-        {/* Kitchen Progress */}
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-8 text-left">
           <div className="flex justify-between items-center text-xs font-semibold mb-2">
             <span className="text-neutral-300 flex items-center gap-1.5">
@@ -88,7 +74,6 @@ export default function UnderDevelopment(props) {
           </div>
         </div>
 
-        {/* Feature Pills */}
         <div className="flex flex-wrap justify-center gap-2 mb-8">
           {FEATURE_PILLS.map((pillTitle) => (
             <span
@@ -100,7 +85,6 @@ export default function UnderDevelopment(props) {
           ))}
         </div>
 
-        {/* Email Notification Form */}
         <div className="max-w-md mx-auto mb-8">
           {isSubscribed ? (
             <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
@@ -126,7 +110,6 @@ export default function UnderDevelopment(props) {
           )}
         </div>
 
-        {/* Footer Info */}
         <div className="mt-8 pt-6 border-t border-white/10 text-xs text-neutral-500">
           © 2026 CookVerse. All rights reserved. 💚
         </div>

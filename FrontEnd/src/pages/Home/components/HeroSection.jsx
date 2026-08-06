@@ -14,10 +14,8 @@ import {
 import { PANTRY_ITEMS, QUICK_ACTIONS } from "../../../constants/landingData";
 import LiveCookingTimer from "../../../components/common/LiveCookingTimer";
 
-// Avatar colors array for user counter section
 const USER_AVATAR_COLORS = ["#f59e0b", "#ef4444", "#22c55e", "#8b5cf6"];
 
-// Structured nutrition metrics array
 const NUTRITION_METRICS = [
   { label: "Protein", amount: "28g", dotColorClass: "bg-orange-500" },
   { label: "Carbs", amount: "54g", dotColorClass: "bg-green-500" },
@@ -25,15 +23,11 @@ const NUTRITION_METRICS = [
   { label: "Fiber", amount: "6g", dotColorClass: "bg-red-500" },
 ];
 
-/**
- * Landing Page Hero Section Component.
- */
 export default function HeroSection() {
   const [userName, setUserName] = useState("Anshuman");
 
   return (
     <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 pt-8 pb-20 grid lg:grid-cols-2 gap-10 items-center">
-      {/* Left Content Column */}
       <div className="relative z-20">
         <div className="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full px-4 py-1.5 mb-7">
           <Star size={13} className="fill-amber-400 text-amber-400" />
@@ -115,9 +109,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Right Visual Mockup Column */}
       <div className="relative h-[600px] hidden md:block">
-        {/* AI Notification Bubble */}
         <div className="absolute top-0 left-2 w-60 bg-[#1a1512]/90 backdrop-blur-md border border-amber-500/20 rounded-2xl p-4 shadow-2xl z-20 animate-[float_6s_ease-in-out_infinite]">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center">
@@ -130,7 +122,6 @@ export default function HeroSection() {
           </p>
         </div>
 
-        {/* Pantry Card */}
         <div className="absolute top-52 left-0 w-52 bg-[#131a10]/90 backdrop-blur-md border border-green-500/20 rounded-2xl p-4 shadow-2xl z-20">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-semibold text-green-300">Pantry</span>
@@ -152,7 +143,6 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Mobile Phone Interface Mockup */}
         <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[280px] h-[580px] bg-[#0f0d1a] rounded-[2.5rem] border-4 border-neutral-800 shadow-2xl z-10 overflow-hidden">
           <div className="p-4 pt-6">
             <div className="flex items-center justify-between mb-4">
@@ -209,7 +199,6 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Health Score Card */}
         <div className="absolute top-6 right-0 w-44 bg-[#0e1a10]/90 backdrop-blur-md border border-green-500/20 rounded-2xl p-4 shadow-2xl z-20">
           <div className="flex items-center gap-1.5 mb-2 text-green-300">
             <Heart size={12} className="fill-green-400 text-green-400" />
@@ -221,7 +210,6 @@ export default function HeroSection() {
           <p className="text-[10px] text-green-400 mt-1">Very Good →</p>
         </div>
 
-        {/* Nutrition Info Card */}
         <div className="absolute top-64 right-0 w-48 bg-[#15111f]/90 backdrop-blur-md border border-violet-500/20 rounded-2xl p-4 shadow-2xl z-20">
           <p className="text-[10px] text-neutral-400 mb-2">Nutrition</p>
           <p className="text-xl font-bold mb-2">
@@ -241,7 +229,6 @@ export default function HeroSection() {
           ))}
         </div>
 
-        {/* Live Cooking Timer Widget */}
         <LiveCookingTimer initialSeconds={600} />
       </div>
     </div>

@@ -1,9 +1,6 @@
 import React from "react";
 import { FOODIE_FEATURES } from "../../../constants/landingData";
 
-/**
- * Grid section component displaying features available to foodies.
- */
 export default function FoodieFeatures() {
   return (
     <section className="max-w-[1600px] mx-auto px-6 md:px-12 py-20">

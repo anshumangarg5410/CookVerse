@@ -3,12 +3,8 @@ import { ChefHat, Send } from "lucide-react";
 import { FaInstagram, FaYoutube, FaTwitter, FaLinkedin } from "react-icons/fa";
 import { FOOTER_LINKS } from "../../constants/landingData";
 
-// Social media icon components array
 const SOCIAL_ICONS = [FaInstagram, FaYoutube, FaTwitter, FaLinkedin];
 
-/**
- * Global Footer component.
- */
 export default function Footer() {
   const footerSections = Object.keys(FOOTER_LINKS);
 

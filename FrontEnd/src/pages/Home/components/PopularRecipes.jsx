@@ -2,9 +2,6 @@ import React from "react";
 import { Flame, ArrowRight, Clock, BarChart2, Star } from "lucide-react";
 import { RECIPES, STATS } from "../../../constants/landingData";
 
-/**
- * Popular Recipes showcase component.
- */
 export default function PopularRecipes() {
   return (
     <section className="max-w-[1600px] mx-auto px-6 md:px-12 py-10">
@@ -62,7 +59,6 @@ export default function PopularRecipes() {
           );
         })}
 
-        {/* Stats Block */}
         <div className="grid grid-cols-2 gap-3 lg:w-52">
           {STATS.map((statItem) => {
             const IconComponent = statItem.icon;

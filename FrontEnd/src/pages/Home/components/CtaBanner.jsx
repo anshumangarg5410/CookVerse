@@ -2,9 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-/**
- * Call-to-action banner component encouraging user sign up.
- */
 export default function CtaBanner() {
   return (
     <section className="max-w-[1600px] mx-auto px-6 md:px-12 pb-20">

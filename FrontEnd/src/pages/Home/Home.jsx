@@ -9,13 +9,10 @@ import CtaBanner from "./components/CtaBanner";
 import Footer from "../../components/layout/Footer";
 import heroBg from "../../assets/bg3.jpg";
 
-/**
- * Main Home Landing Page Component.
- */
+
 export default function Home() {
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-hidden">
-      {/* Ambient Background */}
       <div className="relative">
         <div
           className="absolute inset-0 bg-repeat bg-center opacity-[0.12]"
@@ -43,6 +40,7 @@ export default function Home() {
           50% { transform: translateY(-10px); }
         }
       `}</style>
+      
     </div>
   );
 }

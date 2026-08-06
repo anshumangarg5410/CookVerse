@@ -3,47 +3,24 @@ import { Link, useNavigate } from "react-router-dom";
 import { Sparkles, Mail, Lock, Eye, EyeOff, Check, ArrowRight } from "lucide-react";
 import AuthShell from "./components/AuthShell";
 import { Divider, SocialButtons, InputField } from "./components/AuthInputs";
-import { useAuth } from "../../context/AuthContext";
 
-/**
- * Login form component.
- */
 export default function Login(props) {
   const onSwitch = props.onSwitch;
-  const onLoggedIn = props.onLoggedIn;
+  const onSubmit = props.onSubmit;
 
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
   const navigate = useNavigate();
-  const auth = useAuth();
 
-  // Toggle password visibility handler
   const handleTogglePassword = () => {
     setShowPassword((prev) => !prev);
   };
 
-  // Toggle remember me checkbox handler
   const handleToggleRemember = () => {
     setRememberMe((prev) => !prev);
   };
 
-  // Handle successful login action
-  const handleLoginSuccess = () => {
-    const userPayload = {
-      name: "Chef Anshuman",
-      email: "anshuman@cookverse.com",
-    };
-    auth.login(userPayload);
-
-    if (onLoggedIn) {
-      onLoggedIn();
-    } else {
-      navigate("/");
-    }
-  };
-
-  // Switch to sign up view
   const handleSwitchToSignup = () => {
     if (onSwitch) {
       onSwitch();
@@ -52,13 +29,13 @@ export default function Login(props) {
     }
   };
 
-  // Form submit handler
   const handleSubmitForm = (event) => {
     event.preventDefault();
-    handleLoginSuccess();
+    if (onSubmit) {
+      onSubmit(event);
+    }
   };
 
-  // Compute CSS classes for remember me checkbox button
   let checkboxClass = "w-4 h-4 rounded flex items-center justify-center border transition ";
   if (rememberMe) {
     checkboxClass += "bg-amber-500 border-amber-500";
@@ -66,7 +43,6 @@ export default function Login(props) {
     checkboxClass += "border-white/20 bg-white/5";
   }
 
-  // Create password field toggle button element
   const passwordToggleButton = (
     <button
       type="button"

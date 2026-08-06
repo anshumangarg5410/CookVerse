@@ -1,21 +1,15 @@
 import React from "react";
 import { ChefHat, Star } from "lucide-react";
 
-// User avatar background colors for testimonial strip
 const AVATAR_COLORS = ["#f59e0b", "#ef4444", "#22c55e", "#8b5cf6"];
 
-/**
- * Shell container layout for authentication pages.
- */
 export default function AuthShell(props) {
   const children = props.children;
 
-  // Generate 5 rating stars
   const starIndexes = [0, 1, 2, 3, 4];
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex">
-      {/* Ambient background glow */}
       <div
         className="fixed inset-0 pointer-events-none"
         style={{
@@ -24,7 +18,6 @@ export default function AuthShell(props) {
         }}
       />
 
-      {/* Left Branding Panel */}
       <div className="hidden lg:flex w-[44%] relative flex-col justify-between p-12 border-r border-white/10 overflow-hidden">
         <div
           className="absolute inset-0 opacity-70"
@@ -102,7 +95,6 @@ export default function AuthShell(props) {
         </p>
       </div>
 
-      {/* Right Content Panel */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12 relative z-10">
         <div className="w-full max-w-[420px]">{children}</div>
       </div>
