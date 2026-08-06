@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { notifyMe } from "../../services/emailServices.js"
 import {
   ChefHat,
   Send,
@@ -19,6 +20,7 @@ export default function UnderDevelopment(props) {
 
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [sent, setSent] = useState(-1);
 
   const handleEmailInputChange = (event) => {
     setEmailAddress(event.target.value);
@@ -30,6 +32,19 @@ export default function UnderDevelopment(props) {
       setIsSubscribed(true);
     }
   };
+
+const handleNotify = async () => {
+  try {
+    await notifyMe(emailAddress);
+    setSent(0)
+    console.log("message send successfully");
+    setSent(1);
+
+  } catch (error) {
+    console.log("ERROR SENDING MESSAGE", error);
+    setSent(-1);
+  }
+}
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative overflow-hidden">
@@ -86,11 +101,19 @@ export default function UnderDevelopment(props) {
         </div>
 
         <div className="max-w-md mx-auto mb-8">
-          {isSubscribed ? (
+          {isSubscribed && sent === 1 ? (
             <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
-              <CheckCircle2 size={18} /> You're on the early access list! We'll keep you posted.
+              <CheckCircle2 size={18} /> Thank You for showing interest, your ai agent will be ready soon!
             </div>
-          ) : (
+          ) : isSubscribed && sent === -1 ? (
+            <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
+              <CheckCircle2 size={18} /> Oh Sorry, the bowl used for baking was not oven safe, it blasted, Check your email and try again or asusme it to be a server issue, ya we are poor !!
+            </div>
+          ) : isSubscribed && sent === 0 ? (
+            <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
+              <CheckCircle2 size={18} /> Baking
+            </div>
+           ) : (
             <form onSubmit={handleSubscribeFormSubmit} className="flex gap-2 bg-black/40 border border-white/10 p-1.5 rounded-2xl focus-within:border-amber-500/50 transition">
               <input
                 type="email"
@@ -103,6 +126,7 @@ export default function UnderDevelopment(props) {
               <button
                 type="submit"
                 className="bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-white font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center gap-1.5 transition shrink-0"
+                onClick={handleNotify}
               >
                 Notify Me <Send size={12} />
               </button>

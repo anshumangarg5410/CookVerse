@@ -1,0 +1,1 @@
+export const BACKEND_URL="https://cookverse-axix.onrender.com"
