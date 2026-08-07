@@ -1,5 +1,5 @@
 const welcomeEmail = () => {
-    return `
+  return `
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -45,7 +45,8 @@ const welcomeEmail = () => {
 <body style="margin:0; padding:0; background-color:#0A0A0A; width:100%; height:100%;">
 <!-- Preheader (hidden preview text) -->
 <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#0A0A0A; opacity:0;">
-  You're officially on the CookVerse early access waitlist. Here's what's cooking. &nbsp;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;
+  <!-- You're officially on the CookVerse early access waitlist. Here's what's cooking. &nbsp;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj; -->
+   Congratulation for providing me your email.. hehe..  &nbsp;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;&zwnj;
 </div>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0A0A0A; width:100%;">
@@ -91,7 +92,7 @@ const welcomeEmail = () => {
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                     <tr>
                       <td align="center" style="background-color:#241A0F; border:1px solid #3A2A16; border-radius:30px; padding:6px 16px; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; font-weight:600; color:#F59E0B; letter-spacing:0.5px; text-transform:uppercase;">
-                        ✨ Early Access Confirmed
+                        ✨ Email Provided to the user!
                       </td>
                     </tr>
                   </table>
@@ -105,7 +106,10 @@ const welcomeEmail = () => {
                   <div style="height:18px; line-height:18px; font-size:0;">&nbsp;</div>
 
                   <p style="margin:0; padding:0; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:15px; line-height:24px; color:#B3B3B3; text-align:center;">
-                    Thanks for joining our early access list. You're officially on the waitlist — welcome to the future of cooking, powered by AI.
+                    <!-- Thanks for joining our early access list. You're officially on the waitlist — welcome to the future of cooking, powered by AI. -->
+                     Congratulation for providing me your email.. hehe..  
+</div>
+
                   </p>
 
                 </td>
@@ -126,7 +130,7 @@ const welcomeEmail = () => {
               <tr>
                 <td class="mobile-padding" style="padding:28px 48px 8px 48px;">
                   <p style="margin:0; padding:0; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:22px; color:#8C8C8C; text-align:center;">
-                    🚧 CookVerse is currently under active development. Our team is cooking up something special, and you'll be among the first to taste it.
+                    🚧 CookVerse is currently under active development. Our team is cooking up your email.
                   </p>
                 </td>
               </tr>
@@ -145,7 +149,7 @@ const welcomeEmail = () => {
                               🔥 Kitchen Preparation
                             </td>
                             <td align="right" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; font-weight:700; color:#F59E0B;">
-                              75% Complete
+                              5% Complete
                             </td>
                           </tr>
                         </table>
@@ -156,7 +160,7 @@ const welcomeEmail = () => {
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#2A2A2A; border-radius:8px;">
                           <tr>
                             <td style="padding:0;">
-                              <table role="presentation" width="75%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F59E0B; background:linear-gradient(90deg,#F59E0B,#FBBF24); border-radius:8px;">
+                              <table role="presentation" width="5%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F59E0B; background:linear-gradient(90deg,#F59E0B,#FBBF24); border-radius:8px;">
                                 <tr>
                                   <td style="height:10px; line-height:10px; font-size:0;">&nbsp;</td>
                                 </tr>
@@ -168,7 +172,7 @@ const welcomeEmail = () => {
                         <div style="height:12px; line-height:12px; font-size:0;">&nbsp;</div>
 
                         <p style="margin:0; padding:0; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:12px; line-height:18px; color:#7A7A7A;">
-                          Our kitchen is almost ready. Recipes, AI, and smart tools are being plated up as we speak.
+                          Here is the early access to our website.. visit here: <a href="cookverse5410.vercel.app/home".home style="color:#8C8C8C; text-decoration:underline;">CookVerse</a>
                         </p>
                       </td>
                     </tr>
@@ -177,115 +181,7 @@ const welcomeEmail = () => {
               </tr>
             </table>
 
-            <!-- Features Section -->
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td class="mobile-padding" style="padding:32px 48px 8px 48px;">
-                  <p style="margin:0 0 16px 0; padding:0; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; font-weight:700; color:#FFFFFF; letter-spacing:0.4px; text-transform:uppercase;">
-                    What's cooking next
-                  </p>
-
-                  <!-- Feature rows -->
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                    <tr>
-                      <td style="padding:10px 0; border-bottom:1px solid #232323;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                          <tr>
-                            <td width="36" valign="middle" style="font-size:18px; line-height:18px;">🤖</td>
-                            <td valign="middle" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; color:#E0E0E0; font-weight:600;">
-                              AI Recipe Generator
-                              <br>
-                              <span style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:12.5px; color:#8C8C8C; font-weight:400;">Custom recipes tailored to your taste and ingredients.</span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style="padding:10px 0; border-bottom:1px solid #232323;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                          <tr>
-                            <td width="36" valign="middle" style="font-size:18px; line-height:18px;">🥫</td>
-                            <td valign="middle" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; color:#E0E0E0; font-weight:600;">
-                              Smart Pantry
-                              <br>
-                              <span style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:12.5px; color:#8C8C8C; font-weight:400;">Track what you have, reduce waste automatically.</span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style="padding:10px 0; border-bottom:1px solid #232323;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                          <tr>
-                            <td width="36" valign="middle" style="font-size:18px; line-height:18px;">🎥</td>
-                            <td valign="middle" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; color:#E0E0E0; font-weight:600;">
-                              Live Cooking Guidance
-                              <br>
-                              <span style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:12.5px; color:#8C8C8C; font-weight:400;">Real-time, step-by-step assistance as you cook.</span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style="padding:10px 0; border-bottom:1px solid #232323;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                          <tr>
-                            <td width="36" valign="middle" style="font-size:18px; line-height:18px;">📷</td>
-                            <td valign="middle" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; color:#E0E0E0; font-weight:600;">
-                              Food Barcode Scanner
-                              <br>
-                              <span style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:12.5px; color:#8C8C8C; font-weight:400;">Scan products for instant nutrition insights.</span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style="padding:10px 0;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                          <tr>
-                            <td width="36" valign="middle" style="font-size:18px; line-height:18px;">🥗</td>
-                            <td valign="middle" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; color:#E0E0E0; font-weight:600;">
-                              AI Diet Planner
-                              <br>
-                              <span style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:12.5px; color:#8C8C8C; font-weight:400;">Personalized meal plans built around your goals.</span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-
-            <!-- CTA Button -->
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td class="mobile-padding" align="center" style="padding:36px 48px 12px 48px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                    <tr>
-                      <td class="cta-btn-td" align="center" style="border-radius:10px; background-color:#F59E0B; background:linear-gradient(135deg,#F59E0B,#D97706); box-shadow:0 8px 24px rgba(245,158,11,0.35);">
-                        <!--[if mso]>
-                        <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="cookverse5410.vercel.app" style="height:50px;v-text-anchor:middle;width:220px;" arcsize="18%" stroke="f" fillcolor="#F59E0B">
-                        <w:anchorlock/>
-                        <center style="color:#0F0F0F;font-family:Segoe UI, Arial, sans-serif;font-size:15px;font-weight:bold;">Visit CookVerse &rarr;</center>
-                        </v:roundrect>
-                        <![endif]-->
-                        <!--[if !mso]><!-->
-                        <a href="cookverse5410.vercel.app" class="cta-btn-a" target="_blank" style="display:inline-block; padding:15px 40px; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:15px; font-weight:700; color:#0F0F0F; text-decoration:none; border-radius:10px; letter-spacing:0.2px;">
-                          Visit CookVerse &rarr;
-                        </a>
-                        <!--<![endif]-->
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
+          
 
             <!-- Sign off -->
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -335,7 +231,7 @@ const welcomeEmail = () => {
 
 </body>
 </html>
-    `;
+`;
 };
 
 export default welcomeEmail;
