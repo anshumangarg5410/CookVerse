@@ -7,7 +7,7 @@ const underDevEmail = async (req, res) => {
 
     const result = await sendEmail({
         to,
-        subject: "CookVerse Ready Status",
+        subject: "Early Access to the wesbite",
         html: welcomeEmail(),
     });
 
