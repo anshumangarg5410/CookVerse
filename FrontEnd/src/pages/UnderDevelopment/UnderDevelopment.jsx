@@ -20,7 +20,7 @@ export default function UnderDevelopment(props) {
 
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [sent, setSent] = useState(-1);
+  const [sent, setSent] = useState(0);
 
   const handleEmailInputChange = (event) => {
     setEmailAddress(event.target.value);
@@ -37,8 +37,9 @@ const handleNotify = async () => {
   try {
     await notifyMe(emailAddress);
     setSent(0)
-    console.log("message send successfully");
+    console.log("Sending");
     setSent(1);
+    console.log("Sent");
 
   } catch (error) {
     console.log("ERROR SENDING MESSAGE", error);
@@ -70,11 +71,11 @@ const handleNotify = async () => {
         </h1>
 
         <h2 className="text-xl sm:text-2xl font-bold text-neutral-200 mb-4">
-          Something Delicious is Brewing 🍳
+          Something PROTEIN rich is Brewing 🍳
         </h2>
 
         <p className="text-neutral-400 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-8">
-          We are crafting an exceptional AI-powered cooking ecosystem. Features like smart recipes, live cooking guidance, and food scanner are currently being prepared.
+          Well, a cooking platform which will store various recipies for you decide which one to make when.. baking in process, result excepted when timer will run off!
         </p>
 
         <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-8 text-left">
@@ -89,7 +90,7 @@ const handleNotify = async () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
+        {/* <div className="flex flex-wrap justify-center gap-2 mb-8">
           {FEATURE_PILLS.map((pillTitle) => (
             <span
               key={pillTitle}
@@ -98,12 +99,12 @@ const handleNotify = async () => {
               {pillTitle}
             </span>
           ))}
-        </div>
+        </div> */}
 
         <div className="max-w-md mx-auto mb-8">
           {isSubscribed && sent === 1 ? (
             <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
-              <CheckCircle2 size={18} /> Thank You for showing interest, your ai agent will be ready soon!
+              <CheckCircle2 size={18} /> Thank You for allowing your brain to release dopamine for the recipies this webstie will store, your early access to the website has been sent to you via email!
             </div>
           ) : isSubscribed && sent === -1 ? (
             <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
