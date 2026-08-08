@@ -12,7 +12,7 @@ export default function Logout(props) {
     if (onSwitch) {
       onSwitch();
     } else {
-      navigate("/login");
+      navigate("/auth?mode=login");
     }
   };
 
