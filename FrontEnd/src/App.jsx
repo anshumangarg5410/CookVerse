@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home/Home";
 import UnderDevelopment from "./pages/UnderDevelopment/UnderDevelopment";
@@ -6,19 +6,76 @@ import Login from "./pages/Auth/Login";
 import SignUp from "./pages/Auth/SignUp";
 import Logout from "./pages/Auth/Logout";
 
+import { loadBackend } from "./services/backendLoader.js";
+
 export default function App() {
-  return (
-    <Routes>
-      <Route path="/" element={<UnderDevelopment />} />
-      <Route path="/home" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<SignUp />} />
-      <Route path="/logout" element={<Logout />} />
-      <Route path="/under-development" element={<UnderDevelopment />} />
-      <Route path="*" element={<Navigate to="/" replace={true} />} />
-    </Routes>
-  );
+
+    const [backendError, setBackendError] = useState(0);
+
+    useEffect(() => {
+
+        const load = async () => {
+            try {
+                console.log("BACKEND LOADING...");
+
+                setBackendError(0);
+                document.body.style.overflow = "hidden";
+
+                await loadBackend();
+
+                setBackendError(1);
+                document.body.style.overflow = "auto";
+
+                console.log("Backend Successfully loaded");
+
+            } catch (error) {
+                console.log("BACKEND ERROR:", error);
+                setBackendError(-1);
+            }
+        };
+
+        load();
+
+    }, []);
+
+    return (
+        <Routes>
+
+            <Route
+                path="/"
+                element={<UnderDevelopment backendError={backendError} />}
+            />
+
+            <Route
+                path="/home"
+                element={<Home backendError={backendError} />}
+            />
+
+            <Route
+                path="/login"
+                element={<Login backendError={backendError} />}
+            />
+
+            <Route
+                path="/signup"
+                element={<SignUp backendError={backendError} />}
+            />
+
+            <Route
+                path="/logout"
+                element={<Logout backendError={backendError} />}
+            />
+
+            <Route
+                path="/under-development"
+                element={<UnderDevelopment backendError={backendError} />}
+            />
+
+            <Route
+                path="*"
+                element={<Navigate to="/" replace />}
+            />
+
+        </Routes>
+    );
 }
-
-
-
