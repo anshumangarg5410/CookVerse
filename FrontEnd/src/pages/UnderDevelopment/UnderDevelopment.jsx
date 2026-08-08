@@ -62,7 +62,6 @@ useEffect(() => {
             console.log("Backend Successfully loaded");
         } catch (error) {
           setBackendError(-1);
-            alert("Sorry, the backend was not loaded. Some error occurred.");
         }
     };
 
@@ -84,9 +83,8 @@ const [completeStatus, setcompleteStatus] = useState(1);
                         Backend Not Loaded
                     </h2>
 
-                    <p className="mb-5 text-sm text-neutral-400">
+                    <p className="mb-2 text-sm text-neutral-400">
                         Sorry, we couldn't connect to the CookVerse backend.
-                        Try Reloading or try again later.
                     </p>
 
                     {/* <button
