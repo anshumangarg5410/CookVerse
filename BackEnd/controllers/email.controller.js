@@ -7,7 +7,8 @@ const underDevEmail = async (req, res) => {
 
     const result = await sendEmail({
         to,
-        subject: "Early Access to the wesbite",
+        subject: "Early Access to the website",
+        text: "Welcome to CookVerse! Thanks for joining our early access list.",
         html: welcomeEmail(),
     });
 
@@ -15,4 +16,3 @@ const underDevEmail = async (req, res) => {
 };
 
 export { underDevEmail };
-
