@@ -3,6 +3,8 @@ import cors from "cors"
 import cookieParser from "cookie-parser";
 import ApiResponse from "./utils/ApiResponse.js";
 import emailRouter from "./routes/email.routes.js";
+import authRouter from "./routes/auth.routes.js";
+import backendLoader from './routes/backendLoader.routes.js'
 
 const app = express();
 
@@ -15,6 +17,8 @@ app.use(express.urlencoded({extended: true, limit: "16kb"}))
 app.use(express.static("public"))
 app.use(cookieParser())
 app.use("/api/v1/email", emailRouter);
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/backend", backendLoader);
 
 
 app.get("/", (req, res) => {
@@ -24,3 +28,4 @@ app.get("/", (req, res) => {
 
 
 export {app}
+
