@@ -30,16 +30,11 @@ export default function UnderDevelopment(props) {
 
   const handleNotify = async () => {
     try {
-      await notifyMe(emailAddress);
-
       setSent(0);
-
-      console.log("Sending");
-
+      console.log("Sending...");
+      await notifyMe(emailAddress);
       setSent(1);
-
       console.log("Sent");
-
     } catch (error) {
       console.log("ERROR SENDING MESSAGE", error);
       setSent(-1);
