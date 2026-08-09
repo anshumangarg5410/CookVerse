@@ -6,11 +6,12 @@ import Login from "./pages/Auth/Login";
 import SignUp from "./pages/Auth/SignUp";
 import Logout from "./pages/Auth/Logout";
 import AuthPage from "./pages/Auth/AuthPage";
+import BackendModal from "./components/common/BackendModal";
 
 import { loadBackend } from "./services/backendLoader.js";
 
 export default function App() {
-  const [backendError, setBackendError] = useState(-1);
+  const [backendError, setBackendError] = useState(0);
   const location = useLocation();
 
   useEffect(() => {
@@ -21,15 +22,31 @@ export default function App() {
         setBackendError(0);
         document.body.style.overflow = "hidden";
 
-        await loadBackend();
+        const minProcessingTimer = new Promise((resolve) => setTimeout(resolve, 2000));
 
-        setBackendError(1);
-        document.body.style.overflow = "auto";
+        let isSuccess = false;
+        try {
+          await loadBackend();
+          isSuccess = true;
+        } catch (error) {
+          console.log("BACKEND ERROR:", error);
+          isSuccess = false;
+        }
 
-        console.log("Backend Successfully loaded");
+        await minProcessingTimer;
+
+        if (isSuccess) {
+          setBackendError(1);
+          document.body.style.overflow = "auto";
+          console.log("Backend Successfully loaded");
+        } else {
+          setBackendError(-1);
+          document.body.style.overflow = "hidden";
+        }
       } catch (error) {
-        console.log("BACKEND ERROR:", error);
+        console.log("CRITICAL BACKEND ERROR:", error);
         setBackendError(-1);
+        document.body.style.overflow = "hidden";
       }
     };
 
@@ -38,6 +55,8 @@ export default function App() {
 
   return (
     <div key={location.pathname} className="animate-pageTransition min-h-screen w-full bg-[#0b0a09]">
+      <BackendModal backendError={backendError} />
+
       <Routes location={location}>
         <Route
           path="/"

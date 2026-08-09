@@ -7,10 +7,7 @@ import {
   Clock,
 } from "lucide-react";
 
-export default function UnderDevelopment(props) {
-
-  const { backendError } = props;
-
+export default function UnderDevelopment() {
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [sent, setSent] = useState(0);
@@ -43,41 +40,6 @@ export default function UnderDevelopment(props) {
 
   return (
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative overflow-hidden">
-
-      {/* BACKEND ERROR */}
-      {backendError === -1 && (
-        <div className="max-h-screen fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-
-          <div className="w-[90%] max-w-md rounded-2xl border border-red-500/30 bg-[#16120e] p-6 text-center shadow-2xl">
-
-            <h2 className="mb-2 text-xl font-bold text-red-400">
-              Backend Not Loaded
-            </h2>
-
-            <p className="mb-2 text-sm text-neutral-400">
-              Sorry, we couldn't connect to the CookVerse backend.
-            </p>
-
-          </div>
-
-        </div>
-      )}
-
-      {/* BACKEND LOADING */}
-      {backendError === 0 && (
-        <div className="max-h-screen fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-
-          <div className="w-[90%] max-w-md rounded-2xl border border-emerald-500/30 bg-[#16120e] p-6 text-center shadow-2xl">
-
-            <h2 className="mb-2 text-xl font-bold text-emerald-400">
-              Cooking.. Please Wait..
-            </h2>
-
-          </div>
-
-        </div>
-      )}
-
       {/* BACKGROUND EFFECTS */}
       <div className="absolute top-1/4 -left-20 w-96 h-96 bg-orange-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
 
