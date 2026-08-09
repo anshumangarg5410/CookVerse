@@ -46,7 +46,7 @@ export default function UnderDevelopment(props) {
 
       {/* BACKEND ERROR */}
       {backendError === -1 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="max-h-screen fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
 
           <div className="w-[90%] max-w-md rounded-2xl border border-red-500/30 bg-[#16120e] p-6 text-center shadow-2xl">
 
@@ -65,7 +65,7 @@ export default function UnderDevelopment(props) {
 
       {/* BACKEND LOADING */}
       {backendError === 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="max-h-screen fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
 
           <div className="w-[90%] max-w-md rounded-2xl border border-emerald-500/30 bg-[#16120e] p-6 text-center shadow-2xl">
 

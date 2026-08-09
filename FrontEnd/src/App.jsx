@@ -10,7 +10,7 @@ import AuthPage from "./pages/Auth/AuthPage";
 import { loadBackend } from "./services/backendLoader.js";
 
 export default function App() {
-  const [backendError, setBackendError] = useState(0);
+  const [backendError, setBackendError] = useState(-1);
   const location = useLocation();
 
   useEffect(() => {

@@ -18,7 +18,7 @@ export default function Home(props) {
     <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-hidden">
       {/* BACKEND ERROR */}
       {backendError === -1 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="max-h-screen fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
 
           <div className="w-[90%] max-w-md rounded-2xl border border-red-500/30 bg-[#16120e] p-6 text-center shadow-2xl">
 
@@ -37,7 +37,7 @@ export default function Home(props) {
 
       {/* BACKEND LOADING */}
       {backendError === 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="max-h-screen fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
 
           <div className="w-[90%] max-w-md rounded-2xl border border-emerald-500/30 bg-[#16120e] p-6 text-center shadow-2xl">
 
@@ -49,6 +49,7 @@ export default function Home(props) {
 
         </div>
       )}
+
       <div className="relative">
         <div
           className="absolute inset-0 bg-repeat bg-center opacity-[0.12]"
