@@ -5,13 +5,15 @@ import {
   Send,
   CheckCircle2,
   Clock,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 
 export default function UnderDevelopment() {
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [sent, setSent] = useState(0);
-  const [completeStatus, setcompleteStatus] = useState(1);
+  const [completeStatus, setCompleteStatus] = useState(1);
 
   const handleEmailInputChange = (event) => {
     setEmailAddress(event.target.value);
@@ -76,11 +78,11 @@ export default function UnderDevelopment() {
         </h1>
 
         <h2 className="text-xl sm:text-2xl font-bold text-neutral-200 mb-4">
-          Something PROTEIN rich is Brewing 🍳
+          Something PROTEIN-rich is Brewing 🍳
         </h2>
 
         <p className="text-neutral-400 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-8">
-          Well, a cooking platform which will store various recipies for you decide which one to make when.. baking in process, result excepted when timer will run off!
+          A smart culinary platform designed to store your favorite recipes and simplify your meal choices. The baking process is underway—expect delicious results when the timer runs off!
         </p>
 
         {/* PROGRESS */}
@@ -117,9 +119,9 @@ export default function UnderDevelopment() {
 
             <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
 
-              <CheckCircle2 size={18} />
+              <CheckCircle2 size={18} className="shrink-0" />
 
-              Thank You for allowing your brain to release dopamine for the recipies this webstie will store, your early access to the website has been sent to you via email!
+              Thank you for subscribing! Your early access invitation has been sent straight to your email.
 
             </div>
 
@@ -127,19 +129,19 @@ export default function UnderDevelopment() {
 
             <div className="flex items-center justify-center gap-2 bg-red-500/10 border border-red-500/30 text-red-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
 
-              <CheckCircle2 size={18} />
+              <AlertCircle size={18} className="shrink-0" />
 
-              Oh Sorry, the bowl used for baking was not oven safe, it blasted. Check your email and try again or assume it to be a server issue, ya we are poor !!
+              Oops! Looks like our baking bowl wasn't oven-safe. Please check your email address and try again shortly.
 
             </div>
 
           ) : isSubscribed && sent === 0 ? (
 
-            <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
+            <div className="flex items-center justify-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
 
-              <CheckCircle2 size={18} />
+              <RefreshCw size={18} className="animate-spin shrink-0" />
 
-              Baking
+              Baking your early access pass...
 
             </div>
 
