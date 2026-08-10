@@ -3,6 +3,11 @@
 @import "tailwindcss/utilities";
 
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
 html,
 body,
 #root {

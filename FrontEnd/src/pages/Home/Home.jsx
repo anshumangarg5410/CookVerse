@@ -11,7 +11,7 @@ import heroBg from "../../assets/bg3.jpg";
 
 export default function Home() {
   return (
-    <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-hidden">
+    <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-clip">
       <div className="relative">
         <div
           className="absolute inset-0 bg-repeat bg-center opacity-[0.12]"

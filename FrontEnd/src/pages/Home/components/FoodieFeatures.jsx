@@ -3,7 +3,7 @@ import { FOODIE_FEATURES } from "../../../constants/landingData";
 
 export default function FoodieFeatures() {
   return (
-    <section className="max-w-[1600px] mx-auto px-6 md:px-12 py-20">
+    <section id="features" className="max-w-[1600px] mx-auto px-6 md:px-12 py-20">
       <div className="text-center mb-14">
         <h2 className="text-3xl sm:text-4xl font-extrabold mb-3">
           Everything a Foodie Needs

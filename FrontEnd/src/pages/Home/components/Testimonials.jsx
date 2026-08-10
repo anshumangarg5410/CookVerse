@@ -6,7 +6,7 @@ export default function Testimonials() {
   const starIndexes = [0, 1, 2, 3, 4];
 
   return (
-    <section className="max-w-[1600px] mx-auto px-6 md:px-12 py-20">
+    <section id="about" className="max-w-[1600px] mx-auto px-6 md:px-12 py-20">
       <div className="text-center mb-12">
         <h2 className="text-3xl sm:text-4xl font-extrabold flex items-center justify-center gap-2">
           Loved by Home Cooks

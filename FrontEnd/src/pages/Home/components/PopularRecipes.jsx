@@ -4,7 +4,7 @@ import { RECIPES, STATS } from "../../../constants/landingData";
 
 export default function PopularRecipes() {
   return (
-    <section className="max-w-[1600px] mx-auto px-6 md:px-12 py-10">
+    <section id="recipes" className="max-w-[1600px] mx-auto px-6 md:px-12 py-10">
       <div className="flex items-end justify-between mb-8">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2 mb-1">
