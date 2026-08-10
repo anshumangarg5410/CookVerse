@@ -20,11 +20,10 @@ export default function App() {
         console.log("BACKEND LOADING...");
 
         setBackendError(0);
-        document.body.style.overflow = "hidden";
-
-        const minProcessingTimer = new Promise((resolve) => setTimeout(resolve, 2000));
+        // document.body.style.overflow = "hidden";
 
         let isSuccess = false;
+
         try {
           await loadBackend();
           isSuccess = true;
@@ -32,8 +31,6 @@ export default function App() {
           console.log("BACKEND ERROR:", error);
           isSuccess = false;
         }
-
-        await minProcessingTimer;
 
         if (isSuccess) {
           setBackendError(1);
@@ -54,7 +51,10 @@ export default function App() {
   }, []);
 
   return (
-    <div key={location.pathname} className="animate-pageTransition min-h-screen w-full bg-[#0b0a09]">
+    <div
+      key={location.pathname}
+      className="animate-pageTransition min-h-screen w-full bg-[#0b0a09]"
+    >
       <BackendModal backendError={backendError} />
 
       <Routes location={location}>

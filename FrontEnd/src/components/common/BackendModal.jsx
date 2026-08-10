@@ -21,7 +21,7 @@ export default function BackendModal({ backendError }) {
         </div>
       )}
 
-      {backendError === 0 && (
+      {/* {backendError === 0 && (
         <div className="flex w-[90%] max-w-md items-center gap-5 rounded-2xl border border-emerald-500/30 bg-[#16120e] p-8 shadow-2xl">
           <LoaderCircle className="h-10 w-10 animate-spin text-emerald-400 flex-shrink-0" />
           <div>
@@ -33,7 +33,8 @@ export default function BackendModal({ backendError }) {
             </p>
           </div>
         </div>
-      )}
+      )} */}
+      
     </div>
   );
 }
