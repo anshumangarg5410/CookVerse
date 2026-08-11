@@ -1,13 +1,24 @@
-import { CircleX } from "lucide-react";
+import { CircleX, LoaderCircle } from "lucide-react";
 
 export default function BackendModal({ backendError }) {
   if (backendError === 1) return null;
 
-  return (
-    <div className="max-h-screen fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      {backendError === -1 && (
+  if (backendError === 0) {
+    return (
+      <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-full border border-amber-500/30 bg-[#16120e]/95 px-5 py-2.5 shadow-xl backdrop-blur-md animate-fadeIn">
+        <LoaderCircle className="h-4 w-4 animate-spin text-amber-400 shrink-0" />
+        <span className="text-xs font-semibold text-amber-300">
+          Connecting to backend...
+        </span>
+      </div>
+    );
+  }
+
+  if (backendError === -1) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm animate-fadeIn">
         <div className="flex w-[90%] max-w-md items-center gap-5 rounded-2xl border border-red-500/30 bg-[#16120e] p-8 shadow-2xl">
-          <CircleX className="h-10 w-10 flex-shrink-0 text-red-500 animate-pulse" />
+          <CircleX className="h-10 w-10 shrink-0 text-red-500 animate-pulse" />
           <div>
             <h2 className="text-2xl font-bold text-red-400">
               Backend Not Loaded
@@ -17,7 +28,9 @@ export default function BackendModal({ backendError }) {
             </p>
           </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    );
+  }
+
+  return null;
 }
