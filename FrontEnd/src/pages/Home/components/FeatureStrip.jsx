@@ -1,4 +1,3 @@
-import React from "react";
 import { FEATURES } from "../../../constants/landingData";
 
 export default function FeatureStrip() {
@@ -11,12 +10,7 @@ export default function FeatureStrip() {
           const colorGradient = featureItem.color;
           const glowShadow = featureItem.glow;
 
-          const iconContainerClass =
-            "w-14 h-14 rounded-2xl bg-gradient-to-br " +
-            colorGradient +
-            " flex items-center justify-center shadow-lg " +
-            glowShadow +
-            " group-hover:scale-110 transition-transform";
+          const iconContainerClass = `w-14 h-14 rounded-2xl bg-gradient-to-br ${colorGradient} flex items-center justify-center shadow-lg ${glowShadow} group-hover:scale-110 transition-transform`;
 
           return (
             <div
@@ -24,7 +18,11 @@ export default function FeatureStrip() {
               className="group flex flex-col items-center text-center gap-3 py-6 px-3 rounded-2xl hover:bg-white/5 transition-all cursor-pointer"
             >
               <div className={iconContainerClass}>
-                <IconComponent size={24} className="text-white" strokeWidth={2} />
+                <IconComponent
+                  size={24}
+                  className="text-white"
+                  strokeWidth={2}
+                />
               </div>
               <span className="text-sm font-medium text-neutral-200">
                 {title}
@@ -36,5 +34,3 @@ export default function FeatureStrip() {
     </div>
   );
 }
-
-

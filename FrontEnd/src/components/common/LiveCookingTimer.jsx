@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Pause, Play } from "lucide-react";
 
-export default function LiveCookingTimer(props) {
-  const initialSeconds = props.initialSeconds ? props.initialSeconds : 600;
-
+export default function LiveCookingTimer({ initialSeconds = 600 }) {
   const [remainingSeconds, setRemainingSeconds] = useState(initialSeconds);
   const [isRunning, setIsRunning] = useState(true);
 
@@ -51,5 +49,3 @@ export default function LiveCookingTimer(props) {
     </div>
   );
 }
-
-

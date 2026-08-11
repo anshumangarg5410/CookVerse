@@ -1,4 +1,3 @@
-import React from "react";
 import { Heart, Quote, Star } from "lucide-react";
 import { TESTIMONIALS } from "../../../constants/landingData";
 
@@ -61,5 +60,3 @@ export default function Testimonials() {
     </section>
   );
 }
-
-

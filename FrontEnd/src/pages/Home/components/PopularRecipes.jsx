@@ -1,10 +1,12 @@
-import React from "react";
 import { Flame, ArrowRight, Clock, BarChart2, Star } from "lucide-react";
 import { RECIPES, STATS } from "../../../constants/landingData";
 
 export default function PopularRecipes() {
   return (
-    <section id="recipes" className="max-w-[1600px] mx-auto px-6 md:px-12 py-10">
+    <section
+      id="recipes"
+      className="max-w-[1600px] mx-auto px-6 md:px-12 py-10"
+    >
       <div className="flex items-end justify-between mb-8">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2 mb-1">
@@ -30,10 +32,7 @@ export default function PopularRecipes() {
           const artGradient = recipe.art;
           const emoji = recipe.emoji;
 
-          const cardArtClass =
-            "h-36 bg-gradient-to-br " +
-            artGradient +
-            " flex items-center justify-center text-5xl group-hover:scale-105 transition-transform duration-300";
+          const cardArtClass = `h-36 bg-gradient-to-br ${artGradient} flex items-center justify-center text-5xl group-hover:scale-105 transition-transform duration-300`;
 
           return (
             <div
@@ -84,5 +83,3 @@ export default function PopularRecipes() {
     </section>
   );
 }
-
-

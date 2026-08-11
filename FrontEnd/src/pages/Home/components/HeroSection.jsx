@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Star,
@@ -24,7 +23,7 @@ const NUTRITION_METRICS = [
 ];
 
 export default function HeroSection() {
-  const [userName, setUserName] = useState("Anshuman");
+  const userName = "Anshuman";
 
   return (
     <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 pt-8 pb-20 grid lg:grid-cols-2 gap-10 items-center">
@@ -66,7 +65,8 @@ export default function HeroSection() {
         </h1>
 
         <p className="text-neutral-400 text-lg max-w-md mb-9 leading-relaxed">
-          AI-powered recipes, real-time cooking guidance, food scanner, diet planner and more — all in one place.
+          AI-powered recipes, real-time cooking guidance, food scanner, diet
+          planner and more — all in one place.
         </p>
 
         <div className="flex flex-wrap items-center gap-4 mb-9">
@@ -104,7 +104,8 @@ export default function HeroSection() {
             })}
           </div>
           <span className="text-sm text-neutral-400">
-            Loved by <span className="text-white font-semibold">50,000+</span> food lovers
+            Loved by <span className="text-white font-semibold">50,000+</span>{" "}
+            food lovers
           </span>
         </div>
       </div>
@@ -164,7 +165,9 @@ export default function HeroSection() {
             </div>
 
             <div className="relative rounded-2xl overflow-hidden mb-4 bg-gradient-to-br from-orange-900/40 to-red-900/20 border border-white/10 p-4">
-              <p className="text-[10px] text-amber-300 mb-1">Today's Special ✨</p>
+              <p className="text-[10px] text-amber-300 mb-1">
+                Today's Special ✨
+              </p>
               <p className="text-base font-bold mb-2">Butter Paneer</p>
               <div className="flex gap-3 text-[9px] text-neutral-300 mb-3">
                 <span>⏱ 30 min</span>
@@ -191,7 +194,9 @@ export default function HeroSection() {
                     className="flex flex-col items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl py-3 cursor-pointer hover:bg-white/10 transition"
                   >
                     <IconComponent size={15} className="text-amber-400" />
-                    <span className="text-[8px] text-neutral-400">{actionLabel}</span>
+                    <span className="text-[8px] text-neutral-400">
+                      {actionLabel}
+                    </span>
                   </Link>
                 );
               })}
@@ -221,7 +226,9 @@ export default function HeroSection() {
               className="flex items-center justify-between text-[10px] text-neutral-300 py-0.5"
             >
               <span className="flex items-center gap-1.5">
-                <span className={"w-1.5 h-1.5 rounded-full " + metric.dotColorClass} />
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${metric.dotColorClass}`}
+                />
                 {metric.label}
               </span>
               <span>{metric.amount}</span>
@@ -234,5 +241,3 @@ export default function HeroSection() {
     </div>
   );
 }
-
-

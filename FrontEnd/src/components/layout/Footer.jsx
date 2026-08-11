@@ -1,4 +1,3 @@
-import React from "react";
 import { ChefHat, Send } from "lucide-react";
 import { FaInstagram, FaYoutube, FaTwitter, FaLinkedin } from "react-icons/fa";
 import { FOOTER_LINKS } from "../../constants/landingData";
@@ -78,5 +77,3 @@ export default function Footer() {
     </footer>
   );
 }
-
-

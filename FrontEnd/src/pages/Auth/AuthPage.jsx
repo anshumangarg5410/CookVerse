@@ -1,7 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ChefHat,
   Star,
   Mail,
   Lock,
@@ -32,9 +31,21 @@ const DIETARY_OPTIONS = [
 ];
 
 const SKILL_LEVELS = [
-  { id: "beginner", label: "Beginner", desc: "Learning basic knife skills & simple recipes" },
-  { id: "home_cook", label: "Home Cook", desc: "Comfortable in the kitchen with everyday meals" },
-  { id: "advanced", label: "Advanced Chef", desc: "Love complex flavors, techniques & plating" },
+  {
+    id: "beginner",
+    label: "Beginner",
+    desc: "Learning basic knife skills & simple recipes",
+  },
+  {
+    id: "home_cook",
+    label: "Home Cook",
+    desc: "Comfortable in the kitchen with everyday meals",
+  },
+  {
+    id: "advanced",
+    label: "Advanced Chef",
+    desc: "Love complex flavors, techniques & plating",
+  },
 ];
 
 const GOALS_LIST = [
@@ -49,11 +60,10 @@ export default function AuthPage({ initialMode = "signup" }) {
   const navigate = useNavigate();
 
   const modeFromQuery = searchParams.get("mode");
-  const [authMode, setAuthMode] = useState(modeFromQuery || initialMode); // "signup" | "login"
-  const [step, setStep] = useState(1); // Step 1: Credentials, Step 2: Further Details, Step 3: Success
-  const [transitionDir, setTransitionDir] = useState("next"); // "next" | "prev"
+  const [authMode, setAuthMode] = useState(modeFromQuery || initialMode);
+  const [step, setStep] = useState(1);
+  const [transitionDir, setTransitionDir] = useState("next");
 
-  // Form State
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,23 +71,23 @@ export default function AuthPage({ initialMode = "signup" }) {
   const [rememberMe, setRememberMe] = useState(true);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
-  // Step 2 Details State
   const [selectedDiets, setSelectedDiets] = useState(["vegetarian"]);
   const [skillLevel, setSkillLevel] = useState("home_cook");
-  const [selectedGoals, setSelectedGoals] = useState(["Cook faster weeknight meals"]);
+  const [selectedGoals, setSelectedGoals] = useState([
+    "Cook faster weeknight meals",
+  ]);
 
-  // Errors / Loading state
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleToggleDiet = (id) => {
     setSelectedDiets((prev) =>
-      prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id],
     );
   };
 
   const handleToggleGoal = (goal) => {
     setSelectedGoals((prev) =>
-      prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal]
+      prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal],
     );
   };
 
@@ -126,21 +136,26 @@ export default function AuthPage({ initialMode = "signup" }) {
     step === 3
       ? "animate-popIn"
       : transitionDir === "next"
-      ? "animate-slideNext"
-      : "animate-slidePrev";
+        ? "animate-slideNext"
+        : "animate-slidePrev";
 
   return (
     <AuthShell>
-      {/* Progress Steps Header */}
       <div className="mb-6">
         <div className="flex items-center justify-between text-xs font-semibold mb-2">
-          <span className={`transition-colors duration-300 ${step >= 1 ? "text-amber-400" : "text-neutral-500"}`}>
+          <span
+            className={`transition-colors duration-300 ${step >= 1 ? "text-amber-400" : "text-neutral-500"}`}
+          >
             1. {authMode === "login" ? "Sign In" : "Account"}
           </span>
-          <span className={`transition-colors duration-300 ${step >= 2 ? "text-amber-400" : "text-neutral-500"}`}>
+          <span
+            className={`transition-colors duration-300 ${step >= 2 ? "text-amber-400" : "text-neutral-500"}`}
+          >
             2. Further Details
           </span>
-          <span className={`transition-colors duration-300 ${step === 3 ? "text-emerald-400" : "text-neutral-500"}`}>
+          <span
+            className={`transition-colors duration-300 ${step === 3 ? "text-emerald-400" : "text-neutral-500"}`}
+          >
             3. Ready!
           </span>
         </div>
@@ -154,10 +169,11 @@ export default function AuthPage({ initialMode = "signup" }) {
         </div>
       </div>
 
-      {/* STEP 1: LOGIN OR SIGN UP CREDENTIALS */}
       {step === 1 && (
-        <div key={`step1-${authMode}`} className={`${animationClass} transition-all duration-300`}>
-          {/* Mode Switcher Tabs */}
+        <div
+          key={`step1-${authMode}`}
+          className={`${animationClass} transition-all duration-300`}
+        >
           <div className="flex p-1 bg-white/[0.05] border border-white/10 rounded-2xl mb-6">
             <button
               type="button"
@@ -186,7 +202,10 @@ export default function AuthPage({ initialMode = "signup" }) {
           <div className="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full px-4 py-1.5 mb-4 transition-all duration-300">
             {authMode === "signup" ? (
               <>
-                <Star size={13} className="fill-amber-400 text-amber-400 animate-pulse" />
+                <Star
+                  size={13}
+                  className="fill-amber-400 text-amber-400 animate-pulse"
+                />
                 Join 50,000+ Food Lovers
               </>
             ) : (
@@ -198,7 +217,9 @@ export default function AuthPage({ initialMode = "signup" }) {
           </div>
 
           <h1 className="text-3xl font-extrabold mb-2 transition-all duration-300">
-            {authMode === "signup" ? "Create your account" : "Sign in to CookVerse"}
+            {authMode === "signup"
+              ? "Create your account"
+              : "Sign in to CookVerse"}
           </h1>
           <p className="text-neutral-400 text-sm mb-6 transition-all duration-300">
             {authMode === "signup"
@@ -231,7 +252,9 @@ export default function AuthPage({ initialMode = "signup" }) {
             <InputField
               icon={Lock}
               type={showPassword ? "text" : "password"}
-              placeholder={authMode === "signup" ? "Create password" : "Password"}
+              placeholder={
+                authMode === "signup" ? "Create password" : "Password"
+              }
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               rightSlot={passwordToggleButton}
@@ -250,11 +273,16 @@ export default function AuthPage({ initialMode = "signup" }) {
                         : "border-white/20 bg-white/5"
                     }`}
                   >
-                    {rememberMe ? <Check size={11} className="text-black" /> : null}
+                    {rememberMe ? (
+                      <Check size={11} className="text-black" />
+                    ) : null}
                   </button>
                   Remember me
                 </label>
-                <a href="#" className="text-amber-400 hover:text-amber-300 font-medium text-xs transition-colors">
+                <a
+                  href="#"
+                  className="text-amber-400 hover:text-amber-300 font-medium text-xs transition-colors"
+                >
                   Forgot password?
                 </a>
               </div>
@@ -269,15 +297,23 @@ export default function AuthPage({ initialMode = "signup" }) {
                       : "border-white/20 bg-white/5"
                   }`}
                 >
-                  {agreedToTerms ? <Check size={11} className="text-black" /> : null}
+                  {agreedToTerms ? (
+                    <Check size={11} className="text-black" />
+                  ) : null}
                 </button>
                 <span>
                   I agree to the{" "}
-                  <a href="#" className="text-amber-400 hover:text-amber-300 underline">
+                  <a
+                    href="#"
+                    className="text-amber-400 hover:text-amber-300 underline"
+                  >
                     Terms of Service
                   </a>{" "}
                   and{" "}
-                  <a href="#" className="text-amber-400 hover:text-amber-300 underline">
+                  <a
+                    href="#"
+                    className="text-amber-400 hover:text-amber-300 underline"
+                  >
                     Privacy Policy
                   </a>
                 </span>
@@ -286,7 +322,9 @@ export default function AuthPage({ initialMode = "signup" }) {
 
             <button
               type="submit"
-              disabled={authMode === "signup" && !agreedToTerms || isSubmitting}
+              disabled={
+                (authMode === "signup" && !agreedToTerms) || isSubmitting
+              }
               className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mt-2 text-white cursor-pointer"
             >
               {isSubmitting ? (
@@ -334,9 +372,11 @@ export default function AuthPage({ initialMode = "signup" }) {
         </div>
       )}
 
-      {/* STEP 2: FURTHER DETAILS / PERSONALIZATION */}
       {step === 2 && (
-        <div key="step2" className={`${animationClass} transition-all duration-300`}>
+        <div
+          key="step2"
+          className={`${animationClass} transition-all duration-300`}
+        >
           <button
             type="button"
             onClick={() => goToStep(1, "prev")}
@@ -345,13 +385,15 @@ export default function AuthPage({ initialMode = "signup" }) {
             <ArrowLeft size={14} /> Back to account info
           </button>
 
-          <h2 className="text-2xl font-extrabold mb-1">Tell us about your kitchen preferences</h2>
+          <h2 className="text-2xl font-extrabold mb-1">
+            Tell us about your kitchen preferences
+          </h2>
           <p className="text-neutral-400 text-xs mb-6">
-            CookVerse will tailor recipes, nutrition, and meal plans specifically for you.
+            CookVerse will tailor recipes, nutrition, and meal plans
+            specifically for you.
           </p>
 
           <form onSubmit={handleStep2Submit} className="space-y-6">
-            {/* Dietary Preferences */}
             <div>
               <label className="block text-xs font-bold tracking-wide uppercase text-amber-400 mb-2.5">
                 Dietary Preferences (Select all that apply)
@@ -371,16 +413,25 @@ export default function AuthPage({ initialMode = "signup" }) {
                           : "bg-white/[0.03] border-white/10 text-neutral-400 hover:border-white/20 hover:text-white"
                       }`}
                     >
-                      <Icon size={14} className={isSelected ? "text-amber-400" : "text-neutral-500"} />
+                      <Icon
+                        size={14}
+                        className={
+                          isSelected ? "text-amber-400" : "text-neutral-500"
+                        }
+                      />
                       <span>{item.label}</span>
-                      {isSelected && <Check size={12} className="ml-auto text-amber-400 animate-popIn" />}
+                      {isSelected && (
+                        <Check
+                          size={12}
+                          className="ml-auto text-amber-400 animate-popIn"
+                        />
+                      )}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Culinary Skill Level */}
             <div>
               <label className="block text-xs font-bold tracking-wide uppercase text-amber-400 mb-2.5">
                 Culinary Experience
@@ -401,17 +452,28 @@ export default function AuthPage({ initialMode = "signup" }) {
                     >
                       <div>
                         <div className="text-xs font-bold text-white flex items-center gap-2">
-                          <Award size={14} className={isSelected ? "text-amber-400" : "text-neutral-500"} />
+                          <Award
+                            size={14}
+                            className={
+                              isSelected ? "text-amber-400" : "text-neutral-500"
+                            }
+                          />
                           {lvl.label}
                         </div>
-                        <p className="text-[11px] text-neutral-400 mt-0.5">{lvl.desc}</p>
+                        <p className="text-[11px] text-neutral-400 mt-0.5">
+                          {lvl.desc}
+                        </p>
                       </div>
                       <div
                         className={`w-4 h-4 mt-0.5 rounded-full border flex items-center justify-center transition-all duration-200 ${
-                          isSelected ? "border-amber-400 bg-amber-400 scale-110" : "border-white/20"
+                          isSelected
+                            ? "border-amber-400 bg-amber-400 scale-110"
+                            : "border-white/20"
                         }`}
                       >
-                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-black" />}
+                        {isSelected && (
+                          <div className="w-1.5 h-1.5 rounded-full bg-black" />
+                        )}
                       </div>
                     </button>
                   );
@@ -419,7 +481,6 @@ export default function AuthPage({ initialMode = "signup" }) {
               </div>
             </div>
 
-            {/* Primary Cooking Goals */}
             <div>
               <label className="block text-xs font-bold tracking-wide uppercase text-amber-400 mb-2.5">
                 Primary Cooking Goals
@@ -440,7 +501,10 @@ export default function AuthPage({ initialMode = "signup" }) {
                     >
                       <span>{goal}</span>
                       {isSelected ? (
-                        <CheckCircle2 size={15} className="text-amber-400 shrink-0 animate-popIn" />
+                        <CheckCircle2
+                          size={15}
+                          className="text-amber-400 shrink-0 animate-popIn"
+                        />
                       ) : (
                         <div className="w-4 h-4 rounded border border-white/20 shrink-0" />
                       )}
@@ -467,22 +531,29 @@ export default function AuthPage({ initialMode = "signup" }) {
         </div>
       )}
 
-      {/* STEP 3: SUCCESS & WELCOME */}
       {step === 3 && (
-        <div key="step3" className="animate-popIn text-center py-4 transition-all duration-300">
+        <div
+          key="step3"
+          className="animate-popIn text-center py-4 transition-all duration-300"
+        >
           <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mb-6 shadow-lg shadow-emerald-950/50 animate-bounce">
             <CheckCircle2 size={36} className="text-emerald-400" />
           </div>
 
-          <h2 className="text-3xl font-extrabold mb-2">Welcome to CookVerse!</h2>
+          <h2 className="text-3xl font-extrabold mb-2">
+            Welcome to CookVerse!
+          </h2>
           <p className="text-neutral-400 text-sm mb-6 leading-relaxed">
-            Your chef profile has been created successfully with your dietary preferences and custom cooking recommendations.
+            Your chef profile has been created successfully with your dietary
+            preferences and custom cooking recommendations.
           </p>
 
           <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 text-left mb-6 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-neutral-400">Account:</span>
-              <span className="font-semibold text-white">{email || "chef@cookverse.app"}</span>
+              <span className="font-semibold text-white">
+                {email || "chef@cookverse.app"}
+              </span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-neutral-400">Experience:</span>
@@ -493,7 +564,9 @@ export default function AuthPage({ initialMode = "signup" }) {
             <div className="flex items-center justify-between text-xs">
               <span className="text-neutral-400">Diets Selected:</span>
               <span className="font-semibold text-amber-300">
-                {selectedDiets.length > 0 ? selectedDiets.join(", ") : "Standard"}
+                {selectedDiets.length > 0
+                  ? selectedDiets.join(", ")
+                  : "Standard"}
               </span>
             </div>
           </div>

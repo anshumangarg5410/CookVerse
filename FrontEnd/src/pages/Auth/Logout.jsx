@@ -1,11 +1,7 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ChefHat, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
 
-export default function Logout(props) {
-  const onSwitch = props.onSwitch;
-  const onBackToHome = props.onBackToHome;
-
+export default function Logout({ onSwitch, onBackToHome }) {
   const navigate = useNavigate();
 
   const handleLogBackIn = () => {
@@ -51,7 +47,8 @@ export default function Logout(props) {
 
           <h1 className="text-2xl font-extrabold mb-2">You've signed out</h1>
           <p className="text-neutral-500 text-sm mb-8 leading-relaxed">
-            Your pantry, recipes and diet plan are saved for next time. Come back soon, Chef 👋
+            Your pantry, recipes and diet plan are saved for next time. Come
+            back soon, Chef 👋
           </p>
 
           <button
@@ -76,6 +73,3 @@ export default function Logout(props) {
     </div>
   );
 }
-
-
-

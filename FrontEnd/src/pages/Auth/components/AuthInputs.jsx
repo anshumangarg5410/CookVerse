@@ -1,5 +1,3 @@
-import React from "react";
-
 export function Divider() {
   return (
     <div className="flex items-center gap-3 my-6">
@@ -44,37 +42,36 @@ export function SocialButtons() {
   );
 }
 
-export function InputField(props) {
-  const IconComponent = props.icon;
-  const inputType = props.type ? props.type : "text";
-  const placeholderText = props.placeholder;
-  const inputValue = props.value;
-  const onChangeHandler = props.onChange;
-  const rightSlotElement = props.rightSlot;
-
+export function InputField({
+  icon: IconComponent,
+  type = "text",
+  placeholder,
+  value,
+  onChange,
+  rightSlot,
+}) {
   return (
     <div className="relative">
-      {IconComponent ? (
+      {IconComponent && (
         <IconComponent
           size={16}
           className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500"
         />
-      ) : null}
+      )}
 
       <input
-        type={inputType}
-        placeholder={placeholderText}
-        value={inputValue}
-        onChange={onChangeHandler}
+        type={type}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
         className="w-full bg-white/5 border border-white/10 rounded-xl pl-11 pr-11 py-3 text-sm placeholder:text-neutral-600 focus:outline-none focus:border-amber-500/50 focus:bg-white/[0.07] transition"
       />
 
-      {rightSlotElement ? (
+      {rightSlot && (
         <div className="absolute right-3 top-1/2 -translate-y-1/2">
-          {rightSlotElement}
+          {rightSlot}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
-

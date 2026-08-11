@@ -16,7 +16,14 @@ import {
   Users,
 } from "lucide-react";
 
-export const NAV_LINKS = ["Home", "Features", "Recipes", "Diet Planner", "Blog", "About"];
+export const NAV_LINKS = [
+  "Home",
+  "Features",
+  "Recipes",
+  "Diet Planner",
+  "Blog",
+  "About",
+];
 
 export const PANTRY_ITEMS = ["Tomato", "Onion", "Paneer", "Capsicum", "Soya"];
 
@@ -38,21 +45,24 @@ export const FEATURES = [
   {
     icon: Play,
     title: "Live Cooking Simulator",
-    description: "Follow interactive, step-by-step cooking guidance in real time.",
+    description:
+      "Follow interactive, step-by-step cooking guidance in real time.",
     color: "from-fuchsia-600 to-pink-600",
     glow: "shadow-pink-900/40",
   },
   {
     icon: ScanLine,
     title: "Food Barcode Scanner",
-    description: "Scan packaged food and understand ingredients in simple language.",
+    description:
+      "Scan packaged food and understand ingredients in simple language.",
     color: "from-emerald-500 to-green-600",
     glow: "shadow-emerald-900/40",
   },
   {
     icon: FlaskConical,
     title: "Recipe Experiment Lab",
-    description: "Track cooking experiments and perfect your signature recipes.",
+    description:
+      "Track cooking experiments and perfect your signature recipes.",
     color: "from-violet-500 to-purple-600",
     glow: "shadow-violet-900/40",
   },
@@ -160,27 +170,50 @@ export const RECIPES = [
 ];
 
 export const STATS = [
-  { icon: Utensils, value: "50K+", label: "Recipes Created", color: "text-orange-400" },
-  { icon: Trophy, value: "120K+", label: "Meals Cooked", color: "text-amber-400" },
-  { icon: SmilePlus, value: "98%", label: "User Satisfaction", color: "text-lime-400" },
-  { icon: Users, value: "25K+", label: "Active Foodies", color: "text-violet-400" },
+  {
+    icon: Utensils,
+    value: "50K+",
+    label: "Recipes Created",
+    color: "text-orange-400",
+  },
+  {
+    icon: Trophy,
+    value: "120K+",
+    label: "Meals Cooked",
+    color: "text-amber-400",
+  },
+  {
+    icon: SmilePlus,
+    value: "98%",
+    label: "User Satisfaction",
+    color: "text-lime-400",
+  },
+  {
+    icon: Users,
+    value: "25K+",
+    label: "Active Foodies",
+    color: "text-violet-400",
+  },
 ];
 
 export const TESTIMONIALS = [
   {
-    quote: "The live cooking simulator is a game changer! I feel like a real chef now.",
+    quote:
+      "The live cooking simulator is a game changer! I feel like a real chef now.",
     name: "Ritika Sharma",
     role: "Home Baker",
     color: "#f97316",
   },
   {
-    quote: "Barcode scanner explains ingredients in such simple terms. Now I shop much smarter!",
+    quote:
+      "Barcode scanner explains ingredients in such simple terms. Now I shop much smarter!",
     name: "Karan Mehta",
     role: "Fitness Enthusiast",
     color: "#3b82f6",
   },
   {
-    quote: "My diet planner uses my favorite recipes. Eating healthy has never been this easy.",
+    quote:
+      "My diet planner uses my favorite recipes. Eating healthy has never been this easy.",
     name: "Priya Singh",
     role: "College Student",
     color: "#ec4899",

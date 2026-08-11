@@ -1,9 +1,11 @@
-import React from "react";
 import { FOODIE_FEATURES } from "../../../constants/landingData";
 
 export default function FoodieFeatures() {
   return (
-    <section id="features" className="max-w-[1600px] mx-auto px-6 md:px-12 py-20">
+    <section
+      id="features"
+      className="max-w-[1600px] mx-auto px-6 md:px-12 py-20"
+    >
       <div className="text-center mb-14">
         <h2 className="text-3xl sm:text-4xl font-extrabold mb-3">
           Everything a Foodie Needs
@@ -23,13 +25,9 @@ export default function FoodieFeatures() {
           const accentClass = feature.accent;
           const artGradientClass = feature.art;
 
-          const headerArtClass =
-            "h-28 bg-gradient-to-br " +
-            artGradientClass +
-            " flex items-center justify-center relative overflow-hidden";
+          const headerArtClass = `h-28 bg-gradient-to-br ${artGradientClass} flex items-center justify-center relative overflow-hidden`;
 
-          const iconClass =
-            accentClass + " relative z-10 group-hover:scale-110 transition-transform";
+          const iconClass = `${accentClass} relative z-10 group-hover:scale-110 transition-transform`;
 
           return (
             <div
@@ -60,5 +58,3 @@ export default function FoodieFeatures() {
     </section>
   );
 }
-
-

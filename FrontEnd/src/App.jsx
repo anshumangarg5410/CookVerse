@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Home from "./pages/Home/Home";
 import UnderDevelopment from "./pages/UnderDevelopment/UnderDevelopment";
@@ -7,7 +7,6 @@ import SignUp from "./pages/Auth/SignUp";
 import Logout from "./pages/Auth/Logout";
 import AuthPage from "./pages/Auth/AuthPage";
 import BackendModal from "./components/common/BackendModal";
-
 import { loadBackend } from "./services/backendLoader.js";
 
 export default function App() {
@@ -18,9 +17,7 @@ export default function App() {
     const load = async () => {
       try {
         console.log("BACKEND LOADING...");
-
         setBackendError(0);
-        // document.body.style.overflow = "hidden";
 
         let isSuccess = false;
 
@@ -63,20 +60,14 @@ export default function App() {
           element={<UnderDevelopment backendError={backendError} />}
         />
 
-        <Route
-          path="/home"
-          element={<Home backendError={backendError} />}
-        />
+        <Route path="/home" element={<Home backendError={backendError} />} />
 
         <Route
           path="/auth"
           element={<AuthPage backendError={backendError} />}
         />
 
-        <Route
-          path="/login"
-          element={<Login backendError={backendError} />}
-        />
+        <Route path="/login" element={<Login backendError={backendError} />} />
 
         <Route
           path="/signup"
@@ -93,10 +84,7 @@ export default function App() {
           element={<UnderDevelopment backendError={backendError} />}
         />
 
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   );

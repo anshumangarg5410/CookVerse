@@ -1,4 +1,3 @@
-import React from "react";
 import Navbar from "../../components/layout/Navbar";
 import HeroSection from "./components/HeroSection";
 import FeatureStrip from "./components/FeatureStrip";
@@ -39,9 +38,6 @@ export default function Home() {
           50% { transform: translateY(-10px); }
         }
       `}</style>
-      
     </div>
   );
 }
-
-
