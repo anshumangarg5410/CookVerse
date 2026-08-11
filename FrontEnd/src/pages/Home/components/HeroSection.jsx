@@ -23,7 +23,7 @@ const NUTRITION_METRICS = [
 ];
 
 export default function HeroSection() {
-  const userName = "Anshuman";
+  const userName = "Guest";
 
   return (
     <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 pt-8 pb-20 grid lg:grid-cols-2 gap-10 items-center">

@@ -39,7 +39,7 @@ export const FEATURES = [
     icon: ChefHat,
     title: "AI Recipe Generator",
     description: "Create delicious recipes from ingredients you already have.",
-    color: "from-orange-500 to-amber-600",
+    color: "from-orange-500 to-amber-500",
     glow: "shadow-orange-900/40",
   },
   {
@@ -47,15 +47,15 @@ export const FEATURES = [
     title: "Live Cooking Simulator",
     description:
       "Follow interactive, step-by-step cooking guidance in real time.",
-    color: "from-fuchsia-600 to-pink-600",
-    glow: "shadow-pink-900/40",
+    color: "from-amber-500 to-orange-500",
+    glow: "shadow-amber-900/40",
   },
   {
     icon: ScanLine,
     title: "Food Barcode Scanner",
     description:
       "Scan packaged food and understand ingredients in simple language.",
-    color: "from-emerald-500 to-green-600",
+    color: "from-emerald-500 to-teal-500",
     glow: "shadow-emerald-900/40",
   },
   {
@@ -63,15 +63,15 @@ export const FEATURES = [
     title: "Recipe Experiment Lab",
     description:
       "Track cooking experiments and perfect your signature recipes.",
-    color: "from-violet-500 to-purple-600",
-    glow: "shadow-violet-900/40",
+    color: "from-rose-500 to-amber-500",
+    glow: "shadow-rose-900/40",
   },
   {
     icon: Heart,
     title: "AI Diet Planner",
     description: "Generate personalized meal plans tailored to your goals.",
-    color: "from-lime-500 to-green-500",
-    glow: "shadow-lime-900/40",
+    color: "from-emerald-500 to-green-500",
+    glow: "shadow-emerald-900/40",
   },
 ];
 
@@ -79,58 +79,66 @@ export const FOODIE_FEATURES = [
   {
     icon: BookOpen,
     title: "Recipe Vault",
-    desc: "Store, organize and access all your favorite recipes.",
-    accent: "text-orange-400",
-    art: "from-orange-500/25 to-red-600/10",
+    desc: "Store, organize and access all your favorite recipes in one place.",
+    accent: "text-rose-400",
+    art: "from-rose-500/20 to-orange-500/10",
+    tag: "Collection",
   },
   {
     icon: FlaskConical,
     title: "Recipe Lab",
-    desc: "Add your own recipes, experiment and mark them as Success or Failure.",
-    accent: "text-violet-400",
-    art: "from-violet-500/25 to-purple-600/10",
+    desc: "Add custom creations, test variations, and track results.",
+    accent: "text-rose-400",
+    art: "from-rose-500/20 to-amber-500/10",
+    tag: "Experiment",
   },
   {
     icon: Sparkles,
     title: "AI Recipe Generator",
-    desc: "Create amazing recipes from ingredients you have.",
+    desc: "Turn pantry items into gourmet meals with instant AI suggestions.",
     accent: "text-amber-400",
-    art: "from-amber-500/25 to-orange-600/10",
+    art: "from-amber-500/20 to-orange-500/10",
+    tag: "Smart AI",
   },
   {
     icon: Play,
     title: "Live Cooking Simulator",
-    desc: "Step-by-step real-time guidance like a pro chef.",
-    accent: "text-pink-400",
-    art: "from-pink-500/25 to-fuchsia-600/10",
+    desc: "Step-by-step real-time guidance that adapts to your cooking pace.",
+    accent: "text-amber-400",
+    art: "from-orange-500/20 to-amber-500/10",
+    tag: "Real-time",
   },
   {
     icon: ScanLine,
     title: "Food Barcode Scanner",
-    desc: "Scan any packaged food, understand ingredients in simple terms.",
+    desc: "Scan packaged food and decode ingredients into clear language.",
     accent: "text-emerald-400",
-    art: "from-emerald-500/25 to-green-600/10",
+    art: "from-emerald-500/20 to-teal-500/10",
+    tag: "Health Check",
   },
   {
     icon: Salad,
     title: "AI Diet Planner",
-    desc: "Plan your whole day diet based on your goals & fav recipes.",
-    accent: "text-lime-400",
-    art: "from-lime-500/25 to-green-600/10",
+    desc: "Custom daily meal plans tailored to your macros & taste.",
+    accent: "text-emerald-400",
+    art: "from-emerald-500/20 to-green-500/10",
+    tag: "Nutrition",
   },
   {
     icon: ShoppingCart,
     title: "Pantry & Shopping",
-    desc: "Track ingredients, get smart shopping lists.",
-    accent: "text-sky-400",
-    art: "from-sky-500/25 to-blue-600/10",
+    desc: "Track ingredient stock and generate auto-organized shopping lists.",
+    accent: "text-emerald-400",
+    art: "from-teal-500/20 to-emerald-500/10",
+    tag: "Pantry",
   },
   {
     icon: Mic,
     title: "Voice Cooking Assistant",
-    desc: "Cook hands-free with voice commands.",
-    accent: "text-purple-400",
-    art: "from-purple-500/25 to-indigo-600/10",
+    desc: "Cook hands-free using intuitive voice step commands.",
+    accent: "text-amber-400",
+    art: "from-amber-500/20 to-orange-500/10",
+    tag: "Hands-free",
   },
 ];
 
@@ -140,32 +148,36 @@ export const RECIPES = [
     time: "10 min",
     difficulty: "Easy",
     rating: "4.9",
-    art: "from-amber-300/40 via-orange-400/20 to-red-400/10",
-    emoji: "🥣",
+    image:
+      "https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=600&q=80",
+    calories: "380 kcal",
   },
   {
     title: "Soya Granules Rice",
     time: "40 min",
     difficulty: "Medium",
     rating: "4.8",
-    art: "from-orange-500/40 via-red-500/20 to-amber-600/10",
-    emoji: "🍛",
+    image:
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+    calories: "520 kcal",
   },
   {
     title: "Paneer Tikka",
     time: "30 min",
     difficulty: "Medium",
     rating: "4.8",
-    art: "from-red-500/40 via-orange-400/20 to-yellow-500/10",
-    emoji: "🍢",
+    image:
+      "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
+    calories: "450 kcal",
   },
   {
     title: "Healthy Pasta",
     time: "25 min",
     difficulty: "Easy",
     rating: "4.7",
-    art: "from-lime-400/40 via-green-400/20 to-emerald-500/10",
-    emoji: "🍝",
+    image:
+      "https://images.unsplash.com/photo-1621996346565-e3d5d6281316?auto=format&fit=crop&w=600&q=80",
+    calories: "410 kcal",
   },
 ];
 
@@ -174,25 +186,25 @@ export const STATS = [
     icon: Utensils,
     value: "50K+",
     label: "Recipes Created",
-    color: "text-orange-400",
+    color: "text-amber-400",
   },
   {
     icon: Trophy,
     value: "120K+",
     label: "Meals Cooked",
-    color: "text-amber-400",
+    color: "text-orange-400",
   },
   {
     icon: SmilePlus,
     value: "98%",
     label: "User Satisfaction",
-    color: "text-lime-400",
+    color: "text-emerald-400",
   },
   {
     icon: Users,
     value: "25K+",
     label: "Active Foodies",
-    color: "text-violet-400",
+    color: "text-rose-400",
   },
 ];
 
@@ -203,20 +215,29 @@ export const TESTIMONIALS = [
     name: "Ritika Sharma",
     role: "Home Baker",
     color: "#f97316",
+    dish: "Cooked Saffron Risotto 🍲",
+    dishImage:
+      "https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=200&q=80",
   },
   {
     quote:
       "Barcode scanner explains ingredients in such simple terms. Now I shop much smarter!",
     name: "Karan Mehta",
     role: "Fitness Enthusiast",
-    color: "#3b82f6",
+    color: "#10b981",
+    dish: "Scanned Protein Bar 🍫",
+    dishImage:
+      "https://images.unsplash.com/photo-1622484210800-a4d320921473?auto=format&fit=crop&w=200&q=80",
   },
   {
     quote:
       "My diet planner uses my favorite recipes. Eating healthy has never been this easy.",
     name: "Priya Singh",
     role: "College Student",
-    color: "#ec4899",
+    color: "#f43f5e",
+    dish: "Keto Buddha Bowl 🥗",
+    dishImage:
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=200&q=80",
   },
 ];
 

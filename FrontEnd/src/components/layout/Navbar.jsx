@@ -38,19 +38,30 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden lg:flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-2 py-1.5 backdrop-blur-sm">
-          {NAV_LINKS.map((linkTitle, index) => {
-            let linkClass =
-              "px-4 py-1.5 rounded-full text-sm font-medium transition-all ";
-            if (index === 0) {
-              linkClass += "bg-white/10 text-white shadow-sm";
-            } else {
-              linkClass += "text-neutral-400 hover:text-white hover:bg-white/5";
+          {NAV_LINKS.map((linkTitle) => {
+            const linkClass =
+              "px-4 py-1.5 rounded-full text-sm font-medium transition-all text-neutral-400 hover:text-white hover:bg-white/5";
+
+            if (linkTitle === "About") {
+              return (
+                <Link key={linkTitle} to="/about" className={linkClass}>
+                  {linkTitle}
+                </Link>
+              );
+            }
+
+            if (linkTitle === "Home") {
+              return (
+                <Link key={linkTitle} to="/home" className={linkClass}>
+                  {linkTitle}
+                </Link>
+              );
             }
 
             return (
               <a
                 key={linkTitle}
-                href={`#${linkTitle.toLowerCase().replace(/\s+/g, "-")}`}
+                href={`/home#${linkTitle.toLowerCase().replace(/\s+/g, "-")}`}
                 className={linkClass}
               >
                 {linkTitle}
@@ -90,16 +101,47 @@ export default function Navbar() {
 
       {mobileMenuOpen && (
         <div className="lg:hidden bg-[#12100e]/95 backdrop-blur-xl border-b border-white/10 px-6 py-4 space-y-3 animate-fadeIn mt-3">
-          {NAV_LINKS.map((linkTitle) => (
-            <a
-              key={linkTitle}
-              href={`#${linkTitle.toLowerCase().replace(/\s+/g, "-")}`}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-4 py-2.5 rounded-xl text-base font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition"
-            >
-              {linkTitle}
-            </a>
-          ))}
+          {NAV_LINKS.map((linkTitle) => {
+            const itemClass =
+              "block px-4 py-2.5 rounded-xl text-base font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition";
+
+            if (linkTitle === "About") {
+              return (
+                <Link
+                  key={linkTitle}
+                  to="/about"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={itemClass}
+                >
+                  {linkTitle}
+                </Link>
+              );
+            }
+
+            if (linkTitle === "Home") {
+              return (
+                <Link
+                  key={linkTitle}
+                  to="/home"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={itemClass}
+                >
+                  {linkTitle}
+                </Link>
+              );
+            }
+
+            return (
+              <a
+                key={linkTitle}
+                href={`/home#${linkTitle.toLowerCase().replace(/\s+/g, "-")}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className={itemClass}
+              >
+                {linkTitle}
+              </a>
+            );
+          })}
           <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
             <Link
               to="/login"
