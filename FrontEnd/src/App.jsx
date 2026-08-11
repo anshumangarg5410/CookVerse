@@ -9,6 +9,7 @@ import SignUp from "./pages/Auth/SignUp";
 import Logout from "./pages/Auth/Logout";
 import AuthPage from "./pages/Auth/AuthPage";
 import BackendModal from "./components/common/BackendModal";
+import ScrollToTop from "./components/common/ScrollToTop";
 import { loadBackend } from "./services/backendLoader.js";
 
 export default function App() {
@@ -51,6 +52,7 @@ export default function App() {
 
   return (
     <>
+      <ScrollToTop />
       <BackendModal backendError={backendError} />
       <div
         key={location.pathname}

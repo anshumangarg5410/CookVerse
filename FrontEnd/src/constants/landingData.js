@@ -17,12 +17,12 @@ import {
 } from "lucide-react";
 
 export const NAV_LINKS = [
-  "Home",
-  "Features",
-  "Recipes",
-  "Diet Planner",
-  "Blog",
-  "About",
+  { name: "Home", href: "/home" },
+  { name: "Features", href: "/home#features" },
+  { name: "Recipes", href: "/home#recipes" },
+  { name: "Diet Planner", href: "/under-development" },
+  { name: "Blog", href: "/blog" },
+  { name: "About", href: "/about" },
 ];
 
 export const PANTRY_ITEMS = ["Tomato", "Onion", "Paneer", "Capsicum", "Soya"];
@@ -243,8 +243,34 @@ export const TESTIMONIALS = [
   },
 ];
 
-export const FOOTER_LINKS = {
-  Product: ["Features", "Recipes", "Diet Planner", "Pricing", "What's New"],
-  Resources: ["Blog", "Guides", "Help Center", "Community", "API"],
-  Company: ["About Us", "Careers", "Contact", "Privacy Policy", "Terms"],
-};
+export const FOOTER_SECTIONS = [
+  {
+    title: "Product",
+    links: [
+      { name: "Features", href: "/home#features" },
+      { name: "Recipes", href: "/home#recipes" },
+      { name: "Diet Planner", href: "/under-development" },
+      { name: "Pricing", href: "/under-development" },
+      { name: "What's New", href: "/under-development" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { name: "Blog", href: "/blog" },
+      { name: "Guides", href: "/under-development" },
+      { name: "Help Center", href: "/under-development" },
+      { name: "Community", href: "/under-development" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { name: "About Us", href: "/about" },
+      { name: "Careers", href: "/under-development" },
+      { name: "Contact", href: "/under-development" },
+      { name: "Privacy Policy", href: "/under-development" },
+      { name: "Terms", href: "/under-development" },
+    ],
+  },
+];

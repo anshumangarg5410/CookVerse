@@ -32,48 +32,25 @@ export default function Navbar() {
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-900/40 group-hover:scale-105 transition-transform duration-200">
             <ChefHat size={20} className="text-white" strokeWidth={2.2} />
           </div>
-          <span className="text-xl font-bold tracking-tight">
+          <span className="text-xl font-bold tracking-tight text-white">
             Cook<span className="text-amber-500">Verse</span>
           </span>
         </Link>
 
         <div className="hidden lg:flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-2 py-1.5 backdrop-blur-sm">
-          {NAV_LINKS.map((linkTitle) => {
+          {NAV_LINKS.map((link) => {
             const linkClass =
               "px-4 py-1.5 rounded-full text-sm font-medium transition-all text-neutral-400 hover:text-white hover:bg-white/5";
+            const isAnchor = link.href.startsWith("/home#");
 
-            if (linkTitle === "About") {
-              return (
-                <Link key={linkTitle} to="/about" className={linkClass}>
-                  {linkTitle}
-                </Link>
-              );
-            }
-
-            if (linkTitle === "Blog") {
-              return (
-                <Link key={linkTitle} to="/blog" className={linkClass}>
-                  {linkTitle}
-                </Link>
-              );
-            }
-
-            if (linkTitle === "Home") {
-              return (
-                <Link key={linkTitle} to="/home" className={linkClass}>
-                  {linkTitle}
-                </Link>
-              );
-            }
-
-            return (
-              <a
-                key={linkTitle}
-                href={`/home#${linkTitle.toLowerCase().replace(/\s+/g, "-")}`}
-                className={linkClass}
-              >
-                {linkTitle}
+            return isAnchor ? (
+              <a key={link.name} href={link.href} className={linkClass}>
+                {link.name}
               </a>
+            ) : (
+              <Link key={link.name} to={link.href} className={linkClass}>
+                {link.name}
+              </Link>
             );
           })}
         </div>
@@ -109,58 +86,29 @@ export default function Navbar() {
 
       {mobileMenuOpen && (
         <div className="lg:hidden bg-[#12100e]/95 backdrop-blur-xl border-b border-white/10 px-6 py-4 space-y-3 animate-fadeIn mt-3">
-          {NAV_LINKS.map((linkTitle) => {
+          {NAV_LINKS.map((link) => {
             const itemClass =
               "block px-4 py-2.5 rounded-xl text-base font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition";
+            const isAnchor = link.href.startsWith("/home#");
 
-            if (linkTitle === "About") {
-              return (
-                <Link
-                  key={linkTitle}
-                  to="/about"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={itemClass}
-                >
-                  {linkTitle}
-                </Link>
-              );
-            }
-
-            if (linkTitle === "Blog") {
-              return (
-                <Link
-                  key={linkTitle}
-                  to="/blog"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={itemClass}
-                >
-                  {linkTitle}
-                </Link>
-              );
-            }
-
-            if (linkTitle === "Home") {
-              return (
-                <Link
-                  key={linkTitle}
-                  to="/home"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={itemClass}
-                >
-                  {linkTitle}
-                </Link>
-              );
-            }
-
-            return (
+            return isAnchor ? (
               <a
-                key={linkTitle}
-                href={`/home#${linkTitle.toLowerCase().replace(/\s+/g, "-")}`}
+                key={link.name}
+                href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={itemClass}
               >
-                {linkTitle}
+                {link.name}
               </a>
+            ) : (
+              <Link
+                key={link.name}
+                to={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={itemClass}
+              >
+                {link.name}
+              </Link>
             );
           })}
           <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
