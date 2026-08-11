@@ -1,3 +1,5 @@
+import { COMPLETION_PROGRESS } from "../constants.js";
+
 const EMAIL_CONTENT = {
   brand: {
     name: "Cook",
@@ -21,7 +23,7 @@ const EMAIL_CONTENT = {
 
   progress: {
     label: "🔥 Kitchen Preparation",
-    percent: 5,
+    percent: COMPLETION_PROGRESS,
     note: "You can preview the early access site here:",
     linkText: "CookVerse",
     linkUrl: "https://cookverse5410.vercel.app/home",
@@ -50,7 +52,7 @@ const EMAIL_CONTENT = {
 // ---------------------------------------------------------------------------
 
 const COLORS = {
-  bg: "#0A0A0A",
+  bg: "#F8FAFC",
   card: "#151515",
   cardBorder: "#262626",
   accent: "#F59E0B",
@@ -63,6 +65,7 @@ const COLORS = {
   panelBorder: "#2A2A2A",
   track: "#2A2A2A",
 };
+
 
 const FONT = "'Segoe UI', Helvetica, Arial, sans-serif";
 
@@ -139,7 +142,7 @@ const welcomeEmail = () => {
                   <img src="${brand.logoUrl}" alt="CookVerse Logo" width="48" height="48" style="display:block; border:0; width:48px; height:48px; object-fit:contain;" />
                 </td>
                 <td style="width:12px; font-size:1px;">&nbsp;</td>
-                <td align="left" style="font-family:${FONT}; font-size:24px; font-weight:700; color:${COLORS.textPrimary}; letter-spacing:0.3px; vertical-align:middle;">
+                <td align="left" style="font-family:${FONT}; font-size:24px; font-weight:700; color:#0F172A; letter-spacing:0.3px; vertical-align:middle;">
                   ${brand.name}<span style="color:${COLORS.accent};">${brand.accent}</span>
                 </td>
               </tr>
@@ -255,7 +258,7 @@ const welcomeEmail = () => {
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                     <tr>
                       <td class="cta-btn-td" align="center" style="border-radius:10px; background-color:${COLORS.accent}; background:linear-gradient(90deg,${COLORS.accent},${COLORS.accentLight});">
-                        <a href="${cta.url}" class="cta-btn-a" style="display:inline-block; padding:14px 32px; font-family:${FONT}; font-size:14px; font-weight:700; color:${COLORS.bg}; text-decoration:none; border-radius:10px;">
+                        <a href="${cta.url}" class="cta-btn-a" style="display:inline-block; padding:14px 32px; font-family:${FONT}; font-size:14px; font-weight:700; color:#0F172A; text-decoration:none; border-radius:10px;">
                           ${cta.text}
                         </a>
                       </td>
@@ -295,9 +298,9 @@ const welcomeEmail = () => {
               </tr>
               <tr>
                 <td align="center" style="padding-top:6px; font-family:${FONT}; font-size:12px; line-height:20px; color:#5A5A5A;">
-                  <a href="${footer.siteUrl}" style="color:${COLORS.textMuted}; text-decoration:underline;">${footer.siteText}</a>
+                  <a href="${footer.siteUrl}" style="color:#64748B; text-decoration:underline;">${footer.siteText}</a>
                   &nbsp;&middot;&nbsp;
-                  <a href="${footer.unsubscribeUrl}" style="color:${COLORS.textMuted}; text-decoration:underline;">${footer.unsubscribeText}</a>
+                  <a href="${footer.unsubscribeUrl}" style="color:#64748B; text-decoration:underline;">${footer.unsubscribeText}</a>
                 </td>
               </tr>
             </table>

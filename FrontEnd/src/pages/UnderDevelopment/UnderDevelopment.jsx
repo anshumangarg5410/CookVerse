@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { notifyMe } from "../../services/emailServices.js";
+import { COMPLETION_PROGRESS } from "../../constants.js";
 import {
   Send,
   CheckCircle2,
@@ -12,7 +13,7 @@ export default function UnderDevelopment() {
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [sent, setSent] = useState(0);
-  const completeStatus = 1;
+  const completeStatus = COMPLETION_PROGRESS;
 
   const handleEmailInputChange = (event) => {
     setEmailAddress(event.target.value);
