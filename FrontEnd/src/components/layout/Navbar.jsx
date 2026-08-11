@@ -50,6 +50,14 @@ export default function Navbar() {
               );
             }
 
+            if (linkTitle === "Blog") {
+              return (
+                <Link key={linkTitle} to="/blog" className={linkClass}>
+                  {linkTitle}
+                </Link>
+              );
+            }
+
             if (linkTitle === "Home") {
               return (
                 <Link key={linkTitle} to="/home" className={linkClass}>
@@ -110,6 +118,19 @@ export default function Navbar() {
                 <Link
                   key={linkTitle}
                   to="/about"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={itemClass}
+                >
+                  {linkTitle}
+                </Link>
+              );
+            }
+
+            if (linkTitle === "Blog") {
+              return (
+                <Link
+                  key={linkTitle}
+                  to="/blog"
                   onClick={() => setMobileMenuOpen(false)}
                   className={itemClass}
                 >

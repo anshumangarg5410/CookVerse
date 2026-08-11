@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Home from "./pages/Home/Home";
 import About from "./pages/About/About";
+import Blog from "./pages/Blog/Blog";
 import UnderDevelopment from "./pages/UnderDevelopment/UnderDevelopment";
 import Login from "./pages/Auth/Login";
 import SignUp from "./pages/Auth/SignUp";
@@ -67,6 +68,8 @@ export default function App() {
             path="/about"
             element={<About backendError={backendError} />}
           />
+
+          <Route path="/blog" element={<Blog backendError={backendError} />} />
 
           <Route
             path="/auth"
