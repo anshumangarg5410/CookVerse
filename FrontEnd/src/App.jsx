@@ -48,44 +48,48 @@ export default function App() {
   }, []);
 
   return (
-    <div
-      key={location.pathname}
-      className="animate-pageTransition min-h-screen w-full bg-[#0b0a09]"
-    >
+    <>
       <BackendModal backendError={backendError} />
+      <div
+        key={location.pathname}
+        className="animate-pageTransition min-h-screen w-full bg-[#0b0a09]"
+      >
+        <Routes location={location}>
+          <Route
+            path="/"
+            element={<UnderDevelopment backendError={backendError} />}
+          />
 
-      <Routes location={location}>
-        <Route
-          path="/"
-          element={<UnderDevelopment backendError={backendError} />}
-        />
+          <Route path="/home" element={<Home backendError={backendError} />} />
 
-        <Route path="/home" element={<Home backendError={backendError} />} />
+          <Route
+            path="/auth"
+            element={<AuthPage backendError={backendError} />}
+          />
 
-        <Route
-          path="/auth"
-          element={<AuthPage backendError={backendError} />}
-        />
+          <Route
+            path="/login"
+            element={<Login backendError={backendError} />}
+          />
 
-        <Route path="/login" element={<Login backendError={backendError} />} />
+          <Route
+            path="/signup"
+            element={<SignUp backendError={backendError} />}
+          />
 
-        <Route
-          path="/signup"
-          element={<SignUp backendError={backendError} />}
-        />
+          <Route
+            path="/logout"
+            element={<Logout backendError={backendError} />}
+          />
 
-        <Route
-          path="/logout"
-          element={<Logout backendError={backendError} />}
-        />
+          <Route
+            path="/under-development"
+            element={<UnderDevelopment backendError={backendError} />}
+          />
 
-        <Route
-          path="/under-development"
-          element={<UnderDevelopment backendError={backendError} />}
-        />
-
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </div>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+    </>
   );
 }
