@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ChefHat, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
+import { ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
 
 export default function Logout({ onSwitch, onBackToHome }) {
   const navigate = useNavigate();
@@ -31,11 +31,13 @@ export default function Logout({ onSwitch, onBackToHome }) {
       />
 
       <div className="relative z-10 w-full max-w-sm text-center">
-        <div className="flex items-center justify-center gap-2 mb-10">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-900/40">
-            <ChefHat size={20} className="text-white" strokeWidth={2.2} />
-          </div>
-          <span className="text-xl font-bold tracking-tight">
+        <div className="flex items-center justify-center gap-3 mb-10">
+          <img
+            src="/logo1.png"
+            alt="CookVerse Logo"
+            className="h-12 sm:h-14 w-auto object-contain"
+          />
+          <span className="text-2xl font-bold tracking-tight">
             Cook<span className="text-amber-500">Verse</span>
           </span>
         </div>

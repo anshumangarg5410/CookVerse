@@ -1,5 +1,3 @@
-import { ChefHat } from "lucide-react";
-
 export default function OurStory() {
   return (
     <section className="relative py-24 md:py-32">
@@ -43,8 +41,8 @@ export default function OurStory() {
               }}
             />
             <div className="relative flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500">
-                <ChefHat className="h-5 w-5 text-white" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-amber-500/30 p-1">
+                <img src="/logo1.png" alt="CookVerse Logo" className="h-7 w-7 object-contain" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-white">Chef Guest</p>

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { notifyMe } from "../../services/emailServices.js";
 import {
-  ChefHat,
   Send,
   CheckCircle2,
   Clock,
@@ -57,9 +56,11 @@ export default function UnderDevelopment() {
           Under Active Development
         </div>
 
-        <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-xl shadow-orange-900/40 transform hover:scale-105 transition duration-300">
-          <ChefHat size={42} className="text-white" strokeWidth={2} />
-        </div>
+        <img
+          src="/logo1.png"
+          alt="CookVerse Logo"
+          className="w-32 h-32 sm:w-36 sm:h-36 object-contain mx-auto mb-6 transform hover:scale-105 transition duration-300 drop-shadow-2xl"
+        />
 
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-2">
           Cook<span className="text-amber-500">Verse</span>

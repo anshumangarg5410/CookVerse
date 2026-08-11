@@ -1,4 +1,3 @@
-import { ChefHat } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroBg from "../../../assets/bg3.jpg";
 
@@ -21,11 +20,13 @@ export default function AuthShell({ children }) {
       />
 
       <header className="relative z-10 w-full max-w-2xl flex items-center justify-between py-2">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-900/40 group-hover:scale-105 transition-transform duration-300">
-            <ChefHat size={22} className="text-white" strokeWidth={2.2} />
-          </div>
-          <span className="text-2xl font-extrabold tracking-tight">
+        <Link to="/" className="flex items-center gap-3 group">
+          <img
+            src="/logo1.png"
+            alt="CookVerse Logo"
+            className="h-14 sm:h-16 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+          />
+          <span className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Cook<span className="text-amber-500">Verse</span>
           </span>
         </Link>

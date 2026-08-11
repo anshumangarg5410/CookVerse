@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChefHat, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { FaInstagram, FaYoutube, FaTwitter, FaLinkedin } from "react-icons/fa";
 import { FOOTER_SECTIONS } from "../../constants/landingData";
 
@@ -10,11 +10,13 @@ export default function Footer() {
     <footer className="border-t border-white/10 relative z-10 bg-[#0b0a09]/80 backdrop-blur-md">
       <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-14 grid lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.3fr] gap-10">
         <div>
-          <Link to="/home" className="flex items-center gap-2 mb-3 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-900/30 group-hover:scale-105 transition-transform">
-              <ChefHat size={16} className="text-white" />
-            </div>
-            <span className="text-lg font-bold text-white">
+          <Link to="/home" className="flex items-center gap-3 mb-3 group">
+            <img
+              src="/logo1.png"
+              alt="CookVerse Logo"
+              className="h-11 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+            />
+            <span className="text-xl font-bold text-white">
               Cook<span className="text-amber-500">Verse</span>
             </span>
           </Link>

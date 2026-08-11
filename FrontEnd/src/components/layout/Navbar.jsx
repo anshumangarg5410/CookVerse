@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ChefHat, Search, ArrowRight, User, Menu, X } from "lucide-react";
+import { Search, ArrowRight, User, Menu, X } from "lucide-react";
 import { NAV_LINKS } from "../../constants/landingData";
 
 export default function Navbar() {
@@ -28,11 +28,13 @@ export default function Navbar() {
       }`}
     >
       <nav className="flex items-center justify-between px-6 md:px-12 max-w-[1600px] mx-auto">
-        <Link to="/" className="flex items-center gap-2 cursor-pointer group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-900/40 group-hover:scale-105 transition-transform duration-200">
-            <ChefHat size={20} className="text-white" strokeWidth={2.2} />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">
+        <Link to="/" className="flex items-center gap-3 cursor-pointer group">
+          <img
+            src="/logo1.png"
+            alt="CookVerse Logo"
+            className="h-12 sm:h-14 w-auto object-contain group-hover:scale-105 transition-transform duration-200"
+          />
+          <span className="text-xl sm:text-2xl font-bold tracking-tight text-white">
             Cook<span className="text-amber-500">Verse</span>
           </span>
         </Link>
