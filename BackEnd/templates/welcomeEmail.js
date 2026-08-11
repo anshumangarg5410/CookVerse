@@ -2,7 +2,7 @@ const EMAIL_CONTENT = {
   brand: {
     name: "Cook",
     accent: "Verse",
-    icon: "🍳",
+    logoUrl: "https://cookverse5410.vercel.app/logo1.png",
   },
 
   preheader: "You're officially on the CookVerse early access list. Here's what's cooking.",
@@ -135,11 +135,11 @@ const welcomeEmail = () => {
           <td align="center" style="padding:0 0 28px 0;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td align="center" style="background-color:#1A1310; background:linear-gradient(135deg,${COLORS.accent},#D97706); border-radius:14px; width:56px; height:56px; font-size:28px; line-height:56px; text-align:center;" bgcolor="${COLORS.accent}">
-                  ${brand.icon}
+                <td align="center" style="vertical-align:middle;">
+                  <img src="${brand.logoUrl}" alt="CookVerse Logo" width="48" height="48" style="display:block; border:0; width:48px; height:48px; object-fit:contain;" />
                 </td>
                 <td style="width:12px; font-size:1px;">&nbsp;</td>
-                <td align="left" style="font-family:${FONT}; font-size:22px; font-weight:700; color:${COLORS.textPrimary}; letter-spacing:0.3px;">
+                <td align="left" style="font-family:${FONT}; font-size:24px; font-weight:700; color:${COLORS.textPrimary}; letter-spacing:0.3px; vertical-align:middle;">
                   ${brand.name}<span style="color:${COLORS.accent};">${brand.accent}</span>
                 </td>
               </tr>
