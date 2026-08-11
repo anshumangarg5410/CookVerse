@@ -175,8 +175,10 @@ export const RECIPES = [
     time: "25 min",
     difficulty: "Easy",
     rating: "4.7",
-    image:
-      "https://images.unsplash.com/photo-1621996346565-e3d5d6281316?auto=format&fit=crop&w=600&q=80",
+    // image:
+      // "https://images.unsplash.com/photo-1621996346565-e3d5d6281316?auto=format&fit=crop&w=600&q=80",
+          image:
+      "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
     calories: "410 kcal",
   },
 ];
