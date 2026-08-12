@@ -18,7 +18,6 @@ const underDevEmail = async (req, res) => {
             subject: "Early Access to CookVerse",
             html: welcomeEmail(),
         });
-
         return res
             .status(200)
             .json(new ApiResponse(200, result, "Early access email dispatched successfully!"));
