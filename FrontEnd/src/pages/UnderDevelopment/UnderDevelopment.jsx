@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { notifyMe } from "../../services/emailServices.js";
+import { notifyMe, verifyEmail } from "../../services/email.service.js";
 import { COMPLETION_PROGRESS } from "../../constants.js";
 import {
   Send,
@@ -30,7 +30,9 @@ export default function UnderDevelopment() {
   const handleNotify = async () => {
     try {
       setSent(0);
-      console.log("Sending...");
+      console.log("Verifying email...");
+      await verifyEmail(emailAddress);
+      console.log("Sending email...");
       await notifyMe(emailAddress);
       setSent(1);
       console.log("Sent");

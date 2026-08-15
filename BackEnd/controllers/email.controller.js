@@ -1,7 +1,8 @@
 import { sendEmail } from "../services/email.service.js";
-import welcomeEmail from "../templates/welcomeEmail.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
+import welcomeEmail from "../templates/welcomeEmail.js";
+import emailable from "../config/emailable.config.js";
 
 const underDevEmail = async (req, res) => {
     try {
@@ -11,6 +12,19 @@ const underDevEmail = async (req, res) => {
             return res
                 .status(400)
                 .json(new ApiError(400, "Please provide a valid recipient email address."));
+        }
+
+        // Verify email via Emailable
+        try {
+            const verification = await emailable.verify(to);
+            if (verification && verification.state === "undeliverable") {
+                return res
+                    .status(400)
+                    .json(new ApiError(400, "The provided email address is undeliverable or invalid."));
+            }
+        } catch (verifyError) {
+            console.log("Emailable verification note:", verifyError?.message || verifyError);
+            // If verification failed due to account credits or error, proceed or handle gracefully
         }
 
         const result = await sendEmail({
