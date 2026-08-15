@@ -38,7 +38,7 @@ CookVerse is a modern cooking application designed to help you organize and mana
 
 ## 🎁 More Coming Soon!
 
-> 🤫 **Rest of the features will be released as a surprise!** Stay tuned for future updates.
+> 🤫 **More Features in the fry pan... just remind me to turn onn the stove** Stay tuned for future updates.
 
 ---
 
