@@ -2,10 +2,10 @@
   <img src="FrontEnd/public/logo1.png" alt="CookVerse Logo" width="200" />
 </p>
 
-<h1 align="center">CookVerse — AI-Powered Cooking Ecosystem</h1>
+<h1 align="center">CookVerse</h1>
 
 <p align="center">
-  <b>Cook Smarter • Eat Healthier • Powered by AI</b>
+  <b>Cook Smarter • Eat Healthier</b>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 > 🚧 **Currently under active development**
 
-CookVerse is an **AI-powered cooking ecosystem** that helps people **discover recipes, cook confidently, understand food, experiment fearlessly, and build healthier eating habits** — all from one beautiful platform.
+CookVerse is a modern cooking application designed to help you organize and manage your favorite food recipes effortlessly.
 
 ---
 
@@ -30,37 +30,15 @@ CookVerse is an **AI-powered cooking ecosystem** that helps people **discover re
 
 ---
 
-## 🎯 Why CookVerse?
+## ✨ Features
 
-Most recipe websites stop after showing ingredients and cooking steps.
-
-CookVerse goes much further. It becomes your personal AI kitchen companion that helps you:
-
-- 🍳 Cook in real-time
-- 🤖 Generate recipes with AI
-- 🧪 Experiment safely
-- 📷 Understand packaged food
-- 🥗 Build healthy meal plans
-- 🛒 Organize your kitchen
+- 🍳 **Food Recipe Adder & Deleter**: Easily add new food recipes to your collection and delete existing ones seamlessly.
 
 ---
 
-## ✨ Features
+## 🎁 More Coming Soon!
 
-| Feature | Description |
-|---------|-------------|
-| 📚 **Recipe Vault** | Save, organize, search, and manage your personal recipes. |
-| 🧪 **Recipe Lab** | Experiment with recipes, track versions, and mark attempts as success or failure. |
-| 🤖 **AI Recipe Generator** | Generate recipes based on available ingredients, budget, cuisine, and dietary goals. |
-| 👨‍🍳 **Live Cooking Simulator** | Follow interactive, step-by-step cooking guidance in real time. |
-| 📷 **AI Food Scanner** | Scan packaged food, simplify ingredients, and receive health insights. |
-| 🥗 **AI Diet Planner** | Create personalized meal plans based on your goals and favorite recipes. |
-| 🛒 **Pantry Manager** | Track pantry items, expiry dates, and generate smart shopping lists. |
-| 🎙 **Voice Assistant** | Hands-free cooking with voice commands and smart timers. *(Coming Soon)* |
-| 🧠 **AI Recipe Improver** | Get AI suggestions to enhance taste, texture, and nutrition. *(Planned)* |
-| 🥡 **Leftover Recipe Generator** | Turn leftover ingredients into delicious new recipes. *(Planned)* |
-| 📸 **AI Camera Chef** | Let AI analyze your cooking progress using your phone's camera. *(Planned)* |
-| 👥 **Community** | Share recipes, cooking experiments, reviews, and participate in challenges. *(Planned)* |
+> 🤫 **Rest of the features will be released as a surprise!** Stay tuned for future updates.
 
 ---
 
@@ -75,7 +53,6 @@ CookVerse goes much further. It becomes your personal AI kitchen companion that 
 | 🟢 Node.js | Backend |
 | 🚂 Express.js | REST API |
 | 🍃 MongoDB | Database |
-| 🤖 OpenAI / Gemini | AI Features |
 
 ---
 
@@ -129,3 +106,4 @@ Licensed under the **MIT License**.
 ⭐ If you like the project, consider giving it a star!
 
 </div>
+
