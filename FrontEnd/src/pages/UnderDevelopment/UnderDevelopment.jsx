@@ -19,7 +19,7 @@ import {
 export default function UnderDevelopment() {
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [sent, setSent] = usState(0);
+  const [sent, setSent] = useState(0);
   const completeStatus = COMPLETION_PROGRESS;
 
   const handleEmailInputChange = (event) => {
@@ -53,13 +53,41 @@ export default function UnderDevelopment() {
       {/* Background Liquid Blobs matching HeroSection */}
       <div className="liquid-blob w-[450px] md:w-[650px] h-[450px] md:h-[650px] bg-accent -top-20 -left-20 opacity-30"></div>
       <div className="liquid-blob w-[400px] md:w-[550px] h-[400px] md:h-[550px] bg-vivid -bottom-20 -right-20 animate-[blob-float_12s_infinite_alternate-reverse] opacity-25"></div>
-      <div className="liquid-blob w-[350px] md:w-[450px] h-[350px] md:h-[450px] bg-cyan top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-15"></div>
+      {/* 🥄 4-WAY SYMMETRICAL HANGING COOKING UTENSILS */}
+      {/* 1. Far Left Utensils */}
+      <div className="absolute top-6 left-8 hidden lg:flex flex-col items-center pointer-events-none z-10 animate-swing">
+        <div className="w-0.5 h-12 bg-gradient-to-b from-white/20 to-accent"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-accent/40 bg-bg-surface/90 text-accent shadow-lg">
+          <Utensils className="w-5 h-5 text-accent" />
+        </div>
+      </div>
 
+      {/* 2. Center Left Chef Hat */}
+      <div className="absolute top-6 left-[28%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
+        <div className="w-0.5 h-10 bg-gradient-to-b from-white/20 to-amber-400"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-amber-500/40 bg-bg-surface/90 text-amber-300 shadow-lg">
+          <ChefHat className="w-5 h-5 text-amber-300" />
+        </div>
+      </div>
 
+      {/* 3. Center Right Flame */}
+      <div className="absolute top-6 right-[28%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing">
+        <div className="w-0.5 h-12 bg-gradient-to-b from-white/20 to-orange-400"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-orange-500/40 bg-bg-surface/90 text-orange-400 shadow-lg">
+          <Flame className="w-5 h-5 text-orange-400" />
+        </div>
+      </div>
 
-      {/* FLOATING HUD BADGES AROUND MAIN CARD */}
-      {/* Top Left Floating HUD Card */}
-      <div className="absolute top-28 left-20 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-cyan/40 z-20 shadow-xl animate-[float_8s_infinite_ease-in-out]">
+      {/* 4. Far Right Culinary Magic Wand / Sparkles */}
+      <div className="absolute top-6 right-8 hidden lg:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
+        <div className="w-0.5 h-10 bg-gradient-to-b from-white/20 to-emerald-400"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-emerald-400/40 bg-bg-surface/90 text-emerald-400 shadow-lg">
+          <Sparkles className="w-5 h-5 text-emerald-400" />
+        </div>
+      </div>
+      {/* FLOATING HUD BADGES (Centered Vertically on Left & Right Margins) */}
+      {/* Middle Left Floating HUD Card */}
+      <div className="absolute top-1/2 -translate-y-1/2 left-10 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-cyan/40 z-20 shadow-xl animate-[float_8s_infinite_ease-in-out]">
         <BrainCircuit className="w-5 h-5 text-cyan animate-pulse" />
         <div className="text-left font-mono">
           <div className="text-[10px] text-cyan font-bold tracking-wider">SYSTEM_STATUS</div>
@@ -67,8 +95,8 @@ export default function UnderDevelopment() {
         </div>
       </div>
 
-      {/* Bottom Right Floating HUD Card */}
-      <div className="absolute bottom-20 right-20 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-amber-500/40 z-20 shadow-xl animate-[float_10s_infinite_ease-in-out_1s]">
+      {/* Middle Right Floating HUD Card */}
+      <div className="absolute top-1/2 -translate-y-1/2 right-10 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-amber-500/40 z-20 shadow-xl animate-[float_10s_infinite_ease-in-out_1s]">
         <Sparkles className="w-5 h-5 text-amber-400 animate-spin-slow" />
         <div className="text-left font-mono">
           <div className="text-[10px] text-amber-300 font-bold tracking-wider">NEURAL_MATCH</div>
