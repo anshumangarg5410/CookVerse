@@ -19,7 +19,7 @@ import {
 export default function UnderDevelopment() {
   const [emailAddress, setEmailAddress] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [sent, setSent] = useState(0);
+  const [sent, setSent] = usState(0);
   const completeStatus = COMPLETION_PROGRESS;
 
   const handleEmailInputChange = (event) => {
