@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { notifyMe, verifyEmail } from "../../services/email.service.js";
 import { COMPLETION_PROGRESS } from "../../constants.js";
 import {
@@ -7,6 +8,12 @@ import {
   Clock,
   AlertCircle,
   RefreshCw,
+  Sparkles,
+  ArrowLeft,
+  Utensils,
+  ChefHat,
+  Flame,
+  BrainCircuit,
 } from "lucide-react";
 
 export default function UnderDevelopment() {
@@ -21,7 +28,6 @@ export default function UnderDevelopment() {
 
   const handleSubscribeFormSubmit = (event) => {
     event.preventDefault();
-
     if (emailAddress.trim().length > 0) {
       setIsSubscribed(true);
     }
@@ -30,12 +36,9 @@ export default function UnderDevelopment() {
   const handleNotify = async () => {
     try {
       setSent(0);
-      console.log("Verifying email...");
       await verifyEmail(emailAddress);
-      console.log("Sending email...");
       await notifyMe(emailAddress);
       setSent(1);
-      console.log("Sent");
     } catch (error) {
       console.log("ERROR SENDING MESSAGE", error);
       setSent(-1);
@@ -43,110 +46,164 @@ export default function UnderDevelopment() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans flex items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute top-1/4 -left-20 w-96 h-96 bg-orange-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse" />
+    <div className="min-h-screen w-full hero-mesh-bg text-ink font-sans flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
+      {/* Top Animated Scanline */}
+      <div className="scanline top-0 left-0"></div>
 
-      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-amber-500/15 rounded-full blur-[120px] pointer-events-none animate-pulse delay-700" />
+      {/* Background Liquid Blobs matching HeroSection */}
+      <div className="liquid-blob w-[450px] md:w-[650px] h-[450px] md:h-[650px] bg-accent -top-20 -left-20 opacity-30"></div>
+      <div className="liquid-blob w-[400px] md:w-[550px] h-[400px] md:h-[550px] bg-vivid -bottom-20 -right-20 animate-[blob-float_12s_infinite_alternate-reverse] opacity-25"></div>
+      <div className="liquid-blob w-[350px] md:w-[450px] h-[350px] md:h-[450px] bg-cyan top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-15"></div>
 
-      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
 
-      <div className="relative z-10 max-w-2xl w-full bg-[#16120e]/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 sm:p-12 text-center shadow-2xl shadow-black/80">
-        <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 text-amber-400 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-8">
+
+      {/* FLOATING HUD BADGES AROUND MAIN CARD */}
+      {/* Top Left Floating HUD Card */}
+      <div className="absolute top-28 left-20 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-cyan/40 z-20 shadow-xl animate-[float_8s_infinite_ease-in-out]">
+        <BrainCircuit className="w-5 h-5 text-cyan animate-pulse" />
+        <div className="text-left font-mono">
+          <div className="text-[10px] text-cyan font-bold tracking-wider">SYSTEM_STATUS</div>
+          <div className="text-xs font-extrabold text-white">AI Kitchen Compiler Active</div>
+        </div>
+      </div>
+
+      {/* Bottom Right Floating HUD Card */}
+      <div className="absolute bottom-20 right-20 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-amber-500/40 z-20 shadow-xl animate-[float_10s_infinite_ease-in-out_1s]">
+        <Sparkles className="w-5 h-5 text-amber-400 animate-spin-slow" />
+        <div className="text-left font-mono">
+          <div className="text-[10px] text-amber-300 font-bold tracking-wider">NEURAL_MATCH</div>
+          <div className="text-xs font-extrabold text-white">99.4% Accuracy Expected</div>
+        </div>
+      </div>
+
+      {/* CENTRAL MATRIX UNDER-DEVELOPMENT CARD */}
+      <div className="relative z-20 max-w-2xl w-full bg-[#12100E]/90 backdrop-blur-3xl border border-white/15 rounded-[2.5rem] p-8 sm:p-14 text-center shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+        {/* Top Active Status Badge */}
+        <div className="inline-flex items-center space-x-3 bg-accent/15 border border-accent/40 px-5 py-2 rounded-full text-xs font-mono font-extrabold tracking-[0.2em] uppercase mb-8 text-amber-300 backdrop-blur-md shadow-md">
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
           </span>
-          Under Active Development
+          <span>✦ UNDER ACTIVE DEVELOPMENT</span>
         </div>
 
-        <img
-          src="/logo1.png"
-          alt="CookVerse Logo"
-          className="w-32 h-32 sm:w-36 sm:h-36 object-contain mx-auto mb-6 transform hover:scale-105 transition duration-300 drop-shadow-2xl"
-        />
+        {/* CookVerse Logo Container with Roaming HUD Rings */}
+        <div className="relative food-halo w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-6 flex items-center justify-center">
+          <img
+            src="/logo1.png"
+            alt="CookVerse Logo"
+            className="w-full h-full object-contain drop-shadow-[0_0_50px_rgba(255,107,53,0.85)] relative z-20 hover:scale-105 transition-transform duration-300"
+          />
 
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-2">
-          Cook<span className="text-amber-500">Verse</span>
+          {/* 3 Concentric Roaming HUD Rings inside Logo Area */}
+          <div className="absolute pointer-events-none top-1/2 left-1/2 w-[180px] sm:w-[220px] aspect-square animate-roam-orbit-1 z-10">
+            <div className="w-full h-full border border-accent/60 border-dashed rounded-full flex items-start justify-center opacity-70">
+              <div className="w-2 h-2 -mt-1 rounded-full bg-accent shadow-[0_0_10px_#FF6B35]"></div>
+            </div>
+          </div>
+          <div className="absolute pointer-events-none top-1/2 left-1/2 w-[230px] sm:w-[280px] aspect-square animate-roam-orbit-2 z-10">
+            <div className="w-full h-full border border-cyan/50 rounded-full flex items-end justify-center opacity-45">
+              <div className="w-2 h-2 -mb-1 rounded-full bg-cyan shadow-[0_0_10px_#00D4FF]"></div>
+            </div>
+          </div>
+          <div className="absolute pointer-events-none top-1/2 left-1/2 w-[280px] sm:w-[340px] aspect-square animate-roam-orbit-3 z-10">
+            <div className="w-full h-full border border-emerald-400/40 border-dotted rounded-full flex items-center justify-start opacity-25">
+              <div className="w-2 h-2 -ml-1 rounded-full bg-emerald-400 shadow-[0_0_10px_#10B981]"></div>
+            </div>
+          </div>
+        </div>
+
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-2 font-ogg text-white">
+          Cook<span className="text-accent">Verse</span>
         </h1>
 
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-200 mb-4">
-          Something PROTEIN-rich is Brewing 🍳
+        <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-200 mb-4">
+          Something <span className="vibrant-gradient-text uppercase font-black">PROTEIN-rich</span> is Brewing 🍳
         </h2>
 
-        <p className="text-neutral-400 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-8">
+        <p className="text-neutral-300 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-8 font-light">
           A smart culinary platform designed to store your favorite recipes and
           simplify your meal choices. The baking process is underway—expect
           delicious results when the timer runs off!
         </p>
 
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-8 text-left">
-          <div className="flex justify-between items-center text-xs font-semibold mb-2">
-            <span className="text-neutral-300 flex items-center gap-1.5">
-              <Clock size={14} className="text-amber-400" />
-              Kitchen Preparation
+        {/* Progress Telemetry Widget */}
+        <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-6 mb-8 text-left backdrop-blur-xl shadow-lg">
+          <div className="flex justify-between items-center text-xs font-bold mb-3">
+            <span className="text-neutral-200 flex items-center gap-2 font-mono">
+              <Clock size={15} className="text-accent animate-spin-slow" />
+              Kitchen Preparation Status
             </span>
 
-            <span className="text-amber-400 font-bold">
+            <span className="text-amber-300 font-extrabold font-mono text-sm">
               {completeStatus}% Complete
             </span>
           </div>
 
-          <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+          <div className="w-full h-3 bg-black/40 rounded-full overflow-hidden border border-white/10 p-0.5 shadow-inner">
             <div
-              className="h-full bg-gradient-to-r from-orange-500 to-amber-400 rounded-full transition-all duration-1000 shadow-sm"
+              className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 rounded-full transition-all duration-1000 shadow-[0_0_12px_#FF6B35]"
               style={{ width: `${completeStatus}%` }}
             />
           </div>
         </div>
 
+        {/* Early Access Notification Form */}
         <div className="max-w-md mx-auto mb-8">
           {isSubscribed && sent === 1 ? (
-            <div className="flex items-center justify-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
+            <div className="flex items-center justify-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 p-4 rounded-2xl text-sm font-extrabold animate-fadeIn shadow-lg">
               <CheckCircle2 size={18} className="shrink-0" />
-              Thank you for subscribing! Your early access invitation has been
-              sent straight to your email.
+              Thank you for subscribing! Early access invitation has been dispatched.
             </div>
           ) : isSubscribed && sent === -1 ? (
-            <div className="flex items-center justify-center gap-2 bg-red-500/10 border border-red-500/30 text-red-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
+            <div className="flex items-center justify-center gap-2 bg-red-500/15 border border-red-500/30 text-red-400 p-4 rounded-2xl text-sm font-extrabold animate-fadeIn shadow-lg">
               <AlertCircle size={18} className="shrink-0" />
-              Oops! Looks like our baking bowl wasn't oven-safe. Please check
-              your email address and try again shortly.
+              Oops! Something went wrong. Please check your email address and try again.
             </div>
           ) : isSubscribed && sent === 0 ? (
-            <div className="flex items-center justify-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 p-3.5 rounded-2xl text-sm font-medium animate-fadeIn">
-              <RefreshCw size={18} className="animate-spin shrink-0" />
+            <div className="flex items-center justify-center gap-2 bg-accent/15 border border-accent/30 text-amber-300 p-4 rounded-2xl text-sm font-extrabold animate-fadeIn shadow-lg">
+              <RefreshCw size={18} className="animate-spin shrink-0 text-accent" />
               Baking your early access pass...
             </div>
           ) : (
             <form
               onSubmit={handleSubscribeFormSubmit}
-              className="flex gap-2 bg-black/40 border border-white/10 p-1.5 rounded-2xl focus-within:border-amber-500/50 transition"
+              className="flex flex-col sm:flex-row gap-3"
             >
               <input
                 type="email"
                 value={emailAddress}
                 onChange={handleEmailInputChange}
-                placeholder="Enter your email for early access"
+                placeholder="Enter email for early access"
                 required
-                className="flex-1 bg-transparent px-4 py-2 text-sm text-white placeholder:text-neutral-500 outline-none"
+                className="flex-1 bg-white/5 border border-white/15 focus:border-accent text-white placeholder:text-neutral-400 font-bold rounded-full px-6 py-3.5 outline-none shadow-inner transition-colors"
               />
 
               <button
                 type="submit"
                 onClick={handleNotify}
-                className="bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-white font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center gap-1.5 transition shrink-0"
+                className="bg-accent hover:bg-accent/90 text-white font-extrabold text-sm px-8 py-3.5 rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xl shadow-accent/35 hover:scale-105 active:scale-95 shrink-0"
               >
-                Notify Me
-                <Send size={12} />
+                <span>Notify Me</span>
+                <Send size={14} />
               </button>
             </form>
           )}
         </div>
 
-        <div className="mt-8 pt-6 border-t border-white/10 text-xs text-neutral-500">
-          © 2026 CookVerse. All rights reserved. 💚
+        {/* Back to Home Button & Copyright Footer */}
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-neutral-400 font-bold">
+          <Link
+            to="/home"
+            className="inline-flex items-center gap-2 text-accent hover:text-amber-300 transition-colors cursor-pointer"
+          >
+            <ArrowLeft size={14} />
+            <span>Return to Home</span>
+          </Link>
+          <div>© 2026 CookVerse. All rights reserved. 🍳</div>
         </div>
       </div>
     </div>
   );
 }
+
