@@ -249,15 +249,23 @@ export default function UnderDevelopment() {
           )}
         </div>
 
-        {/* Back to Home Button & Copyright Footer */}
+        {/* Navigation & Copyright Footer */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-neutral-400 font-bold">
-          <Link
-            to="/home"
-            className="inline-flex items-center gap-2 text-accent hover:text-amber-300 transition-colors cursor-pointer"
-          >
-            <ArrowLeft size={14} />
-            <span>Return to Home</span>
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link
+              to="/home"
+              className="inline-flex items-center gap-2 text-accent hover:text-amber-300 transition-colors cursor-pointer"
+            >
+              <ArrowLeft size={14} />
+              <span>Return to Home</span>
+            </Link>
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 text-amber-300 hover:text-accent transition-colors cursor-pointer"
+            >
+              <span>Sign In</span>
+            </Link>
+          </div>
           <div>© 2026 CookVerse. All rights reserved. 🍳</div>
         </div>
       </div>
