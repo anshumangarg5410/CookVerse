@@ -29,17 +29,17 @@ const engineModules = [
 
 export default function IntelligenceEngine() {
   return (
-    <section className="relative py-24 md:py-32">
+    <section className="relative py-20 md:py-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-12">
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-8 md:p-14">
+        <div className="rounded-3xl border border-line bg-bg-surface/80 backdrop-blur-xl p-8 md:p-14 shadow-2xl">
           <div className="max-w-xl">
-            <span className="text-xs font-semibold tracking-wide text-amber-400 uppercase">
+            <span className="text-xs font-mono font-bold tracking-widest text-accent uppercase">
               Under the hood
             </span>
-            <h2 className="mt-4 text-3xl md:text-4xl font-bold text-white">
+            <h2 className="mt-3 text-3xl md:text-5xl font-extrabold text-white font-ogg">
               The Intelligence Engine
             </h2>
-            <p className="mt-4 text-neutral-400 leading-relaxed">
+            <p className="mt-4 text-neutral-200 font-medium text-sm md:text-base leading-relaxed">
               Four modules working together, so the guidance you get is specific
               to your pantry, your goals, and the exact moment you're standing
               at the stove.
@@ -52,13 +52,13 @@ export default function IntelligenceEngine() {
               return (
                 <div
                   key={mod.title}
-                  className="rounded-2xl border border-white/10 bg-black/30 p-6"
+                  className="rounded-2xl border border-line bg-bg-elevated/70 p-6 shadow-md hover:border-accent/40 transition-colors"
                 >
-                  <Icon className="h-5 w-5 text-amber-400" />
-                  <h3 className="mt-4 text-sm font-semibold text-white">
+                  <Icon className="h-6 w-6 text-accent" />
+                  <h3 className="mt-4 text-sm sm:text-base font-extrabold text-white">
                     {mod.title}
                   </h3>
-                  <p className="mt-2 text-xs text-neutral-400 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-neutral-300 font-medium leading-relaxed">
                     {mod.description}
                   </p>
                 </div>

@@ -1,127 +1,132 @@
 export const BLOG_CATEGORIES = [
-  "All Articles",
-  "AI Cooking",
-  "Nutrition",
+  "All Dispatches",
+  "Molecular Tech",
+  "AI & Ethics",
+  "Future Flavor",
+  "Sustainability",
   "Pantry Hacks",
-  "Recipe Lab",
-  "Tech Updates",
 ];
 
 export const FEATURED_POST = {
-  id: "featured-1",
-  title: "How Generative AI is Transforming everyday Home Cooking in 2026",
+  id: "dispatch-042",
+  dispatchNo: "DISPATCH_042",
+  title: "The Neural Core: How AI Predicts Your Next Favorite Flavor",
   excerpt:
-    "Discover how real-time flavor algorithms, pantry vision models, and interactive cooking simulators are making gourmet meals accessible to everyone.",
-  category: "AI Cooking",
-  readTime: "6 min read",
-  date: "Aug 10, 2026",
+    "Inside the architecture of the CookVerse synthesizer, we're doing more than matching ingredients. We're mapping the neuro-receptive pathways of the human palate...",
+  category: "Molecular Tech",
+  readTime: "6 MIN READ",
+  date: "JAN 24, 2026",
   author: {
-    name: "Chef Anshuman",
-    role: "Founder & AI Culinary Lead",
+    name: "DR. ARIS THORNE",
+    role: "Head of Neural Synthesizer",
     avatar:
-      "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=150&q=80",
+      "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-5.jpg",
   },
   image:
-    "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80",
+    "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_03698d00b3_9e959d05cf6b0fab.png",
 };
 
 export const BLOG_POSTS = [
   {
-    id: "post-1",
-    title: "10 Zero-Waste Recipes You Can Make With Leftover Ingredients",
+    id: "dispatch-1",
+    tag: "TECH_SCAN",
+    title: "Beyond the Bio-Scanner: Real-time Nutrient Extraction",
     excerpt:
-      "Staring at half an onion and leftover paneer? Here is how our AI engine turns random fridge items into restaurant-quality meals.",
-    category: "Pantry Hacks",
-    readTime: "4 min read",
-    date: "Aug 08, 2026",
+      "Exploring the latest firmware update for the v4 scanner modules and their impact on daily tracking...",
+    category: "Molecular Tech",
+    readTime: "5 MIN READ",
+    date: "JAN 18, 2026",
     author: {
-      name: "Ritika Sharma",
+      name: "Elena Vance",
       avatar:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
+        "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=120&q=80",
     },
     image:
-      "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
+      "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_18316c1691_0e926af8fa602446.png",
   },
   {
-    id: "post-2",
-    title:
-      "Understanding Macronutrients: A Beginner's Guide to Smart Meal Planning",
+    id: "dispatch-2",
+    tag: "LAB_EXPERIMENT",
+    title: "Sonic Emulsification: Re-inventing Texture with Sound",
     excerpt:
-      "Learn how to balance proteins, fats, and carbs effortlessly with personalized daily AI nutrition targets.",
-    category: "Nutrition",
-    readTime: "5 min read",
-    date: "Aug 05, 2026",
+      "How ultrasonic waves are being used in the Sensory Lab to create foam textures that defy gravity...",
+    category: "Molecular Tech",
+    readTime: "8 MIN READ",
+    date: "JAN 12, 2026",
     author: {
-      name: "Dr. Karan Mehta",
+      name: "Julian Thorne",
       avatar:
         "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
     },
     image:
-      "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80",
+      "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_d3960cafa1_895595d128d7f2f6.png",
   },
   {
-    id: "post-3",
-    title: "Inside the Barcode Scanner: How We Decode Complex Food Labels",
+    id: "dispatch-3",
+    tag: "SUSTAINABILITY",
+    title: "The 0km Kitchen: AI and the Future of Urban Farming",
     excerpt:
-      "We break down how our instant scanner translates additive codes and chemistry terms into simple health scores.",
-    category: "Tech Updates",
-    readTime: "7 min read",
-    date: "Aug 02, 2026",
+      "Integrating neural networks with hydroponic systems to bring true farm-to-table back to the city...",
+    category: "Sustainability",
+    readTime: "4 MIN READ",
+    date: "JAN 05, 2026",
     author: {
-      name: "Priya Singh",
+      name: "Sloane Reyes",
       avatar:
         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80",
     },
     image:
-      "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=600&q=80",
+      "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_2be7596e35_eb4e373731fb2f2a.png",
   },
   {
-    id: "post-4",
-    title: "Mastering High-Heat Paneer Tikka: Science of Maillard Reaction",
+    id: "dispatch-4",
+    tag: "FUTURE_FLAVOR",
+    title: "Synthetic Umami: Engineering Savory Taste Receptors",
     excerpt:
-      "The exact timing, temperature, and marinade ratios to achieve smoky charcoal flavor right on your stove top.",
-    category: "Recipe Lab",
-    readTime: "5 min read",
-    date: "Jul 28, 2026",
+      "Creating deep savory depth without animal proteins or sodium overload using plant peptide synthesis...",
+    category: "Future Flavor",
+    readTime: "6 MIN READ",
+    date: "DEC 28, 2025",
     author: {
       name: "Chef Anshuman",
       avatar:
         "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=120&q=80",
     },
     image:
-      "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
   },
   {
-    id: "post-5",
-    title:
-      "Hands-Free Cooking: How Voice Assistants Are Preventing Kitchen Disasters",
+    id: "dispatch-5",
+    tag: "AI_ETHICS",
+    title: "Preserving Heritage Recipes in an Algorithmic Era",
     excerpt:
-      "Never smudge your phone screen again. How step-by-step voice guidance keeps your pace smooth while cooking.",
-    category: "AI Cooking",
-    readTime: "4 min read",
-    date: "Jul 25, 2026",
+      "How we store regional heritage dishes in neural archives to prevent loss of authentic food culture...",
+    category: "AI & Ethics",
+    readTime: "7 MIN READ",
+    date: "DEC 20, 2025",
     author: {
-      name: "Siddharth Rao",
+      name: "Priya Singh",
       avatar:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80",
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
     },
     image:
-      "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80",
   },
   {
-    id: "post-6",
-    title: "5 High-Protein Breakfast Bowls That Take Under 10 Minutes",
+    id: "dispatch-6",
+    tag: "PANTRY_HACKS",
+    title: "10 Zero-Waste Pantry Formulas for Everyday Cooking",
     excerpt:
-      "Quick morning recipes packed with 30g+ protein to power your day without spending hours in the kitchen.",
-    category: "Nutrition",
-    readTime: "3 min read",
-    date: "Jul 20, 2026",
+      "Staring at random fridge ingredients? How our AI engine turns scraps into restaurant-quality reductions...",
+    category: "Pantry Hacks",
+    readTime: "5 MIN READ",
+    date: "DEC 15, 2025",
     author: {
-      name: "Neha Kapoor",
+      name: "Ritika Sharma",
       avatar:
         "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=120&q=80",
     },
     image:
-      "https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
   },
 ];

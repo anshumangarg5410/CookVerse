@@ -177,22 +177,51 @@ export default function UnderDevelopment() {
           </div>
         </div>
 
-        {/* Early Access Notification Form */}
+        {/* Early Access Notification Form & Cyber Status Popups */}
         <div className="max-w-md mx-auto mb-8">
           {isSubscribed && sent === 1 ? (
-            <div className="flex items-center justify-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 p-4 rounded-2xl text-sm font-extrabold animate-fadeIn shadow-lg">
-              <CheckCircle2 size={18} className="shrink-0" />
-              Thank you for subscribing! Early access invitation has been dispatched.
+            <div className="flex flex-col items-center justify-center p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-mono animate-fadeIn shadow-[0_10px_30px_rgba(16,185,129,0.2)] text-center space-y-3">
+              <div className="flex items-center space-x-2 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+                <CheckCircle2 size={12} />
+                <span>✦ ACCESS_DISPATCHED // ENCRYPTION COMPLETE</span>
+              </div>
+              <p className="font-sans font-semibold text-neutral-200 text-xs sm:text-sm leading-relaxed">
+                Thank you for subscribing! Your early access invitation has been dispatched to your inbox.
+              </p>
             </div>
           ) : isSubscribed && sent === -1 ? (
-            <div className="flex items-center justify-center gap-2 bg-red-500/15 border border-red-500/30 text-red-400 p-4 rounded-2xl text-sm font-extrabold animate-fadeIn shadow-lg">
-              <AlertCircle size={18} className="shrink-0" />
-              Oops! Something went wrong. Please check your email address and try again.
+            <div className="flex flex-col items-center justify-center p-5 rounded-2xl bg-rose-950/25 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-mono animate-fadeIn shadow-[0_10px_30px_rgba(244,63,94,0.25)] text-center space-y-3">
+              <div className="flex items-center space-x-2 bg-rose-500/15 border border-rose-500/30 px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest text-rose-400">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
+                </span>
+                <span>⚡ GATEWAY_ERROR // BACKEND RESPONSE FAILED</span>
+              </div>
+              <p className="font-sans font-semibold text-neutral-200 text-xs sm:text-sm leading-relaxed">
+                Backend server is unreachable or email address is invalid. Please check your connection and try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSubscribed(false);
+                  setSent(0);
+                }}
+                className="mt-1 px-5 py-2 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 shadow-sm hover:scale-105 active:scale-95"
+              >
+                <RefreshCw size={12} />
+                <span>⟳ Retry Transmission</span>
+              </button>
             </div>
           ) : isSubscribed && sent === 0 ? (
-            <div className="flex items-center justify-center gap-2 bg-accent/15 border border-accent/30 text-amber-300 p-4 rounded-2xl text-sm font-extrabold animate-fadeIn shadow-lg">
-              <RefreshCw size={18} className="animate-spin shrink-0 text-accent" />
-              Baking your early access pass...
+            <div className="flex flex-col items-center justify-center p-5 rounded-2xl bg-amber-950/20 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-mono animate-fadeIn shadow-[0_10px_30px_rgba(245,158,11,0.2)] text-center space-y-3">
+              <div className="flex items-center space-x-2 bg-amber-500/15 border border-amber-500/30 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
+                <RefreshCw size={12} className="animate-spin text-accent" />
+                <span>⚡ TRANSMITTING // NEURAL GATEWAY</span>
+              </div>
+              <p className="font-sans font-semibold text-neutral-200 text-xs sm:text-sm">
+                Baking your early access pass and dispatching backend confirmation...
+              </p>
             </div>
           ) : (
             <form

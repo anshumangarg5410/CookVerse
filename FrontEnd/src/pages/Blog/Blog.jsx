@@ -1,10 +1,8 @@
 import { useState, useMemo } from "react";
-import Navbar from "../../components/layout/Navbar";
 import BlogHero from "./components/BlogHero";
 import FeaturedPost from "./components/FeaturedPost";
 import BlogGrid from "./components/BlogGrid";
 import NewsletterBox from "./components/NewsletterBox";
-import Footer from "../../components/layout/Footer";
 import { BLOG_POSTS } from "../../constants/blogData";
 import heroBg from "../../assets/bg3.jpg";
 
@@ -24,7 +22,7 @@ export default function Blog() {
   }, [searchQuery, activeCategory]);
 
   return (
-    <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-clip">
+    <div className="w-full text-white font-sans">
       <div className="relative">
         <div
           className="absolute inset-0 bg-repeat bg-center opacity-[0.12] pointer-events-none"
@@ -34,8 +32,6 @@ export default function Blog() {
         />
 
         <div className="relative z-10">
-          <Navbar />
-
           <BlogHero
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -50,8 +46,6 @@ export default function Blog() {
           <NewsletterBox />
         </div>
       </div>
-
-      <Footer />
     </div>
   );
 }

@@ -1,74 +1,69 @@
-import { Heart, Star, Utensils } from "lucide-react";
-import { TESTIMONIALS } from "../../../constants/landingData";
+import { Star } from "lucide-react";
 
 export default function Testimonials() {
-  const starIndexes = [0, 1, 2, 3, 4];
+  const testimonials = [
+    {
+      name: "Sarah Jenkins",
+      role: "Home Chef & Food Enthusiast",
+      avatar: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_417e24b606_6fa353be5d50efa6.png",
+      quote:
+        '"CookVerse turned my random fridge leftovers into a Michelin-worthy dinner. The AI ingredient matching is scarily accurate!"',
+      rating: 5,
+    },
+    {
+      name: "Marcus Lee",
+      role: "Fitness & Nutrition Blogger",
+      avatar: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_413682cfea_3b2eddb761530fce.png",
+      quote:
+        '"The food scanner and macro tracking alone are worth it. I finally understand what I\'m eating without manual calorie logging."',
+      rating: 5,
+    },
+    {
+      name: "Elena Rossi",
+      role: "Retired Baker & Culinary Mentor",
+      avatar: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_5175463a8d_8027d5cf277dc392.png",
+      quote:
+        '"Even after 40 years of cooking, CookVerse taught me new technique swaps. It\'s like having an AI culinary assistant in your kitchen."',
+      rating: 5,
+    },
+  ];
 
   return (
-    <section id="about" className="max-w-[1600px] mx-auto px-6 md:px-12 py-20">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl sm:text-4xl font-black tracking-tight flex items-center justify-center gap-2 text-white">
-          Loved by Home Cooks
-          <Heart size={26} className="text-rose-500 fill-rose-500" />
-        </h2>
+    <section className="py-20 md:py-32 bg-charcoal border-y border-white/5 relative overflow-hidden">
+      <div className="container mx-auto px-6 md:px-12 mb-14">
+        <div className="text-center max-w-2xl mx-auto">
+          <div className="hud-text text-accent mb-3 font-bold tracking-widest text-xs">
+            TESTIMONIALS
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight unbounded">
+            Loved by <span className="vibrant-gradient-text uppercase">Home Chefs.</span>
+          </h2>
+        </div>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6">
-        {TESTIMONIALS.map((item) => (
+      <div className="flex space-x-6 px-6 md:px-12 overflow-x-auto hide-scrollbar pb-6">
+        {testimonials.map((item, idx) => (
           <div
-            key={item.name}
-            className="group relative bg-white/[0.03] border border-white/10 rounded-3xl p-6 backdrop-blur-md hover:border-amber-500/30 transition-all duration-300 flex flex-col justify-between"
+            key={idx}
+            className="min-w-[300px] sm:min-w-[380px] glass-morphism p-8 rounded-3xl border border-white/10 flex flex-col justify-between shrink-0 hover:border-accent/40 transition-all shadow-xl"
           >
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
-                  <Utensils size={12} className="text-amber-400" />
-                  <span className="text-[11px] font-semibold text-neutral-300">
-                    {item.dish}
-                  </span>
-                </div>
-                <div className="flex items-center gap-0.5">
-                  {starIndexes.map((starIndex) => (
-                    <Star
-                      key={starIndex}
-                      size={12}
-                      className="fill-amber-400 text-amber-400"
-                    />
+            <div className="flex items-center space-x-4 mb-6">
+              <img
+                className="w-14 h-14 rounded-full object-cover border-2 border-accent/40"
+                src={item.avatar}
+                alt={item.name}
+              />
+              <div>
+                <h4 className="font-bold text-white text-lg">{item.name}</h4>
+                <p className="text-xs text-white/50">{item.role}</p>
+                <div className="flex text-amber-400 gap-1 mt-1">
+                  {[...Array(item.rating)].map((_, i) => (
+                    <Star key={i} size={14} fill="currentColor" />
                   ))}
                 </div>
               </div>
-
-              <p className="text-sm text-neutral-200 leading-relaxed mb-6 italic">
-                "{item.quote}"
-              </p>
             </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-white/10">
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-md"
-                  style={{ backgroundColor: item.color }}
-                >
-                  {item.name.charAt(0)}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    {item.name}
-                  </p>
-                  <p className="text-xs text-neutral-400">{item.role}</p>
-                </div>
-              </div>
-
-              {item.dishImage && (
-                <div className="w-12 h-12 rounded-xl overflow-hidden border border-white/15 shrink-0 shadow-lg">
-                  <img
-                    src={item.dishImage}
-                    alt={item.dish}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                  />
-                </div>
-              )}
-            </div>
+            <p className="text-white/80 italic text-base leading-relaxed">{item.quote}</p>
           </div>
         ))}
       </div>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CookVerse | The AI-Powered Cooking Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        /* Dark re-theme of the warm orange/forest-green identity */
+                        charcoal: '#0D0E0D',      /* base canvas */
+                        forest: '#131A16',         /* raised surface */
+                        muted: '#1D2721',          /* elevated card */
+                        sage: '#2E3A32',           /* hairline border */
+                        ink: '#FAF8F5',            /* near-white text */
+                        accent: '#F06418',         /* primary action accent (same hue) */
+                        fresh: '#39B54A',          /* secondary green accent */
+                        coral: '#F15A24',          /* warm highlight */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        }
+                    },
+                    animation: {
+                        marquee: 'marquee 30s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0D0E0D; color: #FAF8F5; overflow-x: hidden; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .text-link { position: relative; display: inline-block; }
+        .text-link::after {
+            content: ''; position: absolute; width: 100%; height: 2px; bottom: -2px; left: 0;
+            background-color: #F06418; transform: scaleX(0); transform-origin: bottom right;
+            transition: transform 0.3s ease-out;
+        }
+        .text-link:hover::after { transform: scaleX(1); transform-origin: bottom left; }
+        .hero-gradient { background: radial-gradient(circle at 70% 20%, #1D2721 0%, #0D0E0D 60%); }
+        .glass-card {
+            background: rgba(19, 26, 22, 0.6); backdrop-filter: blur(12px);
+            border: 1px solid rgba(250, 248, 245, 0.08);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-7xl bg-charcoal/80 backdrop-blur-md rounded-full px-8 py-4 flex justify-between items-center border border-sage shadow-2xl">
+        <div class="flex items-center space-x-8">
+            <a href="#" class="flex items-center space-x-2">
+                <img src="logo1.png" alt="CookVerse" class="h-10 w-auto">
+            </a>
+            <div class="hidden md:flex space-x-6 text-sm font-medium text-ink/70">
+                <a href="#features" class="hover:text-ink transition-colors">Features</a>
+                <a href="#lab" class="hover:text-ink transition-colors">Lab</a>
+                <a href="#recipes" class="hover:text-ink transition-colors">Recipes</a>
+                <a href="#community" class="hover:text-ink transition-colors">Community</a>
+            </div>
+        </div>
+        <div class="flex items-center space-x-6">
+            <button class="text-ink/70 hover:text-ink transition-colors"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button class="bg-accent hover:bg-accent/90 text-charcoal px-5 py-2 rounded-full text-sm font-semibold transition-all">Get Started</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-32 pb-20 overflow-hidden hero-gradient">
+        <div class="absolute inset-0 z-0 opacity-10">
+            <img class="w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_5b6c954069_7ec0fb07348ffb32.png" alt="subtle dark texture with kitchen utensils, herbs and spices silhouettes, premium aesthetic" />
+        </div>
+        <div class="container mx-auto px-6 md:px-12 grid md:grid-cols-2 gap-12 items-center relative z-10">
+            <div class="space-y-8">
+                <span class="uppercase tracking-[0.2em] text-xs font-bold text-accent">Cook Smarter. Eat Better. Live Healthier.</span>
+                <h1 class="text-6xl md:text-8xl font-bold leading-tight text-ink">
+                    The Future of <br> <span class="text-accent">Cooking</span> is AI.
+                </h1>
+                <p class="text-xl text-ink/70 max-w-lg leading-relaxed">
+                    Your AI-powered cooking companion for recipes, meal planning, food intelligence, and healthy living.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button class="bg-accent hover:bg-accent/90 text-charcoal px-10 py-5 rounded-full font-bold text-lg flex items-center group transition-all">
+                        Start Cooking <i class="fa-solid fa-arrow-right ml-3 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <button class="border border-sage text-ink px-10 py-5 rounded-full font-bold text-lg hover:border-ink transition-all">
+                        Watch Demo
+                    </button>
+                </div>
+            </div>
+            <div class="relative h-[700px] hidden md:block">
+                <div class="absolute inset-0 flex items-center justify-center [perspective:1200px]">
+                    <div id="hero-product" class="w-full max-w-lg transition-transform duration-100 ease-out">
+                        <img class="w-full h-auto drop-shadow-[0_35px_35px_rgba(240,100,24,0.3)]" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_f8ce44f302_b0bc5ed2a9c2b2c1.png" alt="premium 3D render of a muscular black jar with the text PROTEIN RICH, surrounded by fresh broccoli, " />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Grid -->
+    <section id="features" class="py-32 bg-charcoal">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="max-w-3xl mb-20">
+                <span class="text-accent uppercase tracking-widest text-xs font-bold">The Ecosystem</span>
+                <h2 class="text-6xl font-bold mt-4 mb-8 text-ink">Designed for high-performance living.</h2>
+                <p class="text-ink/60 text-xl max-w-2xl">Move beyond static recipes. Experience a dynamic kitchen environment that understands your goals, your pantry, and your health.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 auto-rows-[450px]">
+                <!-- AI Recipe Generator -->
+                <div class="md:col-span-8 bg-muted p-12 rounded-[3rem] flex flex-col justify-between border border-sage group overflow-hidden relative">
+                    <div class="z-10">
+                        <div class="w-16 h-16 bg-accent/10 rounded-3xl flex items-center justify-center mb-8 text-accent text-2xl"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <h3 class="text-4xl font-bold mb-4 text-ink">AI Recipe Generator</h3>
+                        <p class="text-ink/60 text-lg max-w-md">Generate recipes from ingredients, cuisine, budget, and dietary preferences. Every card tells a story.</p>
+                    </div>
+                    <div class="flex gap-6 mt-8 z-10">
+                        <div class="w-1/2 bg-forest/80 backdrop-blur border border-sage p-6 rounded-3xl">
+                            <span class="text-xs text-accent font-bold uppercase mb-2 block">Ingredient List</span>
+                            <ul class="text-sm text-ink/70 space-y-1">
+                                <li>• Organic Chicken Breast</li>
+                                <li>• Fresh Basil</li>
+                                <li>• Pine Nuts</li>
+                            </ul>
+                            <i class="fa-solid fa-arrow-down my-4 text-accent/50 block"></i>
+                            <span class="text-xs text-accent font-bold uppercase mb-2 block">AI Result</span>
+                            <div class="font-bold text-lg">Pesto Infused Protein Bowl</div>
+                        </div>
+                        <img class="w-1/2 h-full object-cover rounded-3xl shadow-2xl" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_e9a6d16e80_fff47fbae0efe508.png" alt="close-up of a premium protein bowl with pesto, chicken and pine nuts, dramatic side lighting" />
+                    </div>
+                </div>
+
+                <!-- Food Scanner -->
+                <div class="md:col-span-4 bg-forest p-12 rounded-[3rem] flex flex-col justify-between border border-sage group">
+                    <div>
+                        <div class="w-16 h-16 bg-fresh/10 rounded-3xl flex items-center justify-center mb-8 text-fresh text-2xl"><i class="fa-solid fa-barcode"></i></div>
+                        <h3 class="text-3xl font-bold mb-4 text-ink">AI Food Scanner</h3>
+                        <p class="text-ink/60 text-lg">Scan packaged food. AI explains additives and processing levels beyond simple 'healthy' tags.</p>
+                    </div>
+                    <div class="relative bg-muted/50 rounded-3xl p-6 border border-sage overflow-hidden">
+                        <img class="w-full h-32 object-cover rounded-xl mb-4" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_16f0c9c9c3_2da8da55788d9a56.png" alt="scanning interface over a granola bar box, showing ingredient analysis icons" />
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-bold">Processing Level</span>
+                            <span class="text-coral text-sm font-bold">Ultra-Processed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diet Planner -->
+                <div class="md:col-span-4 bg-muted p-12 rounded-[3rem] flex flex-col justify-between border border-sage group">
+                    <div>
+                        <div class="w-16 h-16 bg-blue-400/10 rounded-3xl flex items-center justify-center mb-8 text-blue-400 text-2xl"><i class="fa-solid fa-calendar-check"></i></div>
+                        <h3 class="text-3xl font-bold mb-4 text-ink">AI Diet Planner</h3>
+                        <p class="text-ink/60 text-lg">Personalized meal plans based on fitness goals and protein targets.</p>
+                    </div>
+                    <div class="flex space-x-2 items-end">
+                        <div class="h-24 w-4 bg-accent rounded-full"></div>
+                        <div class="h-32 w-4 bg-accent rounded-full"></div>
+                        <div class="h-28 w-4 bg-accent rounded-full"></div>
+                        <div class="h-40 w-4 bg-accent rounded-full"></div>
+                        <div class="h-36 w-4 bg-accent rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Live Simulator -->
+                <div class="md:col-span-8 bg-forest p-12 rounded-[3rem] flex flex-col justify-between border border-sage group overflow-hidden relative">
+                    <div class="z-10">
+                        <div class="w-16 h-16 bg-coral/10 rounded-3xl flex items-center justify-center mb-8 text-coral text-2xl"><i class="fa-solid fa-fire-burner"></i></div>
+                        <h3 class="text-4xl font-bold mb-4 text-ink">Live Cooking Simulator</h3>
+                        <p class="text-ink/60 text-lg max-w-md">The AI guides you step by step with timers, next-step previews, and voice control.</p>
+                    </div>
+                    <div class="absolute right-0 bottom-0 w-2/3 h-2/3 -mr-10 -mb-10 rotate-3 group-hover:rotate-0 transition-transform duration-500">
+                        <img class="w-full h-full object-cover rounded-[3rem] shadow-2xl" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_d40f1db8bb_e56a4ad3ea13cd7d.png" alt="interface mockup of a cooking app with a progress bar and next instruction 'Sauté onions until trans" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lab Section -->
+    <section id="lab" class="py-32 bg-charcoal border-y border-sage relative overflow-hidden">
+        <div class="absolute -left-20 top-20 w-64 h-64 bg-accent/5 rounded-full blur-[100px]"></div>
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <div class="max-w-2xl">
+                    <span class="text-coral uppercase tracking-widest text-xs font-bold">Innovation</span>
+                    <h2 class="text-6xl font-bold mt-4 mb-8 text-ink">Recipe Experiment Lab</h2>
+                    <p class="text-ink/60 text-xl">Inspired by Git versioning. Track every tweak, ingredient swap, and improvement. Branch off your favorite recipes.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="glass-card p-10 rounded-[3rem] border border-sage">
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="bg-sage/50 px-4 py-2 rounded-full text-xs font-bold tracking-widest uppercase">Original Recipe</span>
+                        <span class="text-ink/40 text-sm">v1.0.4</span>
+                    </div>
+                    <img class="w-full h-64 object-cover rounded-3xl mb-8 opacity-60 grayscale" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_615b9c1cf1_41a6bde92fc2aa89.png" alt="standard grilled salmon with lemon, simple presentation" />
+                    <h4 class="text-2xl font-bold mb-4 text-ink">Classic Lemon Salmon</h4>
+                    <div class="flex space-x-4 text-sm text-ink/40">
+                        <span>420 Cal</span>
+                        <span>25g Protein</span>
+                    </div>
+                </div>
+                <div class="glass-card p-10 rounded-[3rem] border border-accent shadow-[0_0_50px_rgba(240,100,24,0.1)] relative overflow-hidden">
+                    <div class="absolute top-6 right-6 bg-accent text-charcoal px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest animate-pulse">Improved Version</div>
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="bg-accent/20 text-accent px-4 py-2 rounded-full text-xs font-bold tracking-widest uppercase border border-accent/20">Success</span>
+                        <span class="text-ink/40 text-sm">v2.1.0</span>
+                    </div>
+                    <img class="w-full h-64 object-cover rounded-3xl mb-8" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_e4bf73aae7_6186da8087940755.png" alt="premium salmon dish with micro-greens and a vibrant glaze, high-end plating" />
+                    <h4 class="text-2xl font-bold mb-4 text-accent">Miso-Glazed Power Salmon</h4>
+                    <div class="flex space-x-4 text-sm text-accent/60">
+                        <span>380 Cal</span>
+                        <span>34g Protein</span>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-sage">
+                        <p class="text-sm italic text-ink/60">"AI optimization: Reduced sodium by 20%, increased protein density via seed crust."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-32 bg-charcoal">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+                <div>
+                    <div class="text-6xl font-bold text-ink mb-2">50,000+</div>
+                    <p class="text-ink/50 uppercase tracking-widest text-xs">Unique Recipes</p>
+                </div>
+                <div>
+                    <div class="text-6xl font-bold text-ink mb-2">120,000+</div>
+                    <p class="text-ink/50 uppercase tracking-widest text-xs">Meals Planned</p>
+                </div>
+                <div>
+                    <div class="text-6xl font-bold text-ink mb-2">98%</div>
+                    <p class="text-ink/50 uppercase tracking-widest text-xs">Healthy Choices</p>
+                </div>
+                <div>
+                    <div class="text-6xl font-bold text-ink mb-2">20,000+</div>
+                    <p class="text-ink/50 uppercase tracking-widest text-xs">Active Users</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works (timeline steps) -->
+    <section class="py-32 bg-forest border-y border-sage">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="text-center max-w-2xl mx-auto mb-20">
+                <span class="text-accent uppercase tracking-widest text-xs font-bold">How It Works</span>
+                <h2 class="text-5xl font-bold mt-4 text-ink">From pantry to plate in minutes.</h2>
+            </div>
+            <div class="relative max-w-4xl mx-auto space-y-12 before:content-[''] before:absolute before:left-7 before:top-0 before:bottom-0 before:w-px before:bg-sage">
+                <div class="relative pl-20">
+                    <div class="absolute left-0 top-0 w-14 h-14 bg-muted border border-sage rounded-2xl flex items-center justify-center text-accent text-xl z-10"><i class="fa-solid fa-cart-plus"></i></div>
+                    <span class="text-xs font-bold text-ink/40 uppercase tracking-widest">Step 01</span>
+                    <h3 class="text-2xl font-bold mt-2 mb-3 text-ink">Add Your Ingredients</h3>
+                    <p class="text-ink/60">Scan your fridge or type what you have. CookVerse learns your pantry in real time.</p>
+                </div>
+                <div class="relative pl-20">
+                    <div class="absolute left-0 top-0 w-14 h-14 bg-muted border border-sage rounded-2xl flex items-center justify-center text-fresh text-xl z-10"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <span class="text-xs font-bold text-ink/40 uppercase tracking-widest">Step 02</span>
+                    <h3 class="text-2xl font-bold mt-2 mb-3 text-ink">Generate a Recipe</h3>
+                    <p class="text-ink/60">Our AI crafts personalized recipes based on your ingredients, diet, and preferences.</p>
+                </div>
+                <div class="relative pl-20">
+                    <div class="absolute left-0 top-0 w-14 h-14 bg-muted border border-sage rounded-2xl flex items-center justify-center text-coral text-xl z-10"><i class="fa-solid fa-fire-burner"></i></div>
+                    <span class="text-xs font-bold text-ink/40 uppercase tracking-widest">Step 03</span>
+                    <h3 class="text-2xl font-bold mt-2 mb-3 text-ink">Cook With Guidance</h3>
+                    <p class="text-ink/60">Follow live instructions with timers, tips, and adaptive video support.</p>
+                </div>
+                <div class="relative pl-20">
+                    <div class="absolute left-0 top-0 w-14 h-14 bg-muted border border-sage rounded-2xl flex items-center justify-center text-blue-400 text-xl z-10"><i class="fa-solid fa-utensils"></i></div>
+                    <span class="text-xs font-bold text-ink/40 uppercase tracking-widest">Step 04</span>
+                    <h3 class="text-2xl font-bold mt-2 mb-3 text-ink">Enjoy & Track</h3>
+                    <p class="text-ink/60">Savor your creation while CookVerse logs nutrition and suggests next steps.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Recipes Gallery -->
+    <section id="recipes" class="py-32 bg-charcoal">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="flex justify-between items-end mb-16">
+                <div>
+                    <span class="text-fresh uppercase tracking-widest text-xs font-bold">Gallery</span>
+                    <h2 class="text-5xl font-bold mt-4 text-ink">Popular Recipes</h2>
+                </div>
+                <a href="#" class="text-link font-semibold text-ink">View All Recipes <i class="fa-solid fa-arrow-right ml-2"></i></a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="md:col-span-4 group relative overflow-hidden rounded-3xl aspect-[4/3]">
+                    <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_9e39fb4482_745fcb42cb3ae571.png" alt="vibrant bowl of fresh green pasta with herbs and lemon zest, bright natural light food photography" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-ink">Green Goddess Pasta</h3>
+                            <p class="text-ink/70">15 min • Vegan</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:col-span-4 group relative overflow-hidden rounded-3xl aspect-[4/3] mt-12">
+                    <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_250e560583_588b41821f6b4e42.png" alt="wood-fired pizza topped with fresh figs and arugula on a stone surface, rustic editorial food photog" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-ink">Fig & Arugula Pizza</h3>
+                            <p class="text-ink/70">25 min • Gluten-free option</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:col-span-4 group relative overflow-hidden rounded-3xl aspect-[4/3]">
+                    <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_5e7e5f8159_7f562bc37dee091b.png" alt="colorful summer salad with citrus segments, berries and edible flowers in a ceramic bowl, overhead b" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-ink">Citrus Berry Salad</h3>
+                            <p class="text-ink/70">10 min • Low calorie</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="community" class="py-32 bg-forest border-y border-sage overflow-hidden">
+        <div class="container mx-auto px-6 md:px-12 mb-16">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="text-coral uppercase tracking-widest text-xs font-bold">Testimonials</span>
+                <h2 class="text-5xl font-bold mt-4 text-ink">Loved by home chefs worldwide.</h2>
+            </div>
+        </div>
+        <div class="flex space-x-6 px-12 overflow-x-auto hide-scrollbar pb-12">
+            <div class="min-w-[400px] glass-card p-10 rounded-3xl">
+                <div class="flex items-center space-x-4 mb-6">
+                    <img class="w-14 h-14 rounded-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_417e24b606_6fa353be5d50efa6.png" alt="portrait headshot of a smiling young woman chef, warm natural light" />
+                    <div>
+                        <h4 class="font-bold text-ink">Sarah Jenkins</h4>
+                        <p class="text-ink/50 text-sm">Home Chef</p>
+                    </div>
+                </div>
+                <p class="text-ink/70 italic">"CookVerse turned my random leftovers into a Michelin-worthy dinner. The AI suggestions are scarily accurate."</p>
+            </div>
+            <div class="min-w-[400px] glass-card p-10 rounded-3xl">
+                <div class="flex items-center space-x-4 mb-6">
+                    <img class="w-14 h-14 rounded-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_413682cfea_3b2eddb761530fce.png" alt="portrait headshot of a friendly middle-aged man in a kitchen apron, candid smile" />
+                    <div>
+                        <h4 class="font-bold text-ink">Marcus Lee</h4>
+                        <p class="text-ink/50 text-sm">Food Blogger</p>
+                    </div>
+                </div>
+                <p class="text-ink/70 italic">"The nutrition tracking alone is worth it. I finally understand what I'm eating without counting calories manually."</p>
+            </div>
+            <div class="min-w-[400px] glass-card p-10 rounded-3xl">
+                <div class="flex items-center space-x-4 mb-6">
+                    <img class="w-14 h-14 rounded-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_5175463a8d_8027d5cf277dc392.png" alt="portrait headshot of a cheerful elderly woman baker, soft window light" />
+                    <div>
+                        <h4 class="font-bold text-ink">Elena Rossi</h4>
+                        <p class="text-ink/50 text-sm">Retired Baker</p>
+                    </div>
+                </div>
+                <p class="text-ink/70 italic">"Even after 40 years in the kitchen, CookVerse taught me new techniques. It's like having a mentor at my elbow."</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal pt-32 pb-12 border-t border-sage">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="grid md:grid-cols-4 gap-12 mb-20">
+                <div class="md:col-span-2">
+                    <h2 class="text-6xl font-bold text-ink mb-8">Ready to cook with AI?</h2>
+                    <p class="text-ink/60 text-lg max-w-md mb-8">Join thousands of users transforming their cooking experience with CookVerse.</p>
+                    <div class="flex gap-4">
+                        <input type="email" placeholder="Enter your email" class="bg-muted border border-sage rounded-full px-6 py-4 flex-1 max-w-xs text-ink focus:outline-none focus:border-accent">
+                        <button class="bg-accent hover:bg-accent/90 text-charcoal px-8 py-4 rounded-full font-semibold transition-all">Subscribe</button>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 text-ink">Product</h4>
+                    <ul class="space-y-4 text-ink/60">
+                        <li><a href="#" class="hover:text-ink">Features</a></li>
+                        <li><a href="#" class="hover:text-ink">Pricing</a></li>
+                        <li><a href="#" class="hover:text-ink">Integrations</a></li>
+                        <li><a href="#" class="hover:text-ink">Changelog</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-6 text-ink">Company</h4>
+                    <ul class="space-y-4 text-ink/60">
+                        <li><a href="#" class="hover:text-ink">About</a></li>
+                        <li><a href="#" class="hover:text-ink">Blog</a></li>
+                        <li><a href="#" class="hover:text-ink">Careers</a></li>
+                        <li><a href="#" class="hover:text-ink">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-sage pt-12 flex flex-col md:flex-row justify-between items-center text-ink/40 text-sm">
+                <div class="flex items-center space-x-6 mb-6 md:mb-0">
+                    <a href="#" class="hover:text-ink"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="hover:text-ink"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="hover:text-ink"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="hover:text-ink"><i class="fa-brands fa-github"></i></a>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <span>© 2026 CookVerse</span>
+                    <a href="#" class="hover:text-ink">Privacy Policy</a>
+                    <a href="#" class="hover:text-ink">Terms of Service</a>
+                    <span>Built for Gastronomy</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Parallax effect for hero product
+        const heroSection = document.querySelector('section');
+        const heroProduct = document.getElementById('hero-product');
+
+        if (heroSection && heroProduct) {
+            heroSection.addEventListener('mousemove', (e) => {
+                const { clientX, clientY } = e;
+                const { innerWidth, innerHeight } = window;
+                const moveX = (clientX - innerWidth / 2) / 50;
+                const moveY = (clientY - innerHeight / 2) / 50;
+                heroProduct.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        }
+
+        // Interactive lab slider effect
+        const labSection = document.getElementById('lab');
+        if (labSection) {
+            labSection.addEventListener('mousemove', (e) => {
+                const rect = labSection.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                labSection.querySelector('.aspect-video').style.transform = `perspective(1000px) rotateY(${(x - 50) / 10}deg)`;
+            });
+        }
+    </script>
+</body>
+</html>

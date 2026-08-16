@@ -1,16 +1,13 @@
-import Navbar from "../../components/layout/Navbar";
 import AboutHero from "./components/AboutHero";
-import ImpactStats from "./components/ImpactStats";
-import OurStory from "./components/OurStory";
-import CoreValues from "./components/CoreValues";
-import IntelligenceEngine from "./components/IntelligenceEngine";
-import CtaBanner from "../Home/components/CtaBanner";
-import Footer from "../../components/layout/Footer";
+import VisionSection from "./components/VisionSection";
+import TeamSection from "./components/TeamSection";
+import LabStats from "./components/LabStats";
+import FinalCta from "./components/FinalCta";
 import heroBg from "../../assets/bg3.jpg";
 
 export default function About() {
   return (
-    <div className="min-h-screen w-full bg-[#0b0a09] text-white font-sans overflow-x-clip">
+    <div className="w-full text-ink font-sans">
       <div className="relative">
         <div
           className="absolute inset-0 bg-repeat bg-center opacity-[0.12] pointer-events-none"
@@ -20,17 +17,13 @@ export default function About() {
         />
 
         <div className="relative z-10">
-          <Navbar />
           <AboutHero />
-          <ImpactStats />
-          <OurStory />
-          <CoreValues />
-          <IntelligenceEngine />
-          <CtaBanner />
+          <VisionSection />
+          <TeamSection />
+          <LabStats />
+          <FinalCta />
         </div>
       </div>
-
-      <Footer />
     </div>
   );
 }

@@ -1,89 +1,87 @@
-import {
-  Flame,
-  ArrowRight,
-  Clock,
-  BarChart2,
-  Star,
-  Flame as CalorieIcon,
-} from "lucide-react";
-import { RECIPES, STATS } from "../../../constants/landingData";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { useAuth } from "../../../context/AuthContext";
 
 export default function PopularRecipes() {
+  const { isAuthenticated } = useAuth();
+
+  const recipes = [
+    {
+      title: "Green Goddess Pasta",
+      details: "15 MIN • VEGAN • HIGH PROTEIN",
+      image: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_9e39fb4482_745fcb42cb3ae571.png",
+      tag: "FEATURED",
+    },
+    {
+      title: "Fig & Arugula Artisanal Pizza",
+      details: "25 MIN • GLUTEN-FREE OPTION",
+      image: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_250e560583_588b41821f6b4e42.png",
+      tag: "POPULAR",
+    },
+    {
+      title: "Citrus Berry Superfood Salad",
+      details: "10 MIN • LOW CALORIE • ANTIOXIDANT",
+      image: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_5e7e5f8159_7f562bc37dee091b.png",
+      tag: "QUICK & EASY",
+    },
+  ];
+
   return (
-    <section
-      id="recipes"
-      className="max-w-[1600px] mx-auto px-6 md:px-12 py-10"
-    >
-      <div className="flex items-end justify-between mb-8">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2 mb-1">
-            <Flame size={22} className="text-orange-500 fill-orange-500/30" />
-            Popular Recipes
-          </h2>
-          <p className="text-neutral-500 text-sm">Fresh ideas for every meal</p>
-        </div>
-        <a
-          href="#"
-          className="hidden sm:flex items-center gap-1 text-sm font-medium text-amber-400 hover:text-amber-300 transition"
-        >
-          View All <ArrowRight size={14} />
-        </a>
-      </div>
-
-      <div className="grid lg:grid-cols-[1fr_1fr_1fr_1fr_auto] gap-5">
-        {RECIPES.map((recipe) => (
-          <div
-            key={recipe.title}
-            className="group rounded-2xl overflow-hidden border border-white/10 bg-white/[0.03] hover:border-amber-500/30 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-orange-950/20"
-          >
-            <div className="relative h-44 overflow-hidden bg-neutral-900">
-              <img
-                src={recipe.image}
-                alt={recipe.title}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09] via-transparent to-transparent opacity-80" />
-              <div className="absolute top-2.5 right-2.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 flex items-center gap-1 text-[10px] text-amber-400 font-semibold">
-                <Star size={11} className="fill-amber-400" />
-                <span>{recipe.rating}</span>
-              </div>
+    <section id="recipes" className="py-24 md:py-36 bg-charcoal relative">
+      <div className="container mx-auto px-6 md:px-12">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-16 gap-6">
+          <div>
+            <div className="hud-text text-fresh mb-3 font-black tracking-[0.3em]">
+              COMMUNITY FAVORITES
             </div>
-            <div className="p-4">
-              <h3 className="font-semibold text-sm mb-2 text-white group-hover:text-amber-300 transition-colors">
-                {recipe.title}
-              </h3>
-              <div className="flex items-center justify-between text-[11px] text-neutral-400">
-                <span className="flex items-center gap-1">
-                  <Clock size={11} className="text-amber-400" /> {recipe.time}
-                </span>
-                <span className="flex items-center gap-1">
-                  <BarChart2 size={11} className="text-neutral-500" />{" "}
-                  {recipe.difficulty}
-                </span>
-                <span className="flex items-center gap-1 text-orange-400 font-medium">
-                  <CalorieIcon size={11} /> {recipe.calories}
-                </span>
-              </div>
-            </div>
+            <h2 className="text-4xl sm:text-6xl font-black text-white tracking-tighter unbounded">
+              Popular <span className="vibrant-gradient-text uppercase">Recipes.</span>
+            </h2>
           </div>
-        ))}
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={(e) => e.preventDefault()}
+              className="hud-text font-bold text-accent hover:text-white flex items-center gap-2 transition-colors text-sm cursor-default"
+            >
+              EXPLORE ALL RECIPES <ArrowUpRight size={18} />
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              className="hud-text font-bold text-accent hover:text-white flex items-center gap-2 transition-colors text-sm cursor-pointer"
+            >
+              EXPLORE ALL RECIPES <ArrowUpRight size={18} />
+            </Link>
+          )}
+        </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:w-52">
-          {STATS.map((statItem) => {
-            const IconComponent = statItem.icon;
-            return (
-              <div
-                key={statItem.label}
-                className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-1.5 hover:border-white/20 transition-colors"
-              >
-                <IconComponent size={18} className={statItem.color} />
-                <p className="text-lg font-bold text-white">{statItem.value}</p>
-                <p className="text-[10px] text-neutral-500 leading-tight">
-                  {statItem.label}
-                </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {recipes.map((item, idx) => (
+            <div
+              key={idx}
+              className="glass-morphism p-5 rounded-[2.5rem] border border-white/10 hover:border-accent/40 transition-all group overflow-hidden flex flex-col justify-between"
+            >
+              <div className="relative overflow-hidden rounded-[2rem] mb-6">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <span className="absolute top-4 left-4 bg-accent/90 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full backdrop-blur-md">
+                  {item.tag}
+                </span>
               </div>
-            );
-          })}
+              <div>
+                <div className="text-[10px] font-mono text-white/50 mb-2 font-bold tracking-wider">
+                  {item.details}
+                </div>
+                <h3 className="text-xl font-bold text-white group-hover:text-accent transition-colors font-ogg">
+                  {item.title}
+                </h3>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

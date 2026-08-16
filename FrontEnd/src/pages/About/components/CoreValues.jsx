@@ -37,14 +37,14 @@ const values = [
 
 export default function CoreValues() {
   return (
-    <section className="relative py-24 md:py-32">
+    <section className="relative py-20 md:py-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-12">
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-white">
+          <h2 className="text-3xl md:text-5xl font-extrabold text-white font-ogg">
             What We Stand For
           </h2>
-          <p className="mt-4 text-neutral-400">
-            Four principles guide every feature we ship.
+          <p className="mt-4 text-neutral-300 font-medium text-base">
+            Four core principles guide every feature we ship.
           </p>
         </div>
 
@@ -54,15 +54,15 @@ export default function CoreValues() {
             return (
               <div
                 key={value.title}
-                className={`group rounded-3xl border border-white/10 bg-gradient-to-b ${value.accent} bg-white/[0.02] backdrop-blur-md p-6 transition-transform hover:-translate-y-1`}
+                className={`group rounded-3xl border border-line bg-bg-surface/80 backdrop-blur-xl p-6 transition-transform hover:-translate-y-1 shadow-lg hover:border-accent/40`}
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] border border-white/10">
-                  <Icon className={`h-5 w-5 ${value.iconColor}`} />
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-bg-elevated border border-line shadow-sm">
+                  <Icon className={`h-6 w-6 ${value.iconColor}`} />
                 </div>
-                <h3 className="mt-5 text-lg font-semibold text-white">
+                <h3 className="mt-5 text-lg font-extrabold text-white">
                   {value.title}
                 </h3>
-                <p className="mt-2 text-sm text-neutral-400 leading-relaxed">
+                <p className="mt-2 text-xs sm:text-sm text-neutral-200 font-medium leading-relaxed">
                   {value.description}
                 </p>
               </div>

@@ -1,8 +1,15 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Logout({ onSwitch, onBackToHome }) {
   const navigate = useNavigate();
+  const { logoutUser } = useAuth();
+
+  useEffect(() => {
+    logoutUser();
+  }, []);
 
   const handleLogBackIn = () => {
     if (onSwitch) {
@@ -55,13 +62,13 @@ export default function Logout({ onSwitch, onBackToHome }) {
 
           <button
             onClick={handleLogBackIn}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mb-3 text-white"
+            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold py-3.5 rounded-xl shadow-lg shadow-orange-900/40 mb-3 text-white cursor-pointer"
           >
             Log back in <ArrowRight size={16} />
           </button>
           <button
             onClick={handleReturnHome}
-            className="w-full flex items-center justify-center gap-2 border border-white/15 hover:bg-white/5 transition-all font-medium py-3.5 rounded-xl text-sm text-neutral-300"
+            className="w-full flex items-center justify-center gap-2 border border-white/15 hover:bg-white/5 transition-all font-medium py-3.5 rounded-xl text-sm text-neutral-300 cursor-pointer"
           >
             <ArrowLeft size={15} />
             Back to homepage

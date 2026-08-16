@@ -1,251 +1,310 @@
+import { useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../../context/AuthContext";
 import {
-  Star,
   ArrowRight,
-  Play,
   Sparkles,
-  Bell,
-  Check,
-  Pause,
+  Clock,
+  Flame,
+  Zap,
+  BrainCircuit,
+  Heart,
+  Leaf,
+  Utensils,
+  ChefHat,
 } from "lucide-react";
-import { useState, useEffect } from "react";
-import { PANTRY_ITEMS, QUICK_ACTIONS } from "../../../constants/landingData";
-
-const USER_AVATAR_COLORS = ["#f59e0b", "#ef4444", "#22c55e", "#8b5cf6"];
-
-const NUTRITION_METRICS = [
-  { label: "Protein", amount: "28g", dotColorClass: "bg-amber-500" },
-  { label: "Carbs", amount: "54g", dotColorClass: "bg-emerald-500" },
-  { label: "Fats", amount: "18g", dotColorClass: "bg-rose-500" },
-];
 
 export default function HeroSection() {
-  const userName = "Guest";
-  const [seconds, setSeconds] = useState(599);
-  const [isTimerRunning, setIsTimerRunning] = useState(true);
+  const heroRef = useRef(null);
+  const productRef = useRef(null);
+  const { isAuthenticated } = useAuth();
+
 
   useEffect(() => {
-    if (!isTimerRunning) return;
-    const interval = setInterval(() => {
-      setSeconds((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isTimerRunning]);
+    const heroSection = heroRef.current;
+    const heroProduct = productRef.current;
 
-  const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
-  const secs = String(seconds % 60).padStart(2, "0");
+    if (!heroSection || !heroProduct) return;
+
+    const handleMouseMove = (e) => {
+      const { clientX, clientY } = e;
+      const { innerWidth, innerHeight } = window;
+      const moveX = (clientX - innerWidth / 2) / 35;
+      const moveY = (clientY - innerHeight / 2) / 35;
+      heroProduct.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) rotateX(${-moveY / 3}deg) rotateY(${moveX / 3}deg)`;
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
 
   return (
-    <div className="relative max-w-[1600px] mx-auto px-6 md:px-12 pt-8 pb-20 grid lg:grid-cols-2 gap-12 items-center">
-      <div className="relative z-20">
-        <div className="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full px-4 py-1.5 mb-7 backdrop-blur-md">
-          <Star size={13} className="fill-amber-400 text-amber-400" />
-          Your Personal AI Cooking Companion
+    <section
+      ref={heroRef}
+      className="relative min-h-[850px] lg:min-h-[950px] flex items-center pt-36 md:pt-44 pb-20 overflow-hidden hero-mesh-bg"
+    >
+      {/* Background Liquid Blobs & Ambient Lighting */}
+      <div className="liquid-blob w-[400px] md:w-[600px] h-[400px] md:h-[600px] bg-accent -top-20 -left-20"></div>
+      <div className="liquid-blob w-[350px] md:w-[500px] h-[350px] md:h-[500px] bg-vivid -bottom-20 -right-20 animate-[blob-float_12s_infinite_alternate-reverse]"></div>
+      {/* 🥄 4-WAY SYMMETRICAL HANGING COOKING UTENSILS */}
+      {/* 1. Far Left Utensils */}
+      <div className="absolute top-36 left-12 hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing">
+        <div className="w-0.5 h-10 bg-gradient-to-b from-white/20 to-accent"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-accent/40 bg-bg-surface/90 text-accent shadow-lg">
+          <Utensils className="w-5 h-5 text-accent" />
         </div>
+      </div>
 
-        <h1 className="text-5xl sm:text-6xl xl:text-7xl font-black leading-[1.05] tracking-tight mb-6 text-white">
-          Cook{" "}
-          <span className="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
-            Smarter.
-          </span>
-          <br />
-          Eat{" "}
-          <span className="bg-gradient-to-r from-rose-500 to-orange-500 bg-clip-text text-transparent">
-            Better.
-          </span>
-          <br />
-          Live{" "}
-          <span className="relative inline-block text-emerald-400">
-            Healthier.
-            <svg
-              className="absolute left-0 -bottom-2 w-full"
-              height="10"
-              viewBox="0 0 300 10"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M2 7 Q150 -2 298 7"
-                stroke="#10b981"
-                strokeWidth="4"
-                fill="none"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-        </h1>
+      {/* 2. Center Left Chef Hat */}
+      <div className="absolute top-36 left-[30%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
+        <div className="w-0.5 h-12 bg-gradient-to-b from-white/20 to-amber-400"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-amber-500/40 bg-bg-surface/90 text-amber-300 shadow-lg">
+          <ChefHat className="w-5 h-5 text-amber-300" />
+        </div>
+      </div>
 
-        <p className="text-neutral-400 text-lg max-w-md mb-9 leading-relaxed">
-          AI-powered recipes, real-time cooking guidance, food scanner, diet
-          planner and more — all in one place.
-        </p>
+      {/* 3. Center Right Flame */}
+      <div className="absolute top-36 right-[30%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing">
+        <div className="w-0.5 h-12 bg-gradient-to-b from-white/20 to-orange-400"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-orange-500/40 bg-bg-surface/90 text-orange-400 shadow-lg">
+          <Flame className="w-5 h-5 text-orange-400" />
+        </div>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-4 mb-9">
-          <Link
-            to="/signup"
-            className="group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 transition-all font-semibold px-7 py-3.5 rounded-full shadow-xl shadow-orange-900/40 text-white hover:scale-[1.02]"
-          >
-            Start Cooking Free
-            <ArrowRight
-              size={17}
-              className="group-hover:translate-x-1 transition-transform"
-            />
-          </Link>
-          <button className="flex items-center gap-3 border border-white/20 hover:bg-white/5 transition-all font-semibold pl-6 pr-2 py-2 rounded-full text-white">
-            Watch Demo
-            <span className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center">
-              <Play size={13} className="fill-black ml-0.5" />
+      {/* 4. Far Right Culinary Magic Sparkles */}
+      <div className="absolute top-36 right-12 hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
+        <div className="w-0.5 h-10 bg-gradient-to-b from-white/20 to-emerald-400"></div>
+        <div className="glass-morphism p-2.5 rounded-2xl border border-emerald-400/40 bg-bg-surface/90 text-emerald-400 shadow-lg">
+          <Sparkles className="w-5 h-5 text-emerald-400" />
+        </div>
+      </div>
+      {/* 🍎 FLOATING FRESH INGREDIENTS (Positioned Safely) */}
+      {/* ============================================================ */}
+      {/* Floating Apple (Top Right Margin) */}
+      {/* <div className="absolute top-36 right-8 hidden xl:flex items-center gap-2.5 glass-morphism px-4 py-2.5 rounded-full border border-rose-500/40 bg-bg-surface/90 text-white shadow-xl z-10 animate-[float_7s_infinite_ease-in-out_1s]">
+        <span className="text-xl">🍎</span>
+        <div className="text-left font-mono">
+          <div className="text-[10px] text-rose-300 font-bold uppercase tracking-wider">FRESH FRUIT</div>
+          <div className="text-xs font-extrabold text-white">Crisp Apple</div>
+        </div>
+      </div> */}
+
+      {/* Floating Avocado (Bottom Left Margin) */}
+      {/* <div className="absolute bottom-16 left-6 hidden xl:flex items-center gap-2.5 glass-morphism px-4 py-2.5 rounded-full border border-emerald-500/40 bg-bg-surface/90 text-white shadow-xl z-10 animate-[float_9s_infinite_ease-in-out_2s]">
+        <span className="text-xl">🥑</span>
+        <div className="text-left font-mono">
+          <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">HEALTHY FATS</div>
+          <div className="text-xs font-extrabold text-white">Hass Avocado</div>
+        </div>
+      </div> */}
+
+      {/* Floating Vine Tomato (Mid Left Margin) */}
+      {/* <div className="absolute top-1/2 -translate-y-1/2 left-4 hidden 2xl:flex items-center gap-2.5 glass-morphism px-4 py-2.5 rounded-full border border-red-500/40 bg-bg-surface/90 text-white shadow-xl z-10 animate-[float_8s_infinite_ease-in-out_0.5s]">
+        <span className="text-xl">🍅</span>
+        <div className="text-left font-mono">
+          <div className="text-[10px] text-red-400 font-bold uppercase tracking-wider">ANTIOXIDANT</div>
+          <div className="text-xs font-extrabold text-white">Vine Tomato</div>
+        </div>
+      </div> */}
+
+      {/* Floating Herbs (Bottom Center Margin) */}
+      <div className="absolute bottom-8 left-1/3 hidden xl:flex items-center gap-2.5 glass-morphism px-4 py-2.5 rounded-full border border-emerald-400/40 bg-bg-surface/90 text-white shadow-xl z-10 animate-[float_10s_infinite_ease-in-out_3s]">
+        <span className="text-xl">🌿</span>
+        <div className="text-left font-mono">
+          <div className="text-[10px] text-emerald-300 font-bold uppercase tracking-wider">SEASONING</div>
+          <div className="text-xs font-extrabold text-white">Fresh Herbs</div>
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* MAIN HERO CONTENT (Grid Column Layout) */}
+      {/* ============================================================ */}
+      <div className="container mx-auto px-6 md:px-12 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center relative z-20">
+        <div className="space-y-8 md:space-y-10 text-left">
+          <div className="inline-flex items-center space-x-3 bg-white/5 border border-white/10 px-5 py-2.5 rounded-2xl backdrop-blur-md">
+            <div className="w-2.5 h-2.5 bg-fresh rounded-full animate-ping shadow-[0_0_8px_#00FF66]"></div>
+            <span className="hud-text text-[11px] text-white/90 font-bold">
+              ✦ AI-POWERED COOKING ECOSYSTEM
             </span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="flex -space-x-3">
-            {USER_AVATAR_COLORS.map((colorHex, index) => {
-              const letter = String.fromCharCode(65 + index);
-              return (
-                <div
-                  key={index}
-                  className="w-9 h-9 rounded-full border-2 border-[#0b0a09] flex items-center justify-center text-[10px] font-bold text-white"
-                  style={{ backgroundColor: colorHex }}
-                >
-                  {letter}
-                </div>
-              );
-            })}
-          </div>
-          <span className="text-sm text-neutral-400">
-            Loved by <span className="text-white font-semibold">50,000+</span>{" "}
-            food lovers
-          </span>
-        </div>
-      </div>
-
-      <div className="relative hidden md:flex items-center justify-center">
-        <div className="w-full max-w-[560px] bg-[#14100e]/95 border border-white/10 rounded-3xl p-7 md:p-8 shadow-2xl backdrop-blur-2xl relative">
-          <div className="flex items-center justify-between pb-5 mb-5 border-b border-white/10">
-            <div>
-              <p className="text-xs font-medium text-neutral-400">
-                Good Morning,
-              </p>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2 mt-0.5">
-                Chef {userName} 👋
-              </h2>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <div className="inline-flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/25 px-3.5 py-1.5 rounded-full text-xs font-semibold text-amber-300">
-                <Sparkles size={13} className="text-amber-400" />
-                AI Assistant Active
-              </div>
-              <div className="p-2.5 rounded-full bg-white/5 border border-white/10 text-neutral-400">
-                <Bell size={15} />
-              </div>
-            </div>
           </div>
 
-          <div className="relative rounded-2xl overflow-hidden mb-5 bg-gradient-to-br from-orange-950/40 via-[#1c140e] to-[#120d0a] border border-amber-500/20 p-5">
-            <div className="flex justify-between items-start mb-2.5">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                  Today's Special ✨
-                </span>
-                <h3 className="text-xl font-black text-white mt-1">
-                  Butter Paneer Tikka
-                </h3>
-              </div>
-              <span className="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
-                8.6 / 10 Health
-              </span>
-            </div>
+          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black leading-[0.9] tracking-tighter unbounded text-white">
+            COOK SMARTER. <br />
+            <span className="vibrant-gradient-text uppercase">EAT HEALTHIER.</span>
+          </h1>
 
-            <div className="flex items-center gap-4 text-xs font-medium text-neutral-300 mb-4">
-              <span>⏱ 30 min</span>
-              <span>📊 Medium</span>
-              <span>🔥 450 kcal</span>
-            </div>
+          <p className="text-lg md:text-xl text-white/70 max-w-xl leading-relaxed font-light">
+            Your intelligent kitchen companion for instant recipe generation, smart food scanning, personalized meal planning, and live step-by-step cooking guidance.
+          </p>
 
-            <div className="flex items-center justify-between pt-3 border-t border-white/10">
-              <Link
-                to="/signup"
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-xs font-bold px-5 py-2.5 rounded-full text-white hover:brightness-110 transition shadow-md shrink-0 whitespace-nowrap"
-              >
-                Start Cooking <ArrowRight size={13} />
-              </Link>
-              <div className="flex items-center gap-3">
-                {NUTRITION_METRICS.map((m) => (
-                  <span key={m.label} className="text-xs text-neutral-400">
-                    <strong className="text-white font-semibold">
-                      {m.amount}
-                    </strong>{" "}
-                    {m.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 mb-5">
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs text-amber-300 font-semibold mb-0.5">
-                  Live Cooking
-                </p>
-                <p className="text-xl font-black text-white tabular-nums">
-                  {mins}:{secs}
-                </p>
-              </div>
+          <div className="flex flex-wrap gap-4 md:gap-6 pt-2">
+            {isAuthenticated ? (
               <button
-                onClick={() => setIsTimerRunning(!isTimerRunning)}
-                className="w-9 h-9 rounded-full bg-amber-500 flex items-center justify-center hover:bg-amber-400 transition"
+                type="button"
+                onClick={(e) => e.preventDefault()}
+                className="bg-accent hover:bg-accent/90 text-white px-8 md:px-10 py-4 md:py-5 rounded-2xl font-bold text-base md:text-lg flex items-center gap-3 transition-all shadow-xl shadow-accent/30 cursor-default"
               >
-                {isTimerRunning ? (
-                  <Pause size={14} className="fill-black text-black" />
-                ) : (
-                  <Play size={14} className="fill-black text-black ml-0.5" />
-                )}
+                <Sparkles size={20} /> Generate Recipe <ArrowRight size={20} />
               </button>
-            </div>
-
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4">
-              <p className="text-xs text-emerald-400 font-semibold mb-1.5">
-                Pantry Ingredients
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {PANTRY_ITEMS.slice(0, 3).map((item) => (
-                  <span
-                    key={item}
-                    className="inline-flex items-center gap-1 text-xs bg-emerald-500/10 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/20"
-                  >
-                    <Check size={10} /> {item}
-                  </span>
-                ))}
-              </div>
-            </div>
+            ) : (
+              <Link
+                to="/auth"
+                className="bg-accent hover:bg-accent/90 text-white px-8 md:px-10 py-4 md:py-5 rounded-2xl font-bold text-base md:text-lg flex items-center gap-3 transition-all shadow-xl shadow-accent/30 hover:scale-105 active:scale-95 cursor-pointer"
+              >
+                <Sparkles size={20} /> Generate Recipe <ArrowRight size={20} />
+              </Link>
+            )}
+            <a
+              href="#features"
+              className="glass-morphism text-white px-8 md:px-10 py-4 md:py-5 rounded-2xl font-semibold text-base md:text-lg hover:bg-white/10 transition-all border border-white/20 flex items-center cursor-pointer"
+            >
+              Explore Features
+            </a>
           </div>
 
-          <div>
-            <p className="text-xs font-medium text-neutral-400 mb-2.5">
-              Quick Actions
-            </p>
-            <div className="grid grid-cols-4 gap-2.5">
-              {QUICK_ACTIONS.map((action) => {
-                const IconComponent = action.icon;
-                return (
-                  <Link
-                    key={action.label}
-                    to="/login"
-                    className="flex flex-col items-center gap-1.5 bg-white/5 border border-white/10 rounded-2xl py-3 cursor-pointer hover:bg-white/10 transition text-center"
-                  >
-                    <IconComponent size={17} className="text-amber-400" />
-                    <span className="text-xs text-neutral-300 font-medium">
-                      {action.label}
-                    </span>
-                  </Link>
-                );
-              })}
+          <div className="flex items-center space-x-6 md:space-x-8 pt-4">
+            <div className="flex -space-x-4">
+              <img
+                className="w-12 h-12 rounded-full border-2 border-charcoal object-cover"
+                src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-1.jpg"
+                alt="user avatar 1"
+              />
+              <img
+                className="w-12 h-12 rounded-full border-2 border-charcoal object-cover"
+                src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-2.jpg"
+                alt="user avatar 2"
+              />
+              <img
+                className="w-12 h-12 rounded-full border-2 border-charcoal object-cover"
+                src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-5.jpg"
+                alt="user avatar 3"
+              />
+            </div>
+            <div className="hud-text text-[11px] text-white/50">
+              <span className="text-white font-bold text-sm">20,000+</span> HOME CHEFS <br /> COOKING WITH AI
+            </div>
+          </div>
+        </div>
+
+        {/* 3D Interactive Hero Plate & Creative Floating HUD Badges */}
+        <div className="relative h-[550px] md:h-[800px] hidden lg:block">
+          <div className="absolute inset-0 bg-accent/20 blur-[150px] rounded-full scale-90 animate-pulse-slow"></div>
+
+          <div className="absolute inset-0 flex items-center justify-center [perspective:2000px]">
+            <div ref={productRef} id="hero-product" className="w-full max-w-xl transition-transform duration-300">
+              <div className="relative">
+                {/* 1. HUD Top-Right Card (Nutrition Score) */}
+                <div className="absolute -top-10 -right-10 glass-morphism p-5 rounded-2xl border border-accent/50 z-30 shadow-[0_10px_30px_rgba(255,107,53,0.3)] backdrop-blur-3xl animate-[float_7s_infinite_ease-in-out]">
+                  <div className="flex items-center justify-between gap-3 mb-1">
+                    <span className="hud-text text-accent font-extrabold text-[11px] tracking-widest">NUTRITION_SCORE</span>
+                    <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+                  </div>
+                  <div className="text-3xl font-black unbounded text-white">98%</div>
+                  <div className="mt-2 text-[10px] hud-text text-neutral-300 font-bold flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    HIGH PROTEIN • BALANCED
+                  </div>
+                </div>
+
+                {/* 2. HUD Bottom-Left Card (Cook Time) */}
+                <div className="absolute bottom-1/4 -left-12 glass-morphism p-5 rounded-2xl border border-cyan/50 z-30 shadow-[0_10px_30px_rgba(0,212,255,0.25)] backdrop-blur-3xl animate-[float_9s_infinite_ease-in-out_reverse]">
+                  <div className="flex items-center justify-between gap-3 mb-1">
+                    <span className="hud-text text-cyan font-extrabold text-[11px] tracking-widest">COOK_TIME</span>
+                    <Clock className="w-4 h-4 text-cyan animate-spin-slow" />
+                  </div>
+                  <div className="text-2xl font-black unbounded text-white">15 MIN</div>
+                  <div className="mt-1 text-[10px] hud-text text-neutral-300 font-bold">CHEF QUALITY • EASY</div>
+                </div>
+
+                {/* 3. HUD Bottom-Right Card (AI Neural Synthesizer) */}
+                <div className="absolute -bottom-8 right-4 glass-morphism px-5 py-4 rounded-2xl border border-emerald-500/50 z-30 shadow-[0_10px_30px_rgba(16,185,129,0.25)] backdrop-blur-3xl animate-[float_11s_infinite_ease-in-out]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40">
+                      <BrainCircuit className="w-5 h-5 text-emerald-400 animate-pulse" />
+                    </div>
+                    <div className="text-left">
+                      <span className="hud-text text-emerald-400 font-extrabold text-[10px] tracking-wider block">NEURAL_MATCH</span>
+                      <span className="text-lg font-black unbounded text-white">99.4% ACCURACY</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. HUD Top-Left Card (Macros Breakdown) */}
+                <div className="absolute -top-8 -left-8 glass-morphism p-4 rounded-2xl border border-amber-500/40 z-30 shadow-2xl backdrop-blur-3xl animate-[float_8s_infinite_ease-in-out_2s]">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Zap className="w-4 h-4 text-amber-400" />
+                    <span className="hud-text text-amber-400 font-extrabold text-[10px]">MACRO_RATIOS</span>
+                  </div>
+                  <div className="flex gap-3 text-left">
+                    <div>
+                      <div className="text-[10px] text-neutral-400 font-mono">PROT</div>
+                      <div className="text-xs font-extrabold text-white">42g</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-neutral-400 font-mono">CARB</div>
+                      <div className="text-xs font-extrabold text-white">35g</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-neutral-400 font-mono">FATS</div>
+                      <div className="text-xs font-extrabold text-white">12g</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. Creative Floating Mini Orbs */}
+                {/* Mini Orb A: Calories */}
+                <div className="absolute top-1/2 -right-16 -translate-y-1/2 glass-morphism p-3 rounded-full border border-orange-500/50 z-30 shadow-xl flex items-center gap-2 animate-[float_6s_infinite_ease-in-out_1s]">
+                  <Flame className="w-4 h-4 text-orange-400 animate-bounce" />
+                  <span className="text-xs font-bold text-white font-mono pr-2">450 Kcal</span>
+                </div>
+
+                {/* Mini Orb B: Organic Bio Shield */}
+                <div className="absolute top-1/4 -left-16 glass-morphism p-3 rounded-full border border-emerald-400/50 z-30 shadow-xl flex items-center gap-2 animate-[float_8s_infinite_ease-in-out_3s]">
+                  <Leaf className="w-4 h-4 text-emerald-400" />
+                  <span className="text-xs font-bold text-white font-mono pr-2">100% Organic</span>
+                </div>
+
+                {/* Mini Orb C: Heart Rate Vitality */}
+                {/* <div className="absolute -bottom-10 left-1/4 glass-morphism px-4 py-2.5 rounded-full border border-rose-500/50 z-30 shadow-xl flex items-center gap-2 animate-[float_10s_infinite_ease-in-out_1.5s]">
+                  <Heart className="w-4 h-4 text-rose-400 animate-pulse" />
+                  <span className="text-xs font-bold text-white font-mono">VITALITY: OPTIMAL</span>
+                </div> */}
+
+                {/* Main Logo Emblem Container */}
+                <div className="relative food-halo transition-transform duration-700 hover:scale-105 flex items-center justify-center p-8 md:p-12 glass-morphism rounded-3xl border border-white/15 bg-white/[0.03] shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+                  <img
+                    className="w-full max-w-md h-auto drop-shadow-[0_0_70px_rgba(255,107,53,0.8)] relative z-20 object-contain"
+                    src="/logo1.png"
+                    alt="CookVerse Website Logo"
+                  />
+
+                  {/* 3 Concentric Non-Overlapping Roaming Orbital HUD Rings */}
+                  {/* Inner Orbital Track (High Opacity 0.75, Circular Roaming Path 1) */}
+                  <div className="absolute pointer-events-none top-1/2 left-1/2 w-[440px] sm:w-[560px] aspect-square animate-roam-orbit-1 z-10">
+                    <div className="w-full h-full border border-accent/60 border-dashed rounded-full flex items-start justify-center opacity-75">
+                      <div className="w-3.5 h-3.5 -mt-1.75 rounded-full bg-accent shadow-[0_0_14px_#FF6B35]"></div>
+                    </div>
+                  </div>
+
+                  {/* Middle Orbital Track (Mid Opacity 0.45, Circular Roaming Path 2) */}
+                  <div className="absolute pointer-events-none top-1/2 left-1/2 w-[580px] sm:w-[740px] aspect-square animate-roam-orbit-2 z-10">
+                    <div className="w-full h-full border border-cyan/50 rounded-full flex items-end justify-center opacity-45">
+                      <div className="w-3.5 h-3.5 -mb-1.75 rounded-full bg-cyan shadow-[0_0_14px_#00D4FF]"></div>
+                    </div>
+                  </div>
+
+                  {/* Outer Orbital Track (Subtle Opacity 0.25, Circular Roaming Path 3) */}
+                  <div className="absolute pointer-events-none top-1/2 left-1/2 w-[720px] sm:w-[920px] aspect-square animate-roam-orbit-3 z-10">
+                    <div className="w-full h-full border border-emerald-400/40 border-dotted rounded-full flex items-center justify-start opacity-25">
+                      <div className="w-3.5 h-3.5 -ml-1.75 rounded-full bg-emerald-400 shadow-[0_0_14px_#10B981]"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

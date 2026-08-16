@@ -1,86 +1,90 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock, ArrowRight, Bookmark } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 export default function BlogGrid({ posts }) {
+  const [visibleCount, setVisibleCount] = useState(6);
+
   if (posts.length === 0) {
     return (
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-16 text-center">
-        <p className="text-lg text-neutral-400">
-          No articles found matching your filter criteria.
+      <div className="max-w-7xl mx-auto px-6 py-16 text-center">
+        <p className="text-lg text-neutral-200 font-bold font-mono">
+          No dispatches found matching your filter criteria.
         </p>
       </div>
     );
   }
 
-  return (
-    <section className="relative py-12">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12">
-        <h2 className="text-2xl font-bold text-white mb-8">Latest Articles</h2>
+  const visiblePosts = posts.slice(0, visibleCount);
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {posts.map((post) => (
-            <div
+  return (
+    <section className="px-6 pb-28">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+          {visiblePosts.map((post) => (
+            <article
               key={post.id}
-              className="group rounded-3xl overflow-hidden border border-white/10 bg-white/[0.03] backdrop-blur-md hover:border-amber-500/30 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+              className="blog-card rounded-[2rem] p-5 flex flex-col justify-between group hover:-translate-y-2 transition-all duration-300 shadow-2xl border-2 border-line bg-bg-surface hover:border-accent/60"
             >
               <div>
-                <div className="relative h-48 overflow-hidden bg-neutral-900">
+                <div className="aspect-video rounded-[1.5rem] overflow-hidden mb-6 bg-neutral-900 shadow-inner relative">
                   <img
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src={post.image}
                     alt={post.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09] via-transparent to-transparent opacity-80" />
-                  <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 text-[10px] font-semibold text-amber-400 uppercase tracking-wider">
-                    {post.category}
+                  <div className="absolute top-3 left-3 bg-bg-page/90 backdrop-blur-md border border-line px-3 py-1 rounded-full text-[10px] font-mono font-extrabold text-amber-300 uppercase tracking-widest">
+                    {post.tag || post.category.toUpperCase().replace(/\s+/g, "_")}
                   </div>
-                  <button className="absolute top-3 right-3 p-2 rounded-full bg-black/60 border border-white/10 text-neutral-300 hover:text-amber-400 transition">
-                    <Bookmark size={14} />
-                  </button>
                 </div>
 
-                <div className="p-6">
-                  <div className="flex items-center gap-2 text-xs text-neutral-400 mb-3">
-                    <span className="flex items-center gap-1">
-                      <Clock size={11} className="text-amber-400" />
+                <div className="px-2 flex-1 text-left">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-mono text-accent text-[11px] font-extrabold uppercase tracking-widest">
+                      {post.category}
+                    </span>
+                    <span className="font-mono text-neutral-300 text-[11px] font-bold tracking-wider">
                       {post.readTime}
                     </span>
-                    <span>•</span>
-                    <span>{post.date}</span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white leading-snug group-hover:text-amber-300 transition-colors line-clamp-2">
+                  <h3 className="font-ogg text-2xl sm:text-3xl font-bold text-white mb-4 leading-tight group-hover:text-amber-300 transition-colors line-clamp-2">
                     {post.title}
                   </h3>
 
-                  <p className="mt-3 text-xs text-neutral-400 leading-relaxed line-clamp-3">
+                  <p className="text-neutral-200 text-sm font-medium leading-relaxed line-clamp-3 mb-6">
                     {post.excerpt}
                   </p>
                 </div>
               </div>
 
-              <div className="px-6 pb-6 pt-4 flex items-center justify-between border-t border-white/10">
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src={post.author.avatar}
-                    alt={post.author.name}
-                    className="w-7 h-7 rounded-full object-cover border border-white/20"
-                  />
-                  <span className="text-xs text-neutral-300 font-medium">
-                    {post.author.name}
-                  </span>
-                </div>
+              <div className="px-2 pb-2 flex items-center justify-between border-t border-line pt-4">
+                <span className="text-[11px] font-mono text-neutral-300 font-bold tracking-wider">
+                  {post.date}
+                </span>
 
                 <Link
                   to="/under-development"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition"
+                  className="w-8 h-8 rounded-full bg-accent/15 border border-accent/40 text-amber-300 flex items-center justify-center hover:bg-accent hover:text-white transition-all shadow-md"
                 >
-                  Read <ArrowRight size={12} />
+                  <ArrowUpRight size={16} />
                 </Link>
               </div>
-            </div>
+            </article>
           ))}
         </div>
+
+        {visibleCount < posts.length && (
+          <div className="mt-16 text-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 3)}
+              className="bg-accent/15 border border-accent/40 px-12 py-4 rounded-full text-xs font-mono font-extrabold tracking-widest text-amber-300 hover:bg-accent hover:text-white transition-all cursor-pointer shadow-xl active:scale-95"
+            >
+              LOAD_MORE_DISPATCHES [++{posts.length - visibleCount}]
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
