@@ -47,62 +47,63 @@ export default function UnderDevelopment() {
 
   return (
     <div className="min-h-screen w-full hero-mesh-bg text-ink font-sans flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
-      {/* Top Animated Scanline */}
+      {/* Top & Bottom Animated Scanlines */}
       <div className="scanline top-0 left-0"></div>
+      <div className="scanline bottom-0 left-0"></div>
 
       {/* Background Liquid Blobs matching HeroSection */}
       <div className="liquid-blob w-[450px] md:w-[650px] h-[450px] md:h-[650px] bg-accent -top-20 -left-20 opacity-30"></div>
       <div className="liquid-blob w-[400px] md:w-[550px] h-[400px] md:h-[550px] bg-vivid -bottom-20 -right-20 animate-[blob-float_12s_infinite_alternate-reverse] opacity-25"></div>
       {/* 🥄 4-WAY SYMMETRICAL HANGING COOKING UTENSILS */}
       {/* 1. Far Left Utensils */}
-      <div className="absolute top-6 left-8 hidden lg:flex flex-col items-center pointer-events-none z-10 animate-swing">
+      {/* <div className="absolute top-6 left-8 hidden lg:flex flex-col items-center pointer-events-none z-10 animate-swing">
         <div className="w-0.5 h-12 bg-gradient-to-b from-white/20 to-accent"></div>
         <div className="glass-morphism p-2.5 rounded-2xl border border-accent/40 bg-bg-surface/90 text-accent shadow-lg">
           <Utensils className="w-5 h-5 text-accent" />
         </div>
-      </div>
+      </div> */}
 
       {/* 2. Center Left Chef Hat */}
-      <div className="absolute top-6 left-[28%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
+      {/* <div className="absolute top-6 left-[28%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
         <div className="w-0.5 h-10 bg-gradient-to-b from-white/20 to-amber-400"></div>
         <div className="glass-morphism p-2.5 rounded-2xl border border-amber-500/40 bg-bg-surface/90 text-amber-300 shadow-lg">
           <ChefHat className="w-5 h-5 text-amber-300" />
         </div>
-      </div>
+      </div> */}
 
       {/* 3. Center Right Flame */}
-      <div className="absolute top-6 right-[28%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing">
+      {/* <div className="absolute top-6 right-[28%] hidden xl:flex flex-col items-center pointer-events-none z-10 animate-swing">
         <div className="w-0.5 h-12 bg-gradient-to-b from-white/20 to-orange-400"></div>
         <div className="glass-morphism p-2.5 rounded-2xl border border-orange-500/40 bg-bg-surface/90 text-orange-400 shadow-lg">
           <Flame className="w-5 h-5 text-orange-400" />
         </div>
-      </div>
+      </div> */}
 
       {/* 4. Far Right Culinary Magic Wand / Sparkles */}
-      <div className="absolute top-6 right-8 hidden lg:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
+      {/* <div className="absolute top-6 right-8 hidden lg:flex flex-col items-center pointer-events-none z-10 animate-swing-slow">
         <div className="w-0.5 h-10 bg-gradient-to-b from-white/20 to-emerald-400"></div>
         <div className="glass-morphism p-2.5 rounded-2xl border border-emerald-400/40 bg-bg-surface/90 text-emerald-400 shadow-lg">
           <Sparkles className="w-5 h-5 text-emerald-400" />
         </div>
-      </div>
+      </div> */}
       {/* FLOATING HUD BADGES (Centered Vertically on Left & Right Margins) */}
       {/* Middle Left Floating HUD Card */}
-      <div className="absolute top-1/2 -translate-y-1/2 left-10 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-cyan/40 z-20 shadow-xl animate-[float_8s_infinite_ease-in-out]">
+      {/* <div className="absolute top-1/2 -translate-y-1/2 left-10 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-cyan/40 z-20 shadow-xl animate-[float_8s_infinite_ease-in-out]">
         <BrainCircuit className="w-5 h-5 text-cyan animate-pulse" />
         <div className="text-left font-mono">
           <div className="text-[10px] text-cyan font-bold tracking-wider">SYSTEM_STATUS</div>
           <div className="text-xs font-extrabold text-white">AI Kitchen Compiler Active</div>
         </div>
-      </div>
+      </div> */}
 
       {/* Middle Right Floating HUD Card */}
-      <div className="absolute top-1/2 -translate-y-1/2 right-10 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-amber-500/40 z-20 shadow-xl animate-[float_10s_infinite_ease-in-out_1s]">
+      {/* <div className="absolute top-1/2 -translate-y-1/2 right-10 hidden 2xl:flex items-center gap-3 glass-morphism p-4 rounded-2xl border border-amber-500/40 z-20 shadow-xl animate-[float_10s_infinite_ease-in-out_1s]">
         <Sparkles className="w-5 h-5 text-amber-400 animate-spin-slow" />
         <div className="text-left font-mono">
           <div className="text-[10px] text-amber-300 font-bold tracking-wider">NEURAL_MATCH</div>
           <div className="text-xs font-extrabold text-white">99.4% Accuracy Expected</div>
         </div>
-      </div>
+      </div> */}
 
       {/* CENTRAL MATRIX UNDER-DEVELOPMENT CARD */}
       <div className="relative z-20 max-w-2xl w-full bg-[#12100E]/90 backdrop-blur-3xl border border-white/15 rounded-[2.5rem] p-8 sm:p-14 text-center shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
