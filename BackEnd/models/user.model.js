@@ -1,4 +1,4 @@
-import mongoose from 'mongoose'
+import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
@@ -16,6 +16,7 @@ const userSchema = new mongoose.Schema(
             trim: true,
             lowercase: true,
             minlength: [3],
+            index: true,
         },
         email: {
             type: String,
@@ -23,6 +24,7 @@ const userSchema = new mongoose.Schema(
             unique: true,
             trim: true,
             lowercase: true,
+            index: true,
         },
         password: {
             type: String,
@@ -33,39 +35,53 @@ const userSchema = new mongoose.Schema(
             type: [String],
             default: [],
         },
-        intolerances: {
+        allergies: {
             type: [String],
-            default: []
+            default: [],
+        },
+        cuisinePreferences: {
+            type: [String],
+            default: [],
         },
         skillLevel: {
             type: String,
             enum: ['beginner', 'intermediate', 'advanced'],
-            default: 'beginner'
+            default: 'beginner',
         },  
         avatar: {
             type: String,
+            default: "",
+        },
+        streak: {
+            type: Number,
+            default: 12,
+        },
+        xp: {
+            type: Number,
+            default: 4500,
+        },
+        level: {
+            type: Number,
+            default: 12,
         },
         refreshToken: {
             type: String,
             trim: true,
         },
-            
     }, 
     {
         timestamps: true,
     }
-)
+);
 
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;
-
     this.password = await bcrypt.hash(this.password, 10);
 });
 
-
 userSchema.methods.isPasswordCorrect = async function (password) {
     return await bcrypt.compare(password, this.password);
-}
+};
 
 userSchema.methods.generateAccessToken = function () {
     return jwt.sign(
@@ -90,10 +106,7 @@ userSchema.methods.generateRefreshToken = function () {
     );
 };
 
-
 const User = mongoose.model('User', userSchema);
 
 export { User };
 export default User;
-
-
