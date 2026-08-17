@@ -33,56 +33,65 @@ export const getDashboardOverview = async (userId) => {
     Recipe.find({ public: true }).limit(3),
   ]);
 
+  const smartPantryItems = [
+    ...expiringPantry.map((item) => ({
+      id: item._id,
+      name: item.ingredient || item.name || "Pantry Item",
+      qty: item.quantity ? `${item.quantity} ${item.unit || ""}`.trim() : "Expiring Soon",
+      alert: "EXPIRES SOON",
+    })),
+    ...lowStockPantry
+      .filter((item) => !expiringPantry.some((e) => e._id.toString() === item._id.toString()))
+      .map((item) => ({
+        id: item._id,
+        name: item.ingredient || item.name || "Pantry Item",
+        qty: item.stockLevel !== undefined ? `${item.stockLevel}%` : item.quantity ? `${item.quantity} ${item.unit || ""}`.trim() : "Low Stock",
+        alert: "LOW STOCK",
+      })),
+  ];
+
+  const targetProtein = userProfile?.dailyTargets?.protein || 150;
+  const currentProtein = nutritionToday?.protein || 0;
+  const proteinRemaining = Math.max(0, targetProtein - currentProtein);
+
   return {
     user: {
       id: userProfile?._id,
-      fullName: userProfile?.fullName || "Sarah Jenkins",
-      username: userProfile?.username || "sarah_j",
+      fullName: userProfile?.fullName || "",
+      username: userProfile?.username || "",
       avatar: userProfile?.avatar || "",
-      skillLevel: userProfile?.skillLevel || "intermediate",
-      streak: userProfile?.streak || 12,
-      xp: userProfile?.xp || 4500,
-      level: userProfile?.level || 12,
-      dietaryPreferences: userProfile?.dietaryPreferences || ["vegetarian"],
+      skillLevel: userProfile?.skillLevel || "beginner",
+      streak: userProfile?.streak || 0,
+      xp: userProfile?.xp || 0,
+      level: userProfile?.level || 1,
+      dietaryPreferences: userProfile?.dietaryPreferences || [],
     },
-    expiringNotice: expiringPantry.length > 0 ? `Your ${expiringPantry[0].ingredient} expires tomorrow.` : "Your pantry stock is healthy.",
+    expiringNotice:
+      expiringPantry.length > 0
+        ? `Your ${expiringPantry[0].ingredient || expiringPantry[0].name} expires soon.`
+        : "No items expiring soon.",
     stats: {
-      cookingStreakDays: achievement?.streakDays || userProfile?.streak || 12,
-      proteinLeftGrams: 42,
-      achievementBadge: "Protein Master",
+      cookingStreakDays: achievement?.streakDays || userProfile?.streak || 0,
+      proteinLeftGrams: proteinRemaining,
+      achievementBadge: achievement?.badge || "Novice Chef",
     },
     todayPlan: mealPlan || {
-      schedule: [
-        { type: "Breakfast", title: "Protein Oats", kcal: 340, time: "08:30 AM", status: "completed" },
-        { type: "Lunch", title: "Butter Paneer", kcal: 420, time: "01:00 PM", status: "active" },
-        { type: "Snack", title: "Greek Yogurt", kcal: 180, time: "04:30 PM", status: "upcoming" },
-        { type: "Dinner", title: "Spinach Pasta", kcal: 520, time: "08:00 PM", status: "upcoming" },
-      ],
+      schedule: [],
     },
-    activeCookingSession: activeCookingSession || {
-      recipeTitle: "Pesto Gnocchi",
-      currentStep: 4,
-      totalSteps: 12,
-      timeLeft: "12:40",
-      task: "Sauté minced garlic until golden brown...",
-    },
+    activeCookingSession: activeCookingSession || null,
     nutrition: nutritionToday || {
-      calories: 1840,
-      protein: 142,
-      carbs: 185,
-      fats: 45,
-      fiber: 12,
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fats: 0,
+      fiber: 0,
     },
     smartPantryAlerts: {
       expiringCount: expiringPantry.length,
       lowStockCount: lowStockPantry.length,
-      items: [
-        { name: "Olive Oil", qty: "15%", alert: "LOW STOCK" },
-        { name: "Pink Salt", qty: "85%", alert: "HEALTHY" },
-        { name: "Baby Spinach", qty: "1 Bag", alert: "EXPIRES TOMORROW" },
-      ],
+      items: smartPantryItems,
     },
-    savedRecipeCount: savedCount || 6,
+    savedRecipeCount: savedCount || 0,
     recipeExperiments: recipeExperiments || [],
   };
 };

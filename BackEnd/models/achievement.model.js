@@ -9,9 +9,9 @@ const achievementSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
-    streakDays: { type: Number, default: 12 },
-    xp: { type: Number, default: 4500 },
-    level: { type: Number, default: 12 },
+    streakDays: { type: Number, default: 0 },
+    xp: { type: Number, default: 0 },
+    level: { type: Number, default: 1 },
     badges: [
       {
         name: { type: String, required: true },
@@ -19,9 +19,9 @@ const achievementSchema = new mongoose.Schema(
         unlockedAt: { type: Date, default: Date.now },
       },
     ],
-    recipesCooked: { type: Number, default: 28 },
-    cookingHours: { type: Number, default: 14.5 },
-    favoriteCuisine: { type: String, default: "Italian & Indian" },
+    recipesCooked: { type: Number, default: 0 },
+    cookingHours: { type: Number, default: 0 },
+    favoriteCuisine: { type: String, default: "" },
   },
   { timestamps: true }
 );

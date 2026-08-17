@@ -54,15 +54,15 @@ const userSchema = new mongoose.Schema(
         },
         streak: {
             type: Number,
-            default: 12,
+            default: 0,
         },
         xp: {
             type: Number,
-            default: 4500,
+            default: 0,
         },
         level: {
             type: Number,
-            default: 12,
+            default: 1,
         },
         refreshToken: {
             type: String,

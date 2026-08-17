@@ -17,12 +17,12 @@ const nutritionLogSchema = new mongoose.Schema(
     lunch: [{ type: String }],
     dinner: [{ type: String }],
     snacks: [{ type: String }],
-    calories: { type: Number, default: 1840 },
-    protein: { type: Number, default: 142 },
-    carbs: { type: Number, default: 185 },
-    fats: { type: Number, default: 45 },
-    fiber: { type: Number, default: 12 },
-    water: { type: Number, default: 2.5 }, // Liters
+    calories: { type: Number, default: 0 },
+    protein: { type: Number, default: 0 },
+    carbs: { type: Number, default: 0 },
+    fats: { type: Number, default: 0 },
+    fiber: { type: Number, default: 0 },
+    water: { type: Number, default: 0 }, // Liters
   },
   { timestamps: true }
 );

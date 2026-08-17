@@ -7,12 +7,14 @@ export const getMealPlan = async (userId) => {
     plan = await MealPlan.create({
       userId,
       weekStartDate: new Date(),
-      Monday: [
-        { type: "Breakfast", title: "Protein Oats", kcal: 340, time: "08:30 AM" },
-        { type: "Lunch", title: "Butter Paneer", kcal: 420, time: "01:00 PM" },
-        { type: "Snack", title: "Greek Yogurt", kcal: 180, time: "04:30 PM" },
-        { type: "Dinner", title: "Spinach Pasta", kcal: 520, time: "08:00 PM" },
-      ],
+      schedule: [],
+      Monday: [],
+      Tuesday: [],
+      Wednesday: [],
+      Thursday: [],
+      Friday: [],
+      Saturday: [],
+      Sunday: [],
     });
   }
   return plan;
@@ -23,15 +25,33 @@ export const updateMealPlan = async (userId, planData) => {
 };
 
 export const generateShoppingListFromPlan = async (userId) => {
-  const sampleItems = [
-    { ingredient: "Fresh Baby Spinach", quantity: "200", unit: "g" },
-    { ingredient: "Paneer Cubes", quantity: "400", unit: "g" },
-    { ingredient: "Garlic Cloves", quantity: "1", unit: "Head" },
-    { ingredient: "Pine Nuts", quantity: "50", unit: "g" },
-  ];
+  const plan = await MealPlan.findOne({ userId });
+  const itemsToInsert = [];
+
+  if (plan) {
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    days.forEach((day) => {
+      if (Array.isArray(plan[day])) {
+        plan[day].forEach((meal) => {
+          if (meal.ingredients && Array.isArray(meal.ingredients)) {
+            meal.ingredients.forEach((ing) => {
+              itemsToInsert.push({
+                ingredient: typeof ing === "string" ? ing : ing.name || ing.ingredient,
+                quantity: typeof ing === "object" ? ing.quantity || "1" : "1",
+                unit: typeof ing === "object" ? ing.unit || "unit" : "unit",
+                userId,
+                generatedFromMealPlan: true,
+              });
+            });
+          }
+        });
+      }
+    });
+  }
 
   await ShoppingList.deleteMany({ userId, generatedFromMealPlan: true });
-  return await ShoppingList.insertMany(
-    sampleItems.map((item) => ({ ...item, userId, generatedFromMealPlan: true }))
-  );
+  if (itemsToInsert.length > 0) {
+    return await ShoppingList.insertMany(itemsToInsert);
+  }
+  return [];
 };
