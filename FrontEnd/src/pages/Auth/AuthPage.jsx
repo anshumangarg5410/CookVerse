@@ -629,10 +629,10 @@ export default function AuthPage({ initialMode = "signup" }) {
 
           <button
             type="button"
-            onClick={() => navigate("/home")}
+            onClick={() => navigate("/dashboard")}
             className="inline-flex items-center justify-center space-x-3 bg-accent text-white px-10 py-4 rounded-2xl font-bold shadow-[0_10px_30px_rgba(255,107,53,0.35)] hover:scale-105 transition-all cursor-pointer"
           >
-            <span>Enter Ecosystem</span>
+            <span>Enter Kitchen Dashboard</span>
             <i className="fa-solid fa-bolt-lightning"></i>
           </button>
         </div>

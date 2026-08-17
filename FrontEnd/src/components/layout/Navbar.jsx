@@ -93,13 +93,12 @@ export default function Navbar() {
 
         {/* Start Cooking Button */}
         {isAuthenticated ? (
-          <button
-            type="button"
-            onClick={(e) => e.preventDefault()}
-            className="bg-accent hover:bg-accent/90 text-white font-bold px-4 md:px-6 py-2.5 md:py-3 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-accent/20 flex items-center gap-2 cursor-default"
+          <Link
+            to="/dashboard"
+            className="bg-accent hover:bg-accent/90 text-white font-bold px-4 md:px-6 py-2.5 md:py-3 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-accent/20 flex items-center gap-2 hover:scale-105 active:scale-95 cursor-pointer"
           >
-            <Sparkles size={15} /> Start Cooking
-          </button>
+            <Sparkles size={15} /> Dashboard
+          </Link>
         ) : (
           <Link
             to="/auth"

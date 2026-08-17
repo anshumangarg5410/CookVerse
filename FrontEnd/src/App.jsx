@@ -10,6 +10,7 @@ import SignUp from "./pages/Auth/SignUp";
 import Logout from "./pages/Auth/Logout";
 import AuthPage from "./pages/Auth/AuthPage";
 import Settings from "./pages/Settings/Settings";
+import Dashboard from "./pages/Dashboard/Dashboard";
 import BackendModal from "./components/common/BackendModal";
 import ScrollToTop from "./components/common/ScrollToTop";
 import CulinaryScrollIndicator from "./components/common/CulinaryScrollIndicator";
@@ -71,6 +72,9 @@ export default function App() {
             <Route path="/settings" element={<Settings backendError={backendError} />} />
           </Route>
 
+          {/* Standalone Dashboard Route */}
+          <Route path="/dashboard" element={<Dashboard />} />
+
           {/* Standalone & Auth Routes */}
           <Route path="/" element={<UnderDevelopment backendError={backendError} />} />
           <Route path="/auth" element={<AuthPage backendError={backendError} />} />
@@ -85,3 +89,4 @@ export default function App() {
     </>
   );
 }
+
