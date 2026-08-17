@@ -6,6 +6,15 @@ import ApiError from "./utils/ApiError.js";
 import emailRouter from "./routes/email.routes.js";
 import backendLoader from "./routes/backendLoader.routes.js";
 import userRouter from "./routes/user.routes.js";
+import dashboardRouter from "./routes/dashboard.routes.js";
+import recipeRouter from "./routes/recipe.routes.js";
+import vaultRouter from "./routes/vault.routes.js";
+import pantryRouter from "./routes/pantry.routes.js";
+import nutritionRouter from "./routes/nutrition.routes.js";
+import plannerRouter from "./routes/planner.routes.js";
+import cookingRouter from "./routes/cooking.routes.js";
+import scannerRouter from "./routes/scanner.routes.js";
+import aiRouter from "./routes/ai.routes.js";
 import { visitorLogger } from "./middleware/visitorLogger.middleware.js";
 
 const app = express();
@@ -42,6 +51,15 @@ app.use(visitorLogger);
 app.use("/api/v1/email", emailRouter);
 app.use("/api/v1/backend", backendLoader);
 app.use("/api/v1/users", userRouter);
+app.use("/api/v1/dashboard", dashboardRouter);
+app.use("/api/v1/recipes", recipeRouter);
+app.use("/api/v1/vault", vaultRouter);
+app.use("/api/v1/pantry", pantryRouter);
+app.use("/api/v1/nutrition", nutritionRouter);
+app.use("/api/v1/planner", plannerRouter);
+app.use("/api/v1/cooking", cookingRouter);
+app.use("/api/v1/scanner", scannerRouter);
+app.use("/api/v1/ai", aiRouter);
 
 app.get("/", (req, res) => {
     res.status(200).json(new ApiResponse(200, { status: "online" }, "Backend is working successfully!"));
