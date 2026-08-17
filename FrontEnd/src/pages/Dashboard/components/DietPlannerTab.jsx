@@ -3,29 +3,17 @@ import React, { useState } from "react";
 export default function DietPlannerTab({ onOpenCookingModal }) {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const [selectedDay, setSelectedDay] = useState("Mon");
+  const [schedule, setSchedule] = useState({
+    Mon: [],
+    Tue: [],
+    Wed: [],
+    Thu: [],
+    Fri: [],
+    Sat: [],
+    Sun: [],
+  });
 
-  const schedule = {
-    Mon: [
-      { type: "Breakfast", title: "Protein Berry Oats", kcal: 340, time: "08:30 AM" },
-      { type: "Lunch", title: "Butter Paneer & Rotis", kcal: 420, time: "01:00 PM" },
-      { type: "Snack", title: "Greek Yogurt & Walnuts", kcal: 180, time: "04:30 PM" },
-      { type: "Dinner", title: "Spinach & Nut Cream Pasta", kcal: 520, time: "08:00 PM" },
-    ],
-    Tue: [
-      { type: "Breakfast", title: "Avocado Toast & Eggs", kcal: 390, time: "08:30 AM" },
-      { type: "Lunch", title: "Quinoa Salad Bowl", kcal: 310, time: "01:00 PM" },
-      { type: "Snack", title: "Almond Protein Shake", kcal: 220, time: "04:30 PM" },
-      { type: "Dinner", title: "Thai Red Curry", kcal: 580, time: "08:00 PM" },
-    ],
-    Wed: [
-      { type: "Breakfast", title: "Chia Seed Pudding", kcal: 290, time: "08:30 AM" },
-      { type: "Lunch", title: "Mushroom Risotto", kcal: 450, time: "01:00 PM" },
-      { type: "Snack", title: "Roasted Chickpeas", kcal: 160, time: "04:30 PM" },
-      { type: "Dinner", title: "Garlic Spinach Paneer", kcal: 380, time: "08:00 PM" },
-    ],
-  };
-
-  const dayMeals = schedule[selectedDay] || schedule["Mon"];
+  const dayMeals = schedule[selectedDay] || [];
 
   return (
     <div className="p-6 md:p-12 space-y-8 max-w-[1600px] mx-auto animate-fadeIn">
@@ -66,28 +54,42 @@ export default function DietPlannerTab({ onOpenCookingModal }) {
         ))}
       </div>
 
-      {/* Schedule Timeline Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {dayMeals.map((meal, idx) => (
-          <div
-            key={idx}
-            className="glass-morphism p-6 rounded-[2.5rem] border border-white/10 card-hover-lift flex flex-col justify-between"
-          >
-            <div>
-              <div className="hud-text text-[9px] text-accent mb-2 font-bold">{meal.time} // {meal.type.toUpperCase()}</div>
-              <h4 className="text-xl font-black font-unbounded text-white mb-4">{meal.title}</h4>
-              <div className="hud-text text-xs text-white/40 mb-6">{meal.kcal} KCAL TARGET</div>
-            </div>
-
-            <button
-              onClick={onOpenCookingModal}
-              className="w-full bg-white/10 hover:bg-accent text-white py-3 rounded-xl hud-text font-black text-xs transition-all border border-white/10 cursor-pointer"
-            >
-              START COOKING
-            </button>
+      {/* Schedule Timeline Grid / Empty State */}
+      {dayMeals.length === 0 ? (
+        <div className="glass-morphism p-12 rounded-[2.5rem] border-white/10 text-center space-y-4">
+          <div className="w-16 h-16 bg-coral/10 text-coral rounded-full flex items-center justify-center mx-auto text-2xl">
+            <i className="fa-solid fa-calendar-plus"></i>
           </div>
-        ))}
-      </div>
+          <h3 className="text-xl font-black font-unbounded text-white">No Meals Scheduled for {selectedDay}</h3>
+          <p className="text-white/50 text-sm max-w-md mx-auto">
+            Plan your weekly menu by adding recipes to your daily biometric schedule.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {dayMeals.map((meal, idx) => (
+            <div
+              key={idx}
+              className="glass-morphism p-6 rounded-[2.5rem] border border-white/10 card-hover-lift flex flex-col justify-between"
+            >
+              <div>
+                <div className="hud-text text-[9px] text-accent mb-2 font-bold">
+                  {meal.time} // {meal.type.toUpperCase()}
+                </div>
+                <h4 className="text-xl font-black font-unbounded text-white mb-4">{meal.title}</h4>
+                <div className="hud-text text-xs text-white/40 mb-6">{meal.kcal} KCAL TARGET</div>
+              </div>
+
+              <button
+                onClick={onOpenCookingModal}
+                className="w-full bg-white/10 hover:bg-accent text-white py-3 rounded-xl hud-text font-black text-xs transition-all border border-white/10 cursor-pointer"
+              >
+                START COOKING
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

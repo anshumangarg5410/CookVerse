@@ -12,23 +12,31 @@ export default function DashboardSidebar({ activeTab, setActiveTab, sidebarOpen,
   };
 
   const navItems = [
-    { section: "Kitchen", icon: "fa-leaf", items: [
-      { id: "kitchen_home", label: "Kitchen Home", icon: "fa-house-chimney" },
-      { id: "saved_recipes", label: "Saved Recipes", icon: "fa-hat-chef" },
-      { id: "personal_chef", label: "Personal Chef", icon: "fa-wand-sparkles" },
-      { id: "live_cooking", label: "Live Cooking", icon: "fa-utensils" },
-      { id: "food_scanner", label: "Food Scanner", icon: "fa-barcode-read" },
-    ]},
-    { section: "Collections", icon: "fa-spoon", items: [
-      { id: "personal_chef", label: "Kitchen Lab", icon: "fa-flask" },
-      { id: "diet_planner", label: "Diet Planner", icon: "fa-calendar-day" },
-      { id: "smart_pantry", label: "Smart Pantry", icon: "fa-boxes-stacked" },
-      { id: "smart_pantry", label: "Shopping List", icon: "fa-cart-shopping" },
-      { id: "saved_recipes", label: "Favorites", icon: "fa-heart" },
-    ]},
-    { section: "Meal Insights", items: [
-      { id: "health_profile", label: "Health Profile", icon: "fa-user-gear" },
-    ]}
+    {
+      section: "Kitchen",
+      icon: "fa-leaf",
+      items: [
+        { id: "kitchen_home", label: "Kitchen Home", icon: "fa-house-chimney" },
+        { id: "saved_recipes", label: "Saved Recipes", icon: "fa-bookmark" },
+        { id: "personal_chef", label: "Personal Chef", icon: "fa-wand-magic-sparkles" },
+        { id: "live_cooking", label: "Live Cooking", icon: "fa-fire-burner" },
+        { id: "food_scanner", label: "Food Scanner", icon: "fa-camera" },
+      ],
+    },
+    {
+      section: "Collections",
+      icon: "fa-box-archive",
+      items: [
+        { id: "diet_planner", label: "Diet Planner", icon: "fa-calendar-day" },
+        { id: "smart_pantry", label: "Smart Pantry", icon: "fa-boxes-stacked" },
+      ],
+    },
+    {
+      section: "Meal Insights",
+      items: [
+        { id: "health_profile", label: "Health Profile", icon: "fa-user-gear" },
+      ],
+    },
   ];
 
   return (

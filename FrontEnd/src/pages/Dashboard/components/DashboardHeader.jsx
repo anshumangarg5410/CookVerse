@@ -5,10 +5,10 @@ import { useAuth } from "../../../context/AuthContext";
 export default function DashboardHeader({ setSidebarOpen, onQuickAddClick, searchQuery, setSearchQuery }) {
   const { user } = useAuth();
 
-  const chefName = user?.fullName || "Sarah Jenkins";
+  const chefName = user?.fullName || user?.username || "Chef";
   const skillTag = user?.skillLevel
     ? `${user.skillLevel.toUpperCase()}_CHEF`
-    : "PRO_CHEF_LVL_12";
+    : "CHEF";
 
   return (
     <header className="sticky top-0 z-40 w-full px-6 md:px-12 py-5 flex justify-between items-center bg-charcoal/80 backdrop-blur-md border-b border-white/5">
@@ -38,10 +38,10 @@ export default function DashboardHeader({ setSidebarOpen, onQuickAddClick, searc
       </div>
 
       <div className="flex items-center space-x-4 md:space-x-8">
-        {/* Weather Indicator */}
+        {/* System Status Indicator */}
         <div className="hidden xl:flex items-center space-x-3 text-white/40">
-          <i className="fa-solid fa-cloud-sun text-accent"></i>
-          <span className="hud-text font-bold">London // 22°C</span>
+          <span className="w-2 h-2 rounded-full bg-fresh animate-pulse"></span>
+          <span className="hud-text font-bold text-xs text-fresh">KITCHEN // ONLINE</span>
         </div>
 
         <div className="flex items-center space-x-3 md:space-x-6">

@@ -39,12 +39,9 @@ export default function FoodScannerTab() {
         {/* Scanner Viewfinder */}
         <div className="lg:col-span-6 glass-morphism p-8 rounded-[2.5rem] border border-white/10 flex flex-col justify-between relative overflow-hidden min-h-[450px]">
           <div className="scanline animate-scan !bg-cyan !opacity-60"></div>
-          <div className="relative h-72 rounded-[2rem] overflow-hidden mb-6 border border-cyan/30 shadow-2xl">
-            <img
-              className="w-full h-full object-cover"
-              src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_bbdba86de5_c8234ed41e853155.png"
-              alt="scanning laser beam on fruit"
-            />
+          <div className="relative h-72 rounded-[2rem] overflow-hidden mb-6 border border-cyan/30 bg-charcoal/80 shadow-2xl flex flex-col items-center justify-center text-center p-6 space-y-3">
+            <i className="fa-solid fa-expand text-cyan text-4xl opacity-50 animate-pulse"></i>
+            <span className="hud-text text-cyan text-xs font-bold">OPTICAL SCANNER READY</span>
             {isScanning && (
               <div className="absolute inset-0 bg-cyan/20 backdrop-blur-sm flex items-center justify-center">
                 <span className="hud-text text-cyan font-black text-sm tracking-widest animate-pulse">
@@ -65,49 +62,21 @@ export default function FoodScannerTab() {
         </div>
 
         {/* Scan Diagnostics */}
-        <div className="lg:col-span-6 glass-morphism p-8 rounded-[2.5rem] border border-white/10 space-y-6 flex flex-col justify-between">
-          <div>
-            <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-6">
-              <span className="hud-text text-cyan font-bold text-xs">DIAGNOSTIC REPORT</span>
-              <span className="hud-text text-fresh font-bold text-xs bg-fresh/10 px-3 py-1 rounded-lg border border-fresh/20">
-                STATUS: {scanResult.biometrixRating}
-              </span>
-            </div>
-
-            <h3 className="text-2xl font-black font-unbounded text-white mb-6">
-              {scanResult.name}
-            </h3>
-
-            <div className="space-y-4">
-              <div className="flex justify-between items-center bg-white/5 p-4 rounded-2xl border border-white/10">
-                <span className="hud-text text-xs text-white/50">PURITY INDEX</span>
-                <span className="text-xl font-black font-mono text-fresh">{scanResult.purity}</span>
-              </div>
-
-              <div className="flex justify-between items-center bg-white/5 p-4 rounded-2xl border border-white/10">
-                <span className="hud-text text-xs text-white/50">SYNTHETIC ADDITIVES</span>
-                <span className="text-xl font-black font-mono text-cyan">{scanResult.syntheticAdditives}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
-                  <span className="hud-text text-[10px] text-white/40 block mb-1">HEALTHY FATS</span>
-                  <span className="text-sm font-bold text-white">{scanResult.fat}</span>
-                </div>
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
-                  <span className="hud-text text-[10px] text-white/40 block mb-1">DIETARY FIBER</span>
-                  <span className="text-sm font-bold text-white">{scanResult.fiber}</span>
-                </div>
-              </div>
-            </div>
+        <div className="lg:col-span-6 glass-morphism p-8 rounded-[2.5rem] border border-white/10 flex flex-col items-center justify-center text-center space-y-6 min-h-[450px]">
+          <div className="w-20 h-20 rounded-full bg-cyan/10 border-2 border-cyan/30 flex items-center justify-center text-cyan text-3xl shadow-[0_0_25px_rgba(0,220,255,0.2)]">
+            <i className="fa-solid fa-camera-retro"></i>
           </div>
-
-          <button
-            onClick={() => alert("Ingredient added to Smart Pantry!")}
-            className="w-full bg-white/10 hover:bg-white/20 text-white py-4 rounded-2xl hud-text font-black text-xs transition-all border border-white/10 cursor-pointer"
-          >
-            ADD TO SMART PANTRY STOCK
-          </button>
+          <div className="space-y-2 max-w-md">
+            <span className="hud-text text-cyan text-xs font-black tracking-widest bg-cyan/10 px-4 py-1.5 rounded-full border border-cyan/20">
+              SPECTRAL VISION AI
+            </span>
+            <h3 className="text-2xl md:text-3xl font-black font-unbounded text-white pt-2">
+              Feature to be integrated soon
+            </h3>
+            <p className="text-white/50 text-xs md:text-sm leading-relaxed font-light">
+              Our optical computer vision scanner will analyze raw food items and packaged goods to measure purity, chemical additives, and exact macronutrients in real time.
+            </p>
+          </div>
         </div>
       </div>
     </div>

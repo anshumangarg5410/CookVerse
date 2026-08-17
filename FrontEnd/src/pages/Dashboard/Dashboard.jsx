@@ -85,11 +85,11 @@ export default function Dashboard() {
             <div className="p-12 max-w-4xl mx-auto space-y-6">
               <h2 className="text-4xl font-black font-unbounded">Health Profile & Metabolic Biocode</h2>
               <div className="glass-morphism p-8 rounded-3xl border border-white/10 space-y-4 font-mono text-sm">
-                <p><strong className="text-accent">User:</strong> {user?.fullName || "Sarah Jenkins"}</p>
-                <p><strong className="text-accent">Username:</strong> @{user?.username || "sarah_j"}</p>
-                <p><strong className="text-accent">Dietary Preferences:</strong> {user?.dietaryPreferences?.join(", ") || "Vegetarian, High Protein"}</p>
-                <p><strong className="text-accent">Experience Level:</strong> {user?.skillLevel || "Intermediate"}</p>
-                <p><strong className="text-accent">Daily Target:</strong> 2,100 KCAL / 150g Protein</p>
+                <p><strong className="text-accent">User:</strong> {user?.fullName || "N/A"}</p>
+                <p><strong className="text-accent">Username:</strong> @{user?.username || "N/A"}</p>
+                <p><strong className="text-accent">Dietary Preferences:</strong> {user?.dietaryPreferences?.length ? user.dietaryPreferences.join(", ") : "None specified"}</p>
+                <p><strong className="text-accent">Experience Level:</strong> {user?.skillLevel || "Beginner"}</p>
+                <p><strong className="text-accent">Daily Target:</strong> {user?.dailyTargets?.calories || 2000} KCAL / {user?.dailyTargets?.protein || 150}g Protein</p>
               </div>
             </div>
           )}

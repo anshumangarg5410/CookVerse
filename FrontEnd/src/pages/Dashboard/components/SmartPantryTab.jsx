@@ -1,13 +1,7 @@
 import React, { useState } from "react";
 
 export default function SmartPantryTab({ onOpenCookingModal }) {
-  const [items, setItems] = useState([
-    { id: 1, name: "Extra Virgin Olive Oil", qty: "15%", status: "LOW STOCK", alert: true, category: "Oils & Condiments", img: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_73a958865f_811fb1d16c1770ca.png" },
-    { id: 2, name: "Himalayan Pink Salt", qty: "85%", status: "HEALTHY", alert: false, category: "Spices", img: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_9200f492ce_2819c2d179d71a12.png" },
-    { id: 3, name: "Fresh Baby Spinach", qty: "1 Bag", status: "EXPIRES TOMORROW", alert: true, category: "Produce", img: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_fbda60dc98_143c013111e93367.png" },
-    { id: 4, name: "Artisanal Paneer", qty: "400g", status: "HEALTHY", alert: false, category: "Dairy", img: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_2b5ef0f956_ba2493578e60eea5.png" },
-  ]);
-
+  const [items, setItems] = useState([]);
   const [newItemName, setNewItemName] = useState("");
 
   const handleAddItem = (e) => {
@@ -22,7 +16,6 @@ export default function SmartPantryTab({ onOpenCookingModal }) {
         status: "HEALTHY",
         alert: false,
         category: "Pantry",
-        img: "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_fbda60dc98_143c013111e93367.png",
       },
     ]);
     setNewItemName("");
@@ -67,50 +60,64 @@ export default function SmartPantryTab({ onOpenCookingModal }) {
         </button>
       </form>
 
-      {/* Pantry Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className={`pantry-jar p-6 flex flex-col justify-between glass-morphism border transition-all ${
-              item.alert ? "border-red-500/40 bg-red-500/5" : "border-white/10"
-            }`}
-          >
-            <div>
-              <div className="flex justify-between items-start mb-4">
-                <span className="hud-text text-[8px] text-white/40 font-bold">{item.category}</span>
-                {item.alert && (
-                  <span className="hud-text text-[8px] text-red-400 font-bold bg-red-500/20 px-2 py-0.5 rounded animate-pulse">
-                    {item.status}
-                  </span>
-                )}
-              </div>
-
-              <div className="h-28 relative mb-4 flex items-center justify-center">
-                <img className="max-h-full object-contain drop-shadow-md" src={item.img} alt={item.name} />
-              </div>
-
-              <h4 className="text-base font-black font-unbounded text-white mb-1">{item.name}</h4>
-              <p className="hud-text text-xs text-white/50">{item.qty}</p>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/10 flex justify-between items-center">
-              <button
-                onClick={() => setItems((prev) => prev.filter((i) => i.id !== item.id))}
-                className="text-white/40 hover:text-red-400 hud-text text-[10px] cursor-pointer"
-              >
-                REMOVE
-              </button>
-              <button
-                onClick={onOpenCookingModal}
-                className="text-accent hover:underline hud-text text-[10px] font-bold cursor-pointer"
-              >
-                FIND RECIPES →
-              </button>
-            </div>
+      {/* Pantry Grid / Empty State */}
+      {items.length === 0 ? (
+        <div className="glass-morphism p-12 rounded-[2.5rem] border-white/10 text-center space-y-4">
+          <div className="w-16 h-16 bg-gold/10 text-gold rounded-full flex items-center justify-center mx-auto text-2xl">
+            <i className="fa-solid fa-boxes-stacked"></i>
           </div>
-        ))}
-      </div>
+          <h3 className="text-xl font-black font-unbounded text-white">Your Pantry is Empty</h3>
+          <p className="text-white/50 text-sm max-w-md mx-auto">
+            Use the input above to add ingredients and manage your kitchen inventory.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className={`pantry-jar p-6 flex flex-col justify-between glass-morphism border transition-all ${
+                item.alert ? "border-red-500/40 bg-red-500/5" : "border-white/10"
+              }`}
+            >
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="hud-text text-[8px] text-white/40 font-bold">{item.category}</span>
+                  {item.alert && (
+                    <span className="hud-text text-[8px] text-red-400 font-bold bg-red-500/20 px-2 py-0.5 rounded animate-pulse">
+                      {item.status}
+                    </span>
+                  )}
+                </div>
+
+                <div className="h-28 relative mb-4 flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-2xl bg-gold/10 text-gold flex items-center justify-center text-3xl border border-gold/20">
+                    <i className="fa-solid fa-box font-normal"></i>
+                  </div>
+                </div>
+
+                <h4 className="text-base font-black font-unbounded text-white mb-1">{item.name}</h4>
+                <p className="hud-text text-xs text-white/50">{item.qty}</p>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-white/10 flex justify-between items-center">
+                <button
+                  onClick={() => setItems((prev) => prev.filter((i) => i.id !== item.id))}
+                  className="text-white/40 hover:text-red-400 hud-text text-[10px] cursor-pointer"
+                >
+                  REMOVE
+                </button>
+                <button
+                  onClick={onOpenCookingModal}
+                  className="text-accent hover:underline hud-text text-[10px] font-bold cursor-pointer"
+                >
+                  FIND RECIPES →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

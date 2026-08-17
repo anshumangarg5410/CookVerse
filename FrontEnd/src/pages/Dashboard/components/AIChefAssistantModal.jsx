@@ -9,9 +9,9 @@ export default function AIChefAssistantModal() {
   const [isThinking, setIsThinking] = useState(false);
 
   const quickPrompts = [
-    "What can I cook with paneer?",
-    "What does Xanthan Gum do?",
-    "Improve this spinach pasta recipe.",
+    "What can I cook with my pantry items?",
+    "How do I substitute ingredients in a recipe?",
+    "Give me a quick high-protein meal idea.",
   ];
 
   const handleSend = (textToSend) => {
@@ -24,19 +24,10 @@ export default function AIChefAssistantModal() {
     setIsThinking(true);
 
     setTimeout(() => {
-      let aiReply = "I analyze your neural kitchen bio-data. Here is my suggestion: ";
-      if (query.toLowerCase().includes("paneer")) {
-        aiReply += "You can synthesize Butter Paneer or Kadai Paneer with your current spice cabinet in under 25 minutes!";
-      } else if (query.toLowerCase().includes("xanthan")) {
-        aiReply += "Xanthan Gum acts as a molecular stabilizer and thickening agent. Use 0.5g per 250ml for velvet sauces.";
-      } else if (query.toLowerCase().includes("spinach")) {
-        aiReply += "Adding toasted pine nuts, garlic confit, and lemon zest elevates the spinach pasta purity index to 99.8%.";
-      } else {
-        aiReply += `Great question! For "${query}", I recommend pairing fresh herbs with a quick 5-minute blanching step to lock in vibrant color and nutrient bioavailability.`;
-      }
+      const aiReply = "AI Chef Assistant live integration coming soon! You will be able to ask for real-time cooking guidance, substitution advice, and biocode recommendations.";
       setMessages((prev) => [...prev, { sender: "ai", text: aiReply }]);
       setIsThinking(false);
-    }, 1000);
+    }, 600);
   };
 
   return (
@@ -59,65 +50,23 @@ export default function AIChefAssistantModal() {
             </button>
           </div>
 
-          {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto space-y-3 pr-1 mb-4 scroll-hide max-h-[260px]">
-            {messages.map((m, idx) => (
-              <div
-                key={idx}
-                className={`p-3 rounded-2xl text-xs sm:text-sm font-medium ${
-                  m.sender === "user"
-                    ? "bg-accent/20 border border-accent/30 text-white ml-6 text-right"
-                    : "bg-white/5 border border-white/10 text-white/90 mr-6 text-left"
-                }`}
-              >
-                {m.text}
-              </div>
-            ))}
-            {isThinking && (
-              <div className="bg-white/5 p-3 rounded-2xl text-xs text-accent font-mono flex items-center space-x-2 mr-6">
-                <div className="w-2 h-2 bg-accent rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-accent rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                <div className="w-2 h-2 bg-accent rounded-full animate-bounce [animation-delay:0.4s]"></div>
-                <span>Analyzing biocode...</span>
-              </div>
-            )}
+          {/* Feature Coming Soon Container */}
+          <div className="py-6 px-4 flex flex-col items-center justify-center text-center space-y-4">
+            <div className="w-16 h-16 rounded-full bg-accent/10 border border-accent/30 flex items-center justify-center text-accent text-2xl shadow-[0_0_20px_rgba(240,100,24,0.2)]">
+              <i className="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div className="space-y-2">
+              <span className="hud-text text-accent text-[10px] font-black tracking-widest bg-accent/10 px-3 py-1 rounded-full border border-accent/20">
+                AI BOT ROADMAP
+              </span>
+              <h4 className="text-lg font-black font-unbounded text-white pt-1">
+                Feature to be integrated soon
+              </h4>
+              <p className="text-white/50 text-xs leading-relaxed font-light">
+                The live AI Chef Assistant chatbot will be integrated step-by-step for real-time culinary guidance, ingredient substitutions, and instant recipe tweaks.
+              </p>
+            </div>
           </div>
-
-          {/* Quick Shortcuts */}
-          <div className="space-y-1.5 mb-3">
-            {quickPrompts.map((prompt, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSend(prompt)}
-                className="w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[10px] hud-text font-bold transition-all border border-white/5 hover:border-accent/30 text-white/60 hover:text-white truncate cursor-pointer"
-              >
-                "{prompt}"
-              </button>
-            ))}
-          </div>
-
-          {/* Input Box */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            className="flex items-center space-x-2 bg-white/5 border border-white/10 rounded-xl p-1.5"
-          >
-            <input
-              type="text"
-              value={inputMsg}
-              onChange={(e) => setInputMsg(e.target.value)}
-              placeholder="Ask AI Chef..."
-              className="bg-transparent border-none outline-none text-xs text-white px-2 flex-1 hud-text"
-            />
-            <button
-              type="submit"
-              className="bg-accent text-white p-2 rounded-lg text-xs hover:scale-105 active:scale-95 transition-all"
-            >
-              <i className="fa-solid fa-paper-plane"></i>
-            </button>
-          </form>
         </div>
       )}
 
