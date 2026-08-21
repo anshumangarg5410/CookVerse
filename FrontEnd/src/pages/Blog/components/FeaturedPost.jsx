@@ -56,7 +56,7 @@ export default function FeaturedPost() {
                 </div>
 
                 <Link
-                  to="/under-development"
+                  to="/blog"
                   className="font-mono text-amber-300 font-extrabold text-xs sm:text-sm tracking-wider uppercase bg-accent/15 border border-accent/40 px-5 py-2.5 rounded-full hover:bg-accent hover:text-white transition-all inline-flex items-center space-x-2 shadow-md"
                 >
                   <span>READ_REPORT</span>

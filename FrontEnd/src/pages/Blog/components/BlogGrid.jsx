@@ -64,7 +64,7 @@ export default function BlogGrid({ posts }) {
                 </span>
 
                 <Link
-                  to="/under-development"
+                  to="/blog"
                   className="w-8 h-8 rounded-full bg-accent/15 border border-accent/40 text-amber-300 flex items-center justify-center hover:bg-accent hover:text-white transition-all shadow-md"
                 >
                   <ArrowUpRight size={16} />

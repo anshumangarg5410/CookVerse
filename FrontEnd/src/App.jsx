@@ -4,7 +4,6 @@ import RootLayout from "./components/layout/RootLayout";
 import Home from "./pages/Home/Home";
 import About from "./pages/About/About";
 import Blog from "./pages/Blog/Blog";
-import UnderDevelopment from "./pages/UnderDevelopment/UnderDevelopment";
 import Login from "./pages/Auth/Login";
 import SignUp from "./pages/Auth/SignUp";
 import Logout from "./pages/Auth/Logout";
@@ -66,6 +65,7 @@ export default function App() {
         <Routes location={location}>
           {/* Main App Routes wrapped in RootLayout with Outlet */}
           <Route element={<RootLayout />}>
+            <Route path="/" element={<Home backendError={backendError} />} />
             <Route path="/home" element={<Home backendError={backendError} />} />
             <Route path="/about" element={<About backendError={backendError} />} />
             <Route path="/blog" element={<Blog backendError={backendError} />} />
@@ -76,12 +76,10 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
 
           {/* Standalone & Auth Routes */}
-          <Route path="/" element={<UnderDevelopment backendError={backendError} />} />
           <Route path="/auth" element={<AuthPage backendError={backendError} />} />
           <Route path="/login" element={<Login backendError={backendError} />} />
           <Route path="/signup" element={<SignUp backendError={backendError} />} />
           <Route path="/logout" element={<Logout backendError={backendError} />} />
-          <Route path="/under-development" element={<UnderDevelopment backendError={backendError} />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -89,4 +87,5 @@ export default function App() {
     </>
   );
 }
+
 

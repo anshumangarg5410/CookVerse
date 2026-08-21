@@ -20,7 +20,7 @@ export const NAV_LINKS = [
   { name: "Home", href: "/home" },
   { name: "Features", href: "/home#features" },
   { name: "Recipes", href: "/home#recipes" },
-  { name: "Diet Planner", href: "/under-development" },
+  { name: "Diet Planner", href: "/home#features" },
   { name: "Blog", href: "/blog" },
   { name: "About", href: "/about" },
 ];
@@ -249,28 +249,29 @@ export const FOOTER_SECTIONS = [
     links: [
       { name: "Features", href: "/home#features" },
       { name: "Recipes", href: "/home#recipes" },
-      { name: "Diet Planner", href: "/under-development" },
-      { name: "Pricing", href: "/under-development" },
-      { name: "What's New", href: "/under-development" },
+      { name: "Diet Planner", href: "/home#features" },
+      { name: "Pricing", href: "/about" },
+      { name: "What's New", href: "/blog" },
     ],
   },
   {
     title: "Resources",
     links: [
       { name: "Blog", href: "/blog" },
-      { name: "Guides", href: "/under-development" },
-      { name: "Help Center", href: "/under-development" },
-      { name: "Community", href: "/under-development" },
+      { name: "Guides", href: "/blog" },
+      { name: "Help Center", href: "/about" },
+      { name: "Community", href: "/about" },
     ],
   },
   {
     title: "Company",
     links: [
       { name: "About Us", href: "/about" },
-      { name: "Careers", href: "/under-development" },
-      { name: "Contact", href: "/under-development" },
-      { name: "Privacy Policy", href: "/under-development" },
-      { name: "Terms", href: "/under-development" },
+      { name: "Careers", href: "/about" },
+      { name: "Contact", href: "/about" },
+      { name: "Privacy Policy", href: "/about" },
+      { name: "Terms", href: "/about" },
     ],
   },
 ];
+
