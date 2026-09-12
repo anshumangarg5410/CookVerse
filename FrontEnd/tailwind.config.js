@@ -3,49 +3,38 @@ export default {
   theme: {
     extend: {
       colors: {
-        'bg-page': 'var(--bg-page)',
-        'bg-surface': 'var(--bg-surface)',
-        'bg-elevated': 'var(--bg-elevated)',
-        'line': 'var(--line)',
-        'ink': 'var(--ink)',
-        'muted': 'var(--muted)',
-        'accent': 'var(--accent)',
-        'green': '#4caf50',
-        charcoal: '#050605',
-        forest: '#0A0F0C',
-        sage: '#1E2922',
-        fresh: '#00FF66',
-        coral: '#FF4D00',
-        cyan: '#00F0FF',
-        vivid: '#7000FF',
+        'brand-bg': '#0B0F17',
+        'brand-primary': '#FF9F43',
+        'brand-secondary': '#FFB86C',
+        'brand-blue': '#5AA9FF',
+        'brand-muted': '#B7BDC7',
+        'brand-glass': 'rgba(255, 255, 255, 0.08)',
+        'brand-border': 'rgba(255, 255, 255, 0.12)',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        ogg: ['Ogg', 'Playfair Display', 'serif'],
-        mono: ['JetBrains Mono', 'Space Mono', 'monospace'],
-        unbounded: ['Unbounded', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        heading: ['Outfit', 'Space Grotesk', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
       animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'scan': 'scan 3s linear infinite',
-        'spin-slow': 'spin 20s linear infinite',
-        'marquee': 'marquee 40s linear infinite',
+        'float-slow': 'float 5s ease-in-out infinite',
+        'float-delayed': 'float 6s ease-in-out 1.5s infinite',
+        'float-reverse': 'floatRev 5.5s ease-in-out 0.8s infinite',
+        'pulse-subtle': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
       keyframes: {
         float: {
-          '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
-          '50%': { transform: 'translateY(-20px) rotate(2deg)' },
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-10px)' },
         },
-        scan: {
-          '0%': { top: '-10%' },
-          '100%': { top: '110%' },
+        floatRev: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(8px)' },
         },
-        marquee: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
-        }
-      }
+      },
+      backdropBlur: {
+        xs: '2px',
+      },
     },
   },
   plugins: [],
