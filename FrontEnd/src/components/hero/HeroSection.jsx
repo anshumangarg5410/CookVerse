@@ -8,12 +8,12 @@ import FeatureStrip from "./FeatureStrip";
 export default function HeroSection() {
   return (
     <div className="relative w-full h-screen max-h-screen overflow-hidden flex flex-col justify-between bg-[#0B0F17] select-none">
-      {/* 1. Background Image from /public/bg.png (Shifted toward center) */}
+      {/* 1. Background Image from /public/bg.png */}
       <div className="absolute inset-0 w-full h-full z-0 pointer-events-none">
         <img
           src="/bg.png"
           alt="CookVerse AI Robot Chef"
-          className="w-full h-full object-cover object-[58%_center] lg:object-[60%_center] scale-[1.04]"
+          className="w-full h-full object-cover object-center scale-100"
         />
 
         {/* Cinematic Ambient Radial Depth Lighting (Apple/Linear inspired) */}
@@ -22,8 +22,8 @@ export default function HeroSection() {
         {/* Faint Blue Ambient Glow on Opposite Side */}
         <div className="absolute top-[35%] left-[8%] w-[480px] h-[480px] rounded-full bg-[#5AA9FF]/10 blur-[130px] z-1" />
 
-        {/* Contrast Gradients for Crisp Readability while keeping Robot Vivid */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F17]/90 via-[#0B0F17]/45 to-transparent w-[58%] z-2" />
+        {/* Contrast Gradients for Crisp Readability while keeping Robot & Kitchen Vivid */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F17]/90 via-[#0B0F17]/50 to-transparent w-[58%] z-2" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17]/95 via-transparent to-[#0B0F17]/65 z-2" />
         <div className="absolute inset-0 bg-black/15 z-2" />
       </div>

@@ -24,7 +24,7 @@ export default function Navbar() {
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-auto relative w-full max-w-[1380px] h-[76px] sm:h-[80px] rounded-full bg-[rgba(18,18,22,0.52)] backdrop-blur-[26px] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.6)] px-5 sm:px-8 flex items-center justify-between transition-all duration-300 hover:border-white/[0.20]"
+        className="pointer-events-auto relative w-full max-w-[1380px] h-[74px] sm:h-[78px] rounded-full bg-[rgba(18,18,22,0.52)] backdrop-blur-[26px] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.6)] px-5 sm:px-8 flex items-center justify-between transition-all duration-300 hover:border-white/[0.20]"
       >
         {/* Subtle Edge Ambient Highlights */}
         <div className="absolute inset-x-12 -top-px h-px bg-gradient-to-r from-transparent via-[#FF9F43]/40 to-transparent pointer-events-none" />
@@ -32,19 +32,35 @@ export default function Navbar() {
 
         {/* --- LEFT: Logo + Divider --- */}
         <div className="flex items-center gap-4 lg:gap-5 shrink-0">
-          <div className="flex items-center cursor-pointer group">
-            <img
-              src="/logo.png"
-              alt="CookVerse Logo"
-              className="h-8 sm:h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(255,159,67,0.4)] group-hover:scale-105 transition-transform select-none"
-            />
+          <div className="flex items-center gap-2.5 cursor-pointer group">
+            {/* Outline Orange Chef Hat Icon */}
+            <div className="w-8 h-8 flex items-center justify-center text-[#FF9F43] group-hover:scale-105 transition-transform shrink-0">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-6 h-6 text-[#FF9F43] drop-shadow-[0_0_10px_rgba(255,159,67,0.7)]"
+              >
+                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+                <line x1="6" y1="17" x2="18" y2="17" />
+              </svg>
+            </div>
+
+            {/* Brand Typography */}
+            <span className="text-xl font-extrabold tracking-tight font-heading select-none whitespace-nowrap">
+              <span className="text-white">Cook</span>
+              <span className="text-[#FF9F43]">Verse</span>
+            </span>
           </div>
 
           {/* Vertical Divider */}
           <div className="hidden lg:block h-6 w-px bg-white/[0.15]" />
         </div>
 
-        {/* --- CENTER: Generous Nav Links with Richer Active Glass Pill --- */}
+        {/* --- CENTER: Generous Nav Links with Active Glass Pill --- */}
         <nav className="hidden lg:flex items-center gap-2 xl:gap-5">
           {navItems.map((item) => {
             const isActive = activeNav === item;

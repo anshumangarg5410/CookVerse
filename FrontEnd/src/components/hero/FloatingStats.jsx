@@ -9,7 +9,7 @@ export default function FloatingStats() {
         initial={{ opacity: 0, y: -20, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.9, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-[17%] right-[28%] xl:right-[30%] z-20 hidden md:block"
+        className="absolute top-[16%] right-[30%] xl:right-[32%] z-20 hidden md:block"
       >
         <motion.div
           animate={{
@@ -36,12 +36,12 @@ export default function FloatingStats() {
         </motion.div>
       </motion.div>
 
-      {/* ⚡ Card 2: 3 sec AI Response (Upper Right framing robot chef hat) */}
+      {/* ⚡ Card 2: 3 sec AI Response (Upper Right framing chalkboard & robot) */}
       <motion.div
         initial={{ opacity: 0, x: 20, scale: 0.9 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
         transition={{ duration: 0.9, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-[26%] right-[8%] xl:right-[10%] z-20 hidden lg:block"
+        className="absolute top-[26%] right-[10%] xl:right-[12%] z-20 hidden lg:block"
       >
         <motion.div
           animate={{
@@ -69,12 +69,12 @@ export default function FloatingStats() {
         </motion.div>
       </motion.div>
 
-      {/* 📊 Card 3: Personalized Nutrition (Left flank framing robot chef) */}
+      {/* 📊 Card 3: Personalized Nutrition (Left flank beside robot face) */}
       <motion.div
         initial={{ opacity: 0, x: -20, scale: 0.9 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
         transition={{ duration: 0.9, delay: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-[39%] right-[34%] xl:right-[36%] z-20 hidden md:block"
+        className="absolute top-[39%] right-[35%] xl:right-[37%] z-20 hidden md:block"
       >
         <motion.div
           animate={{
