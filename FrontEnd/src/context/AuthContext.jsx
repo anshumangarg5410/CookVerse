@@ -67,9 +67,7 @@ export function AuthProvider({ children }) {
       name: userData.name || (userData.email ? userData.email.split("@")[0] : "Chef"),
       email: userData.email || "",
       role: userData.role || "user",
-      avatarUrl:
-        userData.avatarUrl ||
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+      avatarUrl: userData.avatarUrl || "",
     };
     setUser(sessionUser);
     localStorage.setItem("cookverse_user", JSON.stringify(sessionUser));

@@ -3,6 +3,7 @@ import { User, Camera, Edit2, Check, X, Loader2 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { updateUserProfile } from "../../services/authService";
+import { getUserAvatar } from "../../utils/avatar";
 
 export default function ProfileInformationCard() {
   const { isDark } = useTheme();
@@ -18,9 +19,7 @@ export default function ProfileInformationCard() {
     email: user?.email || "anshumangarg5410@gmail.com",
     countryCode: "+91",
     phone: user?.phone?.replace("+91 ", "")?.replace("+91", "") || "7889083418",
-    avatarUrl:
-      user?.avatarUrl ||
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+    avatarUrl: user?.avatarUrl || "",
   });
 
   useEffect(() => {
@@ -70,9 +69,7 @@ export default function ProfileInformationCard() {
       email: user?.email || "anshumangarg5410@gmail.com",
       countryCode: "+91",
       phone: user?.phone?.replace("+91 ", "")?.replace("+91", "") || "7889083418",
-      avatarUrl:
-        user?.avatarUrl ||
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+      avatarUrl: user?.avatarUrl || "",
     });
     setIsEditing(false);
     setErrorMessage("");
@@ -183,7 +180,7 @@ export default function ProfileInformationCard() {
         <div className="relative shrink-0">
           <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden ring-4 ring-[#FF9828]/25 p-0.5">
             <img
-              src={formData.avatarUrl}
+              src={getUserAvatar(formData.avatarUrl, isDark)}
               alt={formData.name}
               className="w-full h-full object-cover rounded-full"
             />

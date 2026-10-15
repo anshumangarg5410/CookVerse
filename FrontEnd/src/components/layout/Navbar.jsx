@@ -1,13 +1,17 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ArrowRight, Menu, X } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
+import { useAuth } from "../../context/AuthContext";
 import ThemeToggle from "./ThemeToggle";
+import { getUserAvatar } from "../../utils/avatar";
 
 export default function Navbar() {
   const { isDark } = useTheme();
   const { openLogin, openSignUp } = useAuthModal();
+  const { isAuthenticated, user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("Home");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -162,32 +166,49 @@ export default function Navbar() {
             }`}
           />
 
-          {/* Log In text button */}
-          <button
-            type="button"
-            onClick={openLogin}
-            className={`text-xs lg:text-sm font-semibold transition-colors cursor-pointer px-1 py-1 whitespace-nowrap shrink-0 ${
-              isDark ? "text-white/80 hover:text-white" : "text-[#4B5563] hover:text-[#111827]"
-            }`}
-          >
-            Log In
-          </button>
+          {isAuthenticated ? (
+            <Link
+              to="/dashboard"
+              className="px-5 py-2.5 rounded-full text-xs lg:text-sm font-bold flex items-center gap-2 bg-[#FF9F43] hover:bg-[#ff922b] text-white shadow-[0_4px_20px_rgba(255,159,67,0.4)] transition-all cursor-pointer whitespace-nowrap"
+            >
+              <img
+                src={getUserAvatar(user?.avatarUrl, isDark)}
+                alt=""
+                className="w-5 h-5 rounded-full object-cover ring-1 ring-white/50"
+              />
+              <span>Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          ) : (
+            <>
+              {/* Log In text button */}
+              <button
+                type="button"
+                onClick={openLogin}
+                className={`text-xs lg:text-sm font-semibold transition-colors cursor-pointer px-1 py-1 whitespace-nowrap shrink-0 ${
+                  isDark ? "text-white/80 hover:text-white" : "text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                Log In
+              </button>
 
-          {/* Primary Orange CTA Button: Get Started → */}
-          <motion.button
-            type="button"
-            onClick={openSignUp}
-            whileHover={{ scale: 1.04, y: -1 }}
-            whileTap={{ scale: 0.96 }}
-            className={`px-5 lg:px-6 py-2.5 rounded-full text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 relative overflow-hidden ${
-              isDark
-                ? "text-black bg-gradient-to-r from-[#FF9F43] to-[#FF8C1A] hover:from-[#FFB060] hover:to-[#FFA033] shadow-[0_4px_25px_rgba(255,159,67,0.4)]"
-                : "text-white bg-gradient-to-b from-[#FFB44D] to-[#F58B20] hover:from-[#FFBD63] hover:to-[#EA8015] shadow-[0_6px_25px_rgba(245,139,32,0.40)] hover:shadow-[0_8px_32px_rgba(245,139,32,0.55)] border-t border-white/35"
-            }`}
-          >
-            <span className="relative z-10">Get Started</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0 relative z-10" />
-          </motion.button>
+              {/* Primary Orange CTA Button: Get Started → */}
+              <motion.button
+                type="button"
+                onClick={openSignUp}
+                whileHover={{ scale: 1.04, y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                className={`px-5 lg:px-6 py-2.5 rounded-full text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 relative overflow-hidden ${
+                  isDark
+                    ? "text-black bg-gradient-to-r from-[#FF9F43] to-[#FF8C1A] hover:from-[#FFB060] hover:to-[#FFA033] shadow-[0_4px_25px_rgba(255,159,67,0.4)]"
+                    : "text-white bg-gradient-to-b from-[#FFB44D] to-[#F58B20] hover:from-[#FFBD63] hover:to-[#EA8015] shadow-[0_6px_25px_rgba(245,139,32,0.40)] hover:shadow-[0_8px_32px_rgba(245,139,32,0.55)] border-t border-white/35"
+                }`}
+              >
+                <span className="relative z-10">Get Started</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 relative z-10" />
+              </motion.button>
+            </>
+          )}
         </div>
 
         {/* Mobile: ThemeToggle + Hamburger Button */}
