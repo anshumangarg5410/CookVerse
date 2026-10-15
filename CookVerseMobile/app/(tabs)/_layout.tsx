@@ -1,54 +1,80 @@
 import React from "react";
 import { Tabs } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View, TouchableOpacity, Platform } from "react-native";
 import {
-  ChefHat,
-  BookOpen,
+  Home,
+  UtensilsCrossed,
+  Plus,
   CalendarDays,
+  User,
   ScanLine,
-  Settings,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 
 export default function TabLayout() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.tabActive,
-        tabBarInactiveTintColor: colors.tabInactive,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: isDark ? "#8E8277" : "#A69B90",
         tabBarStyle: {
-          backgroundColor: colors.tabBarBackground,
+          backgroundColor: isDark ? "#171412" : "#FFFDFC",
           borderTopWidth: 1,
-          borderTopColor: colors.tabBarBorder,
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 8,
+          borderTopColor: isDark ? "#282420" : "#EFE6D9",
+          height: Platform.OS === "ios" ? 82 : 62,
+          paddingBottom: Platform.OS === "ios" ? 24 : 8,
+          paddingTop: 6,
         },
         tabBarLabelStyle: styles.tabBarLabel,
         tabBarItemStyle: styles.tabBarItem,
       }}
     >
+      {/* 1. Home */}
       <Tabs.Screen
         name="index"
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
-            <ChefHat size={size || 22} color={color} strokeWidth={2.2} />
+            <Home size={size || 22} color={color} strokeWidth={2.2} />
           ),
         }}
       />
+
+      {/* 2. Recipes */}
       <Tabs.Screen
         name="recipes"
         options={{
           title: "Recipes",
           tabBarIcon: ({ color, size }) => (
-            <BookOpen size={size || 22} color={color} strokeWidth={2.2} />
+            <UtensilsCrossed size={size || 22} color={color} strokeWidth={2.2} />
           ),
         }}
       />
+
+      {/* 3. Central Add / AI Recipe */}
+      <Tabs.Screen
+        name="create"
+        options={{
+          title: "",
+          tabBarButton: ({ onPress, accessibilityState }) => (
+            <TouchableOpacity
+              onPress={onPress}
+              accessibilityState={accessibilityState}
+              activeOpacity={0.88}
+              style={styles.centralButtonWrapper}
+            >
+              <View style={[styles.centralButton, { backgroundColor: colors.primary }]}>
+                <Plus size={24} color="#FFFFFF" strokeWidth={2.6} />
+              </View>
+            </TouchableOpacity>
+          ),
+        }}
+      />
+
+      {/* 4. Planner */}
       <Tabs.Screen
         name="meal-planner"
         options={{
@@ -58,21 +84,25 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="scanner"
-        options={{
-          title: "Scanner",
-          tabBarIcon: ({ color, size }) => (
-            <ScanLine size={size || 22} color={color} strokeWidth={2.2} />
-          ),
-        }}
-      />
+
+      {/* 5. Profile */}
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Settings",
+          title: "Profile",
           tabBarIcon: ({ color, size }) => (
-            <Settings size={size || 22} color={color} strokeWidth={2.2} />
+            <User size={size || 22} color={color} strokeWidth={2.2} />
+          ),
+        }}
+      />
+
+      {/* Hidden Scanner Screen (accessible via /scanner) */}
+      <Tabs.Screen
+        name="scanner"
+        options={{
+          href: null,
+          tabBarIcon: ({ color, size }) => (
+            <ScanLine size={size || 22} color={color} />
           ),
         }}
       />
@@ -82,11 +112,28 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBarLabel: {
-    fontSize: 11,
-    fontWeight: "600",
+    fontSize: 10.5,
+    fontWeight: "700",
     marginTop: 2,
   },
   tabBarItem: {
     paddingVertical: 2,
+  },
+  centralButtonWrapper: {
+    top: -16,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  centralButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#FF7A00",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+    elevation: 6,
   },
 });
