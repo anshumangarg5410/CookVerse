@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import { AuthProvider } from "../context/AuthContext";
 import { UpdateProvider } from "../context/UpdateContext";
 import { AuthModal } from "../components/AuthModal";
 import { UpdateNotification } from "../components/UpdateNotification";
+import { AnimatedSplashScreen } from "../components/splash/AnimatedSplashScreen";
 
 function RootNavigator() {
   const { colors, isDark } = useTheme();
@@ -72,6 +73,8 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const [isSplashComplete, setIsSplashComplete] = useState(false);
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>
@@ -79,9 +82,16 @@ export default function RootLayout() {
           <UpdateProvider>
             <RootNavigator />
             <UpdateNotification />
+            {!isSplashComplete && (
+              <AnimatedSplashScreen
+                onFinish={() => setIsSplashComplete(true)}
+                durationMs={2800}
+              />
+            )}
           </UpdateProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
+
