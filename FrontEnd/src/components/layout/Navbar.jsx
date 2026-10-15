@@ -2,10 +2,12 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ArrowRight, Menu, X } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuthModal } from "../../context/AuthModalContext";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const { isDark } = useTheme();
+  const { openLogin, openSignUp } = useAuthModal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("Home");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -163,6 +165,7 @@ export default function Navbar() {
           {/* Log In text button */}
           <button
             type="button"
+            onClick={openLogin}
             className={`text-xs lg:text-sm font-semibold transition-colors cursor-pointer px-1 py-1 whitespace-nowrap shrink-0 ${
               isDark ? "text-white/80 hover:text-white" : "text-[#4B5563] hover:text-[#111827]"
             }`}
@@ -173,6 +176,7 @@ export default function Navbar() {
           {/* Primary Orange CTA Button: Get Started → */}
           <motion.button
             type="button"
+            onClick={openSignUp}
             whileHover={{ scale: 1.04, y: -1 }}
             whileTap={{ scale: 0.96 }}
             className={`px-5 lg:px-6 py-2.5 rounded-full text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 relative overflow-hidden ${
@@ -247,15 +251,23 @@ export default function Navbar() {
             <div className="flex items-center justify-between pt-1">
               <button
                 type="button"
-                className={`text-sm font-semibold ${
-                  isDark ? "text-white/80" : "text-[#374151]"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openLogin();
+                }}
+                className={`text-sm font-semibold cursor-pointer ${
+                  isDark ? "text-white/80 hover:text-white" : "text-[#374151] hover:text-[#111827]"
                 }`}
               >
                 Log In
               </button>
               <button
                 type="button"
-                className="px-5 py-2.5 rounded-full text-xs font-bold text-black bg-gradient-to-r from-[#FF9F43] to-[#FF8C1A] shadow-md"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openSignUp();
+                }}
+                className="px-5 py-2.5 rounded-full text-xs font-bold text-black bg-gradient-to-r from-[#FF9F43] to-[#FF8C1A] shadow-md cursor-pointer hover:opacity-95"
               >
                 Get Started →
               </button>

@@ -1,6 +1,8 @@
 import HeroSection from "./components/hero/HeroSection";
 import HowItWorks from "./components/howItWorks/HowItWorks";
+import CTASection from "./components/cta/CTASection";
 import Footer from "./components/layout/Footer";
+import AuthModal from "./components/auth/AuthModal";
 import { useTheme } from "./context/ThemeContext";
 
 export default function App() {
@@ -14,7 +16,9 @@ export default function App() {
     >
       <HeroSection />
       <HowItWorks />
+      <CTASection />
       <Footer />
+      <AuthModal />
     </main>
   );
 }
