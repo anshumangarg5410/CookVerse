@@ -38,7 +38,52 @@ CookVerse is a modern cooking application designed to help you organize and mana
 
 ## 🎁 More Coming Soon!
 
-> 🤫 **More Features in the fry pan... just remind me to turn onn the stove** Stay tuned for future updates.
+> 🤫 **More Features in the fry pan... just remind me to turn on the stove.** Stay tuned for future updates.
+
+---
+
+## 🗺 Sitemap
+
+CookVerse is planned for two platforms, a **Public Website** and a **Mobile App**. Both share the same page structure and the same backend.
+
+### Page Structure
+
+```
+COOKVERSE  (Website + Mobile App)
+│
+├── Entry Pages
+│   ├── Home
+│   ├── Login
+│   └── Sign Up
+│
+└── Dashboard
+    ├── Recipes
+    │   └── Recipe Details
+    │       └── Cooking Assistant
+    ├── Meal Planner
+    │   └── Shopping List
+    ├── Scanner
+    └── Nutrition Insights
+```
+
+### Shared Features
+
+| Feature | Description |
+|---------|-------------|
+| 🤖 AI Recipe Generator | Generate recipes with AI |
+| 🧪 Ingredient Analysis | Analyze ingredients and their properties |
+| 🥗 AI Diet Planner | Personalized diet plans powered by AI |
+| 🔖 Saved Recipes | Keep your favorite recipes in one place |
+| 👤 User Profile & Dietary Preferences | Manage your account and food preferences |
+| 📊 Nutrition Tracking | Track your daily nutrition intake |
+
+### Shared Backend
+
+```
+Website  ─┐
+          ├──▶  Express Server ──▶ MongoDB Database
+Mobile   ─┘                   └──▶ AI APIs
+```
 
 ---
 
@@ -106,4 +151,3 @@ Licensed under the **MIT License**.
 ⭐ If you like the project, consider giving it a star!
 
 </div>
-
