@@ -48,11 +48,13 @@ import {
   Info,
   Scale,
   Activity,
+  RefreshCw,
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import { useAppUpdates } from "../context/UpdateContext";
 import { authService, UserData } from "../services/authService";
 import { Layout } from "../constants/Layout";
 import { getUserAvatarSource } from "../utils/avatar";
@@ -88,6 +90,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ showBackButton = fal
   const router = useRouter();
   const { colors, isDark, theme, setTheme } = useTheme();
   const { isLoggedIn, currentUser, logoutUser, openLogin, updateUserPreferences, updateUserProfile } = useAuth();
+  const { checkForUpdates, isChecking: isCheckingUpdates } = useAppUpdates();
   const scrollViewRef = useRef<ScrollView>(null);
 
   // Active section pills for quick navigation
@@ -271,6 +274,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ showBackButton = fal
     if (success) {
       setAppPrefSuccess("App preferences updated!");
       setTimeout(() => setAppPrefSuccess(""), 3000);
+    }
+  };
+
+  // Manual Check for Updates
+  const handleManualCheckUpdates = async () => {
+    const res = await checkForUpdates(true);
+    if (!res.available) {
+      Alert.alert("CookVerse Updates", res.message || "You are using the latest version of CookVerse.");
     }
   };
 
@@ -929,6 +940,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ showBackButton = fal
                   </TouchableOpacity>
                 );
               })}
+            </View>
+          </View>
+
+          {/* App Version & OTA Updates */}
+          <View style={[styles.prefGroup, { marginTop: Layout.spacing.sm, paddingTop: Layout.spacing.sm, borderTopWidth: 1, borderTopColor: colors.cardBorder }]}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+              <View>
+                <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>App Version</Text>
+                <Text style={[styles.actionDesc, { color: colors.textSecondary }]}>v1.0.0 (Release APK)</Text>
+              </View>
+              <TouchableOpacity
+                onPress={handleManualCheckUpdates}
+                disabled={isCheckingUpdates}
+                style={[styles.connectBtn, { backgroundColor: colors.cardElevated, borderColor: colors.cardBorder, flexDirection: "row", alignItems: "center", gap: 5 }]}
+              >
+                <RefreshCw size={12} color={colors.primary} />
+                <Text style={[styles.connectBtnText, { color: colors.textPrimary }]}>
+                  {isCheckingUpdates ? "Checking..." : "Check for Updates"}
+                </Text>
+              </TouchableOpacity>
             </View>
           </View>
 

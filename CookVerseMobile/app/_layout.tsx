@@ -5,7 +5,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { AuthProvider } from "../context/AuthContext";
+import { UpdateProvider } from "../context/UpdateContext";
 import { AuthModal } from "../components/AuthModal";
+import { UpdateNotification } from "../components/UpdateNotification";
 
 function RootNavigator() {
   const { colors, isDark } = useTheme();
@@ -74,7 +76,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <AuthProvider>
-          <RootNavigator />
+          <UpdateProvider>
+            <RootNavigator />
+            <UpdateNotification />
+          </UpdateProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
