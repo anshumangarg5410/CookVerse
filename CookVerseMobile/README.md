@@ -3,6 +3,14 @@
 > **AI-Powered Culinary, Recipe & Precision Nutrition Assistant for iOS & Android**  
 > Built with React Native, Expo (SDK 57), Expo Router, and TypeScript. Fully synchronized with the CookVerse Web Platform & shared MongoDB backend.
 
+<p align="left">
+  <a href="https://expo.dev/artifacts/eas/zD3F9DyaK2HzZ8TFt7KdOcdLhlaredj0me7p4-M52pA.apk"><img src="https://img.shields.io/badge/Download%20APK-Android-FF9828?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" /></a>
+</p>
+
+### 📲 Direct Android APK Download
+Install CookVerse directly onto your Android device without requiring development tools:
+- **Download Link**: 🚀 [CookVerse Mobile Android APK](https://expo.dev/artifacts/eas/zD3F9DyaK2HzZ8TFt7KdOcdLhlaredj0me7p4-M52pA.apk)
+
 ---
 
 ## 📱 Features & Mobile Experience
