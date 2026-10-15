@@ -53,12 +53,6 @@ export default function Footer() {
     >
       {/* ── Background Ambient Lighting & Glows ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Central Warm Ambient Glow */}
-        <div
-          className={`absolute top-0 left-1/2 -translate-x-1/2 w-[900px] sm:w-[1300px] h-[500px] rounded-full blur-[180px] transition-colors duration-500 ${
-            isDark ? "bg-[#FF9F43]/[0.08]" : "bg-[#FF9F43]/[0.06]"
-          }`}
-        />
         {/* Soft Amber Accent Glows */}
         <div
           className={`absolute bottom-[25%] left-[-5%] w-[450px] h-[450px] rounded-full blur-[150px] transition-colors duration-500 ${
@@ -72,15 +66,8 @@ export default function Footer() {
         />
       </div>
 
-      {/* ── 1. CURVED DIVIDER (Golden Luminous Flowing Wave) ── */}
+      {/* ── 1. CURVED DIVIDER (Crisp Flowing Line Only) ── */}
       <div className="relative w-full overflow-hidden leading-none z-10 my-7 sm:my-10 pointer-events-none">
-        {/* Ambient Top Glow */}
-        <div
-          className={`absolute inset-x-0 top-1/2 -translate-y-1/2 h-16 blur-2xl transition-colors duration-500 ${
-            isDark ? "bg-[#FF9F43]/15" : "bg-[#FF9F43]/10"
-          }`}
-        />
-
         <svg
           viewBox="0 0 1440 90"
           fill="none"
@@ -88,24 +75,15 @@ export default function Footer() {
           preserveAspectRatio="none"
           className="w-full h-16 sm:h-20 lg:h-24 block"
         >
-          {/* Ambient Thick Soft Glow Path */}
-          <path
-            d="M 0,35 C 380,85 860,10 1440,55"
-            stroke="url(#curvedDividerGlow)"
-            strokeWidth="10"
-            strokeLinecap="round"
-            className="opacity-45 blur-[4px]"
-          />
-
-          {/* Crisp Glowing Core Neon Line */}
+          {/* Crisp Core Line */}
           <path
             d="M 0,35 C 380,85 860,10 1440,55"
             stroke="url(#curvedDividerPrimary)"
-            strokeWidth="2.5"
+            strokeWidth="2"
             strokeLinecap="round"
           />
 
-          {/* Center White-Gold Laser Highlight */}
+          {/* Center Subtle Highlight */}
           <path
             d="M 0,35 C 380,85 860,10 1440,55"
             stroke="url(#curvedDividerHighlight)"
@@ -129,20 +107,6 @@ export default function Footer() {
               <stop offset="100%" stopColor="#FF9F43" stopOpacity="0.1" />
             </linearGradient>
 
-            <linearGradient
-              id="curvedDividerGlow"
-              x1="0"
-              y1="0"
-              x2="1440"
-              y2="0"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor={isDark ? "#06080D" : "#F3EFE6"} stopOpacity="0" />
-              <stop offset="25%" stopColor={isDark ? "#FF9F43" : "#F59E42"} stopOpacity="0.6" />
-              <stop offset="50%" stopColor="#FFA959" stopOpacity="0.9" />
-              <stop offset="75%" stopColor={isDark ? "#FF9F43" : "#F59E42"} stopOpacity="0.6" />
-              <stop offset="100%" stopColor={isDark ? "#06080D" : "#F3EFE6"} stopOpacity="0" />
-            </linearGradient>
 
             <linearGradient
               id="curvedDividerHighlight"
