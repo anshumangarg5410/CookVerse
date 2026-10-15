@@ -34,6 +34,49 @@ const userSchema = new mongoose.Schema(
       },
       default: "user",
     },
+    phone: {
+      type: String,
+      default: "+91 7889083418",
+    },
+    avatarUrl: {
+      type: String,
+      default:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+    },
+    dietaryPreferences: {
+      type: [String],
+      default: ["Vegetarian"],
+    },
+    nutritionGoals: {
+      type: Object,
+      default: () => ({
+        goal: "Gain Healthy Weight",
+        targetWeight: "65 kg",
+        dailyCalories: 3000,
+        proteinGoal: 120,
+        activityLevel: "Moderate (3-5 days/week)",
+      }),
+    },
+    appPreferences: {
+      type: Object,
+      default: () => ({
+        language: "English",
+        theme: "Light",
+        measurementUnits: "Metric (kg, g, kcal)",
+        defaultServings: 2,
+        recipeDisplay: "Grid View",
+      }),
+    },
+    notifications: {
+      type: Object,
+      default: () => ({
+        recipeRecommendations: true,
+        mealPlanReminders: true,
+        nutritionInsights: true,
+        productScanAlerts: true,
+        marketingUpdates: false,
+      }),
+    },
     resetPasswordToken: {
       type: String,
       select: false,
@@ -96,7 +139,33 @@ userSchema.methods.toSafeObject = function () {
     id: this._id ? this._id.toString() : this.id,
     name: this.name,
     email: this.email,
+    phone: this.phone || "+91 7889083418",
+    avatarUrl:
+      this.avatarUrl ||
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
     role: this.role,
+    dietaryPreferences: this.dietaryPreferences || ["Vegetarian"],
+    nutritionGoals: this.nutritionGoals || {
+      goal: "Gain Healthy Weight",
+      targetWeight: "65 kg",
+      dailyCalories: 3000,
+      proteinGoal: 120,
+      activityLevel: "Moderate (3-5 days/week)",
+    },
+    appPreferences: this.appPreferences || {
+      language: "English",
+      theme: "Light",
+      measurementUnits: "Metric (kg, g, kcal)",
+      defaultServings: 2,
+      recipeDisplay: "Grid View",
+    },
+    notifications: this.notifications || {
+      recipeRecommendations: true,
+      mealPlanReminders: true,
+      nutritionInsights: true,
+      productScanAlerts: true,
+      marketingUpdates: false,
+    },
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };

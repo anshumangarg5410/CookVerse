@@ -88,3 +88,61 @@ export const resetPassword = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, 200, result.message);
 });
 
+/**
+ * Controller updating user profile
+ * PATCH /api/auth/profile
+ */
+export const updateProfile = asyncHandler(async (req, res) => {
+  const { name, phone, avatarUrl } = req.body;
+  const user = await AuthService.updateProfile(req.user.id, { name, phone, avatarUrl });
+  return ApiResponse.success(res, 200, "Profile updated successfully.", { user });
+});
+
+/**
+ * Controller updating user preferences & goals
+ * PATCH /api/auth/preferences
+ */
+export const updatePreferences = asyncHandler(async (req, res) => {
+  const user = await AuthService.updatePreferences(req.user.id, req.body);
+  return ApiResponse.success(res, 200, "Preferences updated successfully.", { user });
+});
+
+/**
+ * Controller changing password for logged-in user
+ * POST /api/auth/change-password
+ */
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const result = await AuthService.changePassword(req.user.id, { currentPassword, newPassword });
+  return ApiResponse.success(res, 200, result.message);
+});
+
+/**
+ * Controller deleting user account
+ * DELETE /api/auth/account
+ */
+export const deleteAccount = asyncHandler(async (req, res) => {
+  const { password } = req.body;
+  const result = await AuthService.deleteAccount(req.user.id, password);
+
+  // Clear authentication cookie
+  const cookieOptions = AuthService.getCookieOptions();
+  res.clearCookie(getCookieName(), {
+    httpOnly: cookieOptions.httpOnly,
+    secure: cookieOptions.secure,
+    sameSite: cookieOptions.sameSite,
+    path: cookieOptions.path,
+  });
+
+  return ApiResponse.success(res, 200, result.message);
+});
+
+/**
+ * Controller exporting user data
+ * GET /api/auth/export-data
+ */
+export const exportData = asyncHandler(async (req, res) => {
+  const data = await AuthService.exportData(req.user.id);
+  return ApiResponse.success(res, 200, "User data exported successfully.", data);
+});
+

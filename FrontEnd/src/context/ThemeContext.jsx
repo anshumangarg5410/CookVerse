@@ -3,43 +3,75 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    // 1. Check local storage
-    const savedTheme = localStorage.getItem("cookverse_theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      return savedTheme;
+  const [theme, setThemeState] = useState(() => {
+    if (typeof window !== "undefined") {
+      const savedTheme = localStorage.getItem("cookverse_theme");
+      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system") {
+        return savedTheme;
+      }
     }
-    // 2. Check system preference
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-color-scheme: light)").matches
-    ) {
-      return "light";
-    }
-    // 3. Default to dark theme
-    return "dark";
+    return "system";
   });
 
+  const [systemIsDark, setSystemIsDark] = useState(() => {
+    if (typeof window !== "undefined" && window.matchMedia) {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    return false;
+  });
+
+  // Listen to OS-level system color scheme changes
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const handleChange = (e) => {
+      setSystemIsDark(e.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  // Compute effective active theme (light or dark)
+  const resolvedTheme =
+    theme === "system" ? (systemIsDark ? "dark" : "light") : theme;
+  const isDark = resolvedTheme === "dark";
+
+  // Apply theme classes and attributes to HTML document
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "dark") {
+    if (resolvedTheme === "dark") {
       root.classList.add("dark");
       root.classList.remove("light");
     } else {
       root.classList.add("light");
       root.classList.remove("dark");
     }
-    root.setAttribute("data-theme", theme);
-    localStorage.setItem("cookverse_theme", theme);
-  }, [theme]);
+    root.setAttribute("data-theme", resolvedTheme);
+  }, [resolvedTheme]);
+
+  const setTheme = (newTheme) => {
+    if (newTheme === "light" || newTheme === "dark" || newTheme === "system") {
+      setThemeState(newTheme);
+      localStorage.setItem("cookverse_theme", newTheme);
+    }
+  };
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    setTheme(isDark ? "light" : "dark");
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, isDark: theme === "dark" }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        resolvedTheme,
+        setTheme,
+        toggleTheme,
+        isDark,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
@@ -52,3 +84,5 @@ export function useTheme() {
   }
   return context;
 }
+
+export default ThemeContext;

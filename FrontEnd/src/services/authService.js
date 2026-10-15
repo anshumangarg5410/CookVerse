@@ -1,7 +1,4 @@
-// Authentication Service for CookVerse Frontend
-// Connected to CookVerse Node/Express Backend API
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+import { API_BASE_URL } from "../config/constants.js";
 
 /**
  * Log in user with email and password
@@ -151,3 +148,149 @@ export async function requestPasswordReset(email) {
     };
   }
 }
+
+/**
+ * Reset password using verification token
+ */
+export async function resetPasswordWithToken({ token, password }) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ token, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to reset password.");
+    }
+
+    return { success: true, data };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || "Failed to reset password.",
+    };
+  }
+}
+
+/**
+ * Update user basic profile
+ */
+export async function updateUserProfile({ name, phone, avatarUrl }) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/profile`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, phone, avatarUrl }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to update profile.");
+    }
+    return { success: true, user: data.data?.user };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+
+/**
+ * Update user preferences (dietary, nutrition, app, notifications)
+ */
+export async function updateUserPreferences(preferencesData) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/preferences`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(preferencesData),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to save preferences.");
+    }
+    return { success: true, user: data.data?.user };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+
+/**
+ * Change account password
+ */
+export async function changeUserPassword({ currentPassword, newPassword }) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to change password.");
+    }
+    return { success: true, message: data.message };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+
+/**
+ * Permanently delete user account
+ */
+export async function deleteUserAccount(password) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/account`, {
+      method: "DELETE",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ password }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to delete account.");
+    }
+    return { success: true, message: data.message };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+
+/**
+ * Export user account data
+ */
+export async function exportUserData() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/export-data`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to export data.");
+    }
+    return { success: true, data: data.data };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+

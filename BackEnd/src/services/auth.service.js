@@ -199,6 +199,106 @@ export class AuthService {
       message: "Password has been reset successfully. You can now log in with your new password.",
     };
   }
+
+  /**
+   * Update user basic profile (name, phone, avatarUrl)
+   */
+  static async updateProfile(userId, { name, phone, avatarUrl }) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw ApiError.unauthorized("User account not found.");
+    }
+
+    if (name && name.trim()) user.name = name.trim();
+    if (phone !== undefined) user.phone = phone.trim();
+    if (avatarUrl !== undefined) user.avatarUrl = avatarUrl.trim();
+
+    await user.save();
+    return user.toSafeObject();
+  }
+
+  /**
+   * Update user dietary, nutrition, app preferences, and notifications
+   */
+  static async updatePreferences(userId, data) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw ApiError.unauthorized("User account not found.");
+    }
+
+    if (data.dietaryPreferences) user.dietaryPreferences = data.dietaryPreferences;
+    if (data.nutritionGoals) user.nutritionGoals = { ...user.nutritionGoals, ...data.nutritionGoals };
+    if (data.appPreferences) user.appPreferences = { ...user.appPreferences, ...data.appPreferences };
+    if (data.notifications) user.notifications = { ...user.notifications, ...data.notifications };
+
+    user.markModified("nutritionGoals");
+    user.markModified("appPreferences");
+    user.markModified("notifications");
+
+    await user.save();
+    return user.toSafeObject();
+  }
+
+  /**
+   * Change password for logged-in user
+   */
+  static async changePassword(userId, { currentPassword, newPassword }) {
+    if (!currentPassword || !newPassword) {
+      throw ApiError.badRequest("Current password and new password are required.");
+    }
+    if (newPassword.length < 6) {
+      throw ApiError.badRequest("New password must be at least 6 characters long.");
+    }
+
+    const user = await User.findById(userId).select("+password");
+    if (!user) {
+      throw ApiError.unauthorized("User account not found.");
+    }
+
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      throw ApiError.badRequest("Current password is incorrect.");
+    }
+
+    user.password = newPassword;
+    await user.save();
+    return { message: "Password updated successfully." };
+  }
+
+  /**
+   * Permanently delete user account
+   */
+  static async deleteAccount(userId, password) {
+    const user = await User.findById(userId).select("+password");
+    if (!user) {
+      throw ApiError.unauthorized("User account not found.");
+    }
+
+    if (password) {
+      const isMatch = await user.comparePassword(password);
+      if (!isMatch) {
+        throw ApiError.badRequest("Incorrect password for account deletion confirmation.");
+      }
+    }
+
+    await User.findByIdAndDelete(userId);
+    return { message: "User account permanently deleted." };
+  }
+
+  /**
+   * Export all user data as JSON
+   */
+  static async exportData(userId) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw ApiError.unauthorized("User account not found.");
+    }
+    return {
+      exportDate: new Date().toISOString(),
+      platform: "CookVerse",
+      user: user.toSafeObject(),
+    };
+  }
 }
 
 export default AuthService;
