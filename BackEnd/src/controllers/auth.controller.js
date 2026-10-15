@@ -1,0 +1,69 @@
+import asyncHandler from "../utils/asyncHandler.js";
+import ApiResponse from "../utils/ApiResponse.js";
+import AuthService from "../services/auth.service.js";
+
+const getCookieName = () => process.env.COOKIE_NAME || "cookverse_token";
+
+/**
+ * Controller handling user registration
+ * POST /api/auth/register
+ */
+export const register = asyncHandler(async (req, res) => {
+  const { name, email, password } = req.body;
+
+  const user = await AuthService.register({ name, email, password });
+
+  return ApiResponse.created(res, "Account created successfully.", { user });
+});
+
+/**
+ * Controller handling user login
+ * POST /api/auth/login
+ */
+export const login = asyncHandler(async (req, res) => {
+  const { email, password, rememberMe } = req.body;
+
+  const { user, token, cookieOptions } = await AuthService.login({
+    email,
+    password,
+    rememberMe,
+  });
+
+  // Set signed HttpOnly authentication cookie
+  res.cookie(getCookieName(), token, cookieOptions);
+
+  return ApiResponse.success(res, 200, "Login successful.", {
+    user,
+    token, // Also return token in response body for mobile clients
+  });
+});
+
+/**
+ * Controller handling user logout
+ * POST /api/auth/logout
+ */
+export const logout = asyncHandler(async (_req, res) => {
+  const cookieOptions = AuthService.getCookieOptions();
+
+  // Clear authentication cookie using matching options
+  res.clearCookie(getCookieName(), {
+    httpOnly: cookieOptions.httpOnly,
+    secure: cookieOptions.secure,
+    sameSite: cookieOptions.sameSite,
+    path: cookieOptions.path,
+  });
+
+  return ApiResponse.success(res, 200, "Logged out successfully.");
+});
+
+/**
+ * Controller retrieving authenticated user's profile
+ * GET /api/auth/me
+ */
+export const getCurrentUser = asyncHandler(async (req, res) => {
+  const user = await AuthService.getCurrentUser(req.user.id);
+
+  return ApiResponse.success(res, 200, "User profile retrieved successfully.", {
+    user,
+  });
+});

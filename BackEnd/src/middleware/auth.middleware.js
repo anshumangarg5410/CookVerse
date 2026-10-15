@@ -1,0 +1,45 @@
+import ApiError from "../utils/ApiError.js";
+import AuthService from "../services/auth.service.js";
+
+/**
+ * Authentication Middleware
+ * Validates JWT from HttpOnly cookie or Authorization Bearer header
+ */
+export const requireAuth = async (req, _res, next) => {
+  try {
+    let token = null;
+    const cookieName = process.env.COOKIE_NAME || "cookverse_token";
+
+    // 1. Check HttpOnly cookie first (recommended for web clients)
+    if (req.cookies && req.cookies[cookieName]) {
+      token = req.cookies[cookieName];
+    }
+    // 2. Fall back to Authorization Bearer header (for mobile / API clients)
+    else if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
+    if (!token) {
+      throw ApiError.unauthorized("Authentication required. Please log in.");
+    }
+
+    // Verify token
+    const decoded = AuthService.verifyToken(token);
+
+    if (!decoded || !decoded.id) {
+      throw ApiError.unauthorized("Invalid authentication payload.");
+    }
+
+    // Attach decoded identity to request
+    req.user = {
+      id: decoded.id,
+      role: decoded.role,
+    };
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export default requireAuth;
