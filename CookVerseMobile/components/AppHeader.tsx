@@ -5,9 +5,7 @@ import { useRouter } from "expo-router";
 import { Layout } from "../constants/Layout";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
-
-const DEMO_AVATAR_DARK = require("../assets/demoProfielPicDark.png");
-const DEMO_AVATAR_LIGHT = require("../assets/demoProfielPicLight.png");
+import { getUserAvatarSource } from "../utils/avatar";
 
 interface AppHeaderProps {
   title?: string;
@@ -28,27 +26,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const { isLoggedIn, currentUser, openLogin } = useAuth();
+  const { currentUser } = useAuth();
 
   const handleAvatarPress = () => {
     if (onAvatarPress) {
       onAvatarPress();
       return;
     }
-    if (isLoggedIn) {
-      router.push("/settings");
-    } else {
-      openLogin();
-    }
+    router.push("/settings");
   };
 
-  const currentAvatarSource = avatarUrl
-    ? { uri: avatarUrl }
-    : currentUser?.avatarUrl
-    ? { uri: currentUser.avatarUrl }
-    : isDark
-    ? DEMO_AVATAR_DARK
-    : DEMO_AVATAR_LIGHT;
+  const currentAvatarSource = getUserAvatarSource(avatarUrl || currentUser?.avatarUrl, isDark);
 
   return (
     <View

@@ -6,7 +6,7 @@ import {
   BookOpen,
   CalendarDays,
   ScanLine,
-  User,
+  Settings,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -70,9 +70,9 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: "Settings",
           tabBarIcon: ({ color, size }) => (
-            <User size={size || 22} color={color} strokeWidth={2.2} />
+            <Settings size={size || 22} color={color} strokeWidth={2.2} />
           ),
         }}
       />
