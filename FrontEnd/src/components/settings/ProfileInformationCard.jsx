@@ -91,7 +91,7 @@ export default function ProfileInformationCard() {
   return (
     <div
       id="account"
-      className={`rounded-3xl p-5 sm:p-7 border transition-all duration-300 shadow-sm ${
+      className={`w-full h-full rounded-3xl p-5 sm:p-7 border transition-all duration-300 shadow-sm ${
         isDark
           ? "bg-[#1B1917]/95 border-white/[0.08] text-[#F8EFE3]"
           : "bg-[#FFFCF6]/95 border-[#EFE6D9] text-[#2D2119]"

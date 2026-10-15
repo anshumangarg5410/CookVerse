@@ -75,25 +75,6 @@ export default function SettingsPage() {
       {/* ── Top Navigation Bar ── */}
       <DashboardHeader />
 
-      {/* ── Outer Decorative Artwork (Reference matching) ── */}
-      {/* Upper-right cutting board & herbs */}
-      <div className="hidden 2xl:block fixed top-16 right-0 w-80 pointer-events-none select-none z-0 opacity-80">
-        <div className="relative text-right pr-6">
-          <p
-            className={`font-serif italic text-sm mb-1 ${
-              isDark ? "text-orange-200/50" : "text-amber-900/50"
-            }`}
-          >
-            Good Food • A Brighter You ♡
-          </p>
-          <img
-            src="/dashboard/culinary_board_corner.png"
-            alt="Culinary board"
-            className="w-full h-auto object-contain filter drop-shadow-md"
-          />
-        </div>
-      </div>
-
       {/* ── Main Page Container ── */}
       <main className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20">
         {/* Page Heading */}
@@ -125,11 +106,11 @@ export default function SettingsPage() {
           {/* Right Main Cards Grid */}
           <div className="flex-1 w-full space-y-6">
             {/* ── Row 1: Profile Information (2 cols) & Account Actions (1 col) ── */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-              <div className="xl:col-span-8">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+              <div className="xl:col-span-8 flex">
                 <ProfileInformationCard />
               </div>
-              <div className="xl:col-span-4">
+              <div className="xl:col-span-4 flex">
                 <AccountActionsCard
                   onChangePassword={() => setPasswordModalOpen(true)}
                   onManageEmail={() => setEmailModalOpen(true)}
@@ -139,21 +120,33 @@ export default function SettingsPage() {
             </div>
 
             {/* ── Row 2: Dietary Preferences, Nutrition Goals, App Preferences ── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              <DietaryPreferencesCard />
-              <NutritionGoalsCard />
-              <AppPreferencesCard />
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
+              <div className="flex">
+                <DietaryPreferencesCard />
+              </div>
+              <div className="flex">
+                <NutritionGoalsCard />
+              </div>
+              <div className="flex">
+                <AppPreferencesCard />
+              </div>
             </div>
 
             {/* ── Row 3: Notifications, Connected Accounts, Data & Privacy ── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              <NotificationsCard />
-              <ConnectedAccountsCard />
-              <DataPrivacyCard
-                onDeleteAccount={() => setDeleteModalOpen(true)}
-                onOpenPrivacy={openPrivacyPolicy}
-                onOpenTerms={openTerms}
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
+              <div className="flex">
+                <NotificationsCard />
+              </div>
+              <div className="flex">
+                <ConnectedAccountsCard />
+              </div>
+              <div className="flex">
+                <DataPrivacyCard
+                  onDeleteAccount={() => setDeleteModalOpen(true)}
+                  onOpenPrivacy={openPrivacyPolicy}
+                  onOpenTerms={openTerms}
+                />
+              </div>
             </div>
           </div>
         </div>

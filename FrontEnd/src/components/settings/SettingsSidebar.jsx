@@ -88,20 +88,24 @@ export default function SettingsSidebar({ activeSection, onSelectSection }) {
         </nav>
       </div>
 
-      {/* ── Desktop Chef Robot Art (Bottom of Sidebar) ── */}
-      <div className="hidden lg:flex flex-col items-center text-center mt-6 select-none pointer-events-none">
+      {/* ── Desktop Brand Callout Capsule ── */}
+      <div
+        className={`hidden lg:block mt-5 p-4 rounded-3xl border text-center transition-all ${
+          isDark
+            ? "bg-[#1B1917]/70 border-white/[0.06] text-[#A89E94]"
+            : "bg-[#FFFCF6]/80 border-[#EFE6D9] text-[#7C6E65]"
+        }`}
+      >
         <p
-          className={`font-serif italic text-xs mb-2 transition-colors ${
-            isDark ? "text-orange-200/50" : "text-amber-900/50"
+          className={`font-serif italic text-xs font-semibold mb-1 transition-colors ${
+            isDark ? "text-[#FF9828]" : "text-[#C96A20]"
           }`}
         >
           Better Ingredients • Happier You ♡
         </p>
-        <img
-          src="/dashboard/chef_robot.png"
-          alt="CookVerse Robot"
-          className="w-28 h-auto object-contain filter drop-shadow-md opacity-90 hover:opacity-100 transition-opacity"
-        />
+        <p className="text-[11px] leading-relaxed opacity-80">
+          Your dietary goals and preferences help CookVerse tailor smart AI recipes and meal plans.
+        </p>
       </div>
     </aside>
   );
