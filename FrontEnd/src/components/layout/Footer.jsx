@@ -111,8 +111,28 @@ export default function Footer() {
         </svg>
       </div>
 
-      {/* ── 3. MAIN FOOTER (4-Column Layout + Far-Right Newsletter) ── */}
-      <div className="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 pt-2 pb-8">
+      {/* ── 2. FOOTER CONTENT BODY (Begins seamlessly right under the curve) ── */}
+      <div
+        className={`relative w-full pb-8 transition-colors duration-500 ${
+          isDark ? "bg-[#06080D] text-white" : "bg-[#F3EFE6] text-[#111827]"
+        }`}
+      >
+        {/* ── Background Ambient Lighting & Glows ── */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+          <div
+            className={`absolute bottom-[25%] left-[-5%] w-[450px] h-[450px] rounded-full blur-[150px] transition-colors duration-500 ${
+              isDark ? "bg-[#FF9F43]/[0.05]" : "bg-[#FF9F43]/[0.04]"
+            }`}
+          />
+          <div
+            className={`absolute bottom-[10%] right-[-5%] w-[500px] h-[500px] rounded-full blur-[160px] transition-colors duration-500 ${
+              isDark ? "bg-[#5AA9FF]/[0.04]" : "bg-[#FFA959]/[0.04]"
+            }`}
+          />
+        </div>
+
+        {/* ── 3. MAIN FOOTER (4-Column Layout + Far-Right Newsletter) ── */}
+        <div className="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 pt-4 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
           
           {/* ── COLUMN 1: CookVerse Brand, Bio, Socials & Contact ── */}
@@ -556,6 +576,7 @@ export default function Footer() {
             WebkitMaskImage: "radial-gradient(circle at center, black 50%, transparent 95%)",
           }}
         />
+      </div>
       </div>
     </footer>
   );
