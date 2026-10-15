@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 
 const userSchema = new mongoose.Schema(
   {
@@ -33,6 +34,14 @@ const userSchema = new mongoose.Schema(
       },
       default: "user",
     },
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
+    },
   },
   {
     timestamps: true,
@@ -42,6 +51,8 @@ const userSchema = new mongoose.Schema(
         delete ret._id;
         delete ret.__v;
         delete ret.password;
+        delete ret.resetPasswordToken;
+        delete ret.resetPasswordExpires;
         return ret;
       },
     },
@@ -89,6 +100,24 @@ userSchema.methods.toSafeObject = function () {
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };
+};
+
+/**
+ * Generate cryptographically secure password reset token
+ * Sets hashed token and 15-minute expiration
+ */
+userSchema.methods.createPasswordResetToken = function () {
+  const resetToken = crypto.randomBytes(32).toString("hex");
+
+  this.resetPasswordToken = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+
+  // Token valid for 15 minutes
+  this.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+
+  return resetToken;
 };
 
 export const User = mongoose.model("User", userSchema);

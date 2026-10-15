@@ -34,3 +34,29 @@ export const loginSchema = z.object({
     .min(1, "Password is required"),
   rememberMe: z.boolean().optional(),
 });
+
+/**
+ * Validation schema for Forgot Password request
+ */
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string({ required_error: "Email is required" })
+    .trim()
+    .email("Please provide a valid email address")
+    .toLowerCase(),
+});
+
+/**
+ * Validation schema for Reset Password request
+ */
+export const resetPasswordSchema = z.object({
+  token: z
+    .string({ required_error: "Reset token is required" })
+    .trim()
+    .min(1, "Reset token cannot be empty"),
+  password: z
+    .string({ required_error: "New password is required" })
+    .min(6, "Password must be at least 6 characters long")
+    .max(100, "Password cannot exceed 100 characters"),
+});
+

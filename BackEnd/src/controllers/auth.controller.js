@@ -67,3 +67,24 @@ export const getCurrentUser = asyncHandler(async (req, res) => {
     user,
   });
 });
+
+/**
+ * Controller handling forgot password request
+ * POST /api/auth/forgot-password
+ */
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  const result = await AuthService.forgotPassword(email);
+  return ApiResponse.success(res, 200, result.message, result);
+});
+
+/**
+ * Controller handling reset password request
+ * POST /api/auth/reset-password
+ */
+export const resetPassword = asyncHandler(async (req, res) => {
+  const { token, password } = req.body;
+  const result = await AuthService.resetPassword({ token, password });
+  return ApiResponse.success(res, 200, result.message);
+});
+

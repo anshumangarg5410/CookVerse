@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import User from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
 
@@ -131,6 +132,72 @@ export class AuthService {
       throw ApiError.unauthorized("The authenticated user account no longer exists.");
     }
     return user.toSafeObject();
+  }
+
+  /**
+   * Process forgot password request and generate secure reset token
+   */
+  static async forgotPassword(email) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    // For security and privacy, always return the same generic message
+    const genericResponse = {
+      message: "If an account with this email exists, password reset instructions have been sent.",
+    };
+
+    if (!user) {
+      return genericResponse;
+    }
+
+    // Generate reset token and expiration
+    const resetToken = user.createPasswordResetToken();
+    await user.save({ validateBeforeSave: false });
+
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    const resetUrl = `${clientUrl}/reset-password?token=${resetToken}`;
+
+    console.log(`\n🔑 [PASSWORD RESET] Token generated for: ${user.email}`);
+    console.log(`🔗 [PASSWORD RESET] Reset URL: ${resetUrl}\n`);
+
+    return {
+      ...genericResponse,
+      // Provide token and URL in non-production for convenient testing
+      ...(process.env.NODE_ENV !== "production" ? { resetToken, resetUrl } : {}),
+    };
+  }
+
+  /**
+   * Reset user password using token
+   */
+  static async resetPassword({ token, password }) {
+    if (!token) {
+      throw ApiError.badRequest("Password reset token is required.");
+    }
+
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token.trim())
+      .digest("hex");
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      throw ApiError.badRequest("Password reset token is invalid or has expired.");
+    }
+
+    // Update password (pre-save middleware will automatically hash it)
+    user.password = password;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    return {
+      message: "Password has been reset successfully. You can now log in with your new password.",
+    };
   }
 }
 

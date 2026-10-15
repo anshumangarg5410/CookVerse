@@ -283,10 +283,74 @@ describe("CookVerse Authentication API Suite", () => {
   });
 
   // ───────────────────────────────────────────────
-  // 5. HEALTH CHECK TEST
+  // 5. FORGOT & RESET PASSWORD TESTS
+  // ───────────────────────────────────────────────
+  describe("POST /api/auth/forgot-password & /reset-password", () => {
+    it("13. should handle forgot-password gracefully for existing user", async () => {
+      const mockUser = {
+        email: "anshuman@example.com",
+        createPasswordResetToken: vi.fn().mockReturnValue("mock_reset_token_12345"),
+        save: vi.fn().mockResolvedValue(true),
+      };
+      User.findOne = vi.fn().mockResolvedValue(mockUser);
+
+      const res = await request(app)
+        .post("/api/auth/forgot-password")
+        .send({ email: "anshuman@example.com" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.message).toContain("password reset instructions have been sent");
+    });
+
+    it("14. should handle forgot-password safely for non-existent user", async () => {
+      User.findOne = vi.fn().mockResolvedValue(null);
+
+      const res = await request(app)
+        .post("/api/auth/forgot-password")
+        .send({ email: "unknown@example.com" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.message).toContain("password reset instructions have been sent");
+    });
+
+    it("15. should reject reset-password with invalid or expired token", async () => {
+      User.findOne = vi.fn().mockResolvedValue(null);
+
+      const res = await request(app)
+        .post("/api/auth/reset-password")
+        .send({ token: "expired_or_fake_token", password: "NewStrongPassword123!" });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toContain("invalid or has expired");
+    });
+
+    it("16. should reset password successfully with valid token", async () => {
+      const mockUser = {
+        email: "anshuman@example.com",
+        password: "OldPassword123!",
+        save: vi.fn().mockResolvedValue(true),
+      };
+      User.findOne = vi.fn().mockResolvedValue(mockUser);
+
+      const res = await request(app)
+        .post("/api/auth/reset-password")
+        .send({ token: "valid_reset_token_abc123", password: "BrandNewPassword123!" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.message).toContain("Password has been reset successfully");
+      expect(mockUser.password).toBe("BrandNewPassword123!");
+    });
+  });
+
+  // ───────────────────────────────────────────────
+  // 6. HEALTH CHECK TEST
   // ───────────────────────────────────────────────
   describe("GET /api/health", () => {
-    it("13. should return health check response without exposing credentials", async () => {
+    it("17. should return health check response without exposing credentials", async () => {
       const res = await request(app).get("/api/health");
 
       expect([200, 503]).toContain(res.status);
