@@ -5,16 +5,22 @@
  * on physical phones, Expo Go, and emulators anywhere in the world.
  */
 
-export const BACKEND_SERVERS = {
-  // Live Render production server (works everywhere on mobile)
-  RENDER: "https://cookverse-axix.onrender.com/api",
+import { Platform } from "react-native";
 
-  // Local development server (Note: on a physical phone, replace 'localhost' with your Mac's LAN IP, e.g. http://192.168.1.X:8000/api)
+export const BACKEND_SERVERS = {
+  // Local development server (default for Expo Web and local development)
   LOCAL: "http://localhost:8000/api",
+  // Local network IP (for physical phones on same Wi-Fi)
+  LAN: "http://192.168.168.76:8000/api",
+  // Live Render production server (remote fallback)
+  RENDER: "https://cookverse-axix.onrender.com/api",
 };
 
-// Active API Base URL for Mobile App
-export const API_BASE_URL = BACKEND_SERVERS.RENDER;
+// Optimal API URL:
+// - On Web (browser at localhost:8081): use LOCAL (http://localhost:8000/api) to avoid cross-origin blocks
+// - On Native (Expo Go / Emulator): use LOCAL with automatic RENDER fallback
+export const API_BASE_URL = BACKEND_SERVERS.LOCAL;
+export const FALLBACK_API_BASE_URL = BACKEND_SERVERS.RENDER;
 
 export const API_ENDPOINTS = {
   REGISTER: `${API_BASE_URL}/auth/register`,
@@ -33,6 +39,7 @@ export const API_ENDPOINTS = {
 
 export default {
   API_BASE_URL,
+  FALLBACK_API_BASE_URL,
   API_ENDPOINTS,
   BACKEND_SERVERS,
 };

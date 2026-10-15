@@ -8,9 +8,22 @@
  */
 
 import * as SecureStore from "expo-secure-store";
-import { API_ENDPOINTS } from "../constants/api";
+import { API_ENDPOINTS, API_BASE_URL, FALLBACK_API_BASE_URL } from "../constants/api";
 
 const TOKEN_STORAGE_KEY = "cookverse_auth_jwt";
+
+async function apiFetch(endpoint: string, options: RequestInit): Promise<Response> {
+  try {
+    return await fetch(endpoint, options);
+  } catch (err) {
+    if (FALLBACK_API_BASE_URL && API_BASE_URL !== FALLBACK_API_BASE_URL && endpoint.includes(API_BASE_URL)) {
+      const fallbackUrl = endpoint.replace(API_BASE_URL, FALLBACK_API_BASE_URL);
+      console.warn(`[Mobile API] Connection retry on fallback: ${fallbackUrl}`);
+      return await fetch(fallbackUrl, options);
+    }
+    throw err;
+  }
+}
 
 export interface UserData {
   id?: string;
@@ -118,7 +131,7 @@ export const authService = {
         return { success: false, message: "Email and password are required." };
       }
 
-      const response = await fetch(API_ENDPOINTS.LOGIN, {
+      const response = await apiFetch(API_ENDPOINTS.LOGIN, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -171,7 +184,7 @@ export const authService = {
         return { success: false, message: "All fields are required." };
       }
 
-      const response = await fetch(API_ENDPOINTS.REGISTER, {
+      const response = await apiFetch(API_ENDPOINTS.REGISTER, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -209,7 +222,7 @@ export const authService = {
       const headers = await this.getAuthHeaders();
       if (!headers["Authorization"]) return null;
 
-      const response = await fetch(API_ENDPOINTS.ME, {
+      const response = await apiFetch(API_ENDPOINTS.ME, {
         method: "GET",
         headers,
       });
@@ -243,7 +256,7 @@ export const authService = {
   async updateProfile(data: { name?: string; phone?: string; avatarUrl?: string }): Promise<AuthResponse> {
     try {
       const headers = await this.getAuthHeaders();
-      const response = await fetch(API_ENDPOINTS.PROFILE, {
+      const response = await apiFetch(API_ENDPOINTS.PROFILE, {
         method: "PATCH",
         headers,
         body: JSON.stringify(data),
@@ -270,7 +283,7 @@ export const authService = {
   async updatePreferences(data: Partial<UserData>): Promise<AuthResponse> {
     try {
       const headers = await this.getAuthHeaders();
-      const response = await fetch(API_ENDPOINTS.PREFERENCES, {
+      const response = await apiFetch(API_ENDPOINTS.PREFERENCES, {
         method: "PATCH",
         headers,
         body: JSON.stringify(data),
@@ -297,7 +310,7 @@ export const authService = {
   async changePassword(currentPassword: string, newPassword: string): Promise<AuthResponse> {
     try {
       const headers = await this.getAuthHeaders();
-      const response = await fetch(API_ENDPOINTS.CHANGE_PASSWORD, {
+      const response = await apiFetch(API_ENDPOINTS.CHANGE_PASSWORD, {
         method: "POST",
         headers,
         body: JSON.stringify({ currentPassword, newPassword }),
@@ -319,7 +332,7 @@ export const authService = {
   async deleteAccount(password?: string): Promise<AuthResponse> {
     try {
       const headers = await this.getAuthHeaders();
-      const response = await fetch(API_ENDPOINTS.DELETE_ACCOUNT, {
+      const response = await apiFetch(API_ENDPOINTS.DELETE_ACCOUNT, {
         method: "DELETE",
         headers,
         body: JSON.stringify({ password }),
@@ -344,7 +357,7 @@ export const authService = {
   async exportData(): Promise<any> {
     try {
       const headers = await this.getAuthHeaders();
-      const response = await fetch(API_ENDPOINTS.EXPORT_DATA, {
+      const response = await apiFetch(API_ENDPOINTS.EXPORT_DATA, {
         method: "GET",
         headers,
       });
@@ -366,7 +379,7 @@ export const authService = {
   async logout(): Promise<AuthResponse> {
     try {
       const headers = await this.getAuthHeaders();
-      await fetch(API_ENDPOINTS.LOGOUT, {
+      await apiFetch(API_ENDPOINTS.LOGOUT, {
         method: "POST",
         headers,
       }).catch(() => null);
@@ -395,7 +408,7 @@ export const authService = {
         return { success: false, message: "Email is required." };
       }
 
-      const response = await fetch(API_ENDPOINTS.FORGOT_PASSWORD, {
+      const response = await apiFetch(API_ENDPOINTS.FORGOT_PASSWORD, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),

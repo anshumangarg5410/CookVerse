@@ -22,14 +22,31 @@ const allowedOrigins = [
   clientUrl,
   "http://localhost:5173",
   "http://localhost:3000",
+  "http://localhost:8081",
+  "http://localhost:19006",
   "http://127.0.0.1:5173",
+  "http://127.0.0.1:8081",
+  "http://127.0.0.1:19006",
 ].filter(Boolean);
+
+const isDevOrigin = (origin) => {
+  if (!origin) return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  if (/^http:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/.test(origin)) return true;
+  if (/^https?:\/\/.*\.exp\.direct(:\d+)?$/.test(origin)) return true;
+  return false;
+};
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
-      if (!origin || allowedOrigins.includes(origin) || clientUrl === "*") {
+      // Allow requests with no origin (e.g. native mobile apps, curl, server-to-server)
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        clientUrl === "*" ||
+        (!isProduction && isDevOrigin(origin))
+      ) {
         return callback(null, true);
       }
       return callback(new Error(`CORS error: Origin ${origin} is not allowed.`));
