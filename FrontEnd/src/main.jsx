@@ -6,6 +6,7 @@ import App from "./App.jsx";
 
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthModalProvider } from "./context/AuthModalContext";
+import { AuthProvider } from "./context/AuthContext";
 
 const rootElement = document.getElementById("root");
 
@@ -13,11 +14,13 @@ if (rootElement) {
   createRoot(rootElement).render(
     <StrictMode>
       <ThemeProvider>
-        <AuthModalProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </AuthModalProvider>
+        <AuthProvider>
+          <AuthModalProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </AuthModalProvider>
+        </AuthProvider>
       </ThemeProvider>
     </StrictMode>
   );

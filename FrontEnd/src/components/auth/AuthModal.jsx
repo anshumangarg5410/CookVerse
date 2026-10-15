@@ -14,14 +14,28 @@ import {
   Loader2,
 } from "lucide-react";
 import { FaGoogle, FaApple, FaGithub } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
+import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
-import { loginUser, registerUser, requestPasswordReset } from "../../services/authService";
+import { useAuth } from "../../context/AuthContext";
+import {
+  loginUser,
+  registerUser,
+  requestPasswordReset,
+  resetPasswordWithToken,
+} from "../../services/authService";
 
 export default function AuthModal() {
+  const { isDark } = useTheme();
   const { isOpen, activeTab, setActiveTab, closeAuth } = useAuthModal();
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-  // Mode: "auth" (login or signup) | "forgotPassword"
+  // Mode: "auth" (login or signup) | "forgotPassword" | "resetPassword"
   const [viewMode, setViewMode] = useState("auth");
+  const [resetToken, setResetToken] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
   // Form Fields
   const [formData, setFormData] = useState({
@@ -60,7 +74,6 @@ export default function AuthModal() {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
-    // Clear error upon typing
     if (errorMessage) setErrorMessage("");
     if (socialNotice) setSocialNotice("");
   };
@@ -144,7 +157,14 @@ export default function AuthModal() {
       if (viewMode === "forgotPassword") {
         const res = await requestPasswordReset(formData.email.trim());
         if (res.success) {
-          setSuccessMessage("Password reset instructions have been sent to your email.");
+          setSuccessMessage(
+            res.data?.resetToken
+              ? "Reset link generated! Token auto-filled below."
+              : "Password reset instructions have been sent to your email."
+          );
+          if (res.data?.resetToken) {
+            setResetToken(res.data.resetToken);
+          }
         } else {
           setErrorMessage(res.message);
         }
@@ -156,10 +176,16 @@ export default function AuthModal() {
         });
 
         if (res.success) {
+          const userObj = res.data?.data?.user || {
+            name: formData.email.split("@")[0],
+            email: formData.email,
+          };
+          login(userObj);
           setSuccessMessage("Login successful! Welcome back.");
           setTimeout(() => {
             closeAuth();
-          }, 1200);
+            navigate("/dashboard");
+          }, 800);
         } else {
           setErrorMessage(res.message);
         }
@@ -171,13 +197,62 @@ export default function AuthModal() {
         });
 
         if (res.success) {
+          const userObj = res.data?.data?.user || {
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+          };
+          login(userObj);
           setSuccessMessage("Account created successfully! Welcome to CookVerse.");
           setTimeout(() => {
             closeAuth();
-          }, 1200);
+            navigate("/dashboard");
+          }, 800);
         } else {
           setErrorMessage(res.message);
         }
+      }
+    } catch {
+      setErrorMessage("A network error occurred. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle Password Reset with Token
+  const handleResetSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    if (!resetToken.trim()) {
+      setErrorMessage("Please enter your verification token.");
+      return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+      setErrorMessage("Password must be at least 6 characters long.");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setErrorMessage("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await resetPasswordWithToken({
+        token: resetToken.trim(),
+        password: newPassword,
+      });
+
+      if (res.success) {
+        setSuccessMessage("Password reset successfully! Redirecting to login...");
+        setTimeout(() => {
+          setViewMode("auth");
+          setActiveTab("login");
+          setSuccessMessage("");
+        }, 1500);
+      } else {
+        setErrorMessage(res.message);
       }
     } catch {
       setErrorMessage("A network error occurred. Please try again.");
@@ -191,6 +266,51 @@ export default function AuthModal() {
     setSocialNotice(`${provider} authentication is coming in the next backend update.`);
     setTimeout(() => setSocialNotice(""), 4000);
   };
+
+  // Dynamic Theme Tokens
+  const themeCardBg = isDark
+    ? "bg-[#10131A] border-white/[0.12] shadow-[0_25px_80px_rgba(0,0,0,0.85)]"
+    : "bg-white border-neutral-200/90 shadow-[0_25px_80px_rgba(0,0,0,0.18)]";
+
+  const themeLeftBg = isDark
+    ? "bg-[#0A0D14]"
+    : "bg-[#FFF9F3] border-r border-neutral-200/80";
+
+  const themeInnerGradient = isDark
+    ? "from-[#10131A]"
+    : "from-white";
+
+  const themeCloseBtn = isDark
+    ? "bg-[#181C26]/90 hover:bg-[#222736] border-white/20 text-neutral-300 hover:text-white"
+    : "bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-neutral-600 hover:text-neutral-900";
+
+  const themeTabPill = isDark
+    ? "bg-[#181C26] border-white/10"
+    : "bg-neutral-100 border-neutral-200";
+
+  const themeTabTextInactive = isDark
+    ? "text-neutral-400 hover:text-white"
+    : "text-neutral-600 hover:text-neutral-900";
+
+  const themeHeading = isDark ? "text-white" : "text-neutral-900";
+  const themeSubtext = isDark ? "text-neutral-400" : "text-neutral-600";
+  const themeLabel = isDark ? "text-neutral-300" : "text-neutral-700";
+
+  const themeInput = isDark
+    ? "bg-[#181C26] border-white/10 text-white placeholder-neutral-500"
+    : "bg-neutral-50 border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white";
+
+  const themeInputIcon = isDark ? "text-neutral-400" : "text-neutral-500";
+  const themeEyeBtn = isDark
+    ? "text-neutral-400 hover:text-neutral-200"
+    : "text-neutral-500 hover:text-neutral-800";
+
+  const themeDivider = isDark ? "border-white/10" : "border-neutral-200";
+  const themeDividerText = isDark ? "bg-[#10131A] text-neutral-400" : "bg-white text-neutral-500";
+
+  const themeSocialBtn = isDark
+    ? "border-white/10 bg-[#181C26] hover:bg-[#202533] text-neutral-200 hover:border-white/20"
+    : "border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 shadow-sm hover:border-neutral-300";
 
   return (
     <AnimatePresence>
@@ -207,7 +327,7 @@ export default function AuthModal() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={closeAuth}
-            className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity"
+            className={`fixed inset-0 ${isDark ? "bg-black/75" : "bg-black/45"} backdrop-blur-md transition-opacity`}
             aria-hidden="true"
           />
 
@@ -218,14 +338,14 @@ export default function AuthModal() {
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[960px] rounded-[26px] sm:rounded-[30px] overflow-hidden bg-[#10131A] border border-white/[0.12] shadow-[0_25px_80px_rgba(0,0,0,0.85)] my-auto flex flex-col md:flex-row max-h-[92vh] md:min-h-[580px]"
+            className={`relative z-10 w-full max-w-[960px] rounded-[26px] sm:rounded-[30px] overflow-hidden ${themeCardBg} border my-auto flex flex-col md:flex-row max-h-[92vh] md:min-h-[580px]`}
           >
             {/* Close Button */}
             <button
               type="button"
               onClick={closeAuth}
               aria-label="Close authentication modal"
-              className="absolute top-4 right-4 z-30 w-8 h-8 rounded-full bg-[#181C26]/90 hover:bg-[#222736] border border-white/20 shadow-lg flex items-center justify-center text-neutral-300 hover:text-white transition-all cursor-pointer group"
+              className={`absolute top-4 right-4 z-30 w-8 h-8 rounded-full ${themeCloseBtn} border shadow-lg flex items-center justify-center transition-all cursor-pointer group`}
             >
               <X size={16} className="group-hover:rotate-90 transition-transform duration-200" />
             </button>
@@ -233,26 +353,23 @@ export default function AuthModal() {
             {/* ══════════════════════════════════════════════════
                 LEFT PANEL: CookVerse Chef Robot Illustration
                ══════════════════════════════════════════════════ */}
-            <div className="relative md:w-[46%] shrink-0 bg-[#0A0D14] overflow-hidden hidden md:block">
-              {/* Actual Robot Artwork supplied by user */}
+            <div className={`relative md:w-[46%] shrink-0 ${themeLeftBg} overflow-hidden hidden md:block`}>
               <img
                 src="/loginRobot.png"
                 alt="CookVerse Chef Robot"
                 className="h-full w-full object-cover object-center select-none"
               />
-
-              {/* Subtle inner edge gradient for smooth blending into form */}
-              <div className="absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#10131A] to-transparent pointer-events-none" />
+              <div className={`absolute inset-y-0 right-0 w-6 bg-gradient-to-l ${themeInnerGradient} to-transparent pointer-events-none`} />
             </div>
 
             {/* Mobile Hero Banner (< 768px screens) */}
-            <div className="relative w-full h-36 sm:h-44 shrink-0 bg-[#0A0D14] overflow-hidden md:hidden">
+            <div className={`relative w-full h-36 sm:h-44 shrink-0 ${themeLeftBg} overflow-hidden md:hidden`}>
               <img
                 src="/loginRobot.png"
                 alt="CookVerse Chef Robot"
                 className="h-full w-full object-cover object-[center_35%] select-none"
               />
-              <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#10131A] to-transparent pointer-events-none" />
+              <div className={`absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t ${themeInnerGradient} to-transparent pointer-events-none`} />
             </div>
 
             {/* ══════════════════════════════════════════════════
@@ -262,14 +379,14 @@ export default function AuthModal() {
               <div>
                 {/* Top Segmented Tab Switcher */}
                 <div className="flex items-center justify-between mb-5 sm:mb-6 pr-8 md:pr-0">
-                  <div className="bg-[#181C26] p-1 rounded-full flex items-center border border-white/10 shadow-inner">
+                  <div className={`${themeTabPill} p-1 rounded-full flex items-center border shadow-inner`}>
                     <button
                       type="button"
                       onClick={() => handleTabSwitch("login")}
                       className={`px-5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                         activeTab === "login" && viewMode === "auth"
                           ? "bg-gradient-to-r from-[#FF9F43] to-[#FF8008] text-white shadow-[0_2px_12px_rgba(255,159,67,0.35)]"
-                          : "text-neutral-400 hover:text-white"
+                          : themeTabTextInactive
                       }`}
                     >
                       Login
@@ -280,7 +397,7 @@ export default function AuthModal() {
                       className={`px-5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                         activeTab === "signup" && viewMode === "auth"
                           ? "bg-gradient-to-r from-[#FF9F43] to-[#FF8008] text-white shadow-[0_2px_12px_rgba(255,159,67,0.35)]"
-                          : "text-neutral-400 hover:text-white"
+                          : themeTabTextInactive
                       }`}
                     >
                       Sign Up
@@ -296,20 +413,20 @@ export default function AuthModal() {
                 {/* ── FORGOT PASSWORD VIEW ── */}
                 {viewMode === "forgotPassword" ? (
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-white font-heading tracking-tight">
+                    <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
                       Reset Password 🔑
                     </h2>
-                    <p className="text-xs sm:text-sm text-neutral-400 mt-1 mb-5">
+                    <p className={`text-xs sm:text-sm mt-1 mb-5 ${themeSubtext}`}>
                       Enter your account email to receive reset instructions.
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                       <div>
-                        <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+                        <label className={`block text-xs font-medium mb-1.5 ${themeLabel}`}>
                           Email address
                         </label>
                         <div className="relative flex items-center">
-                          <Mail className="absolute left-3.5 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <Mail className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
                           <input
                             type="email"
                             name="email"
@@ -317,23 +434,23 @@ export default function AuthModal() {
                             onChange={handleChange}
                             placeholder="Enter your email"
                             required
-                            className="w-full bg-[#181C26] border border-white/10 focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2.5 sm:py-3 text-sm text-white placeholder-neutral-500 outline-none transition-all"
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2.5 sm:py-3 text-sm outline-none transition-all`}
                           />
                         </div>
                       </div>
 
                       {/* Error Banner */}
                       {errorMessage && (
-                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-xs flex items-start gap-2">
-                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-400" />
+                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 text-xs flex items-start gap-2">
+                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-500" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
 
                       {/* Success Banner */}
                       {successMessage && (
-                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs flex items-start gap-2">
-                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-400" />
+                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 text-xs flex items-start gap-2">
+                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-600" />
                           <span>{successMessage}</span>
                         </div>
                       )}
@@ -356,16 +473,155 @@ export default function AuthModal() {
                         )}
                       </button>
 
-                      <div className="text-center pt-2">
+                      <div className="flex items-center justify-between pt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setViewMode("resetPassword");
+                            setErrorMessage("");
+                            setSuccessMessage("");
+                          }}
+                          className={`text-xs ${themeSubtext} hover:text-[#FF9F43] cursor-pointer`}
+                        >
+                          Have a token? Reset password →
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
                             setViewMode("auth");
                             setErrorMessage("");
                           }}
-                          className="text-xs text-[#FF9F43] hover:underline font-medium"
+                          className="text-xs text-[#FF9F43] hover:underline font-medium cursor-pointer"
                         >
                           ← Back to Login
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                ) : viewMode === "resetPassword" ? (
+                  <div>
+                    <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
+                      Enter New Password 🔒
+                    </h2>
+                    <p className={`text-xs sm:text-sm mt-1 mb-5 ${themeSubtext}`}>
+                      Paste your verification token and choose a new password.
+                    </p>
+
+                    <form onSubmit={handleResetSubmit} className="space-y-3.5 sm:space-y-4">
+                      <div>
+                        <label className={`block text-xs font-medium mb-1.5 ${themeLabel}`}>
+                          Verification Token
+                        </label>
+                        <input
+                          type="text"
+                          value={resetToken}
+                          onChange={(e) => setResetToken(e.target.value)}
+                          placeholder="Paste reset token"
+                          required
+                          className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-mono outline-none`}
+                        />
+                      </div>
+
+                      <div>
+                        <label className={`block text-xs font-medium mb-1.5 ${themeLabel}`}>
+                          New Password
+                        </label>
+                        <div className="relative flex items-center">
+                          <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
+                          <input
+                            type={showPassword ? "text" : "password"}
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            placeholder="At least 6 characters"
+                            required
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-10 py-2.5 sm:py-3 text-sm outline-none`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className={`absolute right-3 ${themeEyeBtn} cursor-pointer`}
+                          >
+                            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className={`block text-xs font-medium mb-1.5 ${themeLabel}`}>
+                          Confirm New Password
+                        </label>
+                        <div className="relative flex items-center">
+                          <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
+                          <input
+                            type={showConfirmPassword ? "text" : "password"}
+                            value={confirmNewPassword}
+                            onChange={(e) => setConfirmNewPassword(e.target.value)}
+                            placeholder="Confirm new password"
+                            required
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-10 py-2.5 sm:py-3 text-sm outline-none`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            className={`absolute right-3 ${themeEyeBtn} cursor-pointer`}
+                          >
+                            {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Error Banner */}
+                      {errorMessage && (
+                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 text-xs flex items-start gap-2">
+                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-500" />
+                          <span>{errorMessage}</span>
+                        </div>
+                      )}
+
+                      {/* Success Banner */}
+                      {successMessage && (
+                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 text-xs flex items-start gap-2">
+                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-600" />
+                          <span>{successMessage}</span>
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full py-2.5 sm:py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#FF9F43] to-[#FF8008] hover:from-[#FFA955] hover:to-[#FF8C1A] shadow-[0_4px_20px_rgba(255,159,67,0.35)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                      >
+                        {loading ? (
+                          <>
+                            <Loader2 size={16} className="animate-spin" />
+                            <span>Updating password...</span>
+                          </>
+                        ) : (
+                          <span>Update Password</span>
+                        )}
+                      </button>
+
+                      <div className="flex items-center justify-between pt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setViewMode("forgotPassword");
+                            setErrorMessage("");
+                          }}
+                          className={`text-xs ${themeSubtext} hover:text-[#FF9F43] cursor-pointer`}
+                        >
+                          ← Request New Token
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setViewMode("auth");
+                            setActiveTab("login");
+                            setErrorMessage("");
+                          }}
+                          className="text-xs text-[#FF9F43] hover:underline font-medium cursor-pointer"
+                        >
+                          Back to Login
                         </button>
                       </div>
                     </form>
@@ -373,10 +629,10 @@ export default function AuthModal() {
                 ) : activeTab === "login" ? (
                   /* ── LOGIN FORM ── */
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-white font-heading tracking-tight">
+                    <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
                       Welcome Back 👋
                     </h2>
-                    <p className="text-xs sm:text-sm text-neutral-400 mt-1 mb-4 sm:mb-5">
+                    <p className={`text-xs sm:text-sm mt-1 mb-4 sm:mb-5 ${themeSubtext}`}>
                       Log in to continue your delicious journey with CookVerse.
                     </p>
 
@@ -384,7 +640,7 @@ export default function AuthModal() {
                       {/* Email Field */}
                       <div>
                         <div className="relative flex items-center">
-                          <Mail className="absolute left-3.5 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <Mail className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
                           <input
                             type="email"
                             name="email"
@@ -393,7 +649,7 @@ export default function AuthModal() {
                             placeholder="Enter your email"
                             required
                             autoComplete="email"
-                            className="w-full bg-[#181C26] border border-white/10 focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2.5 sm:py-3 text-sm text-white placeholder-neutral-500 outline-none transition-all"
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2.5 sm:py-3 text-sm outline-none transition-all`}
                           />
                         </div>
                       </div>
@@ -401,7 +657,7 @@ export default function AuthModal() {
                       {/* Password Field */}
                       <div>
                         <div className="relative flex items-center">
-                          <Lock className="absolute left-3.5 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
                           <input
                             type={showPassword ? "text" : "password"}
                             name="password"
@@ -410,13 +666,13 @@ export default function AuthModal() {
                             placeholder="Enter your password"
                             required
                             autoComplete="current-password"
-                            className="w-full bg-[#181C26] border border-white/10 focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2.5 sm:py-3 text-sm text-white placeholder-neutral-500 outline-none transition-all"
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2.5 sm:py-3 text-sm outline-none transition-all`}
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             aria-label={showPassword ? "Hide password" : "Show password"}
-                            className="absolute right-3.5 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+                            className={`absolute right-3.5 ${themeEyeBtn} transition-colors cursor-pointer`}
                           >
                             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
@@ -425,13 +681,13 @@ export default function AuthModal() {
 
                       {/* Remember me & Forgot Password */}
                       <div className="flex items-center justify-between text-xs pt-0.5">
-                        <label className="flex items-center gap-2 text-neutral-300 cursor-pointer select-none">
+                        <label className={`flex items-center gap-2 ${themeLabel} cursor-pointer select-none`}>
                           <input
                             type="checkbox"
                             name="rememberMe"
                             checked={formData.rememberMe}
                             onChange={handleChange}
-                            className="w-4 h-4 rounded bg-[#181C26] border-white/20 text-[#FF9F43] accent-[#FF9F43] focus:ring-0 cursor-pointer"
+                            className={`w-4 h-4 rounded ${isDark ? "bg-[#181C26] border-white/20" : "bg-white border-neutral-300"} text-[#FF9F43] accent-[#FF9F43] focus:ring-0 cursor-pointer`}
                           />
                           <span>Remember me</span>
                         </label>
@@ -449,16 +705,16 @@ export default function AuthModal() {
 
                       {/* Error Banner */}
                       {errorMessage && (
-                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-xs flex items-start gap-2">
-                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-400" />
+                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 text-xs flex items-start gap-2">
+                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-500" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
 
                       {/* Success Banner */}
                       {successMessage && (
-                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs flex items-start gap-2">
-                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-400" />
+                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 text-xs flex items-start gap-2">
+                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-600" />
                           <span>{successMessage}</span>
                         </div>
                       )}
@@ -485,9 +741,9 @@ export default function AuthModal() {
                       {/* OR CONTINUE WITH Divider */}
                       <div className="relative flex items-center justify-center pt-2 pb-1">
                         <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-white/10" />
+                          <div className={`w-full border-t ${themeDivider}`} />
                         </div>
-                        <span className="relative bg-[#10131A] px-3 text-[10px] sm:text-[11px] font-bold text-neutral-500 uppercase tracking-widest">
+                        <span className={`relative ${themeDividerText} px-3 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest`}>
                           OR CONTINUE WITH
                         </span>
                       </div>
@@ -497,7 +753,7 @@ export default function AuthModal() {
                         <button
                           type="button"
                           onClick={() => handleSocialClick("Google")}
-                          className="flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl bg-[#181C26] hover:bg-[#202533] border border-white/10 text-xs text-neutral-200 font-medium transition-all cursor-pointer hover:border-white/20"
+                          className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
                         >
                           <FaGoogle className="w-3.5 h-3.5 text-[#EA4335]" />
                           <span className="hidden sm:inline">Google</span>
@@ -505,17 +761,17 @@ export default function AuthModal() {
                         <button
                           type="button"
                           onClick={() => handleSocialClick("Apple")}
-                          className="flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl bg-[#181C26] hover:bg-[#202533] border border-white/10 text-xs text-neutral-200 font-medium transition-all cursor-pointer hover:border-white/20"
+                          className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
                         >
-                          <FaApple className="w-3.5 h-3.5 text-white" />
+                          <FaApple className={`w-3.5 h-3.5 ${isDark ? "text-white" : "text-black"}`} />
                           <span className="hidden sm:inline">Apple</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleSocialClick("GitHub")}
-                          className="flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl bg-[#181C26] hover:bg-[#202533] border border-white/10 text-xs text-neutral-200 font-medium transition-all cursor-pointer hover:border-white/20"
+                          className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
                         >
-                          <FaGithub className="w-3.5 h-3.5 text-neutral-200" />
+                          <FaGithub className={`w-3.5 h-3.5 ${isDark ? "text-neutral-200" : "text-neutral-800"}`} />
                           <span className="hidden sm:inline">GitHub</span>
                         </button>
                       </div>
@@ -531,10 +787,10 @@ export default function AuthModal() {
                 ) : (
                   /* ── SIGN UP FORM ── */
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-white font-heading tracking-tight">
+                    <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
                       Join the CookVerse Family 🍳
                     </h2>
-                    <p className="text-xs sm:text-sm text-neutral-400 mt-1 mb-4 sm:mb-5">
+                    <p className={`text-xs sm:text-sm mt-1 mb-4 sm:mb-5 ${themeSubtext}`}>
                       Create your account and discover a smarter way to cook.
                     </p>
 
@@ -542,7 +798,7 @@ export default function AuthModal() {
                       {/* Name Field */}
                       <div>
                         <div className="relative flex items-center">
-                          <User className="absolute left-3.5 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <User className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
                           <input
                             type="text"
                             name="name"
@@ -551,7 +807,7 @@ export default function AuthModal() {
                             placeholder="Enter your full name"
                             required
                             autoComplete="name"
-                            className="w-full bg-[#181C26] border border-white/10 focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-all"
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm outline-none transition-all`}
                           />
                         </div>
                       </div>
@@ -559,7 +815,7 @@ export default function AuthModal() {
                       {/* Email Field */}
                       <div>
                         <div className="relative flex items-center">
-                          <Mail className="absolute left-3.5 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <Mail className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
                           <input
                             type="email"
                             name="email"
@@ -568,7 +824,7 @@ export default function AuthModal() {
                             placeholder="Enter your email"
                             required
                             autoComplete="email"
-                            className="w-full bg-[#181C26] border border-white/10 focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-all"
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm outline-none transition-all`}
                           />
                         </div>
                       </div>
@@ -576,7 +832,7 @@ export default function AuthModal() {
                       {/* Password Field */}
                       <div>
                         <div className="relative flex items-center">
-                          <Lock className="absolute left-3.5 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
                           <input
                             type={showPassword ? "text" : "password"}
                             name="password"
@@ -585,13 +841,13 @@ export default function AuthModal() {
                             placeholder="Create a strong password (6+ chars)"
                             required
                             autoComplete="new-password"
-                            className="w-full bg-[#181C26] border border-white/10 focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-all"
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm outline-none transition-all`}
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             aria-label={showPassword ? "Hide password" : "Show password"}
-                            className="absolute right-3.5 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+                            className={`absolute right-3.5 ${themeEyeBtn} transition-colors cursor-pointer`}
                           >
                             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
@@ -601,7 +857,7 @@ export default function AuthModal() {
                       {/* Confirm Password Field */}
                       <div>
                         <div className="relative flex items-center">
-                          <Lock className="absolute left-3.5 w-4 h-4 text-neutral-400 pointer-events-none" />
+                          <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
                           <input
                             type={showConfirmPassword ? "text" : "password"}
                             name="confirmPassword"
@@ -610,13 +866,13 @@ export default function AuthModal() {
                             placeholder="Confirm your password"
                             required
                             autoComplete="new-password"
-                            className="w-full bg-[#181C26] border border-white/10 focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-all"
+                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm outline-none transition-all`}
                           />
                           <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                            className="absolute right-3.5 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+                            className={`absolute right-3.5 ${themeEyeBtn} transition-colors cursor-pointer`}
                           >
                             {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
@@ -624,15 +880,15 @@ export default function AuthModal() {
                       </div>
 
                       {/* Terms Checkbox */}
-                      <label className="flex items-start gap-2 text-xs text-neutral-300 cursor-pointer select-none pt-0.5">
+                      <label className={`flex items-start gap-2 text-xs ${themeLabel} cursor-pointer select-none pt-0.5`}>
                         <input
                           type="checkbox"
                           name="agreeTerms"
                           checked={formData.agreeTerms}
                           onChange={handleChange}
-                          className="mt-0.5 w-3.5 h-3.5 rounded bg-[#181C26] border-white/20 text-[#FF9F43] accent-[#FF9F43] focus:ring-0 cursor-pointer shrink-0"
+                          className={`mt-0.5 w-3.5 h-3.5 rounded ${isDark ? "bg-[#181C26] border-white/20" : "bg-white border-neutral-300"} text-[#FF9F43] accent-[#FF9F43] focus:ring-0 cursor-pointer shrink-0`}
                         />
-                        <span className="text-[11px] leading-snug text-neutral-400">
+                        <span className={`text-[11px] leading-snug ${themeSubtext}`}>
                           I agree to CookVerse's{" "}
                           <span className="text-[#FF9F43] hover:underline">Terms of Service</span> and{" "}
                           <span className="text-[#FF9F43] hover:underline">Privacy Policy</span>.
@@ -641,16 +897,16 @@ export default function AuthModal() {
 
                       {/* Error Banner */}
                       {errorMessage && (
-                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-xs flex items-start gap-2">
-                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-400" />
+                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 text-xs flex items-start gap-2">
+                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-500" />
                           <span>{errorMessage}</span>
                         </div>
                       )}
 
                       {/* Success Banner */}
                       {successMessage && (
-                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs flex items-start gap-2">
-                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-400" />
+                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 text-xs flex items-start gap-2">
+                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-600" />
                           <span>{successMessage}</span>
                         </div>
                       )}
@@ -677,9 +933,9 @@ export default function AuthModal() {
                       {/* OR CONTINUE WITH Divider */}
                       <div className="relative flex items-center justify-center pt-1.5 pb-0.5">
                         <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-white/10" />
+                          <div className={`w-full border-t ${themeDivider}`} />
                         </div>
-                        <span className="relative bg-[#10131A] px-3 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                        <span className={`relative ${themeDividerText} px-3 text-[10px] font-bold uppercase tracking-widest`}>
                           OR CONTINUE WITH
                         </span>
                       </div>
@@ -689,7 +945,7 @@ export default function AuthModal() {
                         <button
                           type="button"
                           onClick={() => handleSocialClick("Google")}
-                          className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#181C26] hover:bg-[#202533] border border-white/10 text-xs text-neutral-200 font-medium transition-all cursor-pointer hover:border-white/20"
+                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
                         >
                           <FaGoogle className="w-3.5 h-3.5 text-[#EA4335]" />
                           <span className="hidden sm:inline">Google</span>
@@ -697,17 +953,17 @@ export default function AuthModal() {
                         <button
                           type="button"
                           onClick={() => handleSocialClick("Apple")}
-                          className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#181C26] hover:bg-[#202533] border border-white/10 text-xs text-neutral-200 font-medium transition-all cursor-pointer hover:border-white/20"
+                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
                         >
-                          <FaApple className="w-3.5 h-3.5 text-white" />
+                          <FaApple className={`w-3.5 h-3.5 ${isDark ? "text-white" : "text-black"}`} />
                           <span className="hidden sm:inline">Apple</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleSocialClick("GitHub")}
-                          className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#181C26] hover:bg-[#202533] border border-white/10 text-xs text-neutral-200 font-medium transition-all cursor-pointer hover:border-white/20"
+                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
                         >
-                          <FaGithub className="w-3.5 h-3.5 text-neutral-200" />
+                          <FaGithub className={`w-3.5 h-3.5 ${isDark ? "text-neutral-200" : "text-neutral-800"}`} />
                           <span className="hidden sm:inline">GitHub</span>
                         </button>
                       </div>
@@ -724,12 +980,12 @@ export default function AuthModal() {
 
               {/* Bottom Footer Switcher Banner */}
               {viewMode === "auth" && (
-                <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between gap-3 text-xs">
+                <div className={`mt-5 pt-3.5 border-t ${themeDivider} flex items-center justify-between gap-3 text-xs`}>
                   {activeTab === "login" ? (
                     <>
                       <div className="text-left">
-                        <p className="font-semibold text-white">New to CookVerse?</p>
-                        <p className="text-neutral-400 text-[11px]">
+                        <p className={`font-semibold ${themeHeading}`}>New to CookVerse?</p>
+                        <p className={`${themeSubtext} text-[11px]`}>
                           Create an account and start your cooking journey.
                         </p>
                       </div>
@@ -745,8 +1001,8 @@ export default function AuthModal() {
                   ) : (
                     <>
                       <div className="text-left">
-                        <p className="font-semibold text-white">Already have an account?</p>
-                        <p className="text-neutral-400 text-[11px]">
+                        <p className={`font-semibold ${themeHeading}`}>Already have an account?</p>
+                        <p className={`${themeSubtext} text-[11px]`}>
                           Log in to access your saved recipes and meal plans.
                         </p>
                       </div>

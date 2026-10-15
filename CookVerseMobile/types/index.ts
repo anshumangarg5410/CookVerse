@@ -1,0 +1,65 @@
+export type Difficulty = "Easy" | "Medium" | "Hard";
+
+export interface Ingredient {
+  id: string;
+  name: string;
+  amount: string;
+}
+
+export interface InstructionStep {
+  stepNumber: number;
+  instruction: string;
+  durationMinutes?: number;
+}
+
+export interface Recipe {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  cookTimeMinutes: number;
+  prepTimeMinutes: number;
+  calories: number;
+  servings: number;
+  difficulty: Difficulty;
+  category: string;
+  tags: string[];
+  ingredients: Ingredient[];
+  instructions: InstructionStep[];
+  aiChefTip?: string;
+  isSaved?: boolean;
+}
+
+export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+
+export interface MealSlotItem {
+  id: string;
+  recipeId: string;
+  recipeTitle: string;
+  calories: number;
+  cookTimeMinutes: number;
+  imageUrl: string;
+}
+
+export interface DayPlan {
+  dayName: string; // e.g. "Mon"
+  dayFull: string; // e.g. "Monday"
+  dateFormatted: string; // e.g. "Oct 16"
+  meals: {
+    breakfast: MealSlotItem;
+    lunch: MealSlotItem;
+    dinner: MealSlotItem;
+    snack?: MealSlotItem;
+  };
+  totalCalories: number;
+}
+
+export interface UserProfile {
+  name: string;
+  email: string;
+  avatarUrl: string;
+  tier: string;
+  recipesGenerated: number;
+  dietaryPreferences: string[];
+  allergies: string[];
+}

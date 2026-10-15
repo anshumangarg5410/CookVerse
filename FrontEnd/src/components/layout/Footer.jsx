@@ -216,7 +216,7 @@ export default function Footer() {
                 }`}
               >
                 <a
-                  href="mailto:hello@cookverse.ai"
+                  href="mailto:cookverse@gmail.com"
                   className={`inline-flex items-center gap-1.5 transition-colors group cursor-pointer ${
                     isDark ? "hover:text-[#FF9F43]" : "hover:text-[#EA580C]"
                   }`}
@@ -496,7 +496,7 @@ export default function Footer() {
           <div className="flex items-center gap-1 font-medium">
             <span>Made with</span>
             <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline animate-pulse" />
-            <span>and AI for healthier cooking.</span>
+            <span>for healthier cooking.</span>
           </div>
 
           {/* Links & Back to Top */}
