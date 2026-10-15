@@ -20,6 +20,8 @@ app.use(helmet());
 // 2. CORS Configuration
 const allowedOrigins = [
   clientUrl,
+  process.env.CLIENT_URL,
+  process.env.CORS_ORIGIN,
   "http://localhost:5173",
   "http://localhost:3000",
   "http://localhost:8081",
@@ -37,19 +39,34 @@ const isDevOrigin = (origin) => {
   return false;
 };
 
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (clientUrl === "*" || process.env.CORS_ORIGIN === "*" || process.env.CLIENT_URL === "*") {
+    return true;
+  }
+  if (allowedOrigins.includes(origin)) return true;
+  try {
+    const { hostname } = new URL(origin);
+    if (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname.endsWith(".vercel.app") ||
+      hostname === "vercel.app"
+    ) {
+      return true;
+    }
+  } catch {}
+  if (!isProduction && isDevOrigin(origin)) return true;
+  return false;
+};
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. native mobile apps, curl, server-to-server)
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        clientUrl === "*" ||
-        (!isProduction && isDevOrigin(origin))
-      ) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true);
       }
-      return callback(new Error(`CORS error: Origin ${origin} is not allowed.`));
+      return callback(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
