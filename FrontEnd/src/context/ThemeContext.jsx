@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext();
 
@@ -10,7 +10,7 @@ export function ThemeProvider({ children }) {
         return savedTheme;
       }
     }
-    return "system";
+    return "dark";
   });
 
   const [systemIsDark, setSystemIsDark] = useState(() => {
