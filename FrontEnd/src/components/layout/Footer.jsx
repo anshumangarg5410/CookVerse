@@ -44,42 +44,27 @@ export default function Footer() {
   };
 
   return (
-    <footer
-      className={`relative w-full overflow-hidden pt-6 sm:pt-10 pb-8 transition-colors duration-500 select-none ${
-        isDark
-          ? "bg-[#06080D] text-white"
-          : "bg-[#F3EFE6] text-[#111827] border-t border-[#E8DFC8]"
-      }`}
-    >
-      {/* ── Background Ambient Lighting & Glows ── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Soft Amber Accent Glows */}
-        <div
-          className={`absolute bottom-[25%] left-[-5%] w-[450px] h-[450px] rounded-full blur-[150px] transition-colors duration-500 ${
-            isDark ? "bg-[#FF9F43]/[0.05]" : "bg-[#FF9F43]/[0.04]"
-          }`}
-        />
-        <div
-          className={`absolute bottom-[10%] right-[-5%] w-[500px] h-[500px] rounded-full blur-[160px] transition-colors duration-500 ${
-            isDark ? "bg-[#5AA9FF]/[0.04]" : "bg-[#FFA959]/[0.04]"
-          }`}
-        />
-      </div>
-
-      {/* ── 1. CURVED DIVIDER (Crisp Flowing Line Only) ── */}
-      <div className="relative w-full overflow-hidden leading-none z-10 my-7 sm:my-10 pointer-events-none">
+    <footer className="relative w-full overflow-hidden select-none">
+      {/* ── 1. CURVED DIVIDER (Exact Boundary Separation: Footer starts directly at this curve) ── */}
+      <div className="relative w-full overflow-hidden leading-none z-10 pointer-events-none -mb-[1px]">
         <svg
           viewBox="0 0 1440 90"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           preserveAspectRatio="none"
-          className="w-full h-16 sm:h-20 lg:h-24 block"
+          className="w-full h-14 sm:h-20 lg:h-24 block"
         >
+          {/* Filled footer body underneath the curve */}
+          <path
+            d="M 0,35 C 380,85 860,10 1440,55 L 1440,90 L 0,90 Z"
+            fill={isDark ? "#06080D" : "#F3EFE6"}
+          />
+
           {/* Crisp Core Line */}
           <path
             d="M 0,35 C 380,85 860,10 1440,55"
             stroke="url(#curvedDividerPrimary)"
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
           />
 
@@ -87,7 +72,7 @@ export default function Footer() {
           <path
             d="M 0,35 C 380,85 860,10 1440,55"
             stroke="url(#curvedDividerHighlight)"
-            strokeWidth="1"
+            strokeWidth="1.2"
             strokeLinecap="round"
           />
 
