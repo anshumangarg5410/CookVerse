@@ -6,6 +6,7 @@ import morgan from "morgan";
 
 import authRoutes from "./routes/auth.routes.js";
 import healthRoutes from "./routes/health.routes.js";
+import syncRoutes from "./routes/sync.routes.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.middleware.js";
 
 const app = express();
@@ -96,6 +97,7 @@ app.get("/", (_req, res) => {
 // 6. Mount Application Routes
 app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/user", syncRoutes);
 
 // 7. Not Found (404) & Centralized Error Handlers
 app.use(notFoundHandler);

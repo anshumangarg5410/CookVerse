@@ -21,6 +21,7 @@ import { useRouter } from "expo-router";
 
 import { useTheme } from "../context/ThemeContext";
 import { Layout } from "../constants/Layout";
+import { syncService } from "../services/syncService";
 
 interface GroceryItem {
   id: string;
@@ -49,33 +50,57 @@ export default function ShoppingListScreen() {
   const [newItemName, setNewItemName] = useState("");
   const [selectedCat, setSelectedCat] = useState("Produce");
 
+  React.useEffect(() => {
+    let isMounted = true;
+    syncService.fetchSyncData().then((res) => {
+      if (isMounted && res.success && res.data?.shoppingList && res.data.shoppingList.length > 0) {
+        setItems(res.data.shoppingList);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const toggleItem = (id: string) => {
-    setItems((prev) =>
-      prev.map((it) => (it.id === id ? { ...it, checked: !it.checked } : it))
-    );
+    setItems((prev) => {
+      const next = prev.map((it) => (it.id === id ? { ...it, checked: !it.checked } : it));
+      syncService.syncShoppingList(next);
+      return next;
+    });
   };
 
   const removeItem = (id: string) => {
-    setItems((prev) => prev.filter((it) => it.id !== id));
+    setItems((prev) => {
+      const next = prev.filter((it) => it.id !== id);
+      syncService.syncShoppingList(next);
+      return next;
+    });
   };
 
   const addItem = () => {
     if (!newItemName.trim()) return;
-    setItems((prev) => [
-      ...prev,
-      {
-        id: Date.now().toString(),
-        name: newItemName.trim(),
-        category: selectedCat,
-        checked: false,
-      },
-    ]);
+    const newItem = {
+      id: Date.now().toString(),
+      name: newItemName.trim(),
+      category: selectedCat,
+      checked: false,
+    };
+    setItems((prev) => {
+      const next = [...prev, newItem];
+      syncService.syncShoppingList(next);
+      return next;
+    });
     setNewItemName("");
     Keyboard.dismiss();
   };
 
   const clearCompleted = () => {
-    setItems((prev) => prev.filter((it) => !it.checked));
+    setItems((prev) => {
+      const next = prev.filter((it) => !it.checked);
+      syncService.syncShoppingList(next);
+      return next;
+    });
   };
 
   const checkedCount = items.filter((i) => i.checked).length;

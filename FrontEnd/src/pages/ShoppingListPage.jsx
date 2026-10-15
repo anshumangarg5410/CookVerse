@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ShoppingCart,
   Plus,
@@ -9,51 +9,76 @@ import {
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import FeatureLayout from "../components/layout/FeatureLayout";
+import { fetchSyncData, syncShoppingList } from "../services/syncService";
 
 export default function ShoppingListPage() {
   const { isDark } = useTheme();
 
   const [items, setItems] = useState([
-    { id: 1, name: "Fresh Italian Basil", category: "Produce", checked: false },
-    { id: 2, name: "Cherry Tomatoes (1 punnet)", category: "Produce", checked: true },
-    { id: 3, name: "Extra Virgin Olive Oil (500ml)", category: "Pantry", checked: false },
-    { id: 4, name: "Rigatoni or Penne Pasta (500g)", category: "Pantry", checked: false },
-    { id: 5, name: "Fresh Atlantic Salmon Fillets (2 pcs)", category: "Meat & Seafood", checked: true },
-    { id: 6, name: "Organic Hass Avocados (2 pcs)", category: "Produce", checked: false },
-    { id: 7, name: "Greek Whole Milk Yogurt", category: "Dairy", checked: false },
-    { id: 8, name: "Aged Parmigiano Reggiano", category: "Dairy", checked: true },
+    { id: "1", name: "Fresh Italian Basil", category: "Produce", checked: false },
+    { id: "2", name: "Cherry Tomatoes (1 punnet)", category: "Produce", checked: true },
+    { id: "3", name: "Extra Virgin Olive Oil (500ml)", category: "Pantry", checked: false },
+    { id: "4", name: "Rigatoni or Penne Pasta (500g)", category: "Pantry", checked: false },
+    { id: "5", name: "Fresh Atlantic Salmon Fillets (2 pcs)", category: "Meat & Seafood", checked: true },
+    { id: "6", name: "Organic Hass Avocados (2 pcs)", category: "Produce", checked: false },
+    { id: "7", name: "Greek Whole Milk Yogurt", category: "Dairy", checked: false },
+    { id: "8", name: "Aged Parmigiano Reggiano", category: "Dairy", checked: true },
   ]);
 
   const [newItemName, setNewItemName] = useState("");
   const [selectedCat, setSelectedCat] = useState("Produce");
 
+  useEffect(() => {
+    let isMounted = true;
+    fetchSyncData().then((res) => {
+      if (isMounted && res.success && res.data?.shoppingList && res.data.shoppingList.length > 0) {
+        setItems(res.data.shoppingList);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const toggleItem = (id) => {
-    setItems((prev) =>
-      prev.map((it) => (it.id === id ? { ...it, checked: !it.checked } : it))
-    );
+    setItems((prev) => {
+      const next = prev.map((it) => (String(it.id) === String(id) ? { ...it, checked: !it.checked } : it));
+      syncShoppingList(next);
+      return next;
+    });
   };
 
   const removeItem = (id) => {
-    setItems((prev) => prev.filter((it) => it.id !== id));
+    setItems((prev) => {
+      const next = prev.filter((it) => String(it.id) !== String(id));
+      syncShoppingList(next);
+      return next;
+    });
   };
 
   const addItem = (e) => {
     e.preventDefault();
     if (!newItemName.trim()) return;
-    setItems((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        name: newItemName.trim(),
-        category: selectedCat,
-        checked: false,
-      },
-    ]);
+    const newItem = {
+      id: String(Date.now()),
+      name: newItemName.trim(),
+      category: selectedCat,
+      checked: false,
+    };
+    setItems((prev) => {
+      const next = [...prev, newItem];
+      syncShoppingList(next);
+      return next;
+    });
     setNewItemName("");
   };
 
   const clearCompleted = () => {
-    setItems((prev) => prev.filter((it) => !it.checked));
+    setItems((prev) => {
+      const next = prev.filter((it) => !it.checked);
+      syncShoppingList(next);
+      return next;
+    });
   };
 
   const categories = ["Produce", "Dairy", "Meat & Seafood", "Pantry"];

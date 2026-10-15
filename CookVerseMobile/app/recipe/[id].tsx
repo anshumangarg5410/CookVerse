@@ -25,6 +25,7 @@ import { LoadingIndicator } from "../../components/LoadingIndicator";
 import { PrimaryButton } from "../../components/PrimaryButton";
 import { useTheme } from "../../context/ThemeContext";
 import { recipeService } from "../../services/recipeService";
+import { syncService } from "../../services/syncService";
 import { Recipe } from "../../types";
 import { Layout } from "../../constants/Layout";
 
@@ -132,7 +133,13 @@ export default function RecipeDetailsScreen() {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => setIsSaved(!isSaved)}
+              onPress={() => {
+                const next = !isSaved;
+                setIsSaved(next);
+                if (recipe) {
+                  syncService.toggleSavedRecipe(recipe);
+                }
+              }}
               style={[
                 styles.floatingButton,
                 { backgroundColor: isDark ? "rgba(16, 14, 12, 0.75)" : "rgba(255, 252, 246, 0.85)" },

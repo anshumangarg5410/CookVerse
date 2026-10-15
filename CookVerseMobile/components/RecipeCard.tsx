@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { Recipe } from "../types";
 import { useTheme } from "../context/ThemeContext";
 import { Layout } from "../constants/Layout";
+import { syncService } from "../services/syncService";
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -34,6 +35,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     e?.stopPropagation?.();
     const updated = !isSaved;
     setIsSaved(updated);
+    syncService.toggleSavedRecipe(recipe);
     if (onFavoriteToggle) {
       onFavoriteToggle(updated);
     }

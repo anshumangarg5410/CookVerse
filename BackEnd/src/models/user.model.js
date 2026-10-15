@@ -77,6 +77,88 @@ const userSchema = new mongoose.Schema(
         marketingUpdates: false,
       }),
     },
+    savedRecipes: {
+      type: Array,
+      default: () => [
+        {
+          id: "1",
+          title: "Paneer Tikka Masala",
+          category: "Vegetarian",
+          time: "30 mins",
+          cookTimeMinutes: 30,
+          calories: 420,
+          servings: 3,
+          difficulty: "Medium",
+          imageUrl: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=80",
+          description: "Tender grilled paneer cubes simmered in a velvety, spiced tomato and butter gravy.",
+        },
+        {
+          id: "2",
+          title: "Pan-Seared Citrus Salmon",
+          category: "Seafood",
+          time: "18 mins",
+          cookTimeMinutes: 18,
+          calories: 480,
+          servings: 2,
+          difficulty: "Easy",
+          imageUrl: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80",
+          description: "Crispy skin salmon fillet paired with wilted garlic spinach and lemon herb butter.",
+        },
+      ],
+    },
+    shoppingList: {
+      type: Array,
+      default: () => [
+        { id: "1", name: "Fresh Italian Basil", category: "Produce", checked: false },
+        { id: "2", name: "Cherry Tomatoes (1 punnet)", category: "Produce", checked: true },
+        { id: "3", name: "Extra Virgin Olive Oil (500ml)", category: "Pantry", checked: false },
+        { id: "4", name: "Rigatoni or Penne Pasta (500g)", category: "Pantry", checked: false },
+        { id: "5", name: "Fresh Atlantic Salmon (2 pcs)", category: "Meat & Seafood", checked: true },
+        { id: "6", name: "Organic Hass Avocados (2 pcs)", category: "Produce", checked: false },
+        { id: "7", name: "Greek Whole Milk Yogurt", category: "Dairy", checked: false },
+        { id: "8", name: "Aged Parmigiano Reggiano", category: "Dairy", checked: true },
+      ],
+    },
+    mealPlan: {
+      type: Object,
+      default: () => ({
+        Mon: {
+          breakfast: "Avocado & Poached Egg Toast",
+          lunch: "Mediterranean Salmon Bowl",
+          dinner: "Creamy Tomato & Basil Penne",
+        },
+        Tue: {
+          breakfast: "Greek Yogurt Berry Parfait",
+          lunch: "Quinoa Harvest Salad",
+          dinner: "Grilled Herb Chicken Breast",
+        },
+        Wed: {
+          breakfast: "Golden Oats with Chia & Honey",
+          lunch: "Asian Sesame Tofu Stir-Fry",
+          dinner: "Steamed Sea Bass with Veggies",
+        },
+        Thu: {
+          breakfast: "Protein Banana Smoothie",
+          lunch: "Turkey Avocado Wrap",
+          dinner: "Vegetable Lentil Curry",
+        },
+        Fri: {
+          breakfast: "Scrambled Eggs & Sourdough",
+          lunch: "Chicken Caesar Power Bowl",
+          dinner: "Wood-Fired Veggie Pizza",
+        },
+        Sat: {
+          breakfast: "Buttermilk Protein Pancakes",
+          lunch: "Salmon Poke Bowl",
+          dinner: "Herb Crusted Lamb Chops",
+        },
+        Sun: {
+          breakfast: "Berry Acai Breakfast Bowl",
+          lunch: "Mediterranean Mezze Platter",
+          dinner: "Slow-Cooked Beef Stew",
+        },
+      }),
+    },
     resetPasswordToken: {
       type: String,
       select: false,
@@ -166,6 +248,9 @@ userSchema.methods.toSafeObject = function () {
       productScanAlerts: true,
       marketingUpdates: false,
     },
+    savedRecipes: this.savedRecipes || [],
+    shoppingList: this.shoppingList || [],
+    mealPlan: this.mealPlan || {},
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };

@@ -1,43 +1,44 @@
-import React, { useState } from "react";
-import { Heart, Clock, Flame, Bookmark, Trash2, ArrowRight } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Heart, Clock, Flame, Bookmark, Trash2, ArrowRight, BookOpen } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import FeatureLayout from "../components/layout/FeatureLayout";
+import RecipeDetailModal from "../components/recipes/RecipeDetailModal";
+import { RECIPES } from "../data/recipes";
+import { fetchSyncData, deleteSavedRecipe, toggleSavedRecipe } from "../services/syncService";
 
 export default function SavedRecipesPage() {
   const { isDark } = useTheme();
-
   const [savedItems, setSavedItems] = useState([
-    {
-      id: 1,
-      title: "Creamy Tomato & Basil Penne",
-      time: "25 mins",
-      calories: "480 kcal",
-      category: "Italian",
-      image: "/dashboard/recipes.png",
-      savedDate: "Saved 2 days ago",
-    },
-    {
-      id: 2,
-      title: "Vibrant Quinoa Harvest Bowl",
-      time: "20 mins",
-      calories: "410 kcal",
-      category: "Bowls",
-      image: "/dashboard/diet_planner.png",
-      savedDate: "Saved last week",
-    },
-    {
-      id: 3,
-      title: "Mediterranean Grilled Salmon Bowl",
-      time: "30 mins",
-      calories: "520 kcal",
-      category: "Healthy Dinner",
-      image: "/dashboard/nutrition_insights.png",
-      savedDate: "Saved 3 weeks ago",
-    },
+    RECIPES[0],
+    RECIPES[1],
   ]);
+  const [selectedRecipe, setSelectedRecipe] = useState(null);
 
-  const removeItem = (id) => {
-    setSavedItems((prev) => prev.filter((item) => item.id !== id));
+  useEffect(() => {
+    let isMounted = true;
+    fetchSyncData().then((res) => {
+      if (isMounted && res.success && res.data?.savedRecipes && res.data.savedRecipes.length > 0) {
+        // Map saved recipes against full recipe data if available
+        const enriched = res.data.savedRecipes.map((saved) => {
+          const match = RECIPES.find((r) => String(r.id) === String(saved.id));
+          return match ? { ...match, ...saved } : saved;
+        });
+        setSavedItems(enriched);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleRemove = async (id) => {
+    const idStr = String(id);
+    setSavedItems((prev) => prev.filter((item) => String(item.id) !== idStr));
+    await deleteSavedRecipe(idStr);
+  };
+
+  const handleToggleSave = async (recipe) => {
+    await handleRemove(recipe.id);
   };
 
   return (
@@ -73,15 +74,21 @@ export default function SavedRecipesPage() {
               }`}
             >
               <div>
-                <div className="relative w-full h-44 rounded-2xl overflow-hidden mb-4 bg-rose-500/5 flex items-center justify-center p-3">
+                <div
+                  className="relative w-full h-44 rounded-2xl overflow-hidden mb-4 bg-rose-500/5 cursor-pointer"
+                  onClick={() => setSelectedRecipe(item)}
+                >
                   <img
-                    src={item.image}
+                    src={item.imageUrl || item.image}
                     alt={item.title}
-                    className="max-h-full max-w-full object-contain filter drop-shadow select-none hover:scale-105 transition-transform"
+                    className="w-full h-full object-cover select-none hover:scale-105 transition-transform"
                   />
                   <button
                     type="button"
-                    onClick={() => removeItem(item.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemove(item.id);
+                    }}
                     className="absolute top-3 right-3 p-2 rounded-full bg-rose-500 text-white shadow-md shadow-rose-500/30 hover:bg-rose-600 transition-colors cursor-pointer"
                     title="Remove from Saved"
                   >
@@ -92,34 +99,47 @@ export default function SavedRecipesPage() {
                 <span className="text-[11px] font-bold text-rose-500 uppercase tracking-wider">
                   {item.category}
                 </span>
-                <h3 className="text-base font-bold mt-1 mb-2 line-clamp-1">{item.title}</h3>
+                <h3
+                  className="text-base font-bold mt-1 mb-2 line-clamp-1 cursor-pointer hover:text-rose-500 transition-colors"
+                  onClick={() => setSelectedRecipe(item)}
+                >
+                  {item.title}
+                </h3>
 
                 <div className="flex items-center gap-3 text-xs opacity-75 mb-4">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-[#FF9F43]" />
-                    {item.time}
+                    {item.time || `${item.cookTimeMinutes} mins`}
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
                     <Flame className="w-3.5 h-3.5 text-rose-500" />
-                    {item.calories}
+                    {item.calories} kcal
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-black/5 dark:border-white/5">
-                <span className="text-[11px] opacity-60">{item.savedDate}</span>
-                <button
-                  type="button"
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-500 text-white hover:bg-rose-600 transition-colors cursor-pointer"
-                >
-                  Cook Now
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedRecipe(item)}
+                className="w-full py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-[#FF9828] hover:bg-[#ff8c12] text-white shadow-md shadow-orange-500/20 transition-all cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                Open Recipe & Cooking Steps
+              </button>
             </div>
           ))}
         </div>
       )}
+
+      {/* ── Recipe Detail & Cooking Assistant Modal ── */}
+      <RecipeDetailModal
+        recipe={selectedRecipe}
+        isOpen={!!selectedRecipe}
+        onClose={() => setSelectedRecipe(null)}
+        isSaved={true}
+        onToggleSave={handleToggleSave}
+      />
     </FeatureLayout>
   );
 }

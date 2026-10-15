@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Calendar,
   Plus,
@@ -9,9 +9,12 @@ import {
   CheckCircle2,
   ShoppingCart,
   ArrowRight,
+  Edit2,
+  Check,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import FeatureLayout from "../components/layout/FeatureLayout";
+import { fetchSyncData, syncMealPlan, addShoppingItem } from "../services/syncService";
 
 export default function MealPlannerPage() {
   const { isDark } = useTheme();
@@ -54,8 +57,67 @@ export default function MealPlannerPage() {
     },
   });
 
+  const [editingSlot, setEditingSlot] = useState(null);
+  const [editingText, setEditingText] = useState("");
+  const [syncToast, setSyncToast] = useState("");
+
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const [selectedDay, setSelectedDay] = useState("Mon");
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchSyncData().then((res) => {
+      if (isMounted && res.success && res.data?.mealPlan && Object.keys(res.data.mealPlan).length > 0) {
+        setMeals(res.data.mealPlan);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleStartEdit = (mealType) => {
+    setEditingSlot(mealType);
+    setEditingText(meals[selectedDay]?.[mealType] || "");
+  };
+
+  const handleSaveEdit = async (mealType) => {
+    if (!editingText.trim()) {
+      setEditingSlot(null);
+      return;
+    }
+    const updatedMeals = {
+      ...meals,
+      [selectedDay]: {
+        ...(meals[selectedDay] || {}),
+        [mealType]: editingText.trim(),
+      },
+    };
+    setMeals(updatedMeals);
+    setEditingSlot(null);
+    await syncMealPlan(updatedMeals);
+    showToast("Meal plan updated & synced!");
+  };
+
+  const handleGenerateGroceryList = async () => {
+    const currentMeals = meals[selectedDay];
+    if (!currentMeals) return;
+    const itemsToAdd = [
+      currentMeals.breakfast,
+      currentMeals.lunch,
+      currentMeals.dinner,
+    ].filter(Boolean);
+
+    for (const item of itemsToAdd) {
+      await addShoppingItem({ name: `${item} Ingredients`, category: "Produce" });
+    }
+    showToast("Planned meals added to your Smart Shopping List!");
+  };
+
+  const showToast = (msg) => {
+    setSyncToast(msg);
+    setTimeout(() => setSyncToast(""), 3500);
+  };
 
   return (
     <FeatureLayout
@@ -64,6 +126,13 @@ export default function MealPlannerPage() {
       badgeText="AI Smart Planner"
       badgeColor="text-[#22C55E] bg-[#22C55E]/15"
     >
+      {/* Toast alert */}
+      {syncToast && (
+        <div className="fixed top-20 right-6 z-50 bg-emerald-500 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 animate-bounce">
+          <CheckCircle2 className="w-4 h-4" /> {syncToast}
+        </div>
+      )}
+
       {/* ── Day Selector Pills ── */}
       <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6">
         {days.map((day) => (
@@ -86,43 +155,85 @@ export default function MealPlannerPage() {
 
       {/* ── Day Plan Overview Card ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {["breakfast", "lunch", "dinner"].map((mealType) => (
-          <div
-            key={mealType}
-            className={`rounded-3xl p-6 border flex flex-col justify-between transition-all ${
-              isDark
-                ? "bg-[#161A24]/90 border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.5)]"
-                : "bg-white border-slate-200 shadow-md"
-            }`}
-          >
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#22C55E]">
-                  {mealType}
-                </span>
-                <span className="text-xs opacity-60">~450 kcal</span>
-              </div>
-              <h3 className="text-lg font-bold mb-2 capitalize">
-                {meals[selectedDay]?.[mealType] || "No meal scheduled"}
-              </h3>
-              <p className="text-xs opacity-70 mb-6">
-                Fresh ingredients prepped and optimized for balanced energy and nutrition.
-              </p>
-            </div>
+        {["breakfast", "lunch", "dinner"].map((mealType) => {
+          const isEditing = editingSlot === mealType;
+          return (
+            <div
+              key={mealType}
+              className={`rounded-3xl p-6 border flex flex-col justify-between transition-all ${
+                isDark
+                  ? "bg-[#161A24]/90 border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.5)]"
+                  : "bg-white border-slate-200 shadow-md"
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#22C55E]">
+                    {mealType}
+                  </span>
+                  <span className="text-xs opacity-60">~450 kcal</span>
+                </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-black/5 dark:border-white/5">
-              <span className="text-xs font-medium text-emerald-500 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" /> Planned
-              </span>
-              <button
-                type="button"
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 transition-colors cursor-pointer"
-              >
-                Change Meal
-              </button>
+                {isEditing ? (
+                  <div className="space-y-3 mb-4">
+                    <input
+                      type="text"
+                      value={editingText}
+                      onChange={(e) => setEditingText(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl text-sm border outline-none ${
+                        isDark
+                          ? "bg-black/30 border-emerald-500 text-white"
+                          : "bg-slate-50 border-emerald-500 text-slate-900"
+                      }`}
+                      placeholder="Enter recipe or dish..."
+                      autoFocus
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(mealType)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" /> Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingSlot(null)}
+                        className="px-3 py-1.5 rounded-lg bg-black/20 text-xs font-semibold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <h3 className="text-lg font-bold mb-2 capitalize">
+                      {meals[selectedDay]?.[mealType] || "No meal scheduled"}
+                    </h3>
+                    <p className="text-xs opacity-70 mb-6">
+                      Fresh ingredients prepped and optimized for balanced energy and nutrition.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {!isEditing && (
+                <div className="flex items-center justify-between pt-4 border-t border-black/5 dark:border-white/5">
+                  <span className="text-xs font-medium text-emerald-500 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4" /> Planned
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleStartEdit(mealType)}
+                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 transition-colors cursor-pointer flex items-center gap-1"
+                  >
+                    <Edit2 className="w-3 h-3" /> Edit Meal
+                  </button>
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* ── Auto-Generate Shopping List Bar ── */}
@@ -140,13 +251,14 @@ export default function MealPlannerPage() {
           <div>
             <h4 className="text-base font-bold">Sync with Smart Grocery List</h4>
             <p className="text-xs opacity-75">
-              Automatically calculate ingredients for your entire week and create a shopping checklist.
+              Automatically calculate ingredients for your planned meals and create a shopping checklist.
             </p>
           </div>
         </div>
 
         <button
           type="button"
+          onClick={handleGenerateGroceryList}
           className="px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-[#22C55E] hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 transition-all cursor-pointer whitespace-nowrap"
         >
           Generate Grocery List →

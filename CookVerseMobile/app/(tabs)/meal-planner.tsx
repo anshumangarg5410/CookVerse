@@ -24,6 +24,7 @@ import { useRouter } from "expo-router";
 import { AppHeader } from "../../components/AppHeader";
 import { useTheme } from "../../context/ThemeContext";
 import { recipeService } from "../../services/recipeService";
+import { syncService } from "../../services/syncService";
 import { DayPlan, MealSlotItem } from "../../types";
 import { Layout } from "../../constants/Layout";
 
@@ -39,6 +40,35 @@ export default function MealPlannerScreen() {
 
   const loadMealPlan = async () => {
     const plan = await recipeService.getWeeklyMealPlan();
+    try {
+      const syncRes = await syncService.fetchSyncData();
+      if (syncRes.success && syncRes.data?.mealPlan) {
+        const serverPlan = syncRes.data.mealPlan;
+        const updated = plan.map((day) => {
+          const customDay = serverPlan[day.dayName];
+          if (!customDay) return day;
+          return {
+            ...day,
+            meals: {
+              breakfast: {
+                ...day.meals.breakfast,
+                recipeTitle: customDay.breakfast || day.meals.breakfast.recipeTitle,
+              },
+              lunch: {
+                ...day.meals.lunch,
+                recipeTitle: customDay.lunch || day.meals.lunch.recipeTitle,
+              },
+              dinner: {
+                ...day.meals.dinner,
+                recipeTitle: customDay.dinner || day.meals.dinner.recipeTitle,
+              },
+            },
+          };
+        });
+        setWeeklyPlan(updated);
+        return;
+      }
+    } catch {}
     setWeeklyPlan(plan);
   };
 

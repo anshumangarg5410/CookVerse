@@ -17,10 +17,9 @@ export const BACKEND_SERVERS = {
 };
 
 // Optimal API URL:
-// - On Web (browser at localhost:8081): use LOCAL (http://localhost:8000/api) to avoid cross-origin blocks
-// - On Native (Expo Go / Emulator): use LOCAL with automatic RENDER fallback
-export const API_BASE_URL = BACKEND_SERVERS.LOCAL;
-export const FALLBACK_API_BASE_URL = BACKEND_SERVERS.RENDER;
+const isDev = typeof __DEV__ !== "undefined" && __DEV__;
+export const API_BASE_URL = isDev ? BACKEND_SERVERS.LOCAL : BACKEND_SERVERS.RENDER;
+export const FALLBACK_API_BASE_URL = isDev ? BACKEND_SERVERS.RENDER : BACKEND_SERVERS.LOCAL;
 
 export const API_ENDPOINTS = {
   REGISTER: `${API_BASE_URL}/auth/register`,
@@ -35,6 +34,10 @@ export const API_ENDPOINTS = {
   CHANGE_PASSWORD: `${API_BASE_URL}/auth/change-password`,
   DELETE_ACCOUNT: `${API_BASE_URL}/auth/account`,
   EXPORT_DATA: `${API_BASE_URL}/auth/export-data`,
+  SYNC: `${API_BASE_URL}/user/sync`,
+  SHOPPING_LIST: `${API_BASE_URL}/user/shopping-list`,
+  SAVED_RECIPES: `${API_BASE_URL}/user/saved-recipes`,
+  MEAL_PLAN: `${API_BASE_URL}/user/meal-plan`,
 };
 
 export default {

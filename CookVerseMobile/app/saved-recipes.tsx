@@ -23,6 +23,7 @@ import { useAuth } from "../context/AuthContext";
 import { Layout } from "../constants/Layout";
 import { MOCK_RECIPES } from "../data/mockData";
 import { Recipe } from "../types";
+import { syncService } from "../services/syncService";
 
 export default function SavedRecipesScreen() {
   const router = useRouter();
@@ -34,8 +35,26 @@ export default function SavedRecipesScreen() {
     MOCK_RECIPES.filter((r) => r.isSaved)
   );
 
+  React.useEffect(() => {
+    let isMounted = true;
+    syncService.fetchSyncData().then((res) => {
+      if (isMounted && res.success && res.data?.savedRecipes && res.data.savedRecipes.length > 0) {
+        const enriched = res.data.savedRecipes.map((saved: any) => {
+          const match = MOCK_RECIPES.find((r) => String(r.id) === String(saved.id));
+          return match ? { ...match, ...saved } : saved;
+        });
+        setSavedRecipes(enriched);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const removeSavedRecipe = (id: string) => {
-    setSavedRecipes((prev) => prev.filter((r) => r.id !== id));
+    const idStr = String(id);
+    setSavedRecipes((prev) => prev.filter((r) => String(r.id) !== idStr));
+    syncService.deleteSavedRecipe(idStr);
   };
 
   const renderRecipeItem = ({ item }: { item: Recipe }) => (
