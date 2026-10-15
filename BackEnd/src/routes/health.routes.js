@@ -17,6 +17,7 @@ router.get("/health", (_req, res) => {
 
   res.status(isHealthy ? 200 : 503).json({
     status: isHealthy ? "healthy" : "degraded",
+    service: "CookVerse",
     timestamp: new Date().toISOString(),
     uptime: Math.floor(process.uptime()),
     database: {

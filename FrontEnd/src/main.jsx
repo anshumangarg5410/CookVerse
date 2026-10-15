@@ -5,6 +5,7 @@ import "./index.css";
 import App from "./App.jsx";
 
 import { ThemeProvider } from "./context/ThemeContext";
+import { BackendHealthProvider } from "./context/BackendHealthContext";
 import { AuthModalProvider } from "./context/AuthModalContext";
 import { AuthProvider } from "./context/AuthContext";
 
@@ -14,13 +15,15 @@ if (rootElement) {
   createRoot(rootElement).render(
     <StrictMode>
       <ThemeProvider>
-        <AuthProvider>
-          <AuthModalProvider>
-            <BrowserRouter>
-              <App />
-            </BrowserRouter>
-          </AuthModalProvider>
-        </AuthProvider>
+        <BackendHealthProvider>
+          <AuthProvider>
+            <AuthModalProvider>
+              <BrowserRouter>
+                <App />
+              </BrowserRouter>
+            </AuthModalProvider>
+          </AuthProvider>
+        </BackendHealthProvider>
       </ThemeProvider>
     </StrictMode>
   );

@@ -9,9 +9,13 @@
 // Active API Base URL from environment variables
 // - In local development: loaded from .env (e.g. VITE_API_URL=http://localhost:8000/api)
 // - On Vercel / Production: loaded from Vercel project environment variables
+const metaEnv = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env : {};
 const rawUrl = (
-  import.meta.env.VITE_API_URL ||
-  import.meta.env.VITE_BACKEND_URL ||
+  metaEnv.VITE_API_URL ||
+  metaEnv.VITE_BACKEND_URL ||
+  (typeof process !== "undefined" && process.env
+    ? process.env.VITE_API_URL || process.env.VITE_BACKEND_URL
+    : "") ||
   ""
 ).trim().replace(/\/+$/, "");
 

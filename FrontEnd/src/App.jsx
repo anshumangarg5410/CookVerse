@@ -7,6 +7,7 @@ import Footer from "./components/layout/Footer";
 import AuthModal from "./components/auth/AuthModal";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import SpoonCursor from "./components/cursor/SpoonCursor";
+import BackendOfflineModal from "./components/common/BackendOfflineModal";
 import { useTheme } from "./context/ThemeContext";
 
 // Dashboard and Dedicated Feature Pages
@@ -131,6 +132,9 @@ export default function App() {
 
       {/* Global Auth Modal */}
       <AuthModal />
+
+      {/* Global Backend Offline Blocking Modal */}
+      <BackendOfflineModal />
 
       {/* Global Custom Spoon Cursor */}
       <SpoonCursor />
