@@ -780,11 +780,34 @@ export const SettingsModals: React.FC<SettingsModalsProps> = ({
                   <X size={20} color={colors.textSecondary} />
                 </TouchableOpacity>
               </View>
-              <ScrollView style={{ maxHeight: 280 }}>
+              <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
+                <View
+                  style={{
+                    backgroundColor: colors.cardElevated,
+                    padding: 16,
+                    borderRadius: 14,
+                    alignItems: "center",
+                    marginBottom: 16,
+                    borderWidth: 1,
+                    borderColor: colors.cardBorder,
+                  }}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: colors.primary, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 4 }}>
+                    Creator & Lead Architect
+                  </Text>
+                  <Text style={{ fontSize: 20, fontWeight: "800", color: colors.textPrimary, letterSpacing: 0.5 }}>
+                    ANSHUMAN GARG
+                  </Text>
+                </View>
+
                 <Text style={[styles.policyText, { color: colors.textSecondary }]}>
-                  CookVerse is crafted by Anshuman Garg and the Google DeepMind Advanced Agentic AI team.
+                  CookVerse is conceived and developed by <Text style={{ fontWeight: "700", color: colors.textPrimary }}>ANSHUMAN GARG</Text> in collaboration with Google DeepMind Advanced Agentic AI.
                   {"\n\n"}
+                  • Creator & Lead Architect: <Text style={{ fontWeight: "700", color: colors.textPrimary }}>ANSHUMAN GARG</Text>
+                  {"\n"}
                   • Architecture: React Native, Expo, Expo Router, TypeScript
+                  {"\n"}
+                  • UI/UX Design: CookVerse Design System
                   {"\n"}
                   • Icons: Lucide Icons
                   {"\n"}
