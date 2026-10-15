@@ -18,6 +18,7 @@ import {
   DeleteAccountModal,
   InfoModal,
 } from "../components/settings/SettingsModals";
+import Footer from "../components/layout/Footer";
 
 export default function SettingsPage() {
   const { isDark } = useTheme();
@@ -157,6 +158,9 @@ export default function SettingsPage() {
           </div>
         </div>
       </main>
+
+      {/* ── Original CookVerse Footer ── */}
+      <Footer />
 
       {/* ── Action Modals ── */}
       <ChangePasswordModal
