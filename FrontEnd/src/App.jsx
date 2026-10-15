@@ -6,6 +6,7 @@ import CTASection from "./components/cta/CTASection";
 import Footer from "./components/layout/Footer";
 import AuthModal from "./components/auth/AuthModal";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import SpoonCursor from "./components/cursor/SpoonCursor";
 import { useTheme } from "./context/ThemeContext";
 
 // Dashboard and Dedicated Feature Pages
@@ -130,6 +131,9 @@ export default function App() {
 
       {/* Global Auth Modal */}
       <AuthModal />
+
+      {/* Global Custom Spoon Cursor */}
+      <SpoonCursor />
     </>
   );
 }

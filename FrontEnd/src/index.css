@@ -104,3 +104,28 @@ html[data-theme="light"] body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Custom Spoon Cursor Styles */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.spoon-cursor-active,
+  body.spoon-cursor-active a,
+  body.spoon-cursor-active button,
+  body.spoon-cursor-active [role="button"],
+  body.spoon-cursor-active input[type="button"],
+  body.spoon-cursor-active input[type="submit"] {
+    cursor: none !important;
+  }
+
+  body.spoon-cursor-active input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+  body.spoon-cursor-active textarea,
+  body.spoon-cursor-active select,
+  body.spoon-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  body.spoon-cursor-active [disabled],
+  body.spoon-cursor-active .cursor-not-allowed {
+    cursor: not-allowed !important;
+  }
+}
+
