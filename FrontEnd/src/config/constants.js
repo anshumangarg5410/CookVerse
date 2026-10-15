@@ -1,19 +1,23 @@
 /**
  * CookVerse Frontend API & Environment Configuration
  * 
- * Seamlessly switches between Local Development and Render Production.
- * - During "npm run dev": Defaults to Local Backend (http://localhost:8000/api)
- * - During "npm run build": Automatically switches to Render (https://cookverse-axix.onrender.com/api)
- * - You can also explicitly override this anytime in .env using VITE_API_URL
+ * Configured cleanly via environment variables:
+ * - Local development: loaded from .env (VITE_API_URL=http://localhost:8000/api)
+ * - Vercel / Production: loaded from Vercel Environment Variables (VITE_API_URL)
  */
 
 // Active API Base URL from environment variables
 // - In local development: loaded from .env (e.g. VITE_API_URL=http://localhost:8000/api)
 // - On Vercel / Production: loaded from Vercel project environment variables
-export const API_BASE_URL =
+const rawUrl = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.VITE_BACKEND_URL ? `${import.meta.env.VITE_BACKEND_URL}/api` : "") ||
-  "";
+  import.meta.env.VITE_BACKEND_URL ||
+  ""
+).trim().replace(/\/+$/, "");
+
+export const API_BASE_URL = rawUrl
+  ? (rawUrl.endsWith("/api") ? rawUrl : `${rawUrl}/api`)
+  : "";
 
 export const IS_PRODUCTION_API = !API_BASE_URL.includes("localhost");
 
