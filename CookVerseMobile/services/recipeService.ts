@@ -10,7 +10,17 @@ import { MOCK_RECIPES, MOCK_WEEKLY_PLAN, MOCK_USER_PROFILE } from "../data/mockD
  * mock returns with `fetch('http://YOUR_BACKEND_IP:5000/api/recipes/...')`.
  */
 
+let cachedCustomRecipes: Recipe[] = [];
+
 export const recipeService = {
+  setCustomRecipes(recipes: Recipe[]) {
+    cachedCustomRecipes = recipes;
+  },
+
+  addCustomRecipe(recipe: Recipe) {
+    cachedCustomRecipes = [recipe, ...cachedCustomRecipes.filter((r) => String(r.id) !== String(recipe.id))];
+  },
+
   /**
    * Simulates AI Recipe Generation from user input ingredients.
    * e.g., "Paneer, tomatoes, onions"
@@ -57,16 +67,21 @@ export const recipeService = {
    * Fetch all recipes for catalog
    */
   async getRecipes(): Promise<Recipe[]> {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    return [...MOCK_RECIPES];
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return [...cachedCustomRecipes, ...MOCK_RECIPES];
   },
 
   /**
    * Fetch a single recipe by its ID
    */
   async getRecipeById(id: string): Promise<Recipe | undefined> {
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    return MOCK_RECIPES.find((r) => r.id === id);
+    const foundMock = MOCK_RECIPES.find((r) => String(r.id) === String(id));
+    if (foundMock) return foundMock;
+
+    const foundCustom = cachedCustomRecipes.find((r) => String(r.id) === String(id));
+    if (foundCustom) return foundCustom;
+
+    return undefined;
   },
 
   /**

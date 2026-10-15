@@ -37,6 +37,7 @@ export const API_ENDPOINTS = {
   SYNC: `${API_BASE_URL}/user/sync`,
   SHOPPING_LIST: `${API_BASE_URL}/user/shopping-list`,
   SAVED_RECIPES: `${API_BASE_URL}/user/saved-recipes`,
+  CUSTOM_RECIPES: `${API_BASE_URL}/user/custom-recipes`,
   MEAL_PLAN: `${API_BASE_URL}/user/meal-plan`,
 };
 

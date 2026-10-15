@@ -28,6 +28,11 @@ export interface Recipe {
   instructions: InstructionStep[];
   aiChefTip?: string;
   isSaved?: boolean;
+  isUserCreated?: boolean;
+  time?: string;
+  localAsset?: any;
+  createdBy?: string;
+  createdAt?: string;
 }
 
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";

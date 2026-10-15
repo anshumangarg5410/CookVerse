@@ -9,6 +9,10 @@ import {
   updateSavedRecipes,
   toggleSavedRecipe,
   deleteSavedRecipe,
+  getCustomRecipes,
+  createCustomRecipe,
+  updateCustomRecipe,
+  deleteCustomRecipe,
   updateMealPlan,
 } from "../controllers/sync.controller.js";
 
@@ -36,7 +40,17 @@ router.route("/saved-recipes")
 
 router.delete("/saved-recipes/:id", deleteSavedRecipe);
 
+// Custom user-created recipes operations
+router.route("/custom-recipes")
+  .get(getCustomRecipes)
+  .post(createCustomRecipe);
+
+router.route("/custom-recipes/:id")
+  .put(updateCustomRecipe)
+  .delete(deleteCustomRecipe);
+
 // Meal planner operations
 router.put("/meal-plan", updateMealPlan);
 
 export default router;
+

@@ -16,6 +16,7 @@ export const getSyncData = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, 200, "Sync data retrieved successfully", {
     shoppingList: user.shoppingList || [],
     savedRecipes: user.savedRecipes || [],
+    customRecipes: user.customRecipes || [],
     mealPlan: user.mealPlan || {},
   });
 });
@@ -229,3 +230,168 @@ export const updateMealPlan = asyncHandler(async (req, res) => {
     mealPlan: user.mealPlan,
   });
 });
+
+/**
+ * Controller retrieving user-created custom recipes
+ * GET /api/user/custom-recipes
+ */
+export const getCustomRecipes = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  return ApiResponse.success(res, 200, "Custom recipes retrieved successfully", {
+    customRecipes: user.customRecipes || [],
+  });
+});
+
+/**
+ * Controller creating a user-owned custom recipe
+ * POST /api/user/custom-recipes
+ */
+export const createCustomRecipe = asyncHandler(async (req, res) => {
+  const {
+    title,
+    description,
+    prepTime,
+    cookTime,
+    time,
+    servings,
+    category,
+    tags,
+    ingredients,
+    instructions,
+    imageUrl,
+  } = req.body;
+
+  if (!title || !title.trim()) {
+    throw ApiError.badRequest("Recipe title is required");
+  }
+
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  const newRecipe = {
+    id: `custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    title: title.trim(),
+    description: description ? description.trim() : "",
+    prepTime: prepTime || "15 mins",
+    cookTime: cookTime || "20 mins",
+    time: time || cookTime || "20 min",
+    cookTimeMinutes: parseInt(cookTime) || 20,
+    prepTimeMinutes: parseInt(prepTime) || 15,
+    servings: Number(servings) || 2,
+    category: category || "Vegetarian",
+    tags: Array.isArray(tags) && tags.length > 0 ? tags : ["Homemade", category || "Custom"],
+    ingredients: Array.isArray(ingredients) ? ingredients : (ingredients ? [ingredients] : []),
+    instructions: Array.isArray(instructions) ? instructions : (instructions ? [instructions] : []),
+    imageUrl: imageUrl || "",
+    isUserCreated: true,
+    isSaved: true,
+    createdBy: req.user.id,
+    createdAt: new Date(),
+  };
+
+  if (!user.customRecipes) user.customRecipes = [];
+  user.customRecipes.unshift(newRecipe);
+
+  // Automatically save it so it shows up in "Your Saved Recipes" immediately
+  if (!user.savedRecipes) user.savedRecipes = [];
+  user.savedRecipes.unshift(newRecipe);
+
+  user.markModified("customRecipes");
+  user.markModified("savedRecipes");
+  await user.save();
+
+  return ApiResponse.success(res, 201, "Recipe created and saved successfully", {
+    recipe: newRecipe,
+    customRecipes: user.customRecipes,
+    savedRecipes: user.savedRecipes,
+  });
+});
+
+/**
+ * Controller updating a user-owned custom recipe
+ * PUT /api/user/custom-recipes/:id
+ */
+export const updateCustomRecipe = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const updates = req.body;
+
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  const customIndex = (user.customRecipes || []).findIndex(
+    (r) => String(r.id) === String(id)
+  );
+
+  if (customIndex === -1) {
+    throw ApiError.notFound("Recipe not found or you do not have permission to edit it");
+  }
+
+  const updatedRecipe = {
+    ...user.customRecipes[customIndex],
+    ...updates,
+    id: String(id),
+    isUserCreated: true,
+    updatedAt: new Date(),
+  };
+
+  user.customRecipes[customIndex] = updatedRecipe;
+
+  // Also sync in savedRecipes if saved
+  const savedIndex = (user.savedRecipes || []).findIndex(
+    (r) => String(r.id) === String(id)
+  );
+  if (savedIndex !== -1) {
+    user.savedRecipes[savedIndex] = {
+      ...user.savedRecipes[savedIndex],
+      ...updatedRecipe,
+    };
+  }
+
+  user.markModified("customRecipes");
+  user.markModified("savedRecipes");
+  await user.save();
+
+  return ApiResponse.success(res, 200, "Recipe updated successfully", {
+    recipe: updatedRecipe,
+    customRecipes: user.customRecipes,
+    savedRecipes: user.savedRecipes,
+  });
+});
+
+/**
+ * Controller deleting a user-owned custom recipe
+ * DELETE /api/user/custom-recipes/:id
+ */
+export const deleteCustomRecipe = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  user.customRecipes = (user.customRecipes || []).filter(
+    (r) => String(r.id) !== String(id)
+  );
+  user.savedRecipes = (user.savedRecipes || []).filter(
+    (r) => String(r.id) !== String(id)
+  );
+
+  user.markModified("customRecipes");
+  user.markModified("savedRecipes");
+  await user.save();
+
+  return ApiResponse.success(res, 200, "Recipe deleted successfully", {
+    customRecipes: user.customRecipes,
+    savedRecipes: user.savedRecipes,
+  });
+});
+

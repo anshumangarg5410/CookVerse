@@ -106,6 +106,10 @@ const userSchema = new mongoose.Schema(
         },
       ],
     },
+    customRecipes: {
+      type: Array,
+      default: () => [],
+    },
     shoppingList: {
       type: Array,
       default: () => [
@@ -249,6 +253,7 @@ userSchema.methods.toSafeObject = function () {
       marketingUpdates: false,
     },
     savedRecipes: this.savedRecipes || [],
+    customRecipes: this.customRecipes || [],
     shoppingList: this.shoppingList || [],
     mealPlan: this.mealPlan || {},
     createdAt: this.createdAt,

@@ -104,21 +104,53 @@ describe("CookVerse User Data Synchronization Suite", () => {
     });
   });
 
-  describe("Meal Plan API", () => {
-    it("should update weekly meal plan", async () => {
-      const newPlan = { Mon: { breakfast: "Smoothie" } };
-      User.findByIdAndUpdate = vi.fn().mockResolvedValue({
-        mealPlan: newPlan,
-      });
+  describe("Custom Recipes API", () => {
+    it("should create a custom recipe and save it", async () => {
+      const mockUser = {
+        _id: testUserId,
+        customRecipes: [],
+        savedRecipes: [],
+        markModified: vi.fn(),
+        save: vi.fn().mockResolvedValue(true),
+      };
+      User.findById = vi.fn().mockResolvedValue(mockUser);
 
       const res = await request(app)
-        .put("/api/user/meal-plan")
+        .post("/api/user/custom-recipes")
         .set("Authorization", `Bearer ${validToken}`)
-        .send({ mealPlan: newPlan });
+        .send({
+          title: "My Garlic Pasta",
+          category: "Vegetarian",
+          cookTime: "15 min",
+          ingredients: ["Garlic", "Pasta", "Olive Oil"],
+          instructions: ["Boil pasta", "Saute garlic", "Mix"],
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.recipe.title).toBe("My Garlic Pasta");
+      expect(mockUser.customRecipes).toHaveLength(1);
+      expect(mockUser.savedRecipes).toHaveLength(1);
+    });
+
+    it("should delete a custom recipe", async () => {
+      const mockUser = {
+        _id: testUserId,
+        customRecipes: [{ id: "custom_1", title: "My Recipe" }],
+        savedRecipes: [{ id: "custom_1", title: "My Recipe" }],
+        markModified: vi.fn(),
+        save: vi.fn().mockResolvedValue(true),
+      };
+      User.findById = vi.fn().mockResolvedValue(mockUser);
+
+      const res = await request(app)
+        .delete("/api/user/custom-recipes/custom_1")
+        .set("Authorization", `Bearer ${validToken}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
-      expect(res.body.data.mealPlan.Mon.breakfast).toBe("Smoothie");
+      expect(mockUser.customRecipes).toHaveLength(0);
+      expect(mockUser.savedRecipes).toHaveLength(0);
     });
   });
 });

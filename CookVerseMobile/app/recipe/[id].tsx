@@ -116,7 +116,17 @@ export default function RecipeDetailsScreen() {
       >
         {/* ── Top Hero Image & Floating Controls ── */}
         <View style={styles.heroWrapper}>
-          <Image source={{ uri: recipe.imageUrl }} style={styles.heroImage} />
+          <Image
+            source={
+              recipe.localAsset
+                ? recipe.localAsset
+                : recipe.imageUrl && recipe.imageUrl.startsWith("http")
+                ? { uri: recipe.imageUrl }
+                : require("../../assets/images/recipes/recipe-pasta-card.png")
+            }
+            style={styles.heroImage}
+            resizeMode="cover"
+          />
 
           {/* Floating Back & Favorite buttons */}
           <SafeAreaView style={styles.floatingHeader} edges={["top"]}>
@@ -160,7 +170,10 @@ export default function RecipeDetailsScreen() {
               { backgroundColor: isDark ? "rgba(16, 14, 12, 0.85)" : "rgba(255, 252, 246, 0.9)" },
             ]}
           >
-            <Text style={[styles.heroCategoryText, { color: colors.primary }]}>{recipe.category}</Text>
+            <Text style={[styles.heroCategoryText, { color: colors.primary }]}>
+              {recipe.isUserCreated ? "My Recipe • " : ""}
+              {recipe.category || "Homemade"}
+            </Text>
           </View>
         </View>
 
@@ -241,13 +254,16 @@ export default function RecipeDetailsScreen() {
                 },
               ]}
             >
-              {recipe.ingredients.map((ing) => {
-                const isChecked = !!checkedIngredients[ing.id];
+              {recipe.ingredients.map((ing: any, idx: number) => {
+                const ingId = ing.id || `ing_${idx}`;
+                const isChecked = !!checkedIngredients[ingId];
+                const name = typeof ing === "string" ? ing : ing.name;
+                const amount = typeof ing === "string" ? "" : ing.amount;
                 return (
                   <TouchableOpacity
-                    key={ing.id}
+                    key={ingId}
                     activeOpacity={0.7}
-                    onPress={() => toggleIngredient(ing.id)}
+                    onPress={() => toggleIngredient(ingId)}
                     style={[styles.ingredientRow, { borderBottomColor: colors.cardBorder }]}
                   >
                     {isChecked ? (
@@ -262,11 +278,13 @@ export default function RecipeDetailsScreen() {
                         isChecked && { textDecorationLine: "line-through", color: colors.textMuted },
                       ]}
                     >
-                      {ing.name}
+                      {name}
                     </Text>
-                    <Text style={[styles.ingredientAmount, { color: colors.textSecondary }]}>
-                      {ing.amount}
-                    </Text>
+                    {amount ? (
+                      <Text style={[styles.ingredientAmount, { color: colors.textSecondary }]}>
+                        {amount}
+                      </Text>
+                    ) : null}
                   </TouchableOpacity>
                 );
               })}
@@ -286,18 +304,22 @@ export default function RecipeDetailsScreen() {
                 },
               ]}
             >
-              {recipe.instructions.map((step) => (
-                <View key={step.stepNumber} style={styles.stepItem}>
-                  <View style={[styles.stepNumberBadge, { backgroundColor: colors.badgeBg }]}>
-                    <Text style={[styles.stepNumberText, { color: colors.primary }]}>
-                      {step.stepNumber}
+              {recipe.instructions.map((step: any, idx: number) => {
+                const stepNumber = step.stepNumber || idx + 1;
+                const instructionText = typeof step === "string" ? step : step.instruction;
+                return (
+                  <View key={`step_${stepNumber}_${idx}`} style={styles.stepItem}>
+                    <View style={[styles.stepNumberBadge, { backgroundColor: colors.badgeBg }]}>
+                      <Text style={[styles.stepNumberText, { color: colors.primary }]}>
+                        {stepNumber}
+                      </Text>
+                    </View>
+                    <Text style={[styles.stepInstructionText, { color: colors.textPrimary }]}>
+                      {instructionText}
                     </Text>
                   </View>
-                  <Text style={[styles.stepInstructionText, { color: colors.textPrimary }]}>
-                    {step.instruction}
-                  </Text>
-                </View>
-              ))}
+                );
+              })}
             </View>
           </View>
         </View>

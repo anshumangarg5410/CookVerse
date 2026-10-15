@@ -143,6 +143,56 @@ export const syncService = {
   },
 
   /**
+   * Create custom recipe
+   */
+  async createCustomRecipe(recipeData: any) {
+    try {
+      const res = await mobileFetch(API_ENDPOINTS.CUSTOM_RECIPES, {
+        method: "POST",
+        body: JSON.stringify(recipeData),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to create recipe");
+      return { success: true, data: data.data };
+    } catch (err: any) {
+      return { success: false, message: err.message };
+    }
+  },
+
+  /**
+   * Update custom recipe
+   */
+  async updateCustomRecipe(id: string, updates: any) {
+    try {
+      const res = await mobileFetch(`${API_ENDPOINTS.CUSTOM_RECIPES}/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to update recipe");
+      return { success: true, data: data.data };
+    } catch (err: any) {
+      return { success: false, message: err.message };
+    }
+  },
+
+  /**
+   * Delete custom recipe
+   */
+  async deleteCustomRecipe(id: string) {
+    try {
+      const res = await mobileFetch(`${API_ENDPOINTS.CUSTOM_RECIPES}/${id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to delete recipe");
+      return { success: true, data: data.data };
+    } catch (err: any) {
+      return { success: false, message: err.message };
+    }
+  },
+
+  /**
    * Update meal plan
    */
   async syncMealPlan(mealPlan: any) {
