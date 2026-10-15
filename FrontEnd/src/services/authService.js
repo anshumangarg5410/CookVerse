@@ -26,7 +26,7 @@ export async function loginUser({ email, password, rememberMe = false }) {
       return {
         success: false,
         isNetworkError: true,
-        message: "Unable to connect to backend server. Make sure the CookVerse API is running on port 8000.",
+        message: "Unable to connect to the backend server. Please verify your connection or backend server status.",
       };
     }
     return {
@@ -62,7 +62,7 @@ export async function registerUser({ name, email, password }) {
       return {
         success: false,
         isNetworkError: true,
-        message: "Unable to connect to backend server. Make sure the CookVerse API is running on port 8000.",
+        message: "Unable to connect to the backend server. Please verify your connection or backend server status.",
       };
     }
     return {
