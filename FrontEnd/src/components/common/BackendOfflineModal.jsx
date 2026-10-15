@@ -29,7 +29,7 @@ export default function BackendOfflineModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-[999990] flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto bg-black/65 backdrop-blur-md"
+          className="fixed inset-0 z-[999990] flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto no-scrollbar bg-black/65 backdrop-blur-md"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="backend-offline-title"
