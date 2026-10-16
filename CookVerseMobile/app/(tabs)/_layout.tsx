@@ -7,7 +7,7 @@ import {
   Plus,
   CalendarDays,
   User,
-  ScanLine,
+  Barcode,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -54,9 +54,9 @@ export default function TabLayout() {
         }}
       />
 
-      {/* 3. Central Add / AI Recipe */}
+      {/* 3. Central Product Scanner (Reference Design Screen 1) */}
       <Tabs.Screen
-        name="create"
+        name="scanner"
         options={{
           title: "",
           tabBarButton: ({ onPress, accessibilityState }) => (
@@ -67,7 +67,7 @@ export default function TabLayout() {
               style={styles.centralButtonWrapper}
             >
               <View style={[styles.centralButton, { backgroundColor: colors.primary }]}>
-                <Plus size={24} color="#FFFFFF" strokeWidth={2.6} />
+                <Barcode size={24} color="#FFFFFF" strokeWidth={2.4} />
               </View>
             </TouchableOpacity>
           ),
@@ -78,7 +78,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="meal-planner"
         options={{
-          title: "Planner",
+          title: "Plan",
           tabBarIcon: ({ color, size }) => (
             <CalendarDays size={size || 22} color={color} strokeWidth={2.2} />
           ),
@@ -96,14 +96,11 @@ export default function TabLayout() {
         }}
       />
 
-      {/* Hidden Scanner Screen (accessible via /scanner) */}
+      {/* Hidden Create Screen */}
       <Tabs.Screen
-        name="scanner"
+        name="create"
         options={{
           href: null,
-          tabBarIcon: ({ color, size }) => (
-            <ScanLine size={size || 22} color={color} />
-          ),
         }}
       />
     </Tabs>

@@ -89,3 +89,5 @@ export interface UserProfile {
   dietaryPreferences: string[];
   allergies: string[];
 }
+
+export * from "./product";

@@ -9,3 +9,4 @@ export { CategorySection } from "./CategorySection";
 export { FoodScannerBanner } from "./FoodScannerBanner";
 export { CookingTipCard } from "./CookingTipCard";
 export { ContinueCookingSection } from "./ContinueCookingSection";
+export { HomeScanActionGrid } from "./HomeScanActionGrid";

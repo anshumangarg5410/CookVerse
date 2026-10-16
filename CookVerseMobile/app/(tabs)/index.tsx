@@ -23,6 +23,7 @@ import {
   FoodScannerBanner,
   CookingTipCard,
   ContinueCookingSection,
+  HomeScanActionGrid,
 } from "../../components/home";
 import { HomeRecipeItem } from "../../components/home/RecipeCardItem";
 
@@ -182,8 +183,8 @@ export default function HomeScreen() {
         {/* SECTION C: AI RECIPE SEARCH */}
         <AIRecipeSearch onSearchSubmit={handleSearchSubmit} />
 
-        {/* SECTION D: QUICK ACTIONS (5 TILES) */}
-        <QuickActions />
+        {/* SECTION D: SCAN PRODUCT & QUICK TILES (Screen 1 Design) */}
+        <HomeScanActionGrid />
 
         {/* SECTION E: POPULAR RECIPES */}
         <RecipeSection
