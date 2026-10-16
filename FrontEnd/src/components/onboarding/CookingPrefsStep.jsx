@@ -61,22 +61,28 @@ const SERVING_OPTIONS = [
 ];
 
 export default function CookingPrefsStep({
-  experience = "Beginner",
-  cookingTime = "under_30_minutes",
-  servings = "2-3",
+  experience = null,
+  cookingTime = null,
+  servings = null,
   onExperienceChange,
   onCookingTimeChange,
   onServingsChange,
   onNext,
   onBack,
+  onSkip,
+  onFinishEarly,
 }) {
   const [error, setError] = useState("");
 
-  const handleContinue = () => {
-    if (!experience || !cookingTime || !servings) {
-      setError("Please select your skill level, cooking time, and serving size.");
-      return;
+  const handleSkip = () => {
+    if (onSkip) {
+      onSkip();
+    } else {
+      onNext();
     }
+  };
+
+  const handleContinue = () => {
     onNext();
   };
 
@@ -89,7 +95,7 @@ export default function CookingPrefsStep({
       className="flex flex-col h-full justify-between"
     >
       <div>
-        <ProgressBar currentStep={5} totalSteps={6} />
+        <ProgressBar currentStep={5} totalSteps={6} onFinishEarly={onFinishEarly} />
 
         <div>
           <h2 className="text-xl sm:text-2xl font-black font-heading text-white tracking-tight">
@@ -110,7 +116,7 @@ export default function CookingPrefsStep({
                 key={lvl.id}
                 onClick={() => {
                   setError("");
-                  onExperienceChange(lvl.id);
+                  onExperienceChange(isSelected ? null : lvl.id);
                 }}
                 className={`relative p-4 rounded-2xl text-left border transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
                   isSelected
@@ -164,7 +170,7 @@ export default function CookingPrefsStep({
                   key={t.id}
                   onClick={() => {
                     setError("");
-                    onCookingTimeChange(t.id);
+                    onCookingTimeChange(isSelected ? null : t.id);
                   }}
                   className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
                     isSelected
@@ -199,7 +205,7 @@ export default function CookingPrefsStep({
                   key={s.id}
                   onClick={() => {
                     setError("");
-                    onServingsChange(s.id);
+                    onServingsChange(isSelected ? null : s.id);
                   }}
                   className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-2 ${
                     isSelected
@@ -237,14 +243,24 @@ export default function CookingPrefsStep({
           <span>Back</span>
         </button>
 
-        <button
-          type="button"
-          onClick={handleContinue}
-          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FF9F43] hover:from-[#FF6B00] hover:to-[#FF8E26] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-[0_4px_16px_rgba(255,122,26,0.35)] active:scale-[0.98] transition-all cursor-pointer"
-        >
-          <span>Next</span>
-          <ArrowRight size={16} />
-        </button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="px-4 py-2.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/5 font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+          >
+            Skip for Now
+          </button>
+
+          <button
+            type="button"
+            onClick={handleContinue}
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FF9F43] hover:from-[#FF6B00] hover:to-[#FF8E26] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-[0_4px_16px_rgba(255,122,26,0.35)] active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <span>Next</span>
+            <ArrowRight size={16} />
+          </button>
+        </div>
       </div>
     </motion.div>
   );

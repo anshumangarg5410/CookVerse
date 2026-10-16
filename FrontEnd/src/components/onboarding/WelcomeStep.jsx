@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Utensils, Calendar, Sparkles, ArrowRight } from "lucide-react";
 import ProgressBar from "./ProgressBar";
 
-export default function WelcomeStep({ onNext }) {
+export default function WelcomeStep({ onNext, onFinishEarly }) {
   const benefits = [
     {
       icon: Utensils,
@@ -31,7 +31,7 @@ export default function WelcomeStep({ onNext }) {
       className="flex flex-col h-full justify-between"
     >
       <div>
-        <ProgressBar currentStep={1} totalSteps={6} />
+        <ProgressBar currentStep={1} totalSteps={6} onFinishEarly={onFinishEarly} />
 
         <div className="mt-2 sm:mt-4">
           <div className="flex items-center gap-2">
@@ -89,11 +89,20 @@ export default function WelcomeStep({ onNext }) {
       </div>
 
       {/* Primary Action Button */}
-      <div className="pt-4 border-t border-white/10 flex justify-end">
+      <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+        {onFinishEarly && (
+          <button
+            type="button"
+            onClick={onFinishEarly}
+            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-neutral-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer"
+          >
+            Skip for Now
+          </button>
+        )}
         <button
           type="button"
           onClick={onNext}
-          className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FF9F43] hover:from-[#FF6B00] hover:to-[#FF8E26] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-[0_4px_20px_rgba(255,122,26,0.4)] hover:shadow-[0_6px_25px_rgba(255,122,26,0.6)] active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FF9F43] hover:from-[#FF6B00] hover:to-[#FF8E26] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-[0_4px_20px_rgba(255,122,26,0.4)] hover:shadow-[0_6px_25px_rgba(255,122,26,0.6)] active:scale-[0.98] transition-all cursor-pointer ml-auto"
         >
           <span>Let's Get Started</span>
           <ArrowRight size={17} />

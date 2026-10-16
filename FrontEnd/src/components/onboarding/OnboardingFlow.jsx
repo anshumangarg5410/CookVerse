@@ -47,14 +47,14 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
     // Prefill from user session if available
     const existingPrefs = user?.preferences || {};
     return {
-      dietaryPreference: existingPrefs.dietaryPreference || user?.dietaryPreferences?.[0] || "Vegetarian",
+      dietaryPreference: existingPrefs.dietaryPreference ?? user?.dietaryPreferences?.[0] ?? null,
       dietaryExclusions: existingPrefs.dietaryExclusions || [],
       allergies: existingPrefs.allergies || [],
-      healthGoals: existingPrefs.healthGoals?.length ? existingPrefs.healthGoals : ["build_muscle"],
-      favoriteCuisines: existingPrefs.favoriteCuisines?.length ? existingPrefs.favoriteCuisines : ["Indian", "Italian"],
-      cookingExperience: existingPrefs.cookingExperience || "Beginner",
-      preferredCookingTime: existingPrefs.preferredCookingTime || "under_30_minutes",
-      usualServings: existingPrefs.usualServings || "2-3",
+      healthGoals: existingPrefs.healthGoals || [],
+      favoriteCuisines: existingPrefs.favoriteCuisines || [],
+      cookingExperience: existingPrefs.cookingExperience ?? null,
+      preferredCookingTime: existingPrefs.preferredCookingTime ?? null,
+      usualServings: existingPrefs.usualServings ?? null,
     };
   });
 
@@ -81,7 +81,7 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
     }));
   };
 
-  // Step 6 Complete action: persist to MongoDB
+  // Complete action: persist to MongoDB
   const handleComplete = async () => {
     setIsSubmitting(true);
     setApiError("");
@@ -121,6 +121,10 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
     }
   };
 
+  const handleFinishEarly = () => {
+    handleComplete();
+  };
+
   return (
     <div className="w-full h-full flex flex-col justify-between">
       <AnimatePresence mode="wait">
@@ -128,6 +132,7 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
           <WelcomeStep
             key="step-1"
             onNext={() => setStep(2)}
+            onFinishEarly={handleFinishEarly}
           />
         )}
 
@@ -142,6 +147,8 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
             onAllergiesChange={(val) => updatePrefField("allergies", val)}
             onNext={() => setStep(3)}
             onBack={() => setStep(1)}
+            onSkip={() => setStep(3)}
+            onFinishEarly={handleFinishEarly}
           />
         )}
 
@@ -152,6 +159,8 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
             onChange={(val) => updatePrefField("healthGoals", val)}
             onNext={() => setStep(4)}
             onBack={() => setStep(2)}
+            onSkip={() => setStep(4)}
+            onFinishEarly={handleFinishEarly}
           />
         )}
 
@@ -162,6 +171,8 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
             onChange={(val) => updatePrefField("favoriteCuisines", val)}
             onNext={() => setStep(5)}
             onBack={() => setStep(3)}
+            onSkip={() => setStep(5)}
+            onFinishEarly={handleFinishEarly}
           />
         )}
 
@@ -176,6 +187,8 @@ export default function OnboardingFlow({ onFinished, initialStep = 1 }) {
             onServingsChange={(val) => updatePrefField("usualServings", val)}
             onNext={() => setStep(6)}
             onBack={() => setStep(4)}
+            onSkip={() => setStep(6)}
+            onFinishEarly={handleFinishEarly}
           />
         )}
 

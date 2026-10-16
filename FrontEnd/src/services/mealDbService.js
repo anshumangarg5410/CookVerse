@@ -213,34 +213,35 @@ export function normalizeMeal(rawMeal) {
  */
 export function matchesUserDiet(recipe, userPreferences = [], exclusions = []) {
   if (!recipe || !recipe.dietary) return false;
-  if (!userPreferences || userPreferences.length === 0) return true;
 
-  const prefs = userPreferences.map((p) => p.toLowerCase());
+  if (userPreferences && userPreferences.length > 0) {
+    const prefs = userPreferences.map((p) => p.toLowerCase());
 
-  if (prefs.includes("vegan") && !recipe.dietary.isVegan) {
-    return false;
-  }
-  if (prefs.includes("vegetarian") && !recipe.dietary.isVegetarian) {
-    return false;
-  }
-  if (prefs.includes("eggetarian")) {
-    if (!recipe.dietary.isVegetarian && !recipe.ingredients?.some((i) => (i.name || "").toLowerCase().includes("egg"))) {
+    if (prefs.includes("vegan") && !recipe.dietary.isVegan) {
       return false;
     }
-  }
-  if (prefs.includes("pescatarian")) {
-    const meatCategories = ["beef", "chicken", "lamb", "pork", "goat"];
-    const cat = (recipe.category || "").toLowerCase();
-    if (meatCategories.some((mc) => cat.includes(mc))) return false;
-  }
-  if (prefs.includes("dairy free") && !recipe.dietary.isDairyFree) {
-    return false;
-  }
-  if (prefs.includes("gluten free") && !recipe.dietary.isGlutenFree) {
-    return false;
-  }
-  if (prefs.includes("nut free") && !recipe.dietary.isNutFree) {
-    return false;
+    if (prefs.includes("vegetarian") && !recipe.dietary.isVegetarian) {
+      return false;
+    }
+    if (prefs.includes("eggetarian")) {
+      if (!recipe.dietary.isVegetarian && !recipe.ingredients?.some((i) => (i.name || "").toLowerCase().includes("egg"))) {
+        return false;
+      }
+    }
+    if (prefs.includes("pescatarian")) {
+      const meatCategories = ["beef", "chicken", "lamb", "pork", "goat"];
+      const cat = (recipe.category || "").toLowerCase();
+      if (meatCategories.some((mc) => cat.includes(mc))) return false;
+    }
+    if (prefs.includes("dairy free") && !recipe.dietary.isDairyFree) {
+      return false;
+    }
+    if (prefs.includes("gluten free") && !recipe.dietary.isGlutenFree) {
+      return false;
+    }
+    if (prefs.includes("nut free") && !recipe.dietary.isNutFree) {
+      return false;
+    }
   }
 
   // Strictly filter out any explicit exclusions and allergens
@@ -289,7 +290,7 @@ export async function getMealDbRecipeById(mealId) {
 /**
  * Searches TheMealDB by meal name and filters strictly by user dietary preferences
  */
-export async function searchMealDb(query, userPreferences = []) {
+export async function searchMealDb(query, userPreferences = [], exclusions = []) {
   if (!query || !query.trim()) return [];
 
   try {
@@ -302,8 +303,8 @@ export async function searchMealDb(query, userPreferences = []) {
     // Cache looked up recipes
     normalized.forEach((r) => recipeLookupCache.set(r.mealId, r));
 
-    // Strictly enforce user dietary preferences
-    return normalized.filter((r) => matchesUserDiet(r, userPreferences));
+    // Strictly enforce user dietary preferences and exclusions
+    return normalized.filter((r) => matchesUserDiet(r, userPreferences, exclusions));
   } catch (err) {
     console.error("TheMealDB search error:", err);
     return [];

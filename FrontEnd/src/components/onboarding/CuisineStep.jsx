@@ -23,6 +23,8 @@ export default function CuisineStep({
   onChange,
   onNext,
   onBack,
+  onSkip,
+  onFinishEarly,
 }) {
   const [error, setError] = useState("");
 
@@ -35,11 +37,15 @@ export default function CuisineStep({
     }
   };
 
-  const handleContinue = () => {
-    if (selectedCuisines.length === 0) {
-      setError("Please select at least one favorite cuisine.");
-      return;
+  const handleSkip = () => {
+    if (onSkip) {
+      onSkip();
+    } else {
+      onNext();
     }
+  };
+
+  const handleContinue = () => {
     onNext();
   };
 
@@ -52,7 +58,7 @@ export default function CuisineStep({
       className="flex flex-col h-full justify-between"
     >
       <div>
-        <ProgressBar currentStep={4} totalSteps={6} />
+        <ProgressBar currentStep={4} totalSteps={6} onFinishEarly={onFinishEarly} />
 
         <div>
           <h2 className="text-xl sm:text-2xl font-black font-heading text-white tracking-tight">
@@ -126,14 +132,24 @@ export default function CuisineStep({
           <span>Back</span>
         </button>
 
-        <button
-          type="button"
-          onClick={handleContinue}
-          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FF9F43] hover:from-[#FF6B00] hover:to-[#FF8E26] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-[0_4px_16px_rgba(255,122,26,0.35)] active:scale-[0.98] transition-all cursor-pointer"
-        >
-          <span>Next</span>
-          <ArrowRight size={16} />
-        </button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="px-4 py-2.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/5 font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+          >
+            Skip for Now
+          </button>
+
+          <button
+            type="button"
+            onClick={handleContinue}
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FF9F43] hover:from-[#FF6B00] hover:to-[#FF8E26] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-[0_4px_16px_rgba(255,122,26,0.35)] active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <span>Next</span>
+            <ArrowRight size={16} />
+          </button>
+        </div>
       </div>
     </motion.div>
   );

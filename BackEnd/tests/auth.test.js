@@ -336,6 +336,127 @@ describe("CookVerse Authentication API Suite", () => {
       expect(res.body.data.user.onboardingCompleted).toBe(true);
       expect(res.body.data.user.preferences.dietaryPreference).toBe("Vegan");
     });
+
+    it("should allow skipping preferences and persist unset/null fields with onboardingCompleted: true", async () => {
+      const token = jwt.sign(
+        { id: "660c1f2e9d2f4b001a112233", role: "user" },
+        JWT_SECRET,
+        { expiresIn: "1h", algorithm: "HS256" }
+      );
+
+      const mockUser = {
+        _id: "660c1f2e9d2f4b001a112233",
+        name: "Anshuman",
+        email: "anshuman@example.com",
+        role: "user",
+        onboardingCompleted: false,
+        preferences: {
+          dietaryPreference: null,
+          dietaryExclusions: [],
+          allergies: [],
+          healthGoals: [],
+          favoriteCuisines: [],
+          cookingExperience: null,
+          preferredCookingTime: null,
+          usualServings: null,
+        },
+        dietaryPreferences: [],
+        markModified: vi.fn(),
+        save: vi.fn().mockResolvedValue(true),
+        toSafeObject: function () {
+          return {
+            id: "660c1f2e9d2f4b001a112233",
+            name: this.name,
+            email: this.email,
+            onboardingCompleted: this.onboardingCompleted,
+            preferences: this.preferences,
+          };
+        },
+      };
+      User.findById = vi.fn().mockResolvedValue(mockUser);
+
+      const res = await request(app)
+        .put("/api/auth/preferences")
+        .set("Cookie", [`${COOKIE_NAME}=${token}`])
+        .send({
+          onboardingCompleted: true,
+          preferences: {
+            dietaryPreference: null,
+            dietaryExclusions: [],
+            allergies: [],
+            healthGoals: [],
+            favoriteCuisines: [],
+            cookingExperience: null,
+            preferredCookingTime: null,
+            usualServings: null,
+          },
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.user.onboardingCompleted).toBe(true);
+      expect(res.body.data.user.preferences.dietaryPreference).toBeNull();
+      expect(res.body.data.user.preferences.favoriteCuisines).toEqual([]);
+    });
+
+    it("should allow editing preferences later without recreating user account", async () => {
+      const token = jwt.sign(
+        { id: "660c1f2e9d2f4b001a112233", role: "user" },
+        JWT_SECRET,
+        { expiresIn: "1h", algorithm: "HS256" }
+      );
+
+      const mockExistingUser = {
+        _id: "660c1f2e9d2f4b001a112233",
+        name: "Anshuman",
+        email: "anshuman@example.com",
+        role: "user",
+        onboardingCompleted: true,
+        preferences: {
+          dietaryPreference: null,
+          dietaryExclusions: [],
+          allergies: [],
+          healthGoals: [],
+          favoriteCuisines: [],
+          cookingExperience: null,
+          preferredCookingTime: null,
+          usualServings: null,
+        },
+        dietaryPreferences: [],
+        markModified: vi.fn(),
+        save: vi.fn().mockResolvedValue(true),
+        toSafeObject: function () {
+          return {
+            id: "660c1f2e9d2f4b001a112233",
+            name: this.name,
+            email: this.email,
+            onboardingCompleted: this.onboardingCompleted,
+            preferences: this.preferences,
+            dietaryPreferences: this.dietaryPreferences,
+          };
+        },
+      };
+      User.findById = vi.fn().mockResolvedValue(mockExistingUser);
+
+      // User later chooses "Pescatarian" and adds favorite cuisines in Settings
+      const res = await request(app)
+        .put("/api/auth/preferences")
+        .set("Cookie", [`${COOKIE_NAME}=${token}`])
+        .send({
+          preferences: {
+            dietaryPreference: "Pescatarian",
+            favoriteCuisines: ["Italian", "Japanese"],
+          },
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.user.id).toBe("660c1f2e9d2f4b001a112233");
+      expect(res.body.data.user.preferences.dietaryPreference).toBe("Pescatarian");
+      expect(res.body.data.user.dietaryPreferences).toEqual(["Pescatarian"]);
+      expect(res.body.data.user.preferences.favoriteCuisines).toEqual(["Italian", "Japanese"]);
+      expect(mockExistingUser.save).toHaveBeenCalled();
+    });
   });
 
   // ───────────────────────────────────────────────

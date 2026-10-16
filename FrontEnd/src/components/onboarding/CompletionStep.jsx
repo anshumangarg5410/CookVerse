@@ -10,56 +10,64 @@ export default function CompletionStep({
   isSubmitting = false,
   apiError = "",
 }) {
-  const dietaryLabel = preferences.dietaryPreference || "Vegetarian";
+  const dietaryLabel = preferences.dietaryPreference || null;
   const goalsCount = preferences.healthGoals?.length || 0;
   const cuisinesCount = preferences.favoriteCuisines?.length || 0;
-  const experienceLabel = preferences.cookingExperience || "Beginner";
+  const experienceLabel = preferences.cookingExperience || null;
 
   const timeLabel =
     preferences.preferredCookingTime === "under_30_minutes"
       ? "Under 30 mins"
       : preferences.preferredCookingTime === "30_60_minutes"
       ? "30–60 mins"
-      : "1 hour+";
+      : preferences.preferredCookingTime === "1_hour_plus"
+      ? "1 hour+"
+      : "Flexible time";
 
   const servingsLabel =
     preferences.usualServings === "1"
       ? "Just for me"
       : preferences.usualServings === "2-3"
       ? "2–3 people"
-      : "4+ people";
+      : preferences.usualServings === "4+"
+      ? "4+ people"
+      : "Flexible servings";
 
   const summaryItems = [
     {
-      title: "Dietary preferences saved",
-      detail: `${dietaryLabel}${
-        preferences.dietaryExclusions?.length
-          ? ` (Avoiding: ${preferences.dietaryExclusions.join(", ")})`
-          : ""
-      }`,
+      title: "Dietary preferences",
+      detail: dietaryLabel
+        ? `${dietaryLabel}${
+            preferences.dietaryExclusions?.length
+              ? ` (Avoiding: ${preferences.dietaryExclusions.join(", ")})`
+              : ""
+          }`
+        : preferences.dietaryExclusions?.length
+        ? `No diet set (Avoiding: ${preferences.dietaryExclusions.join(", ")})`
+        : "Not specified (All recipes shown)",
     },
     {
-      title: "Health goals configured",
+      title: "Health & lifestyle goals",
       detail:
         goalsCount > 0
           ? `${goalsCount} goal${goalsCount > 1 ? "s" : ""} selected`
-          : "Configured",
+          : "Not specified (General wellness)",
     },
     {
-      title: "Cuisine preferences added",
+      title: "Favorite cuisines",
       detail:
         cuisinesCount > 0
           ? `${preferences.favoriteCuisines.slice(0, 3).join(", ")}${
               cuisinesCount > 3 ? ` +${cuisinesCount - 3} more` : ""
             }`
-          : "Configured",
+          : "All cuisines included",
     },
     {
-      title: "Cooking experience set",
-      detail: `${experienceLabel} skill level`,
+      title: "Cooking skill level",
+      detail: experienceLabel ? `${experienceLabel} skill level` : "All skill levels",
     },
     {
-      title: "Time and serving preferences updated",
+      title: "Cooking time & servings",
       detail: `${timeLabel} • ${servingsLabel}`,
     },
   ];

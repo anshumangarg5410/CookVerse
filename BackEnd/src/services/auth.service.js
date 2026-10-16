@@ -251,8 +251,13 @@ export class AuthService {
         ...data.preferences,
       };
 
-      if (data.preferences.dietaryPreference) {
-        user.dietaryPreferences = [data.preferences.dietaryPreference];
+      if (data.preferences.dietaryPreference !== undefined) {
+        user.preferences.dietaryPreference = data.preferences.dietaryPreference;
+        if (data.preferences.dietaryPreference) {
+          user.dietaryPreferences = [data.preferences.dietaryPreference];
+        } else {
+          user.dietaryPreferences = [];
+        }
       }
       if (data.preferences.usualServings) {
         const servingsNum = parseInt(data.preferences.usualServings, 10);

@@ -65,7 +65,10 @@ export default function RecipesPage() {
     if (user?.preferences?.dietaryPreference) {
       return [user.preferences.dietaryPreference];
     }
-    return user?.dietaryPreferences || ["Vegetarian"];
+    if (Array.isArray(user?.dietaryPreferences) && user.dietaryPreferences.length > 0) {
+      return user.dietaryPreferences;
+    }
+    return [];
   }, [user]);
 
   const userExclusions = useMemo(() => {
@@ -164,7 +167,7 @@ export default function RecipesPage() {
         setExploreError(null);
 
         if (query && query.trim()) {
-          const results = await searchMealDb(query.trim(), userDietaryPreferences);
+          const results = await searchMealDb(query.trim(), userDietaryPreferences, userExclusions);
           setExploreRecipes(results);
         } else {
           const results = await discoverPersonalizedRecipes(userDietaryPreferences, {
@@ -818,11 +821,19 @@ export default function RecipesPage() {
                 No matching recipes found
               </h3>
               <p className="text-xs opacity-65 max-w-md mb-4 leading-relaxed">
-                We couldn't find any dishes matching "{searchQuery}" that pass your verified{" "}
-                <span className="text-emerald-400 font-semibold">
-                  {userDietaryPreferences.join(", ")}
-                </span>{" "}
-                dietary rules. Try a different keyword or explore another cuisine.
+                We couldn't find any dishes matching "{searchQuery}"
+                {userDietaryPreferences.length > 0 ? (
+                  <>
+                    {" "}that pass your verified{" "}
+                    <span className="text-emerald-400 font-semibold">
+                      {userDietaryPreferences.join(", ")}
+                    </span>{" "}
+                    dietary rules.
+                  </>
+                ) : (
+                  "."
+                )}{" "}
+                Try a different keyword or explore another cuisine.
               </p>
               <button
                 type="button"

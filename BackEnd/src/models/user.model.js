@@ -51,7 +51,7 @@ const userSchema = new mongoose.Schema(
     preferences: {
       dietaryPreference: {
         type: String,
-        default: "Vegetarian",
+        default: null,
       },
       dietaryExclusions: {
         type: [String],
@@ -63,28 +63,28 @@ const userSchema = new mongoose.Schema(
       },
       healthGoals: {
         type: [String],
-        default: ["build_muscle"],
+        default: [],
       },
       favoriteCuisines: {
         type: [String],
-        default: ["Italian", "Indian"],
+        default: [],
       },
       cookingExperience: {
         type: String,
-        default: "Beginner",
+        default: null,
       },
       preferredCookingTime: {
         type: String,
-        default: "under_30_minutes",
+        default: null,
       },
       usualServings: {
         type: String,
-        default: "2-3",
+        default: null,
       },
     },
     dietaryPreferences: {
       type: [String],
-      default: ["Vegetarian"],
+      default: [],
     },
     nutritionGoals: {
       type: Object,
@@ -246,16 +246,16 @@ userSchema.methods.toSafeObject = function () {
     role: this.role,
     onboardingCompleted: this.onboardingCompleted ?? false,
     preferences: this.preferences || {
-      dietaryPreference: this.dietaryPreferences?.[0] || "Vegetarian",
+      dietaryPreference: this.dietaryPreferences?.[0] || null,
       dietaryExclusions: [],
       allergies: [],
-      healthGoals: ["build_muscle"],
-      favoriteCuisines: ["Italian", "Indian"],
-      cookingExperience: "Beginner",
-      preferredCookingTime: "under_30_minutes",
-      usualServings: "2-3",
+      healthGoals: [],
+      favoriteCuisines: [],
+      cookingExperience: null,
+      preferredCookingTime: null,
+      usualServings: null,
     },
-    dietaryPreferences: this.dietaryPreferences || ["Vegetarian"],
+    dietaryPreferences: this.dietaryPreferences || [],
     nutritionGoals: this.nutritionGoals || {
       goal: "Gain Healthy Weight",
       targetWeight: "65 kg",

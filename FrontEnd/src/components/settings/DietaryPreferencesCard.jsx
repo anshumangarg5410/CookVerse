@@ -41,7 +41,7 @@ export default function DietaryPreferencesCard() {
   ];
 
   const [selectedList, setSelectedList] = useState(
-    user?.dietaryPreferences || ["Vegetarian"]
+    user?.dietaryPreferences || []
   );
 
   const [customList, setCustomList] = useState([]);
@@ -83,7 +83,7 @@ export default function DietaryPreferencesCard() {
         dietaryPreferences: selectedList,
         preferences: {
           ...(user?.preferences || {}),
-          dietaryPreference: selectedList[0] || "Vegetarian",
+          dietaryPreference: selectedList[0] || null,
         },
       });
 
@@ -92,7 +92,7 @@ export default function DietaryPreferencesCard() {
           dietaryPreferences: selectedList,
           preferences: {
             ...(user?.preferences || {}),
-            dietaryPreference: selectedList[0] || "Vegetarian",
+            dietaryPreference: selectedList[0] || null,
           },
         });
         setSuccessMessage("Dietary preferences saved!");
@@ -109,7 +109,7 @@ export default function DietaryPreferencesCard() {
   };
 
   const handleCancel = () => {
-    setSelectedList(user?.dietaryPreferences || ["Vegetarian"]);
+    setSelectedList(user?.dietaryPreferences || []);
     setIsEditing(false);
     setErrorMessage("");
   };
@@ -203,6 +203,14 @@ export default function DietaryPreferencesCard() {
         {errorMessage && (
           <div className="p-2.5 mb-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium">
             {errorMessage}
+          </div>
+        )}
+
+        {/* Unset / Skipped Info State */}
+        {!isEditing && selectedList.length === 0 && (
+          <div className="p-3 mb-3.5 rounded-2xl bg-[#FF9828]/10 border border-[#FF9828]/20 text-[#FF9828] text-xs flex items-center gap-2">
+            <span>🥗</span>
+            <span>No dietary restrictions set — all recipe categories will be recommended.</span>
           </div>
         )}
 
