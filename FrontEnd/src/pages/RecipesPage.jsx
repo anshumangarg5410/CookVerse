@@ -45,6 +45,7 @@ import {
   getSurpriseRecipe,
 } from "../services/mealDbService";
 import { getRecipeImage } from "../components/recipes/recipeAssets";
+import RecipeFilterBar from "../components/recipes/RecipeFilterBar";
 
 // Clipart Assets from recipiesCPpack.png
 const CLIPART = {
@@ -88,14 +89,71 @@ export default function RecipesPage() {
   const [customRecipes, setCustomRecipes] = useState([]);
   const [isCookbookLoading, setIsCookbookLoading] = useState(true);
 
-  // ── Explore TheMealDB State ──
+  // ── Explore TheMealDB State & User Registered Preferences ──
   const [exploreRecipes, setExploreRecipes] = useState([]);
   const [isExploreLoading, setIsExploreLoading] = useState(true);
   const [exploreError, setExploreError] = useState(null);
-  const [activeFilter, setActiveFilter] = useState("All");
+
+  // Compute profile default filters from user's registered onboarding preferences in MongoDB
+  const profileDefaults = useMemo(() => {
+    let dietType = "All";
+    const userDiet = user?.preferences?.dietaryPreference || user?.dietaryPreferences?.[0];
+    if (userDiet) {
+      const lower = userDiet.toLowerCase();
+      if (lower.includes("vegan")) dietType = "Vegan";
+      else if (lower.includes("vegetarian")) dietType = "Vegetarian";
+      else if (lower.includes("non-veg") || lower.includes("meat")) dietType = "Non-Vegetarian";
+    }
+
+    let cuisine = "All";
+    if (user?.preferences?.favoriteCuisines?.length > 0) {
+      const fav = user.preferences.favoriteCuisines[0];
+      const supported = [
+        "Indian", "Italian", "Mexican", "American", "Chinese", "Japanese", "Mediterranean", "Thai", "French"
+      ];
+      const match = supported.find((c) => c.toLowerCase() === fav.toLowerCase());
+      if (match) cuisine = match;
+    }
+
+    let cookingTime = "All";
+    if (user?.preferences?.preferredCookingTime) {
+      const t = user.preferences.preferredCookingTime.toLowerCase();
+      if (t.includes("< 30") || t.includes("under 30") || t.includes("quick")) {
+        cookingTime = "quick";
+      } else if (t.includes("30-60")) {
+        cookingTime = "medium";
+      }
+    }
+
+    return {
+      dietType,
+      cuisine,
+      mealType: "All",
+      cookingTime,
+    };
+  }, [user]);
+
+  // Collapsible multi-option filter state initialized by default to registration preferences
+  const [filters, setFilters] = useState(() => profileDefaults);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [isSurpriseLoading, setIsSurpriseLoading] = useState(false);
+
+  // Sync profile defaults when user logs in or user profile data becomes available
+  useEffect(() => {
+    setFilters((prev) => {
+      // If user hasn't explicitly customized filters yet, adopt registered profile defaults
+      if (prev.dietType === "All" && prev.cuisine === "All" && prev.cookingTime === "All") {
+        return {
+          ...prev,
+          dietType: profileDefaults.dietType,
+          cuisine: profileDefaults.cuisine,
+          cookingTime: profileDefaults.cookingTime,
+        };
+      }
+      return prev;
+    });
+  }, [profileDefaults]);
 
   // ── Modals & Notifications ──
   const [selectedRecipe, setSelectedRecipe] = useState(null);
@@ -161,7 +219,7 @@ export default function RecipesPage() {
 
   // ── 2. Load TheMealDB Explore Recipes ──
   const loadExploreRecipes = useCallback(
-    async (filter = activeFilter, query = searchQuery) => {
+    async (currentFilters = filters, query = searchQuery) => {
       try {
         setIsExploreLoading(true);
         setExploreError(null);
@@ -172,7 +230,10 @@ export default function RecipesPage() {
         } else {
           const results = await discoverPersonalizedRecipes(userDietaryPreferences, {
             limit: 12,
-            activeFilter: filter,
+            dietType: currentFilters.dietType,
+            cuisine: currentFilters.cuisine,
+            mealType: currentFilters.mealType,
+            cookingTime: currentFilters.cookingTime,
             forceRefresh: true,
             exclusions: userExclusions,
             favoriteCuisines: userFavoriteCuisines,
@@ -187,30 +248,57 @@ export default function RecipesPage() {
         setIsSearching(false);
       }
     },
-    [userDietaryPreferences, userExclusions, userFavoriteCuisines, activeFilter, searchQuery]
+    [userDietaryPreferences, userExclusions, userFavoriteCuisines, filters, searchQuery]
   );
 
-  // Initial load of Explore recipes
+  // Initial load of Explore recipes with default profile preferences
   useEffect(() => {
-    loadExploreRecipes(activeFilter, "");
-  }, [activeFilter, userDietaryPreferences, userExclusions, userFavoriteCuisines]);
+    loadExploreRecipes(filters, "");
+  }, [filters, userDietaryPreferences, userExclusions, userFavoriteCuisines]);
 
   // Search debounce
   useEffect(() => {
     if (!searchQuery.trim()) {
       if (isSearching) {
-        loadExploreRecipes(activeFilter, "");
+        loadExploreRecipes(filters, "");
       }
       return;
     }
 
     setIsSearching(true);
     const timer = setTimeout(() => {
-      loadExploreRecipes(activeFilter, searchQuery);
+      loadExploreRecipes(filters, searchQuery);
     }, 450);
 
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  // Handle collapsible filter change
+  const handleFilterChange = (newValues) => {
+    setFilters((prev) => {
+      const updated = { ...prev, ...newValues };
+      setSearchQuery("");
+      loadExploreRecipes(updated, "");
+      return updated;
+    });
+  };
+
+  // Reset filters to user registration preferences
+  const handleResetToProfile = () => {
+    setFilters(profileDefaults);
+    setSearchQuery("");
+    loadExploreRecipes(profileDefaults, "");
+    showNotification("Reset to your registration profile preferences!");
+  };
+
+  // Clear all filters to explore everything
+  const handleClearAll = () => {
+    const cleared = { dietType: "All", cuisine: "All", mealType: "All", cookingTime: "All" };
+    setFilters(cleared);
+    setSearchQuery("");
+    loadExploreRecipes(cleared, "");
+    showNotification("All filters cleared. Showing all recipes.");
+  };
 
   // ── 3. Toggle Save (Heart) for any recipe (Custom or External) ──
   const handleToggleSave = async (recipe) => {
@@ -322,18 +410,6 @@ export default function RecipesPage() {
       carouselRef.current.scrollBy({ left: offset, behavior: "smooth" });
     }
   };
-
-  // Dietary filter chips definitions
-  const filterChips = [
-    { id: "All", label: "All", icon: Sparkles },
-    { id: "Vegetarian", label: "Vegetarian", icon: Leaf },
-    { id: "Vegan", label: "Vegan", icon: Heart },
-    { id: "Non-Vegetarian", label: "Non-Vegetarian", icon: Drumstick },
-    { id: "Breakfast", label: "Breakfast", icon: Sun },
-    { id: "Lunch", label: "Lunch", icon: Sun },
-    { id: "Dinner", label: "Dinner", icon: Moon },
-    { id: "Dessert", label: "Dessert", icon: Cake },
-  ];
 
   return (
     <FeatureLayout
@@ -731,33 +807,16 @@ export default function RecipesPage() {
               </div>
             </div>
 
-            {/* Filter Chips Bar */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-              {filterChips.map((chip) => {
-                const Icon = chip.icon;
-                const isActive = activeFilter === chip.id;
-                return (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveFilter(chip.id);
-                      setSearchQuery("");
-                    }}
-                    className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-[#FF9828] text-white shadow-md shadow-orange-500/25 scale-[1.02]"
-                        : isDark
-                        ? "bg-white/[0.06] hover:bg-white/[0.12] text-white/80"
-                        : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{chip.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Collapsible Multi-Option Recipe Filter Bar */}
+            <RecipeFilterBar
+              filters={filters}
+              onChange={handleFilterChange}
+              onResetToProfile={handleResetToProfile}
+              onClearAll={handleClearAll}
+              profileDefaults={profileDefaults}
+              isDark={isDark}
+              userExclusions={userExclusions}
+            />
           </div>
 
           {/* ── Recipe Cards Grid / Carousel ── */}

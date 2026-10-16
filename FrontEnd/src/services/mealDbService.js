@@ -325,6 +325,19 @@ async function fetchMealsByCategory(category) {
   }
 }
 
+// Area name mapping for TheMealDB area filter (?a=...)
+export const CUISINE_AREA_MAP = {
+  indian: ["India", "Indian"],
+  italian: ["Italian", "Italy"],
+  mexican: ["Mexican", "Mexico"],
+  american: ["United States", "American", "USA"],
+  chinese: ["Chinese", "China"],
+  japanese: ["Japanese", "Japan"],
+  thai: ["Thai", "Thailand"],
+  mediterranean: ["Greek", "Greece", "Italian", "Spanish"],
+  french: ["France", "French"],
+};
+
 /**
  * Retrieves candidate recipe summaries by area/cuisine
  */
@@ -341,80 +354,107 @@ async function fetchMealsByArea(area) {
 
 /**
  * Bounded Recipe Discovery Strategy:
- * 1. Determines target candidate categories based on user dietary preferences.
+ * 1. Determines target candidate categories and areas based on user dietary preferences and active filters.
  * 2. Fetches candidate meal summaries.
  * 3. Shuffles & fetches full details in bounded batches (lookup.php).
- * 4. Verifies ingredients strictly against dietary restrictions.
+ * 4. Verifies ingredients strictly against dietary restrictions and active filter criteria.
  * 5. Returns deduplicated, verified recipes.
  */
 export async function discoverPersonalizedRecipes(userPreferences = [], options = {}) {
   const {
     limit = 12,
     forceRefresh = false,
-    activeFilter = "All",
+    dietType = "All", // "All" | "Vegetarian" | "Vegan" | "Non-Vegetarian"
+    cuisine = "All",  // "All" | "Indian" | "Italian" | "Mexican" | "American" | "Chinese" | "Japanese" | "Mediterranean" | "Thai" | "French"
+    mealType = "All", // "All" | "Breakfast" | "Lunch" | "Dinner" | "Dessert" | "Snacks"
+    cookingTime = "All", // "All" | "quick" | "medium"
+    activeFilter = "All", // backward compatibility
     exclusions = [],
     favoriteCuisines = [],
   } = options;
 
-  const isVeg = userPreferences.some((p) => p.toLowerCase().includes("vegetarian"));
-  const isVegan = userPreferences.some((p) => p.toLowerCase().includes("vegan"));
+  // Resolve effective diet from dietType or legacy activeFilter
+  let effectiveDiet = dietType;
+  if (effectiveDiet === "All" && ["Vegetarian", "Vegan", "Non-Vegetarian"].includes(activeFilter)) {
+    effectiveDiet = activeFilter;
+  }
 
-  // Determine categories to query based on user diet and active UI filter
+  // Resolve effective mealType from mealType or legacy activeFilter
+  let effectiveMeal = mealType;
+  if (effectiveMeal === "All" && ["Breakfast", "Lunch", "Dinner", "Dessert"].includes(activeFilter)) {
+    effectiveMeal = activeFilter;
+  }
+
+  const isVeg =
+    effectiveDiet === "Vegetarian" ||
+    (effectiveDiet === "All" && userPreferences.some((p) => p.toLowerCase().includes("vegetarian")));
+  const isVegan =
+    effectiveDiet === "Vegan" ||
+    (effectiveDiet === "All" && userPreferences.some((p) => p.toLowerCase().includes("vegan")));
+
+  // Combined candidate collection promises
+  const fetchPromises = [];
+
+  // 1. Fetch by Cuisine/Area if specified
+  const cleanCuisine = (cuisine || "All").toLowerCase();
+  if (cleanCuisine !== "all" && CUISINE_AREA_MAP[cleanCuisine]) {
+    const areas = CUISINE_AREA_MAP[cleanCuisine];
+    for (const a of areas) {
+      fetchPromises.push(fetchMealsByArea(a));
+    }
+  }
+
+  // 2. Fetch by Category (Meal Type & Diet Type)
   let targetCategories = [];
-
-  if (activeFilter === "Vegetarian") {
-    targetCategories = ["Vegetarian", "Pasta", "Side"];
-  } else if (activeFilter === "Vegan") {
-    targetCategories = ["Vegan", "Vegetarian", "Side"];
-  } else if (activeFilter === "Breakfast") {
+  if (effectiveMeal === "Breakfast") {
     targetCategories = ["Breakfast", "Dessert"];
-  } else if (activeFilter === "Dessert") {
+  } else if (effectiveMeal === "Dessert") {
     targetCategories = ["Dessert"];
-  } else if (activeFilter === "Lunch" || activeFilter === "Dinner") {
+  } else if (effectiveMeal === "Snacks") {
+    targetCategories = ["Side", "Starter"];
+  } else if (effectiveMeal === "Lunch" || effectiveMeal === "Dinner") {
     targetCategories = isVegan
       ? ["Vegan", "Vegetarian", "Pasta"]
       : isVeg
       ? ["Vegetarian", "Pasta", "Side"]
       : ["Pasta", "Chicken", "Seafood", "Beef", "Vegetarian"];
-  } else if (activeFilter === "Non-Vegetarian") {
-    // If user is vegetarian/vegan, do not show meat categories
-    targetCategories = isVeg || isVegan
-      ? ["Vegetarian", "Pasta"]
-      : ["Chicken", "Seafood", "Beef", "Lamb", "Pork"];
+  } else if (effectiveDiet === "Vegetarian") {
+    targetCategories = ["Vegetarian", "Pasta", "Side", "Breakfast", "Dessert"];
+  } else if (effectiveDiet === "Vegan") {
+    targetCategories = ["Vegan", "Vegetarian", "Side", "Pasta"];
+  } else if (effectiveDiet === "Non-Vegetarian") {
+    targetCategories = ["Chicken", "Seafood", "Beef", "Lamb", "Pork"];
   } else {
-    // "All" filter: respect dietary preference
+    // "All" diet
     if (isVegan) {
       targetCategories = ["Vegan", "Vegetarian", "Side", "Pasta", "Breakfast"];
     } else if (isVeg) {
       targetCategories = ["Vegetarian", "Pasta", "Side", "Breakfast", "Dessert"];
     } else {
-      targetCategories = [
-        "Vegetarian",
-        "Pasta",
-        "Seafood",
-        "Chicken",
-        "Breakfast",
-        "Dessert",
-      ];
+      targetCategories = ["Vegetarian", "Pasta", "Chicken", "Seafood", "Breakfast", "Dessert"];
     }
   }
 
-  // Shuffle categories to get fresh inspiration
+  // If no cuisine specified or to broaden candidates, fetch 2-3 categories
   const shuffledCats = [...targetCategories].sort(() => Math.random() - 0.5);
+  const numCatsToFetch = cleanCuisine !== "all" ? 2 : 3;
+  shuffledCats.slice(0, numCatsToFetch).forEach((cat) => {
+    fetchPromises.push(fetchMealsByCategory(cat));
+  });
 
-  // Fetch summaries from top 2-3 categories
-  const summaryPromises = shuffledCats.slice(0, 3).map((cat) => fetchMealsByCategory(cat));
-  const summaryGroups = await Promise.all(summaryPromises);
+  const summaryGroups = await Promise.all(fetchPromises);
 
   // Combine and deduplicate candidates
   const candidatePool = [];
   const seenIds = new Set();
 
   for (const group of summaryGroups) {
-    for (const item of group) {
-      if (item && item.idMeal && !seenIds.has(item.idMeal)) {
-        seenIds.add(item.idMeal);
-        candidatePool.push(item);
+    if (Array.isArray(group)) {
+      for (const item of group) {
+        if (item && item.idMeal && !seenIds.has(item.idMeal)) {
+          seenIds.add(item.idMeal);
+          candidatePool.push(item);
+        }
       }
     }
   }
@@ -423,52 +463,80 @@ export async function discoverPersonalizedRecipes(userPreferences = [], options 
   const shuffledCandidates = candidatePool.sort(() => Math.random() - 0.5);
 
   // Bounded lookup: take candidates and resolve details in parallel batches
-  const batchSize = Math.min(shuffledCandidates.length, 20);
+  const batchSize = Math.min(shuffledCandidates.length, 30);
   const selectedCandidates = shuffledCandidates.slice(0, batchSize);
 
   const lookupPromises = selectedCandidates.map((c) => getMealDbRecipeById(c.idMeal));
   const fullRecipes = await Promise.all(lookupPromises);
 
-  // Filter out nulls and strictly verify against user's diet and exclusions
-  const verifiedRecipes = fullRecipes
+  // Base verification against dietary exclusions and registered preferences
+  let verified = fullRecipes
     .filter(Boolean)
     .filter((recipe) => matchesUserDiet(recipe, userPreferences, exclusions));
 
-  // If user selected favorite cuisines, prioritize them
-  if (favoriteCuisines && favoriteCuisines.length > 0) {
+  // Filter by effectiveDiet
+  if (effectiveDiet === "Vegetarian") {
+    verified = verified.filter((r) => r.dietary.isVegetarian);
+  } else if (effectiveDiet === "Vegan") {
+    verified = verified.filter((r) => r.dietary.isVegan);
+  } else if (effectiveDiet === "Non-Vegetarian") {
+    verified = verified.filter((r) => !r.dietary.isVegetarian);
+  }
+
+  // Filter by cuisine
+  if (cleanCuisine !== "all" && CUISINE_AREA_MAP[cleanCuisine]) {
+    const areaKeywords = CUISINE_AREA_MAP[cleanCuisine].map((k) => k.toLowerCase());
+    const cuisineMatches = verified.filter((r) => {
+      const area = (r.area || r.cuisine || "").toLowerCase();
+      const title = (r.title || "").toLowerCase();
+      return areaKeywords.some((k) => area.includes(k) || title.includes(k));
+    });
+
+    // If cuisine filter has matches, use them; otherwise keep verified to avoid empty screen
+    if (cuisineMatches.length > 0) {
+      verified = cuisineMatches;
+    }
+  }
+
+  // Filter by mealType
+  if (effectiveMeal === "Breakfast") {
+    const bf = verified.filter((r) => (r.category || "").toLowerCase().includes("breakfast"));
+    if (bf.length > 0) verified = bf;
+  } else if (effectiveMeal === "Dessert") {
+    const ds = verified.filter((r) => (r.category || "").toLowerCase().includes("dessert"));
+    if (ds.length > 0) verified = ds;
+  } else if (effectiveMeal === "Snacks") {
+    const sn = verified.filter((r) => {
+      const cat = (r.category || "").toLowerCase();
+      return cat.includes("side") || cat.includes("starter") || cat.includes("snack");
+    });
+    if (sn.length > 0) verified = sn;
+  }
+
+  // Filter by cookingTime
+  if (cookingTime === "quick") {
+    const quickMatches = verified.filter((r) => {
+      const t = (r.time || "").toLowerCase();
+      return t.includes("15") || t.includes("20") || t.includes("25") || t.includes("< 30");
+    });
+    if (quickMatches.length > 0) verified = quickMatches;
+  }
+
+  // Prioritize user favorite cuisines if set
+  if (favoriteCuisines && favoriteCuisines.length > 0 && cleanCuisine === "all") {
     const favSet = new Set(favoriteCuisines.map((c) => c.toLowerCase()));
-    verifiedRecipes.sort((a, b) => {
+    verified.sort((a, b) => {
       const aMatches =
-        favSet.has((a.cuisine || "").toLowerCase()) ||
-        favSet.has((a.area || "").toLowerCase());
+        favSet.has((a.cuisine || "").toLowerCase()) || favSet.has((a.area || "").toLowerCase());
       const bMatches =
-        favSet.has((b.cuisine || "").toLowerCase()) ||
-        favSet.has((b.area || "").toLowerCase());
+        favSet.has((b.cuisine || "").toLowerCase()) || favSet.has((b.area || "").toLowerCase());
       if (aMatches && !bMatches) return -1;
       if (!aMatches && bMatches) return 1;
       return 0;
     });
   }
 
-  // If specific category filter selected, filter further
-  let finalFiltered = verifiedRecipes;
-  if (activeFilter === "Vegetarian") {
-    finalFiltered = verifiedRecipes.filter((r) => r.dietary.isVegetarian);
-  } else if (activeFilter === "Vegan") {
-    finalFiltered = verifiedRecipes.filter((r) => r.dietary.isVegan);
-  } else if (activeFilter === "Non-Vegetarian") {
-    finalFiltered = verifiedRecipes.filter((r) => !r.dietary.isVegetarian);
-  } else if (activeFilter === "Dessert") {
-    finalFiltered = verifiedRecipes.filter((r) =>
-      r.category.toLowerCase().includes("dessert")
-    );
-  } else if (activeFilter === "Breakfast") {
-    finalFiltered = verifiedRecipes.filter((r) =>
-      r.category.toLowerCase().includes("breakfast")
-    );
-  }
-
-  return finalFiltered.slice(0, limit);
+  return verified.slice(0, limit);
 }
 
 /**
