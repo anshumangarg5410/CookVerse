@@ -145,3 +145,76 @@ export async function syncMealPlan(mealPlan) {
     return { success: false, message: err.message };
   }
 }
+
+/**
+ * Retrieve user custom recipes
+ */
+export async function getCustomRecipes() {
+  try {
+    const res = await fetch(API_ENDPOINTS.CUSTOM_RECIPES, {
+      method: "GET",
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to load custom recipes");
+    return { success: true, data: data.data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
+ * Create a new custom recipe
+ */
+export async function createCustomRecipe(recipeData) {
+  try {
+    const res = await fetch(API_ENDPOINTS.CUSTOM_RECIPES, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(recipeData),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to create recipe");
+    return { success: true, data: data.data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
+ * Update an existing custom recipe
+ */
+export async function updateCustomRecipe(id, updates) {
+  try {
+    const res = await fetch(`${API_ENDPOINTS.CUSTOM_RECIPES}/${id}`, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to update recipe");
+    return { success: true, data: data.data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
+ * Delete a custom recipe
+ */
+export async function deleteCustomRecipe(id) {
+  try {
+    const res = await fetch(`${API_ENDPOINTS.CUSTOM_RECIPES}/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to delete recipe");
+    return { success: true, data: data.data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
