@@ -75,6 +75,7 @@ export default function DashboardPage() {
       description: "Plan your meals for the week",
       illustration: "/dashboard/meal_planner.png",
       route: "/meal-planner",
+      isComingSoon: true,
       features: [
         { label: "Weekly Calendar", icon: Calendar },
         { label: "Add / Edit Meals", icon: PlusCircle },
@@ -107,6 +108,7 @@ export default function DashboardPage() {
       description: "Scan & analyze food items",
       illustration: "/dashboard/ingredient_scanner.png",
       route: "/ingredient-scanner",
+      isComingSoon: true,
       features: [
         { label: "Barcode Scanning", icon: Scan },
         { label: "Upload Ingredient Label", icon: Upload },
@@ -140,6 +142,7 @@ export default function DashboardPage() {
       description: "Track your health and nutrition",
       illustration: "/dashboard/nutrition_insights.png",
       route: "/nutrition",
+      isComingSoon: true,
       features: [
         { label: "Daily Overview", icon: BarChart3 },
         { label: "Nutrition History", icon: History },
@@ -204,6 +207,7 @@ export default function DashboardPage() {
       description: "Auto-generate from your meals",
       illustration: "/dashboard/shopping_list.png",
       route: "/shopping-list",
+      isComingSoon: true,
       features: [
         { label: "Generate Shopping Lists", icon: ListPlus },
         { label: "Add or Remove Ingredients", icon: ShoppingCart },
@@ -236,6 +240,7 @@ export default function DashboardPage() {
       description: "Get personalized meal plans",
       illustration: "/dashboard/diet_planner.png",
       route: "/diet-planner",
+      isComingSoon: true,
       features: [
         { label: "Personalized Meal Plans", icon: Sparkles },
         { label: "Dietary Preferences", icon: Salad },
@@ -404,6 +409,7 @@ export default function DashboardPage() {
                 route={card.route}
                 features={card.features}
                 themeConfig={card.themeConfig}
+                isComingSoon={card.isComingSoon}
               />
             ))}
           </motion.div>

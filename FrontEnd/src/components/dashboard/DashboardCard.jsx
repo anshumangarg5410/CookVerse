@@ -12,6 +12,7 @@ export default function DashboardCard({
   illustration,
   route,
   themeConfig,
+  isComingSoon = false,
 }) {
   const { isDark } = useTheme();
 
@@ -48,13 +49,26 @@ export default function DashboardCard({
           <div>
             {/* Title & Circular Arrow Row */}
             <div className="flex items-center justify-between gap-2 mb-1">
-              <h3
-                className={`text-[19px] sm:text-[20px] font-bold tracking-tight transition-colors ${
-                  isDark ? "text-white" : "text-slate-900"
-                }`}
-              >
-                {title}
-              </h3>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3
+                  className={`text-[19px] sm:text-[20px] font-bold tracking-tight transition-colors ${
+                    isDark ? "text-white" : "text-slate-900"
+                  }`}
+                >
+                  {title}
+                </h3>
+                {isComingSoon && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase border ${
+                      isDark
+                        ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                        : "bg-amber-50 text-amber-700 border-amber-300 shadow-sm"
+                    }`}
+                  >
+                    Coming Soon
+                  </span>
+                )}
+              </div>
 
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-white shrink-0 shadow-md transition-transform duration-300 group-hover:scale-110 ${currentTheme.arrowBg}`}
