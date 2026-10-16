@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="supported-color-schemes" content="dark light" />
+  <title>CookVerse - User Notification</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #100d08;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #fff8ef;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    table {
+      border-spacing: 0;
+      border-collapse: collapse;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 0;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .email-wrapper {
+      width: 100%;
+      background-color: #100d08;
+      padding: 28px 12px;
+    }
+
+    .email-container {
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      background-color: #18130f;
+      border: 1px solid #49301d;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .hero {
+      background-color: #21170f;
+      background-image: linear-gradient(
+        135deg,
+        #24170e 0%,
+        #100d08 65%,
+        #33200e 100%
+      );
+      padding: 30px 30px 26px;
+    }
+
+    .brand {
+      color: #ffffff;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .brand-accent {
+      color: #ff922e;
+    }
+
+    .tagline {
+      color: #b8ada0;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding-top: 5px;
+    }
+
+    .alert-label {
+      color: #ffb347;
+      background-color: #382313;
+      border: 1px solid #67401d;
+      border-radius: 20px;
+      display: inline-block;
+      padding: 8px 13px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #fff8ef;
+      margin: 25px 0 12px;
+      letter-spacing: -0.8px;
+    }
+
+    .hero-title span {
+      color: #ff922e;
+    }
+
+    .hero-description {
+      color: #c7b9a9;
+      font-size: 15px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .section-card {
+      margin: 0 22px 20px;
+      background-color: #fff8ef;
+      border-radius: 15px;
+      color: #21170f;
+      overflow: hidden;
+    }
+
+    .section-heading {
+      font-size: 22px;
+      font-weight: 800;
+      color: #21170f;
+      margin: 0;
+    }
+
+    .section-description {
+      color: #6d6257;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 7px 0 0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      border-radius: 20px;
+      background-color: #dff5df;
+      color: #167c35;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 13px;
+      white-space: nowrap;
+    }
+
+    .profile-panel {
+      background-color: #fffdf8;
+      border: 1px solid #f0e6d9;
+      border-radius: 12px;
+      padding: 20px 15px;
+      text-align: center;
+    }
+
+    .avatar-placeholder {
+      width: 78px;
+      height: 78px;
+      line-height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background-color: #ffead0;
+      color: #d96912;
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #21170f;
+      margin: 0 0 7px;
+      word-break: break-word;
+    }
+
+    .profile-email {
+      color: #706458;
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .event-badge {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 9px 12px;
+      border-radius: 20px;
+      background-color: #ffead0;
+      color: #c75c0a;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .details-table {
+      width: 100%;
+      border: 1px solid #f0e6d9;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .details-table td {
+      padding: 12px 11px;
+      font-size: 12px;
+      line-height: 1.5;
+      border-bottom: 1px solid #f1e8dc;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    .details-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .details-table tr:nth-child(even) td {
+      background-color: #f8f0e5;
+    }
+
+    .detail-label {
+      width: 39%;
+      color: #706458;
+    }
+
+    .detail-value {
+      color: #21170f;
+      font-weight: 700;
+    }
+
+    .stats-section {
+      margin: 0 22px 22px;
+      border: 1px solid #49301d;
+      background-color: #21170f;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .stats-title {
+      color: #ff922e;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 5px;
+    }
+
+    .stats-subtitle {
+      color: #b8ada0;
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .stat-card {
+      background-color: #2a2018;
+      border: 1px solid #49301d;
+      border-radius: 10px;
+      padding: 15px 8px;
+      text-align: center;
+    }
+
+    .stat-number {
+      color: #ffb347;
+      font-size: 25px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .stat-label {
+      color: #d0c2b2;
+      font-size: 11px;
+      line-height: 1.5;
+      margin: 5px 0 0;
+    }
+
+    .footer {
+      padding: 0 28px 26px;
+    }
+
+    .footer-divider {
+      border-top: 1px solid #49301d;
+      font-size: 1px;
+      line-height: 1px;
+    }
+
+    .footer-brand {
+      color: #ff922e;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .footer-text {
+      color: #a99c8d;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    @media screen and (max-width: 600px) {
+      .email-wrapper {
+        padding: 10px 5px;
+      }
+
+      .hero {
+        padding: 24px 18px;
+      }
+
+      .hero-title {
+        font-size: 26px;
+      }
+
+      .section-card {
+        margin: 0 10px 14px;
+      }
+
+      .section-heading {
+        font-size: 19px;
+      }
+
+      .details-table td {
+        padding: 10px 7px;
+        font-size: 11px;
+      }
+
+      .detail-label {
+        width: 36%;
+      }
+
+      .stats-section {
+        margin: 0 10px 16px;
+        padding: 12px;
+      }
+
+      .footer {
+        padding: 0 16px 22px;
+      }
+
+      .profile-panel {
+        padding: 15px 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="email-wrapper">
+    <table role="presentation" width="100%" cellpadding="0"
+      cellspacing="0" border="0">
+      <tr>
+        <td align="center">
+
+          <table role="presentation" class="email-container"
+            width="700" cellpadding="0" cellspacing="0" border="0">
+
+            <tr>
+              <td class="hero">
+
+                <table role="presentation" width="100%"
+                  cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td valign="top">
+                      <div class="brand">
+                        Cook<span class="brand-accent">Verse</span>
+                      </div>
+                      <div class="tagline">
+                        AI THAT COOKS SMILES
+                      </div>
+                    </td>
+
+                    <td align="right" valign="top">
+                      <span class="alert-label">
+                        {{eventBadge}}
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+
+                <h1 class="hero-title">
+                  {{heroTitle}}
+                  <span>{{heroHighlight}}</span>
+                </h1>
+
+                <p class="hero-description">
+                  {{heroDescription}}
+                  <br />
+                  Here are the account details.
+                </p>
+
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding-top:22px;">
+
+                <table role="presentation" class="section-card"
+                  width="calc(100% - 44px)" cellpadding="0"
+                  cellspacing="0" border="0">
+
+                  <tr>
+                    <td style="padding:23px 20px 10px;">
+
+                      <table role="presentation" width="100%"
+                        cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td valign="middle">
+                            <h2 class="section-heading">
+                              User Details
+                            </h2>
+                            <p class="section-description">
+                              Account information recorded by CookVerse.
+                            </p>
+                          </td>
+
+                          <td align="right" valign="middle">
+                            <span class="status-badge">
+                              {{eventType}}
+                            </span>
+                          </td>
+                        </tr>
+                      </table>
+
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td style="padding:12px 16px 20px;">
+
+                      <table role="presentation" width="100%"
+                        cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+
+                          <td width="36%" valign="top"
+                            style="padding-right:10px;">
+
+                            <table role="presentation"
+                              class="profile-panel" width="100%"
+                              cellpadding="0" cellspacing="0" border="0">
+                              <tr>
+                                <td>
+
+                                  <div class="avatar-placeholder">
+                                    {{userInitials}}
+                                  </div>
+
+                                  <h3 class="profile-name">
+                                    {{userName}}
+                                  </h3>
+
+                                  <p class="profile-email">
+                                    {{userEmail}}
+                                  </p>
+
+                                  <div class="event-badge">
+                                    {{eventDescription}}
+                                  </div>
+
+                                </td>
+                              </tr>
+                            </table>
+
+                          </td>
+
+                          <td width="64%" valign="top">
+
+                            <table role="presentation"
+                              class="details-table" cellpadding="0"
+                              cellspacing="0" border="0">
+
+                              <tr>
+                                <td class="detail-label">Name</td>
+                                <td class="detail-value">{{userName}}</td>
+                              </tr>
+
+                              <tr>
+                                <td class="detail-label">Email Address</td>
+                                <td class="detail-value">{{userEmail}}</td>
+                              </tr>
+
+                              <tr>
+                                <td class="detail-label">User ID</td>
+                                <td class="detail-value">{{userId}}</td>
+                              </tr>
+
+                              <tr>
+                                <td class="detail-label">Event Time</td>
+                                <td class="detail-value">{{eventTimestamp}}</td>
+                              </tr>
+
+                              <tr>
+                                <td class="detail-label">Authentication</td>
+                                <td class="detail-value">{{authMethod}}</td>
+                              </tr>
+
+                              <tr>
+                                <td class="detail-label">Platform</td>
+                                <td class="detail-value">{{platform}}</td>
+                              </tr>
+
+                              <tr>
+                                <td class="detail-label">App / Browser</td>
+                                <td class="detail-value">{{clientInfo}}</td>
+                              </tr>
+
+                              <tr>
+                                <td class="detail-label">Account Created</td>
+                                <td class="detail-value">{{accountCreatedAt}}</td>
+                              </tr>
+
+                              {{optionalMetadataRows}}
+
+                            </table>
+
+                          </td>
+
+                        </tr>
+                      </table>
+
+                    </td>
+                  </tr>
+
+                </table>
+
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+
+                <table role="presentation" class="stats-section"
+                  width="calc(100% - 44px)" cellpadding="0"
+                  cellspacing="0" border="0">
+
+                  <tr>
+                    <td colspan="3" style="padding-bottom:15px;">
+                      <h2 class="stats-title">
+                        CookVerse Overview
+                      </h2>
+                      <p class="stats-subtitle">
+                        Current platform registration statistics.
+                      </p>
+                    </td>
+                  </tr>
+
+                  <tr>
+
+                    <td width="33%" style="padding-right:5px;">
+                      <table role="presentation" class="stat-card"
+                        width="100%" cellpadding="0" cellspacing="0"
+                        border="0">
+                        <tr>
+                          <td>
+                            <p class="stat-number">{{totalUsers}}</p>
+                            <p class="stat-label">Total Users</p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+
+                    <td width="34%" style="padding:0 3px;">
+                      <table role="presentation" class="stat-card"
+                        width="100%" cellpadding="0" cellspacing="0"
+                        border="0">
+                        <tr>
+                          <td>
+                            <p class="stat-number">{{newUsersThisWeek}}</p>
+                            <p class="stat-label">New This Week</p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+
+                    <td width="33%" style="padding-left:5px;">
+                      <table role="presentation" class="stat-card"
+                        width="100%" cellpadding="0" cellspacing="0"
+                        border="0">
+                        <tr>
+                          <td>
+                            <p class="stat-number">{{eventCountToday}}</p>
+                            <p class="stat-label">Events Today</p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+
+                  </tr>
+
+                </table>
+
+              </td>
+            </tr>
+
+            <tr>
+              <td class="footer">
+
+                <table role="presentation" width="100%"
+                  cellpadding="0" cellspacing="0" border="0">
+
+                  <tr>
+                    <td class="footer-divider" colspan="2">
+                      &nbsp;
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td style="padding-top:18px;" valign="top">
+                      <div class="footer-brand">CookVerse</div>
+                      <p class="footer-text">
+                        Good Food. Brighter You!
+                      </p>
+                    </td>
+
+                    <td align="right" valign="top"
+                      style="padding-top:18px;">
+                      <p class="footer-text">
+                        This is an automated notification
+                        from CookVerse.
+                        <br />
+                        Please do not reply to this email.
+                      </p>
+                    </td>
+                  </tr>
+
+                </table>
+
+              </td>
+            </tr>
+
+          </table>
+
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>
