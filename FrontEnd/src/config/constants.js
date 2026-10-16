@@ -42,6 +42,7 @@ export const API_ENDPOINTS = {
   PRODUCT_HISTORY: `${API_BASE_URL}/products/history`,
   PRODUCT_FAVORITES: `${API_BASE_URL}/products/favorites`,
   PRODUCT_LABEL_ANALYSIS: `${API_BASE_URL}/products/label-analysis`,
+  NEWSLETTER_SUBSCRIBE: `${API_BASE_URL}/newsletter/subscribe`,
 };
 
 export default {

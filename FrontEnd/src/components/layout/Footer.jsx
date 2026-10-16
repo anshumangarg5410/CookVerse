@@ -10,6 +10,7 @@ import {
   Leaf,
   ChefHat,
   CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 import {
   FaInstagram,
@@ -19,20 +20,64 @@ import {
   FaLinkedinIn,
 } from "react-icons/fa6";
 import { useTheme } from "../../context/ThemeContext";
+import { subscribeToNewsletter } from "../../services/newsletterService.js";
 
 export default function Footer() {
   const { isDark } = useTheme();
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (email && email.includes("@")) {
-      setSubscribed(true);
-      setTimeout(() => {
-        setSubscribed(false);
-        setEmail("");
-      }, 5000);
+    const trimmed = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!trimmed || !emailRegex.test(trimmed)) {
+      setFeedback({
+        type: "error",
+        message: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    setLoading(true);
+    setFeedback(null);
+
+    try {
+      const result = await subscribeToNewsletter(trimmed);
+      setLoading(false);
+
+      if (result.success) {
+        if (result.alreadySubscribed) {
+          setFeedback({
+            type: "info",
+            message: "You're already subscribed to CookVerse!",
+          });
+        } else {
+          setEmail("");
+          setFeedback({
+            type: "success",
+            title: "You're on the list! 🎉",
+            message:
+              "Thanks for subscribing to CookVerse. Your email has been added to our subscriber list. Regular newsletters aren't available just yet, but we'll let you know when they're ready.",
+          });
+        }
+      } else {
+        setFeedback({
+          type: "error",
+          message:
+            result.message ||
+            "We couldn't complete your subscription right now. Please try again.",
+        });
+      }
+    } catch (_err) {
+      setLoading(false);
+      setFeedback({
+        type: "error",
+        message:
+          "We couldn't complete your subscription right now. Please try again.",
+      });
     }
   };
 
@@ -432,26 +477,54 @@ export default function Footer() {
                   />
                   <button
                     type="submit"
-                    className={`px-4 py-2 sm:py-2.5 rounded-full font-heading font-bold text-xs shrink-0 transition-all duration-300 flex items-center gap-1 cursor-pointer ${
+                    disabled={loading}
+                    className={`px-4 py-2 sm:py-2.5 rounded-full font-heading font-bold text-xs shrink-0 transition-all duration-300 flex items-center gap-1 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed ${
                       isDark
                         ? "bg-gradient-to-r from-[#FF9F43] to-[#FF8008] text-[#0A0D14] hover:shadow-[0_0_20px_rgba(255,159,67,0.5)]"
                         : "bg-gradient-to-r from-[#FF9F43] to-[#EA580C] text-white shadow-[0_4px_16px_rgba(234,88,12,0.35)] hover:shadow-[0_6px_22px_rgba(234,88,12,0.5)]"
                     }`}
                   >
-                    <span>Subscribe</span>
-                    <ArrowRight className="w-3 h-3" strokeWidth={2.5} />
+                    <span>{loading ? "Subscribing..." : "Subscribe"}</span>
+                    {!loading && <ArrowRight className="w-3 h-3" strokeWidth={2.5} />}
                   </button>
                 </div>
 
-                {/* Subscribed Feedback Toast */}
-                {subscribed && (
+                {/* Subscribed / Status Feedback Toast */}
+                {feedback && (
                   <motion.div
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mt-2 text-xs text-emerald-500 font-medium flex items-center gap-1.5"
+                    className={`mt-2.5 text-xs font-medium rounded-xl p-3 flex flex-col gap-1 transition-all ${
+                      feedback.type === "success"
+                        ? isDark
+                          ? "bg-emerald-500/10 border border-emerald-500/25 text-emerald-300"
+                          : "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                        : feedback.type === "info"
+                        ? isDark
+                          ? "bg-amber-500/10 border border-amber-500/25 text-amber-300"
+                          : "bg-amber-50 border border-amber-200 text-amber-800"
+                        : isDark
+                        ? "bg-rose-500/10 border border-rose-500/25 text-rose-300"
+                        : "bg-rose-50 border border-rose-200 text-rose-800"
+                    }`}
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>You're on the list! Welcome to CookVerse.</span>
+                    <div className="flex items-center gap-1.5 font-bold">
+                      {feedback.type === "success" ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      ) : feedback.type === "info" ? (
+                        <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      <span>
+                        {feedback.title || feedback.message}
+                      </span>
+                    </div>
+                    {feedback.title && (
+                      <p className="text-[11px] leading-relaxed opacity-90 pl-5">
+                        {feedback.message}
+                      </p>
+                    )}
                   </motion.div>
                 )}
               </form>

@@ -20,4 +20,19 @@ export const authRateLimiter = rateLimit({
   skip: () => process.env.NODE_ENV === "test", // Skip rate limiting during automated test suite
 });
 
+export const newsletterRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Max 10 subscription attempts per window per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, _res, next) => {
+    next(
+      ApiError.tooManyRequests(
+        "Too many newsletter subscription requests from this IP. Please try again later."
+      )
+    );
+  },
+  skip: () => process.env.NODE_ENV === "test",
+});
+
 export default authRateLimiter;
