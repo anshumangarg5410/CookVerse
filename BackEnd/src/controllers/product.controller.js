@@ -1,7 +1,13 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
-import { productService } from "../services/product.service.js";
+import {
+  productService,
+  parseAllergens,
+  analyzeIngredients,
+  evaluateDietary,
+  determineOverallAssessment,
+} from "../services/product.service.js";
 import User from "../models/user.model.js";
 
 /**
@@ -153,3 +159,132 @@ export const toggleProductFavorite = asyncHandler(async (req, res) => {
     });
   }
 });
+
+/**
+ * GET /api/products/history
+ * Retrieves the current authenticated user's scan history
+ */
+export const getScanHistory = asyncHandler(async (req, res) => {
+  if (!req.user || !req.user.id) {
+    return ApiResponse.success(res, 200, "Scan history retrieved", {
+      history: [],
+      total: 0,
+    });
+  }
+
+  const user = await User.findById(req.user.id).select("scanHistory");
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  const history = Array.isArray(user.scanHistory) ? user.scanHistory : [];
+
+  return ApiResponse.success(res, 200, "Scan history retrieved successfully", {
+    history,
+    total: history.length,
+  });
+});
+
+/**
+ * DELETE /api/products/history/:barcode
+ * Deletes a specific scan record from the user's scan history
+ */
+export const deleteScanHistoryItem = asyncHandler(async (req, res) => {
+  const { barcode } = req.params;
+  if (!barcode) {
+    throw ApiError.badRequest("Barcode parameter is required");
+  }
+
+  if (!req.user || !req.user.id) {
+    throw ApiError.unauthorized("Authentication required to manage history");
+  }
+
+  await User.findByIdAndUpdate(req.user.id, {
+    $pull: { scanHistory: { barcode: String(barcode).trim() } },
+  });
+
+  return ApiResponse.success(res, 200, "Product scan removed from history", {
+    barcode: String(barcode).trim(),
+  });
+});
+
+/**
+ * DELETE /api/products/history
+ * Clears all scan history for the authenticated user
+ */
+export const clearScanHistory = asyncHandler(async (req, res) => {
+  if (!req.user || !req.user.id) {
+    throw ApiError.unauthorized("Authentication required to manage history");
+  }
+
+  await User.findByIdAndUpdate(req.user.id, {
+    $set: { scanHistory: [] },
+  });
+
+  return ApiResponse.success(res, 200, "Scan history cleared successfully", {
+    history: [],
+  });
+});
+
+/**
+ * GET /api/products/favorites
+ * Retrieves user's saved/bookmarked products
+ */
+export const getSavedProducts = asyncHandler(async (req, res) => {
+  if (!req.user || !req.user.id) {
+    return ApiResponse.success(res, 200, "Saved products retrieved", {
+      savedProducts: [],
+    });
+  }
+
+  const user = await User.findById(req.user.id).select("savedProducts");
+  const savedProducts = user?.savedProducts || [];
+
+  return ApiResponse.success(res, 200, "Saved products retrieved successfully", {
+    savedProducts,
+    total: savedProducts.length,
+  });
+});
+
+/**
+ * POST /api/products/label-analysis
+ * Analyzes ingredient text extracted from physical product labels or submitted by user
+ */
+export const analyzeIngredientLabel = asyncHandler(async (req, res) => {
+  const { text, imageBase64 } = req.body;
+
+  if (!text && !imageBase64) {
+    throw ApiError.badRequest("Either ingredient label text or image is required");
+  }
+
+  // If text is provided, perform deep culinary & allergen analysis
+  if (text && typeof text === "string" && text.trim().length > 0) {
+    const cleanText = text.trim();
+    const allergens = parseAllergens([], "", cleanText);
+    const analysis = analyzeIngredients(cleanText, null);
+    const dietary = evaluateDietary(cleanText, allergens, null);
+    const overallAssessment = determineOverallAssessment(null, cleanText, analysis);
+
+    return ApiResponse.success(res, 200, "Ingredient label analyzed successfully", {
+      ingredientsText: cleanText,
+      allergens,
+      analysis,
+      dietary,
+      overallAssessment,
+      source: "CookVerse Food Label Intelligence",
+    });
+  }
+
+  // If only image was submitted without vision provider configured
+  return res.status(200).json({
+    statusCode: 200,
+    success: true,
+    message: "Image received. Please confirm or edit the ingredients text for precise analysis.",
+    data: {
+      ocrStatus: "manual_review_recommended",
+      ingredientsText: "",
+      note: "For best accuracy with curved packages, please verify or type the key ingredient list.",
+    },
+  });
+});
+

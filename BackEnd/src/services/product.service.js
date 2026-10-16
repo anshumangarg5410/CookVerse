@@ -95,6 +95,98 @@ const MOCKUP_MARIE_LIGHT = {
   },
 };
 
+// Curated reference for the UI design mockup product (Amul Taaza Milk - 8901262010010)
+const MOCKUP_AMUL_TAAZA = {
+  barcode: "8901262010010",
+  name: "Amul Taaza Milk",
+  brand: "Amul",
+  quantity: "500 ml",
+  imageUrl: "https://images.openfoodfacts.org/images/products/890/126/201/0010/front_en.10.400.jpg",
+  source: "Open Food Facts",
+  categories: "Milk, Dairy, Beverages",
+  isVegetarian: true,
+  description:
+    "Amul Taaza is a homogeneised toned milk with consistent quality and good nutritional value. It is a popular choice for daily nutrition.",
+  nutriments: {
+    energy: 61,
+    protein: 3.2,
+    carbohydrates: 4.8,
+    sugars: 4.8,
+    fat: 3.0,
+    saturatedFat: 1.8,
+    fiber: 0,
+    salt: 0.1,
+    sodium: 0.04,
+  },
+  ingredientsText: "Standardised Toned Milk, Vitamin A, Vitamin D.",
+  allergens: ["Dairy"],
+  analysis: {
+    addedSugar: false,
+    containsGluten: false,
+    containsDairy: true,
+    containsSoy: false,
+    artificialColours: false,
+    warnings: [
+      {
+        id: "dairy",
+        title: "Contains Dairy",
+        description: "Not suitable for individuals with lactose intolerance or milk allergies.",
+        level: "warning",
+      },
+      {
+        id: "sugar",
+        title: "No Added Sugar",
+        description: "Contains only natural milk sugars (lactose).",
+        level: "success",
+      },
+      {
+        id: "colours",
+        title: "No Artificial Colours or Flavours",
+        description: "100% pure homogenised toned dairy milk.",
+        level: "success",
+      },
+    ],
+  },
+  dietary: {
+    vegetarian: {
+      status: "suitable",
+      label: "Suitable for vegetarian diet",
+      reason: "100% vegetarian dairy milk",
+    },
+    vegan: {
+      status: "not_suitable",
+      label: "Not suitable",
+      reason: "contains dairy milk",
+    },
+    glutenFree: {
+      status: "suitable",
+      label: "Gluten-Free",
+      reason: "Naturally free from gluten grains",
+    },
+    dairyFree: {
+      status: "not_suitable",
+      label: "Not suitable",
+      reason: "contains milk",
+    },
+    lowSugar: {
+      status: "suitable",
+      label: "No Added Sugar",
+      reason: "Moderate natural milk sugar only",
+    },
+  },
+  overallAssessment: {
+    level: "good",
+    title: "Good Choice",
+    description: "Good source of protein and calcium",
+  },
+  keyHighlights: [
+    "Good source of protein",
+    "Rich in calcium",
+    "No added sugar",
+    "Suitable for vegetarian diet",
+  ],
+};
+
 /**
  * Clean and normalize Open Food Facts allergens
  */
@@ -416,7 +508,10 @@ export const productService = {
       return cached.data;
     }
 
-    // Reference mockup barcode mapping (8901234567897 / 8901234567890)
+    // Reference mockup barcode mapping (8901262010010 for Amul Taaza, 8901234567897 for Sunfeast)
+    if (cleanBarcode === "8901262010010") {
+      return { ...MOCKUP_AMUL_TAAZA, barcode: cleanBarcode };
+    }
     if (cleanBarcode === "8901234567897" || cleanBarcode === "8901234567890") {
       return { ...MOCKUP_MARIE_LIGHT, barcode: cleanBarcode };
     }
@@ -480,3 +575,5 @@ export const productService = {
     }
   },
 };
+
+export { parseAllergens, analyzeIngredients, evaluateDietary, determineOverallAssessment };

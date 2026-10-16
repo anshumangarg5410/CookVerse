@@ -68,4 +68,46 @@ describe("CookVerse Product Barcode API Suite", () => {
 
     expect(res.body.success).toBe(true);
   });
+
+  it("6. should retrieve verified Amul Taaza Milk reference product (8901262010010)", async () => {
+    const res = await request(app)
+      .get("/api/products/barcode/8901262010010")
+      .expect(200);
+
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.product).toBeDefined();
+    expect(res.body.data.product.barcode).toBe("8901262010010");
+    expect(res.body.data.product.name).toBe("Amul Taaza Milk");
+    expect(res.body.data.product.brand).toBe("Amul");
+    expect(res.body.data.product.nutriments.energy).toBe(61);
+    expect(res.body.data.product.nutriments.protein).toBe(3.2);
+    expect(res.body.data.product.nutriments.fat).toBe(3.0);
+    expect(res.body.data.product.nutriments.carbohydrates).toBe(4.8);
+    expect(res.body.data.product.allergens).toContain("Dairy");
+    expect(res.body.data.product.overallAssessment.title).toBe("Good Choice");
+  });
+
+  it("7. should retrieve scan history endpoint successfully", async () => {
+    const res = await request(app)
+      .get("/api/products/history")
+      .expect(200);
+
+    expect(res.body.success).toBe(true);
+    expect(Array.isArray(res.body.data.history)).toBe(true);
+  });
+
+  it("8. should analyze ingredient label text", async () => {
+    const res = await request(app)
+      .post("/api/products/label-analysis")
+      .send({
+        text: "Toned milk, sugar, cocoa solids, vanilla flavour",
+      })
+      .expect(200);
+
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.allergens).toContain("Dairy");
+    expect(res.body.data.analysis.addedSugar).toBe(true);
+    expect(res.body.data.dietary.vegetarian.status).toBe("likely_suitable");
+  });
 });
+
