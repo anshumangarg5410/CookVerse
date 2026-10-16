@@ -87,32 +87,6 @@ export default function PublicNavbar() {
             }`}
           />
 
-          {/* ── TRUE CENTER: Peeking 3D Robot Chef (Anchored on Top Rim) ── */}
-          <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%-8px)] pointer-events-none z-20">
-            <motion.img
-              src="/clipart/navbar/chef_with_leaves.png"
-              alt="CookVerse Robot Chef"
-              className="w-[62px] sm:w-[76px] lg:w-[94px] h-auto select-none drop-shadow-md"
-              animate={{ y: [0, -3.5, 0] }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
-          </div>
-
-          {/* ── CENTER-LEFT: Handwritten Script Slogan (Placed right to the left of the center robot) ── */}
-          <div className="hidden lg:flex flex-col text-right leading-none select-none font-['Caveat',cursive] -rotate-2 absolute right-[calc(50%+50px)] top-1/2 -translate-y-1/2 pointer-events-none z-10">
-            <span className={`text-[17px] font-bold flex items-center justify-end gap-1 ${isDark ? "text-amber-100" : "text-[#534436]"}`}>
-              Good Food <span className="text-[#FF7A00] text-sm font-sans">♡</span>
-            </span>
-            <span className="text-[17px] font-bold text-[#FF7A00] tracking-wide relative">
-              A Brighter You
-              <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-[#FF7A00]/40 rounded-full" />
-            </span>
-          </div>
-
           {/* ── LEFT: CookVerse Logo & Tagline ── */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link to="/" className="relative h-[36px] sm:h-[44px] w-[130px] sm:w-[178px] flex items-center group cursor-pointer">
@@ -176,6 +150,35 @@ export default function PublicNavbar() {
             {/* Subtle Vertical Divider */}
             <div className={`hidden lg:block h-6 w-px mx-1.5 transition-colors duration-300 ${isDark ? "bg-white/[0.15]" : "bg-[#EAE0D2]"}`} />
           </nav>
+
+          {/* ── CENTER: Brand Script & Peeking Chef Robot ── */}
+          <div className="hidden lg:flex items-center gap-2.5 xl:gap-3.5 shrink-0 select-none">
+            {/* Handwritten script slogan */}
+            <div className="flex flex-col text-right leading-none font-['Caveat',cursive] -rotate-2 shrink-0">
+              <span className={`text-[16px] xl:text-[18px] font-bold flex items-center justify-end gap-1 ${isDark ? "text-amber-100" : "text-[#534436]"}`}>
+                Good Food <span className="text-[#FF7A00] text-xs font-sans">♡</span>
+              </span>
+              <span className="text-[16px] xl:text-[18px] font-bold text-[#FF7A00] tracking-wide relative">
+                A Brighter You
+                <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-[#FF7A00]/40 rounded-full" />
+              </span>
+            </div>
+
+            {/* Peeking 3D Robot Chef with Spoon */}
+            <div className="relative w-[68px] xl:w-[78px] h-[52px] shrink-0 flex items-center justify-center">
+              <motion.img
+                src="/clipart/navbar/chef_with_leaves.png"
+                alt="CookVerse Robot Chef"
+                className="absolute -top-[18px] xl:-top-[22px] w-[72px] xl:w-[82px] max-w-none h-auto select-none drop-shadow-md pointer-events-none"
+                animate={{ y: [0, -3, 0] }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+            </div>
+          </div>
 
           {/* ── RIGHT: Search Field + Login + Sign Up + ThemeToggle (Desktop / Tablet) ── */}
           <div className="hidden md:flex items-center gap-2.5 lg:gap-3 shrink-0">
