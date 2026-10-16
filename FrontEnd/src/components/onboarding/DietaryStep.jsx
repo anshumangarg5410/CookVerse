@@ -1,6 +1,15 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, ArrowRight, ArrowLeft, Plus, X, AlertTriangle } from "lucide-react";
+import {
+  Check,
+  ArrowRight,
+  ArrowLeft,
+  Plus,
+  X,
+  AlertTriangle,
+  ShieldAlert,
+  Ban,
+} from "lucide-react";
 import ProgressBar from "./ProgressBar";
 
 const DIETARY_OPTIONS = [
@@ -48,7 +57,28 @@ const DIETARY_OPTIONS = [
   },
 ];
 
-const COMMON_ALLERGENS = ["Peanuts", "Dairy", "Gluten", "Shellfish", "Tree Nuts", "Soy"];
+const COMMON_EXCLUSIONS = [
+  "Pork",
+  "Beef",
+  "Alcohol",
+  "Onion & Garlic",
+  "Mushrooms",
+  "Gelatin",
+  "Refined Sugar",
+  "Cilantro",
+];
+
+const COMMON_ALLERGIES = [
+  "Peanuts",
+  "Tree Nuts",
+  "Dairy / Milk",
+  "Gluten / Wheat",
+  "Shellfish",
+  "Eggs",
+  "Fish",
+  "Soy",
+  "Sesame",
+];
 
 export default function DietaryStep({
   value,
@@ -62,8 +92,8 @@ export default function DietaryStep({
   onSkip,
   onFinishEarly,
 }) {
-  const [customInput, setCustomInput] = useState("");
-  const [isAllergyMode, setIsAllergyMode] = useState(false);
+  const [customExclusion, setCustomExclusion] = useState("");
+  const [customAllergy, setCustomAllergy] = useState("");
   const [error, setError] = useState("");
 
   const handleSelectDiet = (id) => {
@@ -75,37 +105,44 @@ export default function DietaryStep({
     }
   };
 
-  const handleToggleCommon = (item) => {
-    if (isAllergyMode) {
-      if (allergies.includes(item)) {
-        onAllergiesChange(allergies.filter((a) => a !== item));
-      } else {
-        onAllergiesChange([...allergies, item]);
-      }
+  // Toggle exclusion pill
+  const handleToggleExclusion = (item) => {
+    if (exclusions.includes(item)) {
+      onExclusionsChange(exclusions.filter((e) => e !== item));
     } else {
-      if (exclusions.includes(item)) {
-        onExclusionsChange(exclusions.filter((e) => e !== item));
-      } else {
-        onExclusionsChange([...exclusions, item]);
-      }
+      onExclusionsChange([...exclusions, item]);
     }
   };
 
-  const handleAddCustom = (e) => {
-    e.preventDefault();
-    const clean = customInput.trim();
-    if (!clean) return;
-
-    if (isAllergyMode) {
-      if (!allergies.includes(clean)) {
-        onAllergiesChange([...allergies, clean]);
-      }
+  // Toggle allergy pill
+  const handleToggleAllergy = (item) => {
+    if (allergies.includes(item)) {
+      onAllergiesChange(allergies.filter((a) => a !== item));
     } else {
-      if (!exclusions.includes(clean)) {
-        onExclusionsChange([...exclusions, clean]);
-      }
+      onAllergiesChange([...allergies, item]);
     }
-    setCustomInput("");
+  };
+
+  // Add custom exclusion
+  const handleAddCustomExclusion = (e) => {
+    e.preventDefault();
+    const clean = customExclusion.trim();
+    if (!clean) return;
+    if (!exclusions.includes(clean)) {
+      onExclusionsChange([...exclusions, clean]);
+    }
+    setCustomExclusion("");
+  };
+
+  // Add custom allergy
+  const handleAddCustomAllergy = (e) => {
+    e.preventDefault();
+    const clean = customAllergy.trim();
+    if (!clean) return;
+    if (!allergies.includes(clean)) {
+      onAllergiesChange([...allergies, clean]);
+    }
+    setCustomAllergy("");
   };
 
   const handleRemoveExclusion = (item) => {
@@ -136,61 +173,61 @@ export default function DietaryStep({
       transition={{ duration: 0.28, ease: "easeOut" }}
       className="flex flex-col h-full justify-between"
     >
-      <div>
+      <div className="overflow-y-auto max-h-[70vh] pr-1.5 scrollbar-thin scrollbar-thumb-white/10">
         <ProgressBar currentStep={2} totalSteps={6} onFinishEarly={onFinishEarly} />
 
         <div>
           <h2 className="text-xl sm:text-2xl font-black font-heading text-white tracking-tight">
-            What are your dietary preferences?
+            Dietary Preferences, Exclusions & Allergies
           </h2>
           <p className="text-neutral-400 text-xs sm:text-sm mt-1">
-            Help us show you recipes that match your lifestyle.
+            Tailor your recipes and grocery recommendations to your exact dietary and health needs.
           </p>
         </div>
 
-        {/* Dietary Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 my-5">
-          {DIETARY_OPTIONS.map((opt) => {
-            const isSelected = value === opt.id;
-            return (
-              <button
-                type="button"
-                key={opt.id}
-                onClick={() => handleSelectDiet(opt.id)}
-                className={`relative p-3.5 sm:p-4 rounded-2xl text-left border transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
-                  isSelected
-                    ? "bg-[#FF7A1A]/10 border-[#FF7A1A] shadow-[0_0_20px_rgba(255,122,26,0.25)]"
-                    : "bg-[#181C26]/80 border-white/10 hover:border-white/20 hover:bg-[#202533]"
-                }`}
-              >
-                {/* Top Row: Icon + Checkmark Radio */}
-                <div className="flex items-center justify-between mb-3 w-full">
-                  <div className="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-xl shadow-inner group-hover:scale-105 transition-transform">
-                    {opt.icon}
+        {/* ── 1. DIETARY LIFESTYLE CARDS ── */}
+        <div className="mt-4 mb-5">
+          <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider block mb-2.5">
+            1. Primary Dietary Lifestyle <span className="text-neutral-500 font-normal lowercase">(optional)</span>
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {DIETARY_OPTIONS.map((opt) => {
+              const isSelected = value === opt.id;
+              return (
+                <button
+                  type="button"
+                  key={opt.id}
+                  onClick={() => handleSelectDiet(opt.id)}
+                  className={`relative p-3 rounded-2xl text-left border transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
+                    isSelected
+                      ? "bg-[#FF7A1A]/10 border-[#FF7A1A] shadow-[0_0_20px_rgba(255,122,26,0.25)]"
+                      : "bg-[#181C26]/80 border-white/10 hover:border-white/20 hover:bg-[#202533]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2 w-full">
+                    <span className="text-xl">{opt.icon}</span>
+                    <div
+                      className={`w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
+                        isSelected
+                          ? "bg-[#FF7A1A] border-[#FF7A1A] text-white"
+                          : "border-white/20 bg-black/20"
+                      }`}
+                    >
+                      {isSelected && <Check size={10} strokeWidth={3} />}
+                    </div>
                   </div>
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
-                      isSelected
-                        ? "bg-[#FF7A1A] border-[#FF7A1A] text-white"
-                        : "border-white/20 bg-black/20"
-                    }`}
-                  >
-                    {isSelected && <Check size={12} strokeWidth={3} />}
+                  <div>
+                    <h3 className="text-white text-xs sm:text-sm font-bold tracking-tight">
+                      {opt.title}
+                    </h3>
+                    <p className="text-neutral-400 text-[10px] sm:text-[11px] mt-0.5 leading-snug">
+                      {opt.desc}
+                    </p>
                   </div>
-                </div>
-
-                {/* Details */}
-                <div>
-                  <h3 className="text-white text-sm font-bold tracking-tight">
-                    {opt.title}
-                  </h3>
-                  <p className="text-neutral-400 text-[11px] sm:text-xs mt-0.5 leading-snug">
-                    {opt.desc}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {error && (
@@ -200,124 +237,172 @@ export default function DietaryStep({
           </div>
         )}
 
-        {/* Ingredients to Avoid / Exclusions / Allergies */}
-        <div className="p-4 rounded-2xl bg-[#141822]/90 border border-white/10 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        {/* ── 2. TWO DEDICATED SECTIONS: EXCLUSIONS & ALLERGIES ── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          {/* Card A: Dietary Exclusions */}
+          <div className="p-4 rounded-2xl bg-[#141822]/90 border border-white/10 flex flex-col justify-between space-y-3">
             <div>
-              <label className="text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
-                <span>Any specific ingredients you avoid?</span>
-                <span className="text-neutral-400 font-normal text-xs">(Optional)</span>
-              </label>
-              <p className="text-neutral-400 text-[11px] mt-0.5">
-                We'll filter out recipes containing these ingredients.
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                  <Ban className="w-4 h-4 text-[#FF9828]" />
+                  <span>Dietary Exclusions</span>
+                </label>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/10 text-[#FF9828] border border-orange-500/20 font-semibold">
+                  Avoid
+                </span>
+              </div>
+              <p className="text-neutral-400 text-[11px] leading-tight">
+                Ingredients you avoid for personal, religious, or taste reasons.
               </p>
             </div>
 
-            {/* Strict Allergy toggle pill */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsAllergyMode(!isAllergyMode)}
-                className={`text-[11px] px-2.5 py-1 rounded-full border transition-all flex items-center gap-1.5 cursor-pointer ${
-                  isAllergyMode
-                    ? "bg-amber-500/20 border-amber-500/40 text-amber-300 font-semibold"
-                    : "bg-white/5 border-white/10 text-neutral-400 hover:text-white"
-                }`}
-              >
-                <span>⚠️ Strict Allergy</span>
-                <span className="text-[10px] opacity-75">
-                  {isAllergyMode ? "ON" : "OFF"}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Select allergen tags */}
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {COMMON_ALLERGENS.map((item) => {
-              const isSelected = isAllergyMode
-                ? allergies.includes(item)
-                : exclusions.includes(item);
-              return (
-                <button
-                  type="button"
-                  key={item}
-                  onClick={() => handleToggleCommon(item)}
-                  className={`text-xs px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
-                    isSelected
-                      ? isAllergyMode
-                        ? "bg-amber-500/25 border-amber-500/50 text-amber-300 font-medium"
-                        : "bg-[#FF7A1A]/20 border-[#FF7A1A]/50 text-[#FF9F43] font-medium"
-                      : "bg-white/[0.04] border-white/10 text-neutral-300 hover:bg-white/10"
-                  }`}
-                >
-                  {item} {isSelected ? "✓" : "+"}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Tags list */}
-          {(exclusions.length > 0 || allergies.length > 0) && (
+            {/* Quick Select exclusion pills */}
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {allergies.map((item) => (
-                <span
-                  key={`all-${item}`}
-                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold"
-                >
-                  <span>⚠️ Allergy: {item}</span>
+              {COMMON_EXCLUSIONS.map((item) => {
+                const isSelected = exclusions.includes(item);
+                return (
                   <button
                     type="button"
-                    onClick={() => handleRemoveAllergy(item)}
-                    className="hover:text-white"
-                    aria-label={`Remove allergy ${item}`}
+                    key={`ex-pill-${item}`}
+                    onClick={() => handleToggleExclusion(item)}
+                    className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-[#FF7A1A]/20 border-[#FF7A1A]/60 text-[#FF9F43] font-semibold"
+                        : "bg-white/[0.04] border-white/10 text-neutral-300 hover:bg-white/10"
+                    }`}
                   >
-                    <X size={12} />
+                    {item} {isSelected ? "✓" : "+"}
                   </button>
-                </span>
-              ))}
-              {exclusions.map((item) => (
-                <span
-                  key={`ex-${item}`}
-                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-[#FF7A1A]/20 border border-[#FF7A1A]/40 text-[#FF9F43]"
-                >
-                  <span>Avoids: {item}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveExclusion(item)}
-                    className="hover:text-white"
-                    aria-label={`Remove avoidance ${item}`}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              ))}
+                );
+              })}
             </div>
-          )}
 
-          {/* Custom Ingredient Input */}
-          <form onSubmit={handleAddCustom} className="flex items-center gap-2 pt-1">
-            <input
-              type="text"
-              value={customInput}
-              onChange={(e) => setCustomInput(e.target.value)}
-              placeholder="e.g. nuts, dairy, mushrooms, shellfish..."
-              className="flex-1 bg-white/[0.05] border border-white/10 focus:border-[#FF7A1A] focus:ring-1 focus:ring-[#FF7A1A]/40 rounded-xl px-3.5 py-2 text-xs text-white placeholder-neutral-500 outline-none transition-all"
-            />
-            <button
-              type="submit"
-              disabled={!customInput.trim()}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer"
-            >
-              <Plus size={14} />
-              <span>Add</span>
-            </button>
-          </form>
+            {/* Active Exclusions Tags */}
+            {exclusions.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {exclusions.map((item) => (
+                  <span
+                    key={`ex-active-${item}`}
+                    className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-[#FF7A1A]/20 border border-[#FF7A1A]/40 text-[#FF9F43] font-medium"
+                  >
+                    <span>Avoid: {item}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExclusion(item)}
+                      className="hover:text-white ml-0.5"
+                      aria-label={`Remove exclusion ${item}`}
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Custom Exclusion Input */}
+            <form onSubmit={handleAddCustomExclusion} className="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                value={customExclusion}
+                onChange={(e) => setCustomExclusion(e.target.value)}
+                placeholder="e.g. Pork, Alcohol, Sugar..."
+                className="flex-1 bg-white/[0.05] border border-white/10 focus:border-[#FF7A1A] focus:ring-1 focus:ring-[#FF7A1A]/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500 outline-none transition-all"
+              />
+              <button
+                type="submit"
+                disabled={!customExclusion.trim()}
+                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shrink-0"
+              >
+                <Plus size={13} />
+                <span>Add</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Card B: Allergies & Intolerances */}
+          <div className="p-4 rounded-2xl bg-[#141822]/90 border border-amber-500/20 flex flex-col justify-between space-y-3">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                  <ShieldAlert className="w-4 h-4 text-amber-400" />
+                  <span>Allergies & Intolerances</span>
+                </label>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-semibold">
+                  ⚠️ Strict
+                </span>
+              </div>
+              <p className="text-neutral-400 text-[11px] leading-tight">
+                Strict safety filters. Recipes containing these allergens will be excluded.
+              </p>
+            </div>
+
+            {/* Quick Select allergy pills */}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {COMMON_ALLERGIES.map((item) => {
+                const isSelected = allergies.includes(item);
+                return (
+                  <button
+                    type="button"
+                    key={`al-pill-${item}`}
+                    onClick={() => handleToggleAllergy(item)}
+                    className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-amber-500/25 border-amber-500/60 text-amber-300 font-semibold"
+                        : "bg-white/[0.04] border-white/10 text-neutral-300 hover:bg-white/10"
+                    }`}
+                  >
+                    {item} {isSelected ? "✓" : "+"}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Allergies Tags */}
+            {allergies.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {allergies.map((item) => (
+                  <span
+                    key={`al-active-${item}`}
+                    className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold"
+                  >
+                    <span>⚠️ {item}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAllergy(item)}
+                      className="hover:text-white ml-0.5"
+                      aria-label={`Remove allergy ${item}`}
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Custom Allergy Input */}
+            <form onSubmit={handleAddCustomAllergy} className="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                value={customAllergy}
+                onChange={(e) => setCustomAllergy(e.target.value)}
+                placeholder="e.g. Peanuts, Gluten, Dairy..."
+                className="flex-1 bg-white/[0.05] border border-white/10 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/40 rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500 outline-none transition-all"
+              />
+              <button
+                type="submit"
+                disabled={!customAllergy.trim()}
+                className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 disabled:opacity-40 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shrink-0"
+              >
+                <Plus size={13} />
+                <span>Add</span>
+              </button>
+            </form>
+          </div>
         </div>
       </div>
 
       {/* Navigation Buttons */}
-      <div className="pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+      <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
         <button
           type="button"
           onClick={onBack}

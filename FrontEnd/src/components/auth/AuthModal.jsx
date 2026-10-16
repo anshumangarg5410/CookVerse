@@ -12,6 +12,11 @@ import {
   Check,
   AlertCircle,
   Loader2,
+  ShieldAlert,
+  Ban,
+  ChevronDown,
+  ChevronUp,
+  Plus,
 } from "lucide-react";
 import { FaGoogle, FaApple, FaGithub } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
@@ -58,6 +63,13 @@ export default function AuthModal() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [socialNotice, setSocialNotice] = useState("");
+
+  // Optional Signup Dietary Exclusions & Allergies
+  const [signupExclusions, setSignupExclusions] = useState([]);
+  const [signupAllergies, setSignupAllergies] = useState([]);
+  const [showDietSection, setShowDietSection] = useState(false);
+  const [customExclusionInput, setCustomExclusionInput] = useState("");
+  const [customAllergyInput, setCustomAllergyInput] = useState("");
 
   // Reset view mode when modal opens or activeTab changes
   useEffect(() => {
@@ -201,6 +213,12 @@ export default function AuthModal() {
           name: formData.name.trim(),
           email: formData.email.trim(),
           password: formData.password,
+          dietaryExclusions: signupExclusions,
+          allergies: signupAllergies,
+          preferences: {
+            dietaryExclusions: signupExclusions,
+            allergies: signupAllergies,
+          },
         });
 
         if (res.success) {
@@ -208,6 +226,10 @@ export default function AuthModal() {
             name: formData.name.trim(),
             email: formData.email.trim(),
             onboardingCompleted: false,
+            preferences: {
+              dietaryExclusions: signupExclusions,
+              allergies: signupAllergies,
+            },
           };
           login(userObj);
           setSuccessMessage("Account created successfully! Let's personalize your experience.");
@@ -859,6 +881,105 @@ export default function AuthModal() {
                             {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
                         </div>
+                      </div>
+
+                      {/* Dietary Exclusions & Allergies (Optional Accordion) */}
+                      <div className={`rounded-xl border transition-all ${isDark ? "bg-[#141822]/80 border-white/10" : "bg-neutral-50 border-neutral-200"}`}>
+                        <button
+                          type="button"
+                          onClick={() => setShowDietSection(!showDietSection)}
+                          className="w-full flex items-center justify-between p-2.5 sm:p-3 text-xs font-semibold cursor-pointer"
+                        >
+                          <div className="flex items-center gap-1.5 text-left">
+                            <span className={themeHeading}>Dietary Exclusions & Allergies</span>
+                            <span className="text-[10px] text-[#FF9F43] font-medium">(Optional)</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#FF9F43] font-bold">
+                            {(signupExclusions.length > 0 || signupAllergies.length > 0) && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-[#FF9F43]/20 text-[10px]">
+                                {signupExclusions.length + signupAllergies.length} selected
+                              </span>
+                            )}
+                            <span>{showDietSection ? "Hide" : "+ Add"}</span>
+                            {showDietSection ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                          </div>
+                        </button>
+
+                        {showDietSection && (
+                          <div className="p-3 pt-0 space-y-3 border-t border-white/5 mt-1">
+                            {/* Exclusions */}
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="text-[11px] font-bold text-white/90 flex items-center gap-1">
+                                  <Ban className="w-3 h-3 text-[#FF9828]" />
+                                  <span>Dietary Exclusions (Avoid)</span>
+                                </label>
+                                <span className="text-[9px] text-neutral-400">Pork, Beef, Alcohol...</span>
+                              </div>
+                              <div className="flex flex-wrap gap-1 mb-2">
+                                {["Pork", "Beef", "Alcohol", "Onion & Garlic", "Mushrooms", "Gelatin", "Sugar"].map((item) => {
+                                  const sel = signupExclusions.includes(item);
+                                  return (
+                                    <button
+                                      type="button"
+                                      key={`sign-ex-${item}`}
+                                      onClick={() => {
+                                        if (sel) {
+                                          setSignupExclusions(signupExclusions.filter((x) => x !== item));
+                                        } else {
+                                          setSignupExclusions([...signupExclusions, item]);
+                                        }
+                                      }}
+                                      className={`text-[10px] px-2 py-0.5 rounded-lg border transition-all cursor-pointer ${
+                                        sel
+                                          ? "bg-[#FF7A1A]/25 border-[#FF7A1A] text-[#FF9F43] font-bold"
+                                          : "bg-white/[0.04] border-white/10 text-neutral-300 hover:bg-white/10"
+                                      }`}
+                                    >
+                                      {item} {sel ? "✓" : "+"}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            {/* Allergies */}
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="text-[11px] font-bold text-white/90 flex items-center gap-1">
+                                  <ShieldAlert className="w-3 h-3 text-amber-400" />
+                                  <span>Food Allergies (Strict)</span>
+                                </label>
+                                <span className="text-[9px] text-amber-400/80">⚠️ Medical filters</span>
+                              </div>
+                              <div className="flex flex-wrap gap-1">
+                                {["Peanuts", "Dairy", "Gluten", "Shellfish", "Tree Nuts", "Eggs", "Soy"].map((item) => {
+                                  const sel = signupAllergies.includes(item);
+                                  return (
+                                    <button
+                                      type="button"
+                                      key={`sign-al-${item}`}
+                                      onClick={() => {
+                                        if (sel) {
+                                          setSignupAllergies(signupAllergies.filter((x) => x !== item));
+                                        } else {
+                                          setSignupAllergies([...signupAllergies, item]);
+                                        }
+                                      }}
+                                      className={`text-[10px] px-2 py-0.5 rounded-lg border transition-all cursor-pointer ${
+                                        sel
+                                          ? "bg-amber-500/25 border-amber-500 text-amber-300 font-bold"
+                                          : "bg-white/[0.04] border-white/10 text-neutral-300 hover:bg-white/10"
+                                      }`}
+                                    >
+                                      {item} {sel ? "✓" : "+"}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* Terms Checkbox */}

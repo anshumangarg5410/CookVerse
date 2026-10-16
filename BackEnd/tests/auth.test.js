@@ -56,6 +56,41 @@ describe("CookVerse Authentication API Suite", () => {
       expect(res.body.data.user.password).toBeUndefined();
     });
 
+    it("1b. should register a new user with dietaryExclusions and allergies", async () => {
+      User.findOne = vi.fn().mockResolvedValue(null);
+
+      let createdData = null;
+      User.create = vi.fn().mockImplementation((data) => {
+        createdData = data;
+        return {
+          _id: "660c1f2e9d2f4b001a112244",
+          ...data,
+          toSafeObject: () => ({
+            id: "660c1f2e9d2f4b001a112244",
+            name: data.name,
+            email: data.email,
+            role: data.role,
+            preferences: data.preferences,
+          }),
+        };
+      });
+
+      const res = await request(app).post("/api/auth/register").send({
+        name: "Chef Maya",
+        email: "maya@example.com",
+        password: "StrongPassword123!",
+        dietaryExclusions: ["Pork", "Alcohol"],
+        allergies: ["Peanuts", "Gluten"],
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(createdData.preferences.dietaryExclusions).toEqual(["Pork", "Alcohol"]);
+      expect(createdData.preferences.allergies).toEqual(["Peanuts", "Gluten"]);
+      expect(res.body.data.user.preferences.dietaryExclusions).toEqual(["Pork", "Alcohol"]);
+      expect(res.body.data.user.preferences.allergies).toEqual(["Peanuts", "Gluten"]);
+    });
+
     it("2. should reject registration with an existing email", async () => {
       User.findOne = vi.fn().mockResolvedValue({ email: "existing@example.com" });
 

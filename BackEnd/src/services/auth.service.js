@@ -56,7 +56,7 @@ export class AuthService {
   /**
    * Register a new user
    */
-  static async register({ name, email, password }) {
+  static async register({ name, email, password, preferences, dietaryExclusions, allergies }) {
     const normalizedEmail = email.trim().toLowerCase();
 
     // Check if user already exists
@@ -66,6 +66,25 @@ export class AuthService {
     }
 
     try {
+      const userPreferences = {
+        dietaryPreference: null,
+        dietaryExclusions: [],
+        allergies: [],
+        healthGoals: [],
+        favoriteCuisines: [],
+        cookingExperience: null,
+        preferredCookingTime: null,
+        usualServings: null,
+        ...(preferences || {}),
+      };
+
+      if (Array.isArray(dietaryExclusions)) {
+        userPreferences.dietaryExclusions = dietaryExclusions;
+      }
+      if (Array.isArray(allergies)) {
+        userPreferences.allergies = allergies;
+      }
+
       // Create user (role always defaults to 'user' to prevent privilege escalation)
       const user = await User.create({
         name: name.trim(),
@@ -73,6 +92,7 @@ export class AuthService {
         password,
         role: "user",
         onboardingCompleted: false,
+        preferences: userPreferences,
       });
 
       const token = this.generateToken(
@@ -268,6 +288,17 @@ export class AuthService {
           };
         }
       }
+      user.markModified("preferences");
+    }
+
+    if (Array.isArray(data.dietaryExclusions)) {
+      user.preferences = user.preferences || {};
+      user.preferences.dietaryExclusions = data.dietaryExclusions;
+      user.markModified("preferences");
+    }
+    if (Array.isArray(data.allergies)) {
+      user.preferences = user.preferences || {};
+      user.preferences.allergies = data.allergies;
       user.markModified("preferences");
     }
 

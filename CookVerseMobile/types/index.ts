@@ -87,6 +87,7 @@ export interface UserProfile {
   tier: string;
   recipesGenerated: number;
   dietaryPreferences: string[];
+  dietaryExclusions?: string[];
   allergies: string[];
 }
 

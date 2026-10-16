@@ -35,16 +35,22 @@ export default function CompletionStep({
 
   const summaryItems = [
     {
-      title: "Dietary preferences",
-      detail: dietaryLabel
-        ? `${dietaryLabel}${
-            preferences.dietaryExclusions?.length
-              ? ` (Avoiding: ${preferences.dietaryExclusions.join(", ")})`
-              : ""
-          }`
-        : preferences.dietaryExclusions?.length
-        ? `No diet set (Avoiding: ${preferences.dietaryExclusions.join(", ")})`
-        : "Not specified (All recipes shown)",
+      title: "Dietary lifestyle",
+      detail: dietaryLabel || "Not specified (All recipes shown)",
+    },
+    {
+      title: "Dietary exclusions (avoiding)",
+      detail:
+        preferences.dietaryExclusions?.length > 0
+          ? `Avoiding: ${preferences.dietaryExclusions.join(", ")}`
+          : "None specified",
+    },
+    {
+      title: "Allergies & intolerances",
+      detail:
+        preferences.allergies?.length > 0
+          ? `⚠️ Strict alert: ${preferences.allergies.join(", ")}`
+          : "None reported",
     },
     {
       title: "Health & lifestyle goals",

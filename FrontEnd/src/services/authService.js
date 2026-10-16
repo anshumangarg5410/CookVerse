@@ -39,7 +39,14 @@ export async function loginUser({ email, password, rememberMe = false }) {
 /**
  * Register a new user
  */
-export async function registerUser({ name, email, password }) {
+export async function registerUser({
+  name,
+  email,
+  password,
+  preferences,
+  dietaryExclusions = [],
+  allergies = [],
+}) {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/register`, {
       method: "POST",
@@ -47,7 +54,14 @@ export async function registerUser({ name, email, password }) {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        preferences,
+        dietaryExclusions,
+        allergies,
+      }),
     });
 
     const data = await response.json();

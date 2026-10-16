@@ -18,6 +18,9 @@ export const registerSchema = z.object({
     .string({ required_error: "Password is required" })
     .min(6, "Password must be at least 6 characters long")
     .max(100, "Password cannot exceed 100 characters"),
+  dietaryExclusions: z.array(z.string()).optional(),
+  allergies: z.array(z.string()).optional(),
+  preferences: z.record(z.any()).optional(),
 });
 
 /**
