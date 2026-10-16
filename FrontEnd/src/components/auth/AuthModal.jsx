@@ -19,7 +19,7 @@ import {
   Plus,
 } from "lucide-react";
 import { FaGoogle, FaApple, FaGithub } from "react-icons/fa6";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
 import { useAuth } from "../../context/AuthContext";
@@ -35,11 +35,20 @@ import OnboardingFlow from "../onboarding/OnboardingFlow";
 export default function AuthModal() {
   const { isDark } = useTheme();
   const { isOpen, activeTab, setActiveTab, closeAuth } = useAuthModal();
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Mode: "auth" (login or signup) | "forgotPassword" | "resetPassword"
   const [viewMode, setViewMode] = useState("auth");
+
+  // If already authenticated and not finishing onboarding, close modal & redirect to /dashboard
+  useEffect(() => {
+    if (isOpen && isAuthenticated && viewMode !== "onboarding") {
+      closeAuth();
+      navigate("/dashboard");
+    }
+  }, [isOpen, isAuthenticated, viewMode, closeAuth, navigate]);
   const [resetToken, setResetToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -202,7 +211,17 @@ export default function AuthModal() {
               setSuccessMessage("");
             } else {
               closeAuth();
-              navigate("/dashboard");
+              const fromState = location.state?.from?.pathname;
+              const validDest =
+                fromState &&
+                fromState.startsWith("/") &&
+                !fromState.startsWith("//") &&
+                fromState !== "/login" &&
+                fromState !== "/register" &&
+                fromState !== "/signup"
+                  ? fromState
+                  : "/dashboard";
+              navigate(validDest);
             }
           }, 600);
         } else {
@@ -375,7 +394,7 @@ export default function AuthModal() {
                 <OnboardingFlow
                   onFinished={() => {
                     closeAuth();
-                    navigate("/recipes");
+                    navigate("/dashboard");
                   }}
                 />
               ) : (

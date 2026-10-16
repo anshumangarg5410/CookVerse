@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Home,
   Crown,
-  Search,
   Menu,
   X,
   Bell,
@@ -14,6 +13,10 @@ import {
   Heart,
   Calendar,
   LogOut,
+  LayoutDashboard,
+  Layers,
+  Info,
+  Mail,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
@@ -23,12 +26,27 @@ import { getUserAvatar } from "../../utils/avatar";
 
 /**
  * Unified CookVerse Navbar
- * - Features the floating pill container with organic corner splashes, basil leaves, and tomato slice.
- * - Dynamically switches inner content based on user login status (isAuthenticated):
- *   - Logged In: Logo -> /dashboard, 6 feature nav links, search box, notifications bell,
- *     ThemeToggle, and user profile capsule with dropdown (Settings, Saved, Meal Plan, Sign Out).
- *   - Logged Out: Logo -> /, Home & Pricing links, Caveat slogan + peeking Robot Chef,
- *     search input, ThemeToggle, Login button, and Sign Up button.
+ *
+ * Structure:
+ * - LEFT: CookVerse Logo (navigates to "/" for both logged-in and logged-out users)
+ * - CENTER: Public Navigation links:
+ *     - Home ("/")
+ *     - Features ("/features")
+ *     - Pricing ("/pricing")
+ *     - About ("/about")
+ *     - Contact ("/contact")
+ * - RIGHT (Logged-Out):
+ *     - Theme toggle
+ *     - Sign In ("openLogin()")
+ *     - Get Started ("openSignUp()")
+ * - RIGHT (Logged-In):
+ *     - Dashboard button ("/dashboard", highlighted when active)
+ *     - Theme toggle
+ *     - Notifications Bell with popover
+ *     - User profile dropdown (Profile, Settings, Saved Recipes, Meal Plan, Sign Out)
+ *
+ * Preserves CookVerse organic corner splashes, basil sprout, tomato slice,
+ * floating rounded container, and orange active styling.
  */
 export default function Navbar() {
   const { isDark } = useTheme();
@@ -40,8 +58,6 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const profileRef = useRef(null);
   const notifRef = useRef(null);
@@ -69,28 +85,21 @@ export default function Navbar() {
     setNotificationOpen(false);
   }
 
+  // Active state indicators
   const isHomeActive = location.pathname === "/";
+  const isFeaturesActive = location.pathname === "/features";
   const isPricingActive = location.pathname === "/pricing";
+  const isAboutActive = location.pathname === "/about";
+  const isContactActive = location.pathname === "/contact";
+  const isDashboardActive = location.pathname === "/dashboard";
 
-  const authenticatedNavLinks = [
-    { name: "Home", path: "/dashboard" },
-    { name: "Recipes", path: "/recipes" },
-    { name: "Meal Planner", path: "/meal-planner" },
-    { name: "Ingredients", path: "/ingredient-scanner" },
-    { name: "Nutrition", path: "/nutrition" },
-    { name: "Pricing", path: "/pricing" },
+  const publicNavLinks = [
+    { name: "Home", path: "/", isActive: isHomeActive, icon: Home },
+    { name: "Features", path: "/features", isActive: isFeaturesActive, icon: Layers },
+    { name: "Pricing", path: "/pricing", isActive: isPricingActive, icon: Crown },
+    { name: "About", path: "/about", isActive: isAboutActive, icon: Info },
+    { name: "Contact", path: "/contact", isActive: isContactActive, icon: Mail },
   ];
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (!isAuthenticated) {
-      openLogin();
-    } else if (searchQuery.trim()) {
-      navigate(`/recipes?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchQuery("");
-      setMobileMenuOpen(false);
-    }
-  };
 
   const handleLogout = async () => {
     setProfileDropdownOpen(false);
@@ -99,8 +108,8 @@ export default function Navbar() {
     navigate("/");
   };
 
-  const displayName = user?.name || "Anshuman";
-  const displayAvatar = getUserAvatar(user?.avatarUrl, isDark);
+  const displayName = user?.name || "Chef";
+  const displayAvatar = getUserAvatar(user?.avatarUrl || user?.avatar, isDark);
 
   return (
     <header className="fixed top-3.5 sm:top-7 left-0 right-0 z-50 flex flex-col items-center px-2.5 sm:px-6 pointer-events-none">
@@ -129,7 +138,7 @@ export default function Navbar() {
           src="/clipart/navbar/basil_sprout.png"
           alt=""
           aria-hidden="true"
-          className="absolute left-[135px] sm:left-[175px] lg:left-[200px] -top-2.5 sm:-top-4 w-5 sm:w-8 h-auto pointer-events-none z-20 select-none drop-shadow-sm transition-transform duration-300 hover:rotate-6"
+          className="absolute left-[135px] sm:left-[175px] lg:left-[190px] -top-2.5 sm:-top-4 w-5 sm:w-8 h-auto pointer-events-none z-20 select-none drop-shadow-sm transition-transform duration-300 hover:rotate-6"
         />
 
         {/* Seasoned Tomato Slice on top-right of the navbar */}
@@ -145,7 +154,7 @@ export default function Navbar() {
           initial={{ y: -25, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className={`pointer-events-auto relative w-full h-[64px] sm:h-[78px] rounded-full px-3 sm:px-6 lg:px-7 flex items-center justify-between transition-all duration-300 backdrop-blur-xl ${
+          className={`pointer-events-auto relative w-full h-[64px] sm:h-[78px] rounded-full px-3.5 sm:px-6 lg:px-7 flex items-center justify-between transition-all duration-300 backdrop-blur-xl ${
             isDark
               ? "bg-[#131722]/90 border border-white/[0.12] shadow-[0_16px_50px_rgba(0,0,0,0.7),0_0_20px_rgba(255,159,67,0.06)] hover:border-white/[0.20]"
               : "bg-[#FFF9F0]/95 border border-[#F0E4D3] shadow-[0_12px_36px_rgba(60,40,20,0.08),0_2px_8px_rgba(60,40,20,0.04)] hover:border-[#E5D7C2]"
@@ -158,492 +167,316 @@ export default function Navbar() {
             }`}
           />
 
+          {/* ════════════ LEFT: CookVerse Logo (ALWAYS navigates to "/") ════════════ */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <Link
+              to="/"
+              className="relative h-[36px] sm:h-[44px] w-[130px] sm:w-[178px] flex items-center group cursor-pointer"
+              title="CookVerse Home"
+            >
+              <motion.img
+                src="/logo/logo_Dark.png"
+                alt="CookVerse"
+                initial={false}
+                animate={{ opacity: isDark ? 1 : 0 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                className="absolute left-0 top-1/2 -translate-y-1/2 h-[34px] sm:h-[42px] w-auto max-w-full object-contain select-none group-hover:scale-105 transition-transform"
+              />
+              <motion.img
+                src="/logo/logo_Light.png"
+                alt="CookVerse"
+                initial={false}
+                animate={{ opacity: isDark ? 0 : 1 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                className="absolute left-0 top-1/2 -translate-y-1/2 h-[34px] sm:h-[42px] w-auto max-w-full object-contain select-none group-hover:scale-105 transition-transform"
+              />
+            </Link>
+          </div>
+
+          {/* ════════════ CENTER: Public Navigation Links (Home, Features, Pricing, About, Contact) ════════════ */}
+          <nav
+            aria-label="Public navigation"
+            className="hidden md:flex items-center gap-1 lg:gap-1.5 xl:gap-2 shrink-0"
+          >
+            {publicNavLinks.map((item) => (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`px-3 py-1.5 lg:px-3.5 lg:py-2 rounded-full text-xs lg:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                  item.isActive
+                    ? isDark
+                      ? "bg-[#FF9F43]/20 text-[#FF9F43] border border-[#FF9F43]/35 shadow-[0_0_15px_rgba(255,159,67,0.2)]"
+                      : "bg-[#FEE8D8] text-[#E65100] border border-[#FCD2B6] shadow-sm font-bold"
+                    : isDark
+                    ? "text-white/75 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                    : "text-[#5C534A] hover:text-[#111827] hover:bg-black/[0.03] border border-transparent"
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </nav>
+
+          {/* ════════════ RIGHT SECTION: Dynamically switched based on auth ════════════ */}
           {isAuthenticated ? (
-            /* ════════════ AUTHENTICATED INNER MATERIAL ════════════ */
-            <>
-              {/* LEFT: CookVerse Logo linking to /dashboard */}
-              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                <Link
-                  to="/dashboard"
-                  className="relative h-[36px] sm:h-[44px] w-[130px] sm:w-[178px] flex items-center group cursor-pointer"
-                >
-                  <motion.img
-                    src="/logo/logo_Dark.png"
-                    alt="CookVerse"
-                    initial={false}
-                    animate={{ opacity: isDark ? 1 : 0 }}
-                    transition={{ duration: 0.4, ease: "easeInOut" }}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 h-[34px] sm:h-[42px] w-auto max-w-full object-contain select-none group-hover:scale-105 transition-transform"
-                  />
-                  <motion.img
-                    src="/logo/logo_Light.png"
-                    alt="CookVerse"
-                    initial={false}
-                    animate={{ opacity: isDark ? 0 : 1 }}
-                    transition={{ duration: 0.4, ease: "easeInOut" }}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 h-[34px] sm:h-[42px] w-auto max-w-full object-contain select-none group-hover:scale-105 transition-transform"
-                  />
-                </Link>
-              </div>
+            /* ── Logged In Right Controls: Dashboard + ThemeToggle + Notifications + Profile ── */
+            <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 shrink-0">
+              {/* Dashboard Link (Desktop / Tablet) */}
+              <Link
+                to="/dashboard"
+                className={`hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full text-xs lg:text-sm font-bold transition-all duration-200 cursor-pointer border ${
+                  isDashboardActive
+                    ? isDark
+                      ? "bg-[#FF9F43]/25 text-[#FF9F43] border-[#FF9F43]/50 shadow-[0_0_18px_rgba(255,159,67,0.3)]"
+                      : "bg-[#FEE8D8] text-[#E65100] border-[#FCD2B6] shadow-sm"
+                    : isDark
+                    ? "bg-white/[0.08] hover:bg-white/[0.14] text-white border-white/15 hover:border-[#FF9F43]/40"
+                    : "bg-white/85 hover:bg-white text-[#2B231D] border-[#E8DCCF] shadow-xs hover:border-[#FF7A00]/40"
+                }`}
+                title="Go to Your CookVerse Dashboard"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FF9F43]" />
+                <span>Dashboard</span>
+              </Link>
 
-              {/* CENTER: Navigation Links (Desktop lg+) */}
-              <nav className="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0">
-                {authenticatedNavLinks.map((item) => {
-                  const isActive = location.pathname === item.path;
-                  return (
-                    <Link
-                      key={item.name}
-                      to={item.path}
-                      className={`px-3 py-1.5 xl:px-4 xl:py-2 rounded-full text-xs xl:text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                        isActive
-                          ? isDark
-                            ? "bg-[#FF9F43]/20 text-[#FF9F43] border border-[#FF9F43]/35 shadow-[0_0_15px_rgba(255,159,67,0.2)]"
-                            : "bg-[#FEE8D8] text-[#E65100] border border-[#FCD2B6] shadow-sm font-bold"
-                          : isDark
-                          ? "text-white/75 hover:text-white hover:bg-white/[0.06]"
-                          : "text-[#5C534A] hover:text-[#111827] hover:bg-black/[0.03]"
-                      }`}
-                    >
-                      {item.name}
-                    </Link>
-                  );
-                })}
-              </nav>
-
-              {/* RIGHT: Search Box + Bell + ThemeToggle + Profile Capsule (Desktop / Tablet) */}
-              <div className="hidden md:flex items-center gap-2 sm:gap-2.5 lg:gap-3 shrink-0">
-                {/* Search Input Pill */}
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                  <motion.div
-                    animate={{ width: searchFocused ? 175 : 140 }}
-                    transition={{ duration: 0.25, ease: "easeInOut" }}
-                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all duration-200 shrink-0 ${
-                      searchFocused
-                        ? isDark
-                          ? "border-[#FF9F43]/80 bg-black/50 shadow-[0_0_15px_rgba(255,159,67,0.25)]"
-                          : "border-[#FF7A00]/80 bg-white shadow-[0_0_12px_rgba(255,122,0,0.18)]"
-                        : isDark
-                        ? "bg-white/[0.06] border-white/10 hover:border-white/20"
-                        : "bg-[#F7F2E8]/90 border-[#EADFCF] hover:border-[#DECFC0]"
-                    }`}
-                  >
-                    <Search className={`w-3.5 h-3.5 shrink-0 ${isDark ? "text-white/45" : "text-[#8C8074]"}`} />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onFocus={() => setSearchFocused(true)}
-                      onBlur={() => setSearchFocused(false)}
-                      placeholder="Search recipes..."
-                      className={`w-full bg-transparent text-xs font-normal outline-none transition-colors ${
-                        isDark ? "text-white placeholder:text-white/40" : "text-[#2B231D] placeholder:text-[#8C8074]"
-                      }`}
-                    />
-                  </motion.div>
-                </form>
-
-                {/* Notifications Bell */}
-                <div className="relative" ref={notifRef}>
-                  <button
-                    type="button"
-                    onClick={() => setNotificationOpen(!notificationOpen)}
-                    className={`relative p-2 rounded-full transition-colors cursor-pointer border ${
-                      isDark
-                        ? "bg-white/[0.06] hover:bg-white/[0.12] text-white/80 border-white/10"
-                        : "bg-white/85 hover:bg-white text-[#2B231D] border-[#E8DCCF] shadow-xs"
-                    }`}
-                    title="Notifications"
-                  >
-                    <Bell className="w-4 h-4" />
-                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#FF9F43]" />
-                  </button>
-
-                  {/* Notifications Popover */}
-                  <AnimatePresence>
-                    {notificationOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        transition={{ duration: 0.18 }}
-                        className={`absolute right-0 top-full mt-3 w-80 rounded-2xl p-4 shadow-2xl z-50 border ${
-                          isDark
-                            ? "bg-[#181C26] border-white/15 text-white"
-                            : "bg-white border-slate-200 text-slate-800"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-[#FF9F43]">
-                            Notifications
-                          </span>
-                          <span className="text-[11px] text-emerald-500 font-medium">1 new</span>
-                        </div>
-                        <div className="space-y-2.5">
-                          <div className="flex items-start gap-2.5 p-2 rounded-xl bg-orange-500/10 border border-orange-500/20">
-                            <Sparkles className="w-4 h-4 text-[#FF9F43] shrink-0 mt-0.5" />
-                            <div>
-                              <p className="text-xs font-medium">Welcome to your CookVerse Dashboard!</p>
-                              <p className="text-[11px] opacity-70 mt-0.5">Explore 8 AI cooking modules tailor-made for you.</p>
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Theme Toggle */}
+              {/* Theme Toggle */}
+              <div className="hidden sm:block">
                 <ThemeToggle />
-
-                {/* User Profile Capsule */}
-                <div className="relative" ref={profileRef}>
-                  <button
-                    type="button"
-                    onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                    className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full transition-all cursor-pointer border ${
-                      isDark
-                        ? "bg-white/[0.08] hover:bg-white/[0.14] border-white/10 text-white"
-                        : "bg-white/85 hover:bg-white border-[#E8DCCF] text-[#2B231D] shadow-xs"
-                    }`}
-                  >
-                    <img
-                      src={displayAvatar}
-                      alt={displayName}
-                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-1 ring-[#FF9F43]/40"
-                    />
-                    <span className="text-xs sm:text-sm font-semibold max-w-[85px] sm:max-w-[110px] truncate">
-                      {displayName}
-                    </span>
-                    <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-                  </button>
-
-                  {/* Profile Dropdown Menu */}
-                  <AnimatePresence>
-                    {profileDropdownOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        transition={{ duration: 0.18 }}
-                        className={`absolute right-0 top-full mt-3 w-64 rounded-2xl p-3 shadow-2xl z-50 border ${
-                          isDark
-                            ? "bg-[#141822] border-white/15 text-white"
-                            : "bg-white border-slate-200 text-slate-800"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 p-2 rounded-xl mb-2 bg-gradient-to-r from-orange-500/10 to-transparent">
-                          <img
-                            src={displayAvatar}
-                            alt={displayName}
-                            className="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF9F43]"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm font-bold truncate">{displayName}</p>
-                            <p className="text-xs opacity-65 truncate">{user?.email || "chef@cookverse.com"}</p>
-                            <span className="inline-block mt-0.5 text-[10px] font-semibold text-[#FF9F43] bg-[#FF9F43]/15 px-2 py-0.5 rounded-full">
-                              Pro Chef Member
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-0.5 text-xs font-medium">
-                          <Link
-                            to="/settings"
-                            onClick={() => setProfileDropdownOpen(false)}
-                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
-                            }`}
-                          >
-                            <Settings className="w-4 h-4 text-[#FF9F43]" />
-                            Account & Preferences
-                          </Link>
-
-                          <Link
-                            to="/saved-recipes"
-                            onClick={() => setProfileDropdownOpen(false)}
-                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
-                            }`}
-                          >
-                            <Heart className="w-4 h-4 text-rose-500" />
-                            Saved Recipes
-                          </Link>
-
-                          <Link
-                            to="/meal-planner"
-                            onClick={() => setProfileDropdownOpen(false)}
-                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
-                            }`}
-                          >
-                            <Calendar className="w-4 h-4 text-emerald-500" />
-                            Weekly Meal Plan
-                          </Link>
-                        </div>
-
-                        <div className="h-px bg-white/10 my-2" />
-
-                        <button
-                          type="button"
-                          onClick={handleLogout}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          Sign Out of CookVerse
-                        </button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
               </div>
 
-              {/* MOBILE ACTIONS (Authenticated) */}
-              <div className="flex md:hidden items-center gap-1.5 shrink-0">
-                {/* Bell */}
+              {/* Notifications Bell */}
+              <div className="relative" ref={notifRef}>
                 <button
                   type="button"
                   onClick={() => setNotificationOpen(!notificationOpen)}
-                  className={`p-1.5 rounded-full border transition-colors cursor-pointer relative ${
+                  className={`relative p-2 rounded-full transition-colors cursor-pointer border ${
                     isDark
-                      ? "bg-white/[0.08] border-white/10 text-white"
-                      : "bg-white/85 border-[#E8DCCF] text-[#2B231D]"
+                      ? "bg-white/[0.06] hover:bg-white/[0.12] text-white/80 border-white/10"
+                      : "bg-white/85 hover:bg-white text-[#2B231D] border-[#E8DCCF] shadow-xs"
                   }`}
-                  aria-label="Notifications"
+                  title="Notifications"
+                  aria-label="View notifications"
                 >
-                  <Bell size={17} />
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-1 ring-white" />
+                  <Bell className="w-4 h-4" />
+                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#FF9F43]" />
                 </button>
 
-                {/* Theme Toggle */}
-                <ThemeToggle />
-
-                {/* Avatar link to settings */}
-                <Link
-                  to="/settings"
-                  className="w-7 h-7 rounded-full overflow-hidden border border-[#FF9F43]/40 shrink-0"
-                >
-                  <img src={displayAvatar} alt={displayName} className="w-full h-full object-cover" />
-                </Link>
-
-                {/* Mobile Menu Toggle Button */}
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  aria-label="Toggle navigation menu"
-                  className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
-                    isDark
-                      ? "bg-white/[0.08] border-white/10 text-white hover:bg-white/[0.14]"
-                      : "bg-[#F5EFE6] border-[#E8DCCF] text-[#2B231D] hover:bg-[#EDE5DA]"
-                  }`}
-                >
-                  {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
-                </button>
-              </div>
-            </>
-          ) : (
-            /* ════════════ UNAUTHENTICATED INNER MATERIAL ════════════ */
-            <>
-              {/* LEFT: CookVerse Logo & Tagline */}
-              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                <Link
-                  to="/"
-                  className="relative h-[36px] sm:h-[44px] w-[130px] sm:w-[178px] flex items-center group cursor-pointer"
-                >
-                  <motion.img
-                    src="/logo/logo_Dark.png"
-                    alt="CookVerse"
-                    initial={false}
-                    animate={{ opacity: isDark ? 1 : 0 }}
-                    transition={{ duration: 0.4, ease: "easeInOut" }}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 h-[34px] sm:h-[42px] w-auto max-w-full object-contain select-none group-hover:scale-105 transition-transform"
-                  />
-                  <motion.img
-                    src="/logo/logo_Light.png"
-                    alt="CookVerse"
-                    initial={false}
-                    animate={{ opacity: isDark ? 0 : 1 }}
-                    transition={{ duration: 0.4, ease: "easeInOut" }}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 h-[34px] sm:h-[42px] w-auto max-w-full object-contain select-none group-hover:scale-105 transition-transform"
-                  />
-                </Link>
-              </div>
-
-              {/* CENTER-LEFT: Home & Pricing Navigation + Divider (Desktop / Tablet) */}
-              <nav className="hidden md:flex items-center gap-1.5 lg:gap-2.5 shrink-0">
-                <Link
-                  to="/"
-                  className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                    isHomeActive
-                      ? isDark
-                        ? "bg-[#FF9F43]/20 text-[#FF9F43] border border-[#FF9F43]/35 shadow-[0_0_15px_rgba(255,159,67,0.2)]"
-                        : "bg-[#FEE8D8] text-[#E65100] border border-[#FCD2B6] shadow-sm font-bold"
-                      : isDark
-                      ? "text-white/75 hover:text-white hover:bg-white/[0.06]"
-                      : "text-[#5C534A] hover:text-[#111827] hover:bg-black/[0.03]"
-                  }`}
-                >
-                  <Home className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${isHomeActive ? (isDark ? "text-[#FF9F43]" : "text-[#E65100]") : ""}`} />
-                  <span>Home</span>
-                </Link>
-
-                <Link
-                  to="/pricing"
-                  className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                    isPricingActive
-                      ? isDark
-                        ? "bg-[#FF9F43]/20 text-[#FF9F43] border border-[#FF9F43]/35 shadow-[0_0_15px_rgba(255,159,67,0.2)]"
-                        : "bg-[#FEE8D8] text-[#E65100] border border-[#FCD2B6] shadow-sm font-bold"
-                      : isDark
-                      ? "text-white/75 hover:text-white hover:bg-white/[0.06]"
-                      : "text-[#5C534A] hover:text-[#111827] hover:bg-black/[0.03]"
-                  }`}
-                >
-                  <Crown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${isPricingActive ? (isDark ? "text-[#FF9F43]" : "text-[#E65100]") : ""}`} />
-                  <span>Pricing</span>
-                </Link>
-
-                {/* Subtle Vertical Divider */}
-                <div className={`hidden lg:block h-6 w-px mx-1.5 transition-colors duration-300 ${isDark ? "bg-white/[0.15]" : "bg-[#EAE0D2]"}`} />
-              </nav>
-
-              {/* CENTER: Brand Script & Peeking Chef Robot */}
-              <div className="hidden lg:flex items-center gap-2.5 xl:gap-3.5 shrink-0 select-none">
-                <div className="flex flex-col text-right leading-none font-['Caveat',cursive] -rotate-2 shrink-0">
-                  <span className={`text-[16px] xl:text-[18px] font-bold flex items-center justify-end gap-1 ${isDark ? "text-amber-100" : "text-[#534436]"}`}>
-                    Good Food <span className="text-[#FF7A00] text-xs font-sans">♡</span>
-                  </span>
-                  <span className="text-[16px] xl:text-[18px] font-bold text-[#FF7A00] tracking-wide relative">
-                    A Brighter You
-                    <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-[#FF7A00]/40 rounded-full" />
-                  </span>
-                </div>
-
-                <div className="relative w-[68px] xl:w-[78px] h-[52px] shrink-0 flex items-center justify-center">
-                  <motion.img
-                    src="/clipart/navbar/chef_with_leaves.png"
-                    alt="CookVerse Robot Chef"
-                    className="absolute -top-[18px] xl:-top-[22px] w-[72px] xl:w-[82px] max-w-none h-auto select-none drop-shadow-md pointer-events-none"
-                    animate={{ y: [0, -3, 0] }}
-                    transition={{
-                      duration: 4,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* RIGHT: Search Field + Login + Sign Up + ThemeToggle (Desktop / Tablet) */}
-              <div className="hidden md:flex items-center gap-2.5 lg:gap-3 shrink-0">
-                {/* Search Input Pill */}
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                  <motion.div
-                    animate={{ width: searchFocused ? 175 : 145 }}
-                    transition={{ duration: 0.25, ease: "easeInOut" }}
-                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all duration-200 shrink-0 ${
-                      searchFocused
-                        ? isDark
-                          ? "border-[#FF9F43]/80 bg-black/50 shadow-[0_0_15px_rgba(255,159,67,0.25)]"
-                          : "border-[#FF7A00]/80 bg-white shadow-[0_0_12px_rgba(255,122,0,0.18)]"
-                        : isDark
-                        ? "bg-white/[0.06] border-white/10 hover:border-white/20"
-                        : "bg-[#F7F2E8]/90 border-[#EADFCF] hover:border-[#DECFC0]"
-                    }`}
-                  >
-                    <Search className={`w-3.5 h-3.5 shrink-0 ${isDark ? "text-white/45" : "text-[#8C8074]"}`} />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onFocus={() => setSearchFocused(true)}
-                      onBlur={() => setSearchFocused(false)}
-                      placeholder="Search recipes..."
-                      className={`w-full bg-transparent text-xs font-normal outline-none transition-colors ${
-                        isDark ? "text-white placeholder:text-white/40" : "text-[#2B231D] placeholder:text-[#8C8074]"
+                {/* Notifications Popover */}
+                <AnimatePresence>
+                  {notificationOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      transition={{ duration: 0.18 }}
+                      className={`absolute right-0 top-full mt-3 w-80 rounded-2xl p-4 shadow-2xl z-50 border ${
+                        isDark
+                          ? "bg-[#181C26] border-white/15 text-white"
+                          : "bg-white border-slate-200 text-slate-800"
                       }`}
-                    />
-                  </motion.div>
-                </form>
-
-                {/* Theme Toggle Button */}
-                <ThemeToggle />
-
-                {/* Login Button */}
-                <button
-                  type="button"
-                  onClick={openLogin}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer border whitespace-nowrap shadow-sm hover:shadow ${
-                    isDark
-                      ? "bg-white/[0.08] hover:bg-white/[0.14] text-white border-white/20 hover:border-white/30"
-                      : "bg-white/85 hover:bg-white text-[#2B231D] border-[#E8DCCF] hover:border-[#D5C6B5]"
-                  }`}
-                >
-                  Login
-                </button>
-
-                {/* Sign Up Button (CookVerse vibrant orange pill) */}
-                <motion.button
-                  type="button"
-                  onClick={openSignUp}
-                  whileHover={{ scale: 1.03, y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  className={`px-5 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shadow-md hover:shadow-lg ${
-                    isDark
-                      ? "text-black bg-gradient-to-r from-[#FF9F43] to-[#FF8C1A] hover:from-[#FFB060] hover:to-[#FFA033] shadow-[0_4px_22px_rgba(255,159,67,0.35)]"
-                      : "text-white bg-gradient-to-r from-[#FF7A00] to-[#FF931E] hover:from-[#FF6A00] hover:to-[#FF850F] shadow-[0_4px_18px_rgba(255,122,0,0.32)] border-t border-white/25"
-                  }`}
-                >
-                  Sign Up
-                </motion.button>
+                    >
+                      <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[#FF9F43]">
+                          Notifications
+                        </span>
+                        <span className="text-[11px] text-emerald-500 font-medium">1 new</span>
+                      </div>
+                      <div className="space-y-2.5">
+                        <div className="flex items-start gap-2.5 p-2 rounded-xl bg-orange-500/10 border border-orange-500/20">
+                          <Sparkles className="w-4 h-4 text-[#FF9F43] shrink-0 mt-0.5" />
+                          <div>
+                            <p className="text-xs font-medium">Welcome to CookVerse!</p>
+                            <p className="text-[11px] opacity-70 mt-0.5">Explore your personalized AI cooking tools.</p>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
-              {/* MOBILE ACTIONS: Direct Login + Sign Up + ThemeToggle + Hamburger */}
-              <div className="flex md:hidden items-center gap-1.5 shrink-0">
+              {/* User Profile Capsule with Dropdown */}
+              <div className="relative" ref={profileRef}>
                 <button
                   type="button"
-                  onClick={openLogin}
-                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all duration-200 cursor-pointer border whitespace-nowrap ${
+                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                  className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full transition-all cursor-pointer border ${
                     isDark
-                      ? "bg-white/[0.08] text-white border-white/20 hover:bg-white/[0.14]"
-                      : "bg-white/85 text-[#2B231D] border-[#E8DCCF] hover:bg-white shadow-xs"
+                      ? "bg-white/[0.08] hover:bg-white/[0.14] border-white/10 text-white"
+                      : "bg-white/85 hover:bg-white border-[#E8DCCF] text-[#2B231D] shadow-xs"
                   }`}
+                  aria-label="User profile menu"
                 >
-                  Login
+                  <img
+                    src={displayAvatar}
+                    alt={displayName}
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-1 ring-[#FF9F43]/40"
+                  />
+                  <span className="hidden sm:inline-block text-xs sm:text-sm font-semibold max-w-[85px] sm:max-w-[110px] truncate">
+                    {displayName}
+                  </span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={openSignUp}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shadow-sm ${
-                    isDark
-                      ? "text-black bg-gradient-to-r from-[#FF9F43] to-[#FF8C1A]"
-                      : "text-white bg-gradient-to-r from-[#FF7A00] to-[#FF931E]"
-                  }`}
-                >
-                  Sign Up
-                </button>
+                {/* Profile Dropdown Menu */}
+                <AnimatePresence>
+                  {profileDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      transition={{ duration: 0.18 }}
+                      className={`absolute right-0 top-full mt-3 w-64 rounded-2xl p-3 shadow-2xl z-50 border ${
+                        isDark
+                          ? "bg-[#141822] border-white/15 text-white"
+                          : "bg-white border-slate-200 text-slate-800"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 p-2 rounded-xl mb-2 bg-gradient-to-r from-orange-500/10 to-transparent">
+                        <img
+                          src={displayAvatar}
+                          alt={displayName}
+                          className="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF9F43]"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold truncate">{displayName}</p>
+                          <p className="text-xs opacity-65 truncate">{user?.email || "chef@cookverse.com"}</p>
+                          <span className="inline-block mt-0.5 text-[10px] font-semibold text-[#FF9F43] bg-[#FF9F43]/15 px-2 py-0.5 rounded-full">
+                            Active Chef
+                          </span>
+                        </div>
+                      </div>
 
-                <ThemeToggle />
+                      <div className="space-y-0.5 text-xs font-medium">
+                        <Link
+                          to="/dashboard"
+                          onClick={() => setProfileDropdownOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                          }`}
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-[#FF9F43]" />
+                          Dashboard
+                        </Link>
 
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  aria-label="Toggle navigation menu"
-                  className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
-                    isDark
-                      ? "bg-white/[0.08] border-white/10 text-white hover:bg-white/[0.14]"
-                      : "bg-[#F5EFE6] border-[#E8DCCF] text-[#2B231D] hover:bg-[#EDE5DA]"
-                  }`}
-                >
-                  {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
-                </button>
+                        <Link
+                          to="/settings"
+                          onClick={() => setProfileDropdownOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                          }`}
+                        >
+                          <Settings className="w-4 h-4 text-[#FF9F43]" />
+                          Profile & Settings
+                        </Link>
+
+                        <Link
+                          to="/saved-recipes"
+                          onClick={() => setProfileDropdownOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                          }`}
+                        >
+                          <Heart className="w-4 h-4 text-rose-500" />
+                          Saved Recipes
+                        </Link>
+
+                        <Link
+                          to="/meal-planner"
+                          onClick={() => setProfileDropdownOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                          }`}
+                        >
+                          <Calendar className="w-4 h-4 text-emerald-500" />
+                          Weekly Meal Plan
+                        </Link>
+                      </div>
+
+                      <div className="h-px bg-white/10 my-2" />
+
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Sign Out of CookVerse
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </>
+
+              {/* Mobile Menu Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Toggle navigation menu"
+                className={`md:hidden p-2 rounded-full border transition-colors cursor-pointer ${
+                  isDark
+                    ? "bg-white/[0.08] border-white/10 text-white hover:bg-white/[0.14]"
+                    : "bg-[#F5EFE6] border-[#E8DCCF] text-[#2B231D] hover:bg-[#EDE5DA]"
+                }`}
+              >
+                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          ) : (
+            /* ── Logged Out Right Controls: ThemeToggle + Sign In + Get Started ── */
+            <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 shrink-0">
+              {/* Theme Toggle Button */}
+              <div className="hidden sm:block">
+                <ThemeToggle />
+              </div>
+
+              {/* Sign In Button */}
+              <button
+                type="button"
+                onClick={openLogin}
+                className={`px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer border whitespace-nowrap shadow-sm hover:shadow ${
+                  isDark
+                    ? "bg-white/[0.08] hover:bg-white/[0.14] text-white border-white/20 hover:border-white/30"
+                    : "bg-white/85 hover:bg-white text-[#2B231D] border-[#E8DCCF] hover:border-[#D5C6B5]"
+                }`}
+              >
+                Sign In
+              </button>
+
+              {/* Get Started Button */}
+              <motion.button
+                type="button"
+                onClick={openSignUp}
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                className={`px-4 sm:px-6 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shadow-md hover:shadow-lg ${
+                  isDark
+                    ? "text-black bg-gradient-to-r from-[#FF9F43] to-[#FF8C1A] hover:from-[#FFB060] hover:to-[#FFA033] shadow-[0_4px_22px_rgba(255,159,67,0.35)]"
+                    : "text-white bg-gradient-to-r from-[#FF7A00] to-[#FF931E] hover:from-[#FF6A00] hover:to-[#FF850F] shadow-[0_4px_18px_rgba(255,122,0,0.32)] border-t border-white/25"
+                }`}
+              >
+                Get Started
+              </motion.button>
+
+              {/* Mobile Menu Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Toggle navigation menu"
+                className={`md:hidden p-2 rounded-full border transition-colors cursor-pointer ${
+                  isDark
+                    ? "bg-white/[0.08] border-white/10 text-white hover:bg-white/[0.14]"
+                    : "bg-[#F5EFE6] border-[#E8DCCF] text-[#2B231D] hover:bg-[#EDE5DA]"
+                }`}
+              >
+                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
           )}
         </motion.div>
       </div>
 
-      {/* ── MOBILE DROPDOWN MENU ── */}
+      {/* ── RESPONSIVE MOBILE DROPDOWN MENU ── */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -659,53 +492,51 @@ export default function Navbar() {
           >
             {isAuthenticated ? (
               /* Authenticated Mobile Menu */
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-3">
                 {/* User Overview Banner */}
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-orange-500/10 to-transparent border border-orange-500/20">
-                  <img
-                    src={displayAvatar}
-                    alt={displayName}
-                    className="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF9F43]"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold truncate">{displayName}</p>
-                    <p className="text-xs opacity-65 truncate">{user?.email || "chef@cookverse.com"}</p>
-                    <span className="inline-block mt-0.5 text-[10px] font-semibold text-[#FF9F43] bg-[#FF9F43]/15 px-2 py-0.5 rounded-full">
-                      Pro Chef Member
-                    </span>
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-orange-500/10 to-transparent border border-orange-500/20">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={displayAvatar}
+                      alt={displayName}
+                      className="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF9F43]"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold truncate">{displayName}</p>
+                      <p className="text-xs opacity-65 truncate">{user?.email || "chef@cookverse.com"}</p>
+                    </div>
                   </div>
+                  <ThemeToggle />
                 </div>
 
-                {/* Mobile Search Input */}
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center pt-1">
-                  <div
-                    className={`flex items-center gap-2 w-full px-3.5 py-2 rounded-full border transition-all ${
-                      isDark ? "bg-white/[0.06] border-white/10" : "bg-[#F7F2E8] border-[#EADFCF]"
-                    }`}
-                  >
-                    <Search className={`w-4 h-4 shrink-0 ${isDark ? "text-white/45" : "text-[#8C8074]"}`} />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search recipes..."
-                      className={`w-full bg-transparent text-xs font-normal outline-none ${
-                        isDark ? "text-white placeholder:text-white/40" : "text-[#2B231D] placeholder:text-[#8C8074]"
-                      }`}
-                    />
-                  </div>
-                </form>
+                {/* Dashboard Button */}
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    isDashboardActive
+                      ? "bg-[#FF9F43] text-black shadow-md"
+                      : isDark
+                      ? "bg-white/[0.08] hover:bg-white/[0.14] text-white"
+                      : "bg-[#F5EFE6] text-[#2B231D] hover:bg-[#EDE5DA]"
+                  }`}
+                >
+                  <LayoutDashboard className="w-4 h-4 text-[#FF9F43]" />
+                  <span>Go to Dashboard</span>
+                </Link>
 
-                {/* Nav Links Grid */}
-                <div className="grid grid-cols-2 gap-1.5 pt-1">
-                  {authenticatedNavLinks.map((item) => (
+                <div className={`h-px transition-colors ${isDark ? "bg-white/10" : "bg-[#EAE0D2]"}`} />
+
+                {/* Public Links in Mobile */}
+                <div className="grid grid-cols-2 gap-1.5">
+                  {publicNavLinks.map((item) => (
                     <Link
                       key={item.name}
                       to={item.path}
                       onClick={() => setMobileMenuOpen(false)}
                       className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                        location.pathname === item.path
-                          ? "bg-[#FF9F43] text-white"
+                        item.isActive
+                          ? "bg-[#FF9F43] text-black font-bold"
                           : isDark
                           ? "bg-white/[0.04] text-white/80 hover:bg-white/[0.08]"
                           : "bg-black/[0.03] text-slate-700 hover:bg-black/[0.06]"
@@ -728,7 +559,7 @@ export default function Navbar() {
                     }`}
                   >
                     <Settings className="w-4 h-4 text-[#FF9F43]" />
-                    Account & Preferences
+                    Profile & Settings
                   </Link>
                   <Link
                     to="/saved-recipes"
@@ -767,73 +598,34 @@ export default function Navbar() {
             ) : (
               /* Unauthenticated Mobile Menu */
               <div className="flex flex-col gap-3">
-                {/* Mobile Navigation Links */}
-                <div className="flex flex-col gap-1.5">
-                  <Link
-                    to="/"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                      isHomeActive
-                        ? "bg-[#FF9F43] text-white"
-                        : isDark
-                        ? "hover:bg-white/10 text-white/85"
-                        : "hover:bg-black/[0.05] text-[#2B231D]"
-                    }`}
-                  >
-                    <Home className="w-4 h-4" />
-                    <span>Home</span>
-                  </Link>
-                  <Link
-                    to="/pricing"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                      isPricingActive
-                        ? "bg-[#FF9F43] text-white"
-                        : isDark
-                        ? "hover:bg-white/10 text-white/85"
-                        : "hover:bg-black/[0.05] text-[#2B231D]"
-                    }`}
-                  >
-                    <Crown className="w-4 h-4" />
-                    <span>Pricing</span>
-                  </Link>
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                    Menu Navigation
+                  </span>
+                  <ThemeToggle />
                 </div>
 
-                {/* Mobile Search Field */}
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                  <div
-                    className={`flex items-center gap-2 w-full px-3.5 py-2 rounded-full border transition-all ${
-                      isDark ? "bg-white/[0.06] border-white/10" : "bg-[#F7F2E8] border-[#EADFCF]"
-                    }`}
-                  >
-                    <Search className={`w-4 h-4 shrink-0 ${isDark ? "text-white/45" : "text-[#8C8074]"}`} />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search recipes..."
-                      className={`w-full bg-transparent text-xs font-normal outline-none ${
-                        isDark ? "text-white placeholder:text-white/40" : "text-[#2B231D] placeholder:text-[#8C8074]"
+                {/* Mobile Public Navigation Links */}
+                <div className="flex flex-col gap-1.5">
+                  {publicNavLinks.map((item) => (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                        item.isActive
+                          ? "bg-[#FF9F43] text-black font-bold"
+                          : isDark
+                          ? "hover:bg-white/10 text-white/85"
+                          : "hover:bg-black/[0.05] text-[#2B231D]"
                       }`}
-                    />
-                  </div>
-                </form>
-
-                {/* Slogan with Robot Thumbnail inside mobile menu */}
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/20">
-                  <div className="font-['Caveat',cursive] leading-tight">
-                    <span className={`text-base font-bold block ${isDark ? "text-amber-100" : "text-[#534436]"}`}>
-                      Good Food ♡
-                    </span>
-                    <span className="text-base font-bold text-[#FF7A00]">
-                      A Brighter You
-                    </span>
-                  </div>
-                  <img
-                    src="/clipart/navbar/chef_spoon.png"
-                    alt="Robot Chef"
-                    className="w-10 h-10 object-contain drop-shadow-sm select-none"
-                  />
+                    >
+                      <span>{item.name}</span>
+                      {item.isActive && (
+                        <span className="w-2 h-2 rounded-full bg-black/60" />
+                      )}
+                    </Link>
+                  ))}
                 </div>
 
                 <div className={`h-px transition-colors ${isDark ? "bg-white/10" : "bg-[#EAE0D2]"}`} />
@@ -852,7 +644,7 @@ export default function Navbar() {
                         : "bg-white hover:bg-white/90 text-[#2B231D] border-[#E8DCCF] shadow-xs"
                     }`}
                   >
-                    Login
+                    Sign In
                   </button>
                   <button
                     type="button"
@@ -862,7 +654,7 @@ export default function Navbar() {
                     }}
                     className="w-full py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF7A00] to-[#FF931E] shadow-sm cursor-pointer"
                   >
-                    Sign Up
+                    Get Started
                   </button>
                 </div>
               </div>

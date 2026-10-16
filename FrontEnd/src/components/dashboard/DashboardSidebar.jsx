@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   ChefHat,
   Home,
+  LayoutDashboard,
   Sparkles,
   Soup,
   Calendar,
@@ -27,7 +28,7 @@ export default function DashboardSidebar({ mobileOpen = false, onCloseMobile }) 
   const [activeTooltip, setActiveTooltip] = useState(null);
 
   const navItemsTop = [
-    { name: "Home", path: "/dashboard", icon: Home },
+    { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { name: "AI Recipe Generator", path: "/recipes", icon: Sparkles },
     { name: "Explore Recipes", path: "/recipes", icon: Soup },
     { name: "Meal Planner", path: "/meal-planner", icon: Calendar },
@@ -94,13 +95,14 @@ export default function DashboardSidebar({ mobileOpen = false, onCloseMobile }) 
 
   const sidebarContent = (
     <div className="flex flex-col h-full justify-between items-center py-5 px-3">
-      {/* ── Top Logo ── */}
+      {/* ── Top Logo (Navigates to CookVerse public home) ── */}
       <div className="flex flex-col items-center">
         <Link
-          to="/dashboard"
+          to="/"
           onClick={onCloseMobile}
-          className="group relative w-12 h-12 rounded-2xl bg-[#FF922E]/10 border border-[#FF922E]/30 flex items-center justify-center transition-all duration-300 hover:scale-105 hover:border-[#FF922E]/60 shadow-[0_0_18px_rgba(255,146,46,0.2)]"
+          className="group relative w-12 h-12 rounded-2xl bg-[#FF922E]/10 border border-[#FF922E]/30 flex items-center justify-center transition-all duration-300 hover:scale-105 hover:border-[#FF9F43]/60 shadow-[0_0_18px_rgba(255,146,46,0.2)]"
           aria-label="CookVerse Home"
+          title="Return to CookVerse Home"
         >
           <ChefHat className="w-6 h-6 text-[#FF922E] transition-transform duration-300 group-hover:-rotate-6" />
           <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#32D583] rounded-full ring-2 ring-[#100C08]" />

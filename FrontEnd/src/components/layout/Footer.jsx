@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Mail,
@@ -309,22 +310,22 @@ export default function Footer() {
               }`}
             >
               {[
-                "Recipes",
-                "Meal Planner",
-                "Ingredient Scanner",
-                "Nutrition Insights",
-                "Shopping Lists",
-                "AI Cooking Assistant",
+                { label: "Overview & Features", to: "/features" },
+                { label: "AI Recipe Generator", to: "/recipes" },
+                { label: "Meal Planner", to: "/meal-planner" },
+                { label: "Ingredient Scanner", to: "/ingredient-scanner" },
+                { label: "Nutrition Insights", to: "/nutrition" },
+                { label: "Shopping List", to: "/shopping-list" },
               ].map((item) => (
-                <li key={item}>
-                  <a
-                    href="#"
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
                     className={`hover:translate-x-1 inline-block transition-all duration-200 ${
                       isDark ? "hover:text-[#FF9F43]" : "hover:text-[#EA580C]"
                     }`}
                   >
-                    {item}
-                  </a>
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -345,21 +346,21 @@ export default function Footer() {
               }`}
             >
               {[
-                "About",
-                "Pricing",
-                "Blog",
-                "Contact",
-                "FAQ",
+                { label: "Home", to: "/" },
+                { label: "Features", to: "/features" },
+                { label: "Pricing", to: "/pricing" },
+                { label: "About Us", to: "/about" },
+                { label: "Contact Us", to: "/contact" },
               ].map((item) => (
-                <li key={item}>
-                  <a
-                    href="#"
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
                     className={`hover:translate-x-1 inline-block transition-all duration-200 ${
                       isDark ? "hover:text-[#FF9F43]" : "hover:text-[#EA580C]"
                     }`}
                   >
-                    {item}
-                  </a>
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>

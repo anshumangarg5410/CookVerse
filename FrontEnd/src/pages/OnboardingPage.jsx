@@ -32,7 +32,7 @@ export default function OnboardingPage() {
       <AuthLayout isModal={false}>
         <OnboardingFlow
           onFinished={() => {
-            navigate("/recipes");
+            navigate("/dashboard");
           }}
         />
       </AuthLayout>

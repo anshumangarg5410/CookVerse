@@ -9,8 +9,16 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import SpoonCursor from "./components/cursor/SpoonCursor";
 import BackendOfflineModal from "./components/common/BackendOfflineModal";
 import { useTheme } from "./context/ThemeContext";
+import { useAuth } from "./context/AuthContext";
+import { useAuthModal } from "./context/AuthModalContext";
 
-// Dashboard and Dedicated Feature Pages
+// Public Pages
+import PricingPage from "./pages/PricingPage";
+import FeaturesPage from "./pages/FeaturesPage";
+import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
+
+// Dashboard and Dedicated Feature Pages (Protected)
 import DashboardPage from "./pages/DashboardPage";
 import RecipesPage from "./pages/RecipesPage";
 import MealPlannerPage from "./pages/MealPlannerPage";
@@ -20,7 +28,6 @@ import SavedRecipesPage from "./pages/SavedRecipesPage";
 import ShoppingListPage from "./pages/ShoppingListPage";
 import DietPlannerPage from "./pages/DietPlannerPage";
 import SettingsPage from "./pages/SettingsPage";
-import PricingPage from "./pages/PricingPage";
 import OnboardingPage from "./pages/OnboardingPage";
 
 // Landing Page Component
@@ -41,14 +48,51 @@ function LandingPage() {
   );
 }
 
+// Auth Redirect Handler:
+// - If already authenticated: redirects directly to /dashboard.
+// - If unauthenticated: opens the modal on the home page.
+function AuthRedirectHandler({ mode = "login" }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const { openLogin, openSignUp } = useAuthModal();
+
+  React.useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      if (mode === "signup") {
+        openSignUp();
+      } else {
+        openLogin();
+      }
+    }
+  }, [isLoading, isAuthenticated, mode, openLogin, openSignUp]);
+
+  if (isLoading) {
+    return null;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Navigate to="/" replace />;
+}
+
 export default function App() {
   return (
     <>
       <Routes>
-        {/* Landing Page Route */}
+        {/* ── Public Website Routes ── */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
 
-        {/* Onboarding Flow (Protected) */}
+        {/* ── Auth Redirect Routes ── */}
+        <Route path="/login" element={<AuthRedirectHandler mode="login" />} />
+        <Route path="/register" element={<AuthRedirectHandler mode="signup" />} />
+        <Route path="/signup" element={<AuthRedirectHandler mode="signup" />} />
+
+        {/* ── Onboarding Flow (Protected) ── */}
         <Route
           path="/onboarding"
           element={
@@ -58,7 +102,7 @@ export default function App() {
           }
         />
 
-        {/* Post-Login Feature-Selection Dashboard (Protected) */}
+        {/* ── Primary Authenticated Dashboard (Protected) ── */}
         <Route
           path="/dashboard"
           element={
@@ -68,7 +112,7 @@ export default function App() {
           }
         />
 
-        {/* Dedicated Feature Pages */}
+        {/* ── Dedicated Feature Pages (Protected) ── */}
         <Route
           path="/recipes"
           element={
@@ -134,10 +178,7 @@ export default function App() {
           }
         />
 
-        {/* Pricing Page */}
-        <Route path="/pricing" element={<PricingPage />} />
-
-        {/* Catch-all redirect */}
+        {/* ── Catch-all redirect ── */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

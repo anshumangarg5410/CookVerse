@@ -24,7 +24,7 @@ export default function ProtectedRoute({ children }) {
     setTimeout(() => {
       openLogin();
     }, 100);
-    return <Navigate to="/" replace />;
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
   // If user is authenticated but hasn't completed onboarding, redirect to /onboarding

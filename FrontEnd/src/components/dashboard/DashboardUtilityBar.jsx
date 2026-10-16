@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Calendar,
   ChefHat,
+  Home,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -103,7 +104,7 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
         </button>
 
         {/* Current Context / Breadcrumb */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <span className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wide text-stone-400">
             <Flame className="w-4 h-4 text-[#FF922E]" />
             <span>CookVerse</span>
@@ -116,6 +117,22 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
           >
             Dashboard
           </h1>
+
+          <span className="text-stone-600 hidden sm:inline">|</span>
+
+          {/* Subtle "Visit Home" link */}
+          <Link
+            to="/"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all duration-200 border cursor-pointer ${
+              isDark
+                ? "bg-white/[0.04] hover:bg-white/[0.1] text-stone-300 hover:text-[#FF922E] border-white/10 hover:border-[#FF922E]/30"
+                : "bg-white hover:bg-stone-50 text-stone-600 hover:text-[#E65100] border-stone-200 shadow-2xs hover:border-orange-300"
+            }`}
+            title="Return to CookVerse public homepage"
+          >
+            <Home className="w-3.5 h-3.5 text-[#FF922E]" />
+            <span>Visit Home</span>
+          </Link>
         </div>
       </div>
 
