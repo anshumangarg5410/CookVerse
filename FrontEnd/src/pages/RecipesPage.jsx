@@ -60,9 +60,23 @@ export default function RecipesPage() {
   const { isDark } = useTheme();
   const { user } = useAuth();
 
-  // User's active dietary restrictions
+  // User's active dietary restrictions & onboarding preferences
   const userDietaryPreferences = useMemo(() => {
+    if (user?.preferences?.dietaryPreference) {
+      return [user.preferences.dietaryPreference];
+    }
     return user?.dietaryPreferences || ["Vegetarian"];
+  }, [user]);
+
+  const userExclusions = useMemo(() => {
+    return [
+      ...(user?.preferences?.dietaryExclusions || []),
+      ...(user?.preferences?.allergies || []),
+    ];
+  }, [user]);
+
+  const userFavoriteCuisines = useMemo(() => {
+    return user?.preferences?.favoriteCuisines || [];
   }, [user]);
 
   // ── Personal Cookbook State ──
@@ -157,6 +171,8 @@ export default function RecipesPage() {
             limit: 12,
             activeFilter: filter,
             forceRefresh: true,
+            exclusions: userExclusions,
+            favoriteCuisines: userFavoriteCuisines,
           });
           setExploreRecipes(results);
         }
@@ -168,13 +184,13 @@ export default function RecipesPage() {
         setIsSearching(false);
       }
     },
-    [userDietaryPreferences, activeFilter, searchQuery]
+    [userDietaryPreferences, userExclusions, userFavoriteCuisines, activeFilter, searchQuery]
   );
 
   // Initial load of Explore recipes
   useEffect(() => {
     loadExploreRecipes(activeFilter, "");
-  }, [activeFilter, userDietaryPreferences]);
+  }, [activeFilter, userDietaryPreferences, userExclusions, userFavoriteCuisines]);
 
   // Search debounce
   useEffect(() => {

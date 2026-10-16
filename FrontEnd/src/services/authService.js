@@ -203,12 +203,32 @@ export async function updateUserProfile({ name, phone, avatarUrl }) {
 }
 
 /**
+ * Retrieve current user preferences
+ */
+export async function getUserPreferences() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/preferences`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to fetch preferences.");
+    }
+    return { success: true, data: data.data };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+
+/**
  * Update user preferences (dietary, nutrition, app, notifications)
  */
 export async function updateUserPreferences(preferencesData) {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/preferences`, {
-      method: "PATCH",
+      method: "PUT",
       credentials: "include",
       headers: {
         "Content-Type": "application/json",

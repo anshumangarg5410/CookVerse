@@ -1,11 +1,12 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useAuthModal } from "../../context/AuthModalContext";
 
 export default function ProtectedRoute({ children }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const { openLogin } = useAuthModal();
+  const location = useLocation();
 
   if (isLoading) {
     return (
@@ -26,5 +27,11 @@ export default function ProtectedRoute({ children }) {
     return <Navigate to="/" replace />;
   }
 
+  // If user is authenticated but hasn't completed onboarding, redirect to /onboarding
+  if (user && user.onboardingCompleted === false && location.pathname !== "/onboarding") {
+    return <Navigate to="/onboarding" replace />;
+  }
+
   return children;
 }
+

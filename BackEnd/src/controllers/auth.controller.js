@@ -11,9 +11,16 @@ const getCookieName = () => process.env.COOKIE_NAME || "cookverse_token";
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
 
-  const user = await AuthService.register({ name, email, password });
+  const result = await AuthService.register({ name, email, password });
+  const user = result.user || result;
+  const token = result.token;
+  const cookieOptions = result.cookieOptions;
 
-  return ApiResponse.created(res, "Account created successfully.", { user });
+  if (token && cookieOptions) {
+    res.cookie(getCookieName(), token, cookieOptions);
+  }
+
+  return ApiResponse.created(res, "Account created successfully.", { user, token });
 });
 
 /**
@@ -99,8 +106,22 @@ export const updateProfile = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Controller retrieving user preferences
+ * GET /api/auth/preferences
+ */
+export const getPreferences = asyncHandler(async (req, res) => {
+  const user = await AuthService.getCurrentUser(req.user.id);
+  return ApiResponse.success(res, 200, "Preferences retrieved successfully.", {
+    preferences: user.preferences,
+    onboardingCompleted: user.onboardingCompleted,
+    dietaryPreferences: user.dietaryPreferences,
+  });
+});
+
+/**
  * Controller updating user preferences & goals
  * PATCH /api/auth/preferences
+ * PUT /api/auth/preferences
  */
 export const updatePreferences = asyncHandler(async (req, res) => {
   const user = await AuthService.updatePreferences(req.user.id, req.body);

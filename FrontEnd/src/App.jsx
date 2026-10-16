@@ -21,6 +21,7 @@ import ShoppingListPage from "./pages/ShoppingListPage";
 import DietPlannerPage from "./pages/DietPlannerPage";
 import SettingsPage from "./pages/SettingsPage";
 import PricingPage from "./pages/PricingPage";
+import OnboardingPage from "./pages/OnboardingPage";
 
 // Landing Page Component
 function LandingPage() {
@@ -46,6 +47,16 @@ export default function App() {
       <Routes>
         {/* Landing Page Route */}
         <Route path="/" element={<LandingPage />} />
+
+        {/* Onboarding Flow (Protected) */}
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute>
+              <OnboardingPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Post-Login Feature-Selection Dashboard (Protected) */}
         <Route

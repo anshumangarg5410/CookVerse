@@ -24,6 +24,8 @@ import {
   requestPasswordReset,
   resetPasswordWithToken,
 } from "../../services/authService";
+import AuthLayout from "./AuthLayout";
+import OnboardingFlow from "../onboarding/OnboardingFlow";
 
 export default function AuthModal() {
   const { isDark } = useTheme();
@@ -183,9 +185,14 @@ export default function AuthModal() {
           login(userObj);
           setSuccessMessage("Login successful! Welcome back.");
           setTimeout(() => {
-            closeAuth();
-            navigate("/dashboard");
-          }, 800);
+            if (userObj.onboardingCompleted === false) {
+              setViewMode("onboarding");
+              setSuccessMessage("");
+            } else {
+              closeAuth();
+              navigate("/dashboard");
+            }
+          }, 600);
         } else {
           setErrorMessage(res.message);
         }
@@ -200,13 +207,14 @@ export default function AuthModal() {
           const userObj = res.data?.data?.user || {
             name: formData.name.trim(),
             email: formData.email.trim(),
+            onboardingCompleted: false,
           };
           login(userObj);
-          setSuccessMessage("Account created successfully! Welcome to CookVerse.");
+          setSuccessMessage("Account created successfully! Let's personalize your experience.");
           setTimeout(() => {
-            closeAuth();
-            navigate("/dashboard");
-          }, 800);
+            setViewMode("onboarding");
+            setSuccessMessage("");
+          }, 600);
         } else {
           setErrorMessage(res.message);
         }
@@ -338,46 +346,20 @@ export default function AuthModal() {
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative z-10 w-full max-w-[960px] rounded-[26px] sm:rounded-[30px] overflow-hidden ${themeCardBg} border my-auto flex flex-col md:flex-row max-h-[92vh] md:min-h-[580px]`}
+            className="relative z-10 w-full max-w-[1040px] my-auto"
           >
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={closeAuth}
-              aria-label="Close authentication modal"
-              className={`absolute top-4 right-4 z-30 w-8 h-8 rounded-full ${themeCloseBtn} border shadow-lg flex items-center justify-center transition-all cursor-pointer group`}
-            >
-              <X size={16} className="group-hover:rotate-90 transition-transform duration-200" />
-            </button>
-
-            {/* ══════════════════════════════════════════════════
-                LEFT PANEL: CookVerse Chef Robot Illustration
-               ══════════════════════════════════════════════════ */}
-            <div className={`relative md:w-[46%] shrink-0 ${themeLeftBg} overflow-hidden hidden md:block`}>
-              <img
-                src="/loginRobot.png"
-                alt="CookVerse Chef Robot"
-                className="h-full w-full object-cover object-center select-none"
-              />
-              <div className={`absolute inset-y-0 right-0 w-6 bg-gradient-to-l ${themeInnerGradient} to-transparent pointer-events-none`} />
-            </div>
-
-            {/* Mobile Hero Banner (< 768px screens) */}
-            <div className={`relative w-full h-36 sm:h-44 shrink-0 ${themeLeftBg} overflow-hidden md:hidden`}>
-              <img
-                src="/loginRobot.png"
-                alt="CookVerse Chef Robot"
-                className="h-full w-full object-cover object-[center_35%] select-none"
-              />
-              <div className={`absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t ${themeInnerGradient} to-transparent pointer-events-none`} />
-            </div>
-
-            {/* ══════════════════════════════════════════════════
-                RIGHT PANEL: Authentication Form
-               ══════════════════════════════════════════════════ */}
-            <div className="flex-1 p-5 sm:p-7 md:p-8 lg:p-9 flex flex-col justify-between overflow-y-auto no-scrollbar">
-              <div>
-                {/* Top Segmented Tab Switcher */}
+            <AuthLayout isModal={true} onClose={closeAuth}>
+              {viewMode === "onboarding" ? (
+                <OnboardingFlow
+                  onFinished={() => {
+                    closeAuth();
+                    navigate("/recipes");
+                  }}
+                />
+              ) : (
+                <div className="flex flex-col justify-between h-full">
+                  <div>
+                    {/* Top Segmented Tab Switcher */}
                 <div className="flex items-center justify-between mb-5 sm:mb-6 pr-8 md:pr-0">
                   <div className={`${themeTabPill} p-1 rounded-full flex items-center border shadow-inner`}>
                     <button
@@ -1019,9 +1001,11 @@ export default function AuthModal() {
                 </div>
               )}
             </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+          )}
+        </AuthLayout>
+      </motion.div>
+    </div>
+  )}
+</AnimatePresence>
   );
 }

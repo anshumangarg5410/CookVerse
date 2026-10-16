@@ -7,6 +7,7 @@ import {
   forgotPassword,
   resetPassword,
   updateProfile,
+  getPreferences,
   updatePreferences,
   changePassword,
   deleteAccount,
@@ -34,7 +35,9 @@ router.post("/reset-password", authRateLimiter, validate(resetPasswordSchema), r
 // Protected routes requiring valid JWT
 router.get("/me", requireAuth, getCurrentUser);
 router.patch("/profile", requireAuth, updateProfile);
+router.get("/preferences", requireAuth, getPreferences);
 router.patch("/preferences", requireAuth, updatePreferences);
+router.put("/preferences", requireAuth, updatePreferences);
 router.post("/change-password", requireAuth, changePassword);
 router.delete("/account", requireAuth, deleteAccount);
 router.get("/export-data", requireAuth, exportData);

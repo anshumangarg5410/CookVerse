@@ -211,7 +211,7 @@ export function normalizeMeal(rawMeal) {
 /**
  * Checks if a recipe strictly matches a user's dietary preferences array
  */
-export function matchesUserDiet(recipe, userPreferences = []) {
+export function matchesUserDiet(recipe, userPreferences = [], exclusions = []) {
   if (!recipe || !recipe.dietary) return false;
   if (!userPreferences || userPreferences.length === 0) return true;
 
@@ -223,6 +223,16 @@ export function matchesUserDiet(recipe, userPreferences = []) {
   if (prefs.includes("vegetarian") && !recipe.dietary.isVegetarian) {
     return false;
   }
+  if (prefs.includes("eggetarian")) {
+    if (!recipe.dietary.isVegetarian && !recipe.ingredients?.some((i) => (i.name || "").toLowerCase().includes("egg"))) {
+      return false;
+    }
+  }
+  if (prefs.includes("pescatarian")) {
+    const meatCategories = ["beef", "chicken", "lamb", "pork", "goat"];
+    const cat = (recipe.category || "").toLowerCase();
+    if (meatCategories.some((mc) => cat.includes(mc))) return false;
+  }
   if (prefs.includes("dairy free") && !recipe.dietary.isDairyFree) {
     return false;
   }
@@ -232,6 +242,20 @@ export function matchesUserDiet(recipe, userPreferences = []) {
   if (prefs.includes("nut free") && !recipe.dietary.isNutFree) {
     return false;
   }
+
+  // Strictly filter out any explicit exclusions and allergens
+  if (exclusions && exclusions.length > 0) {
+    const ingTexts = (recipe.ingredients || []).map((i) => (i.name || "").toLowerCase());
+    const titleText = (recipe.title || "").toLowerCase();
+    for (const excl of exclusions) {
+      const cleanExcl = excl.trim().toLowerCase();
+      if (!cleanExcl) continue;
+      if (ingTexts.some((it) => it.includes(cleanExcl)) || titleText.includes(cleanExcl)) {
+        return false;
+      }
+    }
+  }
+
   return true;
 }
 
@@ -323,7 +347,13 @@ async function fetchMealsByArea(area) {
  * 5. Returns deduplicated, verified recipes.
  */
 export async function discoverPersonalizedRecipes(userPreferences = [], options = {}) {
-  const { limit = 12, forceRefresh = false, activeFilter = "All" } = options;
+  const {
+    limit = 12,
+    forceRefresh = false,
+    activeFilter = "All",
+    exclusions = [],
+    favoriteCuisines = [],
+  } = options;
 
   const isVeg = userPreferences.some((p) => p.toLowerCase().includes("vegetarian"));
   const isVegan = userPreferences.some((p) => p.toLowerCase().includes("vegan"));
@@ -398,10 +428,26 @@ export async function discoverPersonalizedRecipes(userPreferences = [], options 
   const lookupPromises = selectedCandidates.map((c) => getMealDbRecipeById(c.idMeal));
   const fullRecipes = await Promise.all(lookupPromises);
 
-  // Filter out nulls and strictly verify against user's diet
+  // Filter out nulls and strictly verify against user's diet and exclusions
   const verifiedRecipes = fullRecipes
     .filter(Boolean)
-    .filter((recipe) => matchesUserDiet(recipe, userPreferences));
+    .filter((recipe) => matchesUserDiet(recipe, userPreferences, exclusions));
+
+  // If user selected favorite cuisines, prioritize them
+  if (favoriteCuisines && favoriteCuisines.length > 0) {
+    const favSet = new Set(favoriteCuisines.map((c) => c.toLowerCase()));
+    verifiedRecipes.sort((a, b) => {
+      const aMatches =
+        favSet.has((a.cuisine || "").toLowerCase()) ||
+        favSet.has((a.area || "").toLowerCase());
+      const bMatches =
+        favSet.has((b.cuisine || "").toLowerCase()) ||
+        favSet.has((b.area || "").toLowerCase());
+      if (aMatches && !bMatches) return -1;
+      if (!aMatches && bMatches) return 1;
+      return 0;
+    });
+  }
 
   // If specific category filter selected, filter further
   let finalFiltered = verifiedRecipes;

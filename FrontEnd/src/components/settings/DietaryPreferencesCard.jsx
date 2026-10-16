@@ -81,10 +81,20 @@ export default function DietaryPreferencesCard() {
     try {
       const res = await updateUserPreferences({
         dietaryPreferences: selectedList,
+        preferences: {
+          ...(user?.preferences || {}),
+          dietaryPreference: selectedList[0] || "Vegetarian",
+        },
       });
 
       if (res.success) {
-        updateUser(res.user || { dietaryPreferences: selectedList });
+        updateUser(res.user || {
+          dietaryPreferences: selectedList,
+          preferences: {
+            ...(user?.preferences || {}),
+            dietaryPreference: selectedList[0] || "Vegetarian",
+          },
+        });
         setSuccessMessage("Dietary preferences saved!");
         setIsEditing(false);
         setTimeout(() => setSuccessMessage(""), 3000);
@@ -251,6 +261,16 @@ export default function DietaryPreferencesCard() {
         <Plus className="w-4 h-4 text-[#FF9828]" />
         <span>+ Add Custom Preference</span>
       </button>
+
+      {/* Retake Onboarding Flow Link */}
+      <div className="pt-2 flex items-center justify-center">
+        <a
+          href="/onboarding?edit=true"
+          className="text-xs text-[#FF9828] hover:text-[#FF7A1A] hover:underline font-semibold transition-colors"
+        >
+          Retake 6-Step Personalized Onboarding →
+        </a>
+      </div>
     </div>
   );
 }

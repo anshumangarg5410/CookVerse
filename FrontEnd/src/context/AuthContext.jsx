@@ -31,6 +31,8 @@ export function AuthProvider({ children }) {
                 ...fetchedUser,
                 name: fetchedUser.name || prev?.name || "Chef",
                 email: fetchedUser.email || prev?.email || "",
+                onboardingCompleted: fetchedUser.onboardingCompleted ?? prev?.onboardingCompleted ?? false,
+                preferences: fetchedUser.preferences || prev?.preferences || {},
               };
               localStorage.setItem("cookverse_user", JSON.stringify(updated));
               return updated;
@@ -63,11 +65,14 @@ export function AuthProvider({ children }) {
   const login = useCallback((userData) => {
     if (!userData) return;
     const sessionUser = {
+      ...userData,
       id: userData.id || userData._id || "user-" + Date.now(),
       name: userData.name || (userData.email ? userData.email.split("@")[0] : "Chef"),
       email: userData.email || "",
       role: userData.role || "user",
       avatarUrl: userData.avatarUrl || "",
+      onboardingCompleted: userData.onboardingCompleted ?? false,
+      preferences: userData.preferences || {},
     };
     setUser(sessionUser);
     localStorage.setItem("cookverse_user", JSON.stringify(sessionUser));

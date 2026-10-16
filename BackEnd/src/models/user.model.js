@@ -43,6 +43,45 @@ const userSchema = new mongoose.Schema(
       default:
         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
     },
+    onboardingCompleted: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    preferences: {
+      dietaryPreference: {
+        type: String,
+        default: "Vegetarian",
+      },
+      dietaryExclusions: {
+        type: [String],
+        default: [],
+      },
+      allergies: {
+        type: [String],
+        default: [],
+      },
+      healthGoals: {
+        type: [String],
+        default: ["build_muscle"],
+      },
+      favoriteCuisines: {
+        type: [String],
+        default: ["Italian", "Indian"],
+      },
+      cookingExperience: {
+        type: String,
+        default: "Beginner",
+      },
+      preferredCookingTime: {
+        type: String,
+        default: "under_30_minutes",
+      },
+      usualServings: {
+        type: String,
+        default: "2-3",
+      },
+    },
     dietaryPreferences: {
       type: [String],
       default: ["Vegetarian"],
@@ -205,6 +244,17 @@ userSchema.methods.toSafeObject = function () {
       this.avatarUrl ||
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
     role: this.role,
+    onboardingCompleted: this.onboardingCompleted ?? false,
+    preferences: this.preferences || {
+      dietaryPreference: this.dietaryPreferences?.[0] || "Vegetarian",
+      dietaryExclusions: [],
+      allergies: [],
+      healthGoals: ["build_muscle"],
+      favoriteCuisines: ["Italian", "Indian"],
+      cookingExperience: "Beginner",
+      preferredCookingTime: "under_30_minutes",
+      usualServings: "2-3",
+    },
     dietaryPreferences: this.dietaryPreferences || ["Vegetarian"],
     nutritionGoals: this.nutritionGoals || {
       goal: "Gain Healthy Weight",

@@ -72,9 +72,24 @@ export class AuthService {
         email: normalizedEmail,
         password,
         role: "user",
+        onboardingCompleted: false,
       });
 
-      return user.toSafeObject();
+      const token = this.generateToken(
+        {
+          id: user._id ? user._id.toString() : user.id,
+          role: user.role || "user",
+        },
+        getJwtExpiresIn()
+      );
+
+      const cookieOptions = this.getCookieOptions(false);
+
+      return {
+        user: typeof user.toSafeObject === "function" ? user.toSafeObject() : user,
+        token,
+        cookieOptions,
+      };
     } catch (error) {
       // Handle MongoDB unique constraint race condition
       if (error.code === 11000) {
@@ -226,6 +241,31 @@ export class AuthService {
       throw ApiError.unauthorized("User account not found.");
     }
 
+    if (data.onboardingCompleted !== undefined) {
+      user.onboardingCompleted = Boolean(data.onboardingCompleted);
+    }
+
+    if (data.preferences) {
+      user.preferences = {
+        ...(user.preferences || {}),
+        ...data.preferences,
+      };
+
+      if (data.preferences.dietaryPreference) {
+        user.dietaryPreferences = [data.preferences.dietaryPreference];
+      }
+      if (data.preferences.usualServings) {
+        const servingsNum = parseInt(data.preferences.usualServings, 10);
+        if (!isNaN(servingsNum)) {
+          user.appPreferences = {
+            ...user.appPreferences,
+            defaultServings: servingsNum,
+          };
+        }
+      }
+      user.markModified("preferences");
+    }
+
     if (data.dietaryPreferences) user.dietaryPreferences = data.dietaryPreferences;
     if (data.nutritionGoals) user.nutritionGoals = { ...user.nutritionGoals, ...data.nutritionGoals };
     if (data.appPreferences) user.appPreferences = { ...user.appPreferences, ...data.appPreferences };
@@ -236,7 +276,7 @@ export class AuthService {
     user.markModified("notifications");
 
     await user.save();
-    return user.toSafeObject();
+    return typeof user.toSafeObject === "function" ? user.toSafeObject() : user;
   }
 
   /**

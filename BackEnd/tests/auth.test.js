@@ -283,6 +283,62 @@ describe("CookVerse Authentication API Suite", () => {
   });
 
   // ───────────────────────────────────────────────
+  // PREFERENCES & ONBOARDING TESTS
+  // ───────────────────────────────────────────────
+  describe("GET & PUT /api/auth/preferences", () => {
+    it("should update and persist onboarding preferences and mark onboarding complete", async () => {
+      const token = jwt.sign(
+        { id: "660c1f2e9d2f4b001a112233", role: "user" },
+        JWT_SECRET,
+        { expiresIn: "1h", algorithm: "HS256" }
+      );
+
+      const mockUser = {
+        _id: "660c1f2e9d2f4b001a112233",
+        name: "Anshuman",
+        email: "anshuman@example.com",
+        role: "user",
+        onboardingCompleted: false,
+        preferences: {},
+        markModified: vi.fn(),
+        save: vi.fn().mockResolvedValue(true),
+        toSafeObject: function () {
+          return {
+            id: "660c1f2e9d2f4b001a112233",
+            name: this.name,
+            email: this.email,
+            onboardingCompleted: this.onboardingCompleted,
+            preferences: this.preferences,
+          };
+        },
+      };
+      User.findById = vi.fn().mockResolvedValue(mockUser);
+
+      const res = await request(app)
+        .put("/api/auth/preferences")
+        .set("Cookie", [`${COOKIE_NAME}=${token}`])
+        .send({
+          onboardingCompleted: true,
+          preferences: {
+            dietaryPreference: "Vegan",
+            dietaryExclusions: ["peanuts"],
+            allergies: ["shellfish"],
+            healthGoals: ["build_muscle"],
+            favoriteCuisines: ["Indian", "Italian"],
+            cookingExperience: "Intermediate",
+            preferredCookingTime: "under_30_minutes",
+            usualServings: "2-3",
+          },
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.user.onboardingCompleted).toBe(true);
+      expect(res.body.data.user.preferences.dietaryPreference).toBe("Vegan");
+    });
+  });
+
+  // ───────────────────────────────────────────────
   // 5. FORGOT & RESET PASSWORD TESTS
   // ───────────────────────────────────────────────
   describe("POST /api/auth/forgot-password & /reset-password", () => {
