@@ -1,8 +1,8 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
-import DashboardHeader from "../dashboard/DashboardHeader";
+import { useAuth } from "../../context/AuthContext";
+import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 export default function FeatureLayout({
@@ -13,6 +13,7 @@ export default function FeatureLayout({
   children,
 }) {
   const { isDark } = useTheme();
+  const { isAuthenticated } = useAuth();
 
   return (
     <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden selection:bg-[#FF9F43]/30">
@@ -33,15 +34,19 @@ export default function FeatureLayout({
       </div>
 
       <div className="relative z-10 flex-1 flex flex-col">
-        {/* Top Navbar */}
-        <DashboardHeader />
+        {/* Top Dual Navbar */}
+        <Navbar />
 
         {/* Feature Container */}
-        <main className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16 flex-1 flex flex-col">
-          {/* Top Bar with "Back to Dashboard" button */}
+        <main
+          className={`w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 flex-1 flex flex-col ${
+            isAuthenticated ? "pt-4" : "pt-28 sm:pt-32"
+          }`}
+        >
+          {/* Top Bar with "Back to Dashboard / Home" button */}
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <Link
-              to="/dashboard"
+              to={isAuthenticated ? "/dashboard" : "/"}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 border cursor-pointer ${
                 isDark
                   ? "bg-[#181C26]/85 hover:bg-[#202534] border-white/10 text-white/90 hover:text-white"
@@ -49,7 +54,7 @@ export default function FeatureLayout({
               }`}
             >
               <ArrowLeft className="w-4 h-4 text-[#FF9F43]" />
-              Back to Dashboard
+              {isAuthenticated ? "Back to Dashboard" : "Back to Home"}
             </Link>
 
             {badgeText && (
