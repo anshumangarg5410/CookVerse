@@ -34,6 +34,8 @@ export interface UserData {
   role?: string;
   tier?: string;
   dietaryPreferences?: string[];
+  dietaryExclusions?: string[];
+  allergies?: string[];
   nutritionGoals?: {
     goal?: string;
     targetWeight?: string;
@@ -178,7 +180,16 @@ export const authService = {
   /**
    * Register a new user via Render Backend API
    */
-  async register(name: string, email: string, password: string): Promise<AuthResponse> {
+  async register(
+    name: string,
+    email: string,
+    password: string,
+    preferences?: {
+      dietaryPreferences?: string[];
+      dietaryExclusions?: string[];
+      allergies?: string[];
+    }
+  ): Promise<AuthResponse> {
     try {
       if (!name || !email || !password) {
         return { success: false, message: "All fields are required." };
@@ -191,6 +202,9 @@ export const authService = {
           name: name.trim(),
           email: email.trim(),
           password,
+          dietaryPreferences: preferences?.dietaryPreferences || [],
+          dietaryExclusions: preferences?.dietaryExclusions || [],
+          allergies: preferences?.allergies || [],
         }),
       });
 
