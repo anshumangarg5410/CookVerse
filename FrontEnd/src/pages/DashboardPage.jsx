@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
-import DashboardHeader from "../components/dashboard/DashboardHeader";
+import Navbar from "../components/layout/Navbar";
 import DashboardCard from "../components/dashboard/DashboardCard";
 import Footer from "../components/layout/Footer";
 
@@ -322,8 +322,8 @@ export default function DashboardPage() {
 
       {/* ── Foreground Interactive UI (Header, Welcome, 8-Card Grid, Footer) ── */}
       <div className="relative z-10 flex-1 flex flex-col">
-        {/* Top Floating Header */}
-        <DashboardHeader />
+        {/* Top Floating Navbar */}
+        <Navbar />
 
         {/* Decorative Side Callouts (Desktop XL screens) */}
         <div className="hidden 2xl:block fixed left-6 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10 text-center">
@@ -349,7 +349,7 @@ export default function DashboardPage() {
         </div>
 
         {/* ── Main Content Container ── */}
-        <main className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-12 flex-1 flex flex-col justify-between">
+        <main className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-12 flex-1 flex flex-col justify-between">
           {/* Centered Welcome Title Section */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}

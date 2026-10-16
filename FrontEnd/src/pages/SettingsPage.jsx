@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useTheme } from "../context/ThemeContext";
-import DashboardHeader from "../components/dashboard/DashboardHeader";
+import Navbar from "../components/layout/Navbar";
 import SettingsSidebar from "../components/settings/SettingsSidebar";
 import ProfileInformationCard from "../components/settings/ProfileInformationCard";
 import AccountActionsCard from "../components/settings/AccountActionsCard";
@@ -73,10 +73,10 @@ export default function SettingsPage() {
       }`}
     >
       {/* ── Top Navigation Bar ── */}
-      <DashboardHeader />
+      <Navbar />
 
       {/* ── Main Page Container ── */}
-      <main className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20">
+      <main className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-20">
         {/* Page Heading */}
         <div className="mb-6 lg:mb-8">
           <h1
