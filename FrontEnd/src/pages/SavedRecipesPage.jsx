@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { Heart, Clock, Flame, BookOpen, ChefHat, Pencil, Sparkles } from "lucide-react";
+import { Heart, Clock, Flame, BookOpen, ChefHat, Pencil, Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import FeatureLayout from "../components/layout/FeatureLayout";
 import RecipeDetailModal from "../components/recipes/RecipeDetailModal";
 import AddRecipeModal from "../components/recipes/AddRecipeModal";
-import { RECIPES } from "../data/recipes";
 import {
   fetchSyncData,
   deleteSavedRecipe,
   updateCustomRecipe,
+  deleteCustomRecipe,
 } from "../services/syncService";
 import {
   getRecipeImage,
@@ -17,26 +18,33 @@ import {
 
 export default function SavedRecipesPage() {
   const { isDark } = useTheme();
-  const [savedItems, setSavedItems] = useState([
-    RECIPES[0],
-    RECIPES[1],
-  ]);
+  const [savedItems, setSavedItems] = useState([]);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [editingRecipe, setEditingRecipe] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-    fetchSyncData().then((res) => {
-      if (isMounted && res.success && res.data?.savedRecipes && res.data.savedRecipes.length > 0) {
-        // Map saved recipes against full recipe data if available
-        const enriched = res.data.savedRecipes.map((saved) => {
-          const match = RECIPES.find((r) => String(r.id) === String(saved.id));
-          return match ? { ...match, ...saved, isSaved: true } : { ...saved, isSaved: true };
-        });
-        setSavedItems(enriched);
-      }
-    });
+    setIsLoading(true);
+
+    fetchSyncData()
+      .then((res) => {
+        if (isMounted) {
+          if (res.success && res.data?.savedRecipes) {
+            setSavedItems(res.data.savedRecipes.map((r) => ({ ...r, isSaved: true })));
+          } else {
+            setSavedItems([]);
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load saved recipes:", err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
     return () => {
       isMounted = false;
     };
@@ -44,8 +52,14 @@ export default function SavedRecipesPage() {
 
   const handleRemove = async (id) => {
     const idStr = String(id);
+    const item = savedItems.find((r) => String(r.id) === idStr);
     setSavedItems((prev) => prev.filter((item) => String(item.id) !== idStr));
     await deleteSavedRecipe(idStr);
+    if (item?.isUserCreated) {
+      try {
+        await deleteCustomRecipe(idStr);
+      } catch {}
+    }
   };
 
   const handleToggleSave = async (recipe) => {
@@ -81,7 +95,7 @@ export default function SavedRecipesPage() {
       badgeText="Personal Cookbook"
       badgeColor="text-[#F43F5E] bg-[#F43F5E]/15"
     >
-      {savedItems.length === 0 ? (
+      {!isLoading && savedItems.length === 0 ? (
         <div
           className={`rounded-3xl p-12 text-center border flex flex-col items-center justify-center ${
             isDark
@@ -95,9 +109,16 @@ export default function SavedRecipesPage() {
             className="w-40 h-40 object-contain mb-4 opacity-85"
           />
           <h3 className="text-lg font-bold mb-1">No saved recipes yet</h3>
-          <p className="text-xs opacity-60 max-w-sm mb-4">
-            Tap the heart icon on any recipe from the Discover page to save it to your personal cookbook.
+          <p className="text-xs opacity-60 max-w-sm mb-5">
+            Add your own dishes or save recipes from your cookbook to see them here.
           </p>
+          <Link
+            to="/recipes"
+            className="px-5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 bg-[#FF9828] hover:bg-[#ff8c12] text-white shadow-md shadow-orange-500/25 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Go to Recipes
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -185,14 +206,28 @@ export default function SavedRecipesPage() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedRecipe(item)}
-                  className="w-full py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-[#FF9828] hover:bg-[#ff8c12] text-white shadow-md shadow-orange-500/20 transition-all cursor-pointer"
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  Open Recipe & Cooking Steps
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRecipe(item)}
+                    className="flex-1 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-[#FF9828] hover:bg-[#ff8c12] text-white shadow-md shadow-orange-500/20 transition-all cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Open Recipe
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(item.id)}
+                    className={`p-2.5 rounded-xl transition-colors cursor-pointer border ${
+                      isDark
+                        ? "bg-rose-500/10 border-rose-500/20 hover:bg-rose-500/20 text-rose-400"
+                        : "bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-600"
+                    }`}
+                    title="Remove Recipe"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             );
           })}

@@ -79,32 +79,7 @@ const userSchema = new mongoose.Schema(
     },
     savedRecipes: {
       type: Array,
-      default: () => [
-        {
-          id: "1",
-          title: "Paneer Tikka Masala",
-          category: "Vegetarian",
-          time: "30 mins",
-          cookTimeMinutes: 30,
-          calories: 420,
-          servings: 3,
-          difficulty: "Medium",
-          imageUrl: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=80",
-          description: "Tender grilled paneer cubes simmered in a velvety, spiced tomato and butter gravy.",
-        },
-        {
-          id: "2",
-          title: "Pan-Seared Citrus Salmon",
-          category: "Seafood",
-          time: "18 mins",
-          cookTimeMinutes: 18,
-          calories: 480,
-          servings: 2,
-          difficulty: "Easy",
-          imageUrl: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80",
-          description: "Crispy skin salmon fillet paired with wilted garlic spinach and lemon herb butter.",
-        },
-      ],
+      default: () => [],
     },
     customRecipes: {
       type: Array,
