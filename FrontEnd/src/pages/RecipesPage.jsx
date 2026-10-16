@@ -413,8 +413,6 @@ export default function RecipesPage() {
 
   return (
     <FeatureLayout
-      title="My Recipes & Cookbook"
-      subtitle="Your personal culinary cookbook. Keep and organize your favorite recipes, secret family dishes, and cooking notes."
       badgeText="Culinary Discovery Engine"
       badgeColor="text-[#FF9F43] bg-[#FF9F43]/15"
     >

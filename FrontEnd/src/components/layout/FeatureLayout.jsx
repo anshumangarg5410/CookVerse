@@ -63,24 +63,26 @@ export default function FeatureLayout({
           </div>
 
           {/* Feature Header */}
-          <div className="mb-8">
-            <h1
-              className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-serif mb-2 transition-colors ${
-                isDark ? "text-white" : "text-slate-900"
-              }`}
-            >
-              {title}
-            </h1>
-            {subtitle && (
-              <p
-                className={`text-sm sm:text-base max-w-2xl transition-colors ${
-                  isDark ? "text-white/70" : "text-slate-600"
+          {title && (
+            <div className="mb-8">
+              <h1
+                className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-serif mb-2 transition-colors ${
+                  isDark ? "text-white" : "text-slate-900"
                 }`}
               >
-                {subtitle}
-              </p>
-            )}
-          </div>
+                {title}
+              </h1>
+              {subtitle && (
+                <p
+                  className={`text-sm sm:text-base max-w-2xl transition-colors ${
+                    isDark ? "text-white/70" : "text-slate-600"
+                  }`}
+                >
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Children Content */}
           <div className="flex-1">{children}</div>
