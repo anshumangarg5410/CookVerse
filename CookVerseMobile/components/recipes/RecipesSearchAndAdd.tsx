@@ -7,18 +7,25 @@ import {
   StyleSheet,
 } from "react-native";
 import { Search, Plus, X } from "lucide-react-native";
+import { ActivityIndicator } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 
 interface RecipesSearchAndAddProps {
   searchQuery: string;
   onSearchChange: (text: string) => void;
-  onAddPress: () => void;
+  onAddPress?: () => void;
+  placeholder?: string;
+  isSearching?: boolean;
+  showAddButton?: boolean;
 }
 
 export const RecipesSearchAndAdd: React.FC<RecipesSearchAndAddProps> = ({
   searchQuery,
   onSearchChange,
   onAddPress,
+  placeholder = "Search recipes by name...",
+  isSearching = false,
+  showAddButton = true,
 }) => {
   const { colors, isDark } = useTheme();
 
@@ -34,11 +41,15 @@ export const RecipesSearchAndAdd: React.FC<RecipesSearchAndAddProps> = ({
           },
         ]}
       >
-        <Search size={17} color={isDark ? "#8E8277" : "#9C8F84"} style={styles.searchIcon} />
+        {isSearching ? (
+          <ActivityIndicator size="small" color={colors.primary} style={styles.searchIcon} />
+        ) : (
+          <Search size={17} color={isDark ? "#8E8277" : "#9C8F84"} style={styles.searchIcon} />
+        )}
         <TextInput
           value={searchQuery}
           onChangeText={onSearchChange}
-          placeholder="Search your saved recipes..."
+          placeholder={placeholder}
           placeholderTextColor={isDark ? "#73685E" : "#A69B90"}
           style={[styles.input, { color: colors.textPrimary }]}
           autoCapitalize="none"
@@ -57,14 +68,16 @@ export const RecipesSearchAndAdd: React.FC<RecipesSearchAndAddProps> = ({
       </View>
 
       {/* Add New Recipe Button */}
-      <TouchableOpacity
-        activeOpacity={0.88}
-        onPress={onAddPress}
-        style={[styles.addBtn, { backgroundColor: colors.primary }]}
-      >
-        <Plus size={16} color="#FFFFFF" strokeWidth={2.8} />
-        <Text style={styles.addBtnText}>Add New{"\n"}Recipe</Text>
-      </TouchableOpacity>
+      {showAddButton && onAddPress && (
+        <TouchableOpacity
+          activeOpacity={0.88}
+          onPress={onAddPress}
+          style={[styles.addBtn, { backgroundColor: colors.primary }]}
+        >
+          <Plus size={16} color="#FFFFFF" strokeWidth={2.8} />
+          <Text style={styles.addBtnText}>Add New{"\n"}Recipe</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

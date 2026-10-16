@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -15,10 +15,14 @@ import { useAuth } from "../../context/AuthContext";
 import { Recipe } from "../../types";
 import { MOCK_RECIPES } from "../../data/mockData";
 import { syncService } from "../../services/syncService";
-import { recipeService } from "../../services/recipeService";
+import { recipeService, RecipeCategoryItem } from "../../services/recipeService";
 
 import { RecipesHeader } from "../../components/recipes/RecipesHeader";
+import { RecipesTabSwitch, RecipeTab } from "../../components/recipes/RecipesTabSwitch";
 import { RecipesSearchAndAdd } from "../../components/recipes/RecipesSearchAndAdd";
+import { CategoryPills } from "../../components/recipes/CategoryPills";
+import { CuisinePills } from "../../components/recipes/CuisinePills";
+import { FeaturedRecipeCard } from "../../components/recipes/FeaturedRecipeCard";
 import { RecipeCard } from "../../components/recipes/RecipeCard";
 import { EmptyRecipesState } from "../../components/recipes/EmptyRecipesState";
 import { AddRecipeModal } from "../../components/recipes/AddRecipeModal";
@@ -26,26 +30,64 @@ import { AddRecipeModal } from "../../components/recipes/AddRecipeModal";
 export default function RecipesScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, currentUser } = useAuth();
 
+  // Active Tab: "explore" (TheMealDB Discovery) or "saved" (CookVerse Saved Collection)
+  const [activeTab, setActiveTab] = useState<RecipeTab>("explore");
+
+  // Saved Recipes State
   const [savedRecipes, setSavedRecipes] = useState<Recipe[]>(
     MOCK_RECIPES.filter((r) => r.isSaved)
   );
+
+  // Explore / TheMealDB State
+  const [exploreRecipes, setExploreRecipes] = useState<Recipe[]>([]);
+  const [categories, setCategories] = useState<RecipeCategoryItem[]>([]);
+  const [cuisines, setCuisines] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedCuisine, setSelectedCuisine] = useState<string>("All");
+  const [featuredRecipe, setFeaturedRecipe] = useState<Recipe | null>(null);
+
+  // Search & Loading States
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
+  const [isLoadingExplore, setIsLoadingExplore] = useState(true);
+  const [isLoadingSaved, setIsLoadingSaved] = useState(true);
+  const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Modal State
+  // Modal State for custom recipes
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
 
-  // Load recipes on mount
+  // Debounce search query input (350ms)
   useEffect(() => {
-    loadRecipes();
+    setIsSearching(true);
+    const handler = setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+      setIsSearching(false);
+    }, 350);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
+
+  // Initial Data Fetch
+  useEffect(() => {
+    loadSavedRecipes();
+    loadCategoriesAndCuisines();
+    loadFeaturedRecipe();
   }, [isLoggedIn]);
 
-  const loadRecipes = async () => {
+  // Fetch explore recipes whenever category, cuisine, or debounced search query changes
+  useEffect(() => {
+    if (activeTab === "explore") {
+      loadExploreRecipes();
+    }
+  }, [selectedCategory, selectedCuisine, debouncedQuery, activeTab]);
+
+  // 1. Load User Saved Recipes from MongoDB Backend
+  const loadSavedRecipes = async () => {
     try {
       setErrorMessage(null);
       const res = await syncService.fetchSyncData();
@@ -54,11 +96,9 @@ export default function RecipesScreen() {
         const backendSaved = res.data.savedRecipes || [];
         const backendCustom = res.data.customRecipes || [];
 
-        // Cache custom recipes into recipeService so [id].tsx can load them
         recipeService.setCustomRecipes(backendCustom);
 
         if (backendSaved.length > 0) {
-          // Merge backend saved items with mock recipe assets if matching
           const enriched = backendSaved.map((saved: any) => {
             const match = MOCK_RECIPES.find((r) => String(r.id) === String(saved.id));
             if (match) {
@@ -68,57 +108,157 @@ export default function RecipesScreen() {
           });
           setSavedRecipes(enriched);
         } else {
-          // If backend returned empty array explicitly, show empty
           setSavedRecipes([]);
         }
       } else {
-        // Fallback to initial mock recipes if offline/guest
         setSavedRecipes(MOCK_RECIPES.filter((r) => r.isSaved));
       }
-    } catch (err: any) {
-      // Keep existing collection and set non-blocking error notice
+    } catch {
       setErrorMessage("Could not refresh from cloud. Showing offline recipes.");
     } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
+      setIsLoadingSaved(false);
     }
   };
 
-  const handleRefresh = useCallback(() => {
+  // 2. Load Categories & Cuisines from Backend
+  const loadCategoriesAndCuisines = async () => {
+    try {
+      const [cats, cuis] = await Promise.all([
+        recipeService.getCategories(),
+        recipeService.getCuisines(),
+      ]);
+      setCategories(cats);
+      setCuisines(cuis);
+    } catch (err) {
+      console.warn("Failed to load categories/cuisines:", err);
+    }
+  };
+
+  // 3. Load Featured / Random Recipe from Backend TheMealDB service
+  const loadFeaturedRecipe = async () => {
+    try {
+      setIsLoadingFeatured(true);
+      const random = await recipeService.getRandomRecipe();
+      if (random) {
+        setFeaturedRecipe(random);
+      }
+    } catch (err) {
+      console.warn("Failed to load featured recipe:", err);
+    } finally {
+      setIsLoadingFeatured(false);
+    }
+  };
+
+  // 4. Load Explore Recipes based on filters & search
+  const loadExploreRecipes = async () => {
+    setIsLoadingExplore(true);
+    try {
+      setErrorMessage(null);
+      let results: Recipe[] = [];
+
+      if (debouncedQuery) {
+        results = await recipeService.searchRecipes(
+          debouncedQuery,
+          selectedCategory !== "All" ? selectedCategory : undefined,
+          selectedCuisine !== "All" ? selectedCuisine : undefined
+        );
+      } else {
+        results = await recipeService.getRecipes({
+          category: selectedCategory !== "All" ? selectedCategory : undefined,
+          cuisine: selectedCuisine !== "All" ? selectedCuisine : undefined,
+          limit: 24,
+        });
+      }
+
+      setExploreRecipes(results);
+    } catch (err: any) {
+      setErrorMessage("Unable to retrieve recipes. Please check your connection.");
+    } finally {
+      setIsLoadingExplore(false);
+    }
+  };
+
+  // Pull-to-refresh handler
+  const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    loadRecipes();
-  }, []);
+    try {
+      if (activeTab === "explore") {
+        await Promise.all([
+          loadCategoriesAndCuisines(),
+          loadFeaturedRecipe(),
+          loadExploreRecipes(),
+          loadSavedRecipes(),
+        ]);
+      } else {
+        await loadSavedRecipes();
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [activeTab, selectedCategory, selectedCuisine, debouncedQuery]);
 
-  // Filtered recipes for display
-  const filteredRecipes = savedRecipes.filter((r) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase().trim();
-    const titleMatch = r.title.toLowerCase().includes(q);
-    const catMatch = r.category && r.category.toLowerCase().includes(q);
-    const tagMatch = r.tags && r.tags.some((t) => t.toLowerCase().includes(q));
-    const ingMatch =
-      r.ingredients &&
-      r.ingredients.some((i: any) =>
-        typeof i === "string" ? i.toLowerCase().includes(q) : i.name?.toLowerCase().includes(q)
-      );
-    return titleMatch || catMatch || tagMatch || ingMatch;
-  });
+  // Helper: check if a recipe is saved
+  const isRecipeSaved = (recipeId: string | number) => {
+    const idStr = String(recipeId);
+    return savedRecipes.some(
+      (r) =>
+        String(r.id) === idStr ||
+        (r.mealId && String(r.mealId) === idStr) ||
+        idStr === `mealdb_${r.id}` ||
+        `mealdb_${idStr}` === String(r.id)
+    );
+  };
 
-  // Toggle Save/Unsave (heart button)
+  // Toggle Save/Unsave (heart button) on either tab
   const handleToggleSave = async (recipe: Recipe) => {
     const recipeIdStr = String(recipe.id);
-    const isCurrentlySaved = savedRecipes.some((r) => String(r.id) === recipeIdStr);
+    const currentlySaved = isRecipeSaved(recipeIdStr);
 
-    if (isCurrentlySaved) {
-      // Remove from saved recipes collection
-      setSavedRecipes((prev) => prev.filter((r) => String(r.id) !== recipeIdStr));
+    if (currentlySaved) {
+      // Unsave: remove from local saved list
+      setSavedRecipes((prev) =>
+        prev.filter((r) => {
+          const rId = String(r.id);
+          return (
+            rId !== recipeIdStr &&
+            rId !== `mealdb_${recipeIdStr}` &&
+            `mealdb_${rId}` !== recipeIdStr
+          );
+        })
+      );
+
+      // Update explore list UI state
+      setExploreRecipes((prev) =>
+        prev.map((r) =>
+          String(r.id) === recipeIdStr ? { ...r, isSaved: false } : r
+        )
+      );
+
+      // Update featured recipe if matching
+      if (featuredRecipe && String(featuredRecipe.id) === recipeIdStr) {
+        setFeaturedRecipe({ ...featuredRecipe, isSaved: false });
+      }
+
       try {
         await syncService.deleteSavedRecipe(recipeIdStr);
       } catch {}
     } else {
-      // Re-save
+      // Save: add to local saved list
       const updated = { ...recipe, isSaved: true };
       setSavedRecipes((prev) => [updated, ...prev]);
+
+      // Update explore list UI state
+      setExploreRecipes((prev) =>
+        prev.map((r) =>
+          String(r.id) === recipeIdStr ? { ...r, isSaved: true } : r
+        )
+      );
+
+      // Update featured recipe if matching
+      if (featuredRecipe && String(featuredRecipe.id) === recipeIdStr) {
+        setFeaturedRecipe({ ...featuredRecipe, isSaved: true });
+      }
+
       try {
         await syncService.toggleSavedRecipe(updated);
       } catch {}
@@ -127,7 +267,6 @@ export default function RecipesScreen() {
 
   // Open Recipe Details
   const handleRecipePress = (recipe: Recipe) => {
-    // If it's a custom recipe, ensure it's registered in recipeService
     if (recipe.isUserCreated) {
       recipeService.addCustomRecipe(recipe);
     }
@@ -137,11 +276,10 @@ export default function RecipesScreen() {
     } as any);
   };
 
-  // Add / Save Recipe Submit Handler
+  // Add / Save Recipe Submit Handler (for custom recipes)
   const handleSaveRecipe = async (recipeData: Partial<Recipe>): Promise<boolean> => {
     try {
       if (editingRecipe) {
-        // Update existing custom recipe
         const res = await syncService.updateCustomRecipe(editingRecipe.id, recipeData);
         if (res.success && res.data?.recipe) {
           const updated = { ...editingRecipe, ...res.data.recipe };
@@ -150,7 +288,6 @@ export default function RecipesScreen() {
             prev.map((r) => (String(r.id) === String(editingRecipe.id) ? updated : r))
           );
         } else {
-          // Local fallback
           const updated = { ...editingRecipe, ...recipeData } as Recipe;
           recipeService.addCustomRecipe(updated);
           setSavedRecipes((prev) =>
@@ -158,14 +295,12 @@ export default function RecipesScreen() {
           );
         }
       } else {
-        // Create new recipe
         const res = await syncService.createCustomRecipe(recipeData);
         if (res.success && res.data?.recipe) {
           const created = { ...res.data.recipe, localAsset: recipeData.localAsset };
           recipeService.addCustomRecipe(created);
           setSavedRecipes((prev) => [created, ...prev]);
         } else {
-          // Local fallback
           const created: Recipe = {
             id: `custom_${Date.now()}`,
             title: recipeData.title || "My Recipe",
@@ -230,6 +365,21 @@ export default function RecipesScreen() {
     setIsModalVisible(true);
   };
 
+  // Filtered saved recipes for "saved" tab
+  const filteredSavedRecipes = savedRecipes.filter((r) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase().trim();
+    const titleMatch = r.title.toLowerCase().includes(q);
+    const catMatch = r.category && r.category.toLowerCase().includes(q);
+    const tagMatch = r.tags && r.tags.some((t) => t.toLowerCase().includes(q));
+    const ingMatch =
+      r.ingredients &&
+      r.ingredients.some((i: any) =>
+        typeof i === "string" ? i.toLowerCase().includes(q) : i.name?.toLowerCase().includes(q)
+      );
+    return titleMatch || catMatch || tagMatch || ingMatch;
+  });
+
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: colors.background }]}
@@ -238,6 +388,7 @@ export default function RecipesScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
@@ -249,102 +400,258 @@ export default function RecipesScreen() {
       >
         {/* ── 1. Page Header ── */}
         <RecipesHeader
-          title="Recipes"
-          subtitle={"Your saved recipes,\nall in one place. ❤️"}
+          title="Recipes & Discovery"
+          subtitle={
+            activeTab === "explore"
+              ? "Explore culinary creations powered by TheMealDB 🌍"
+              : "Your personal cookbook, saved across web & mobile ❤️"
+          }
         />
 
-        {/* ── 2. Search & Add Recipe Bar ── */}
+        {/* ── 2. Segmented Tab Switch: Explore vs Saved ── */}
+        <RecipesTabSwitch
+          activeTab={activeTab}
+          onTabChange={(tab) => {
+            setActiveTab(tab);
+            setSearchQuery("");
+          }}
+          savedCount={savedRecipes.length}
+        />
+
+        {/* ── 3. Search Bar ── */}
         <RecipesSearchAndAdd
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          isSearching={isSearching}
+          placeholder={
+            activeTab === "explore"
+              ? "Search real recipes (e.g. Arrabiata, Curry)..."
+              : "Search your saved recipes..."
+          }
+          showAddButton={activeTab === "saved"}
           onAddPress={handleOpenAddModal}
         />
 
-        {/* ── Offline / Error Notice if any ── */}
+        {/* ── Error Banner if any ── */}
         {errorMessage && (
           <View style={styles.errorBanner}>
             <Text style={styles.errorBannerText}>{errorMessage}</Text>
           </View>
         )}
 
-        {/* ── 3. Section Title with Count Badge ── */}
-        <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            Your Saved Recipes
-          </Text>
-          <View
-            style={[
-              styles.countBadge,
-              {
-                backgroundColor: isDark ? "#28231E" : "#FFF0E2",
-                borderColor: isDark ? "#38312A" : "#F8DEC6",
-              },
-            ]}
-          >
-            <Text style={[styles.countBadgeText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
-              {savedRecipes.length} recipes
-            </Text>
-          </View>
-        </View>
+        {/* ══════════════════════════════════════════════════════════════
+            TAB 1: EXPLORE RECIPES (TheMealDB Global Discovery)
+           ══════════════════════════════════════════════════════════════ */}
+        {activeTab === "explore" && (
+          <>
+            {/* Surprise / Featured Hero Card (when not deep in search) */}
+            {!searchQuery.trim() && (
+              <FeaturedRecipeCard
+                recipe={featuredRecipe}
+                onPress={handleRecipePress}
+                onSurprisePress={loadFeaturedRecipe}
+                onToggleSave={handleToggleSave}
+                isSaved={featuredRecipe ? isRecipeSaved(featuredRecipe.id) : false}
+                isLoading={isLoadingFeatured}
+              />
+            )}
 
-        {/* ── 4. Recipe Grid / Empty / Loading ── */}
-        {isLoading ? (
-          <View style={styles.loaderWrap}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={[styles.loaderText, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
-              Loading your recipe collection...
-            </Text>
-          </View>
-        ) : savedRecipes.length === 0 ? (
-          /* Empty Saved Recipes State */
-          <EmptyRecipesState onAddFirstRecipe={handleOpenAddModal} />
-        ) : filteredRecipes.length === 0 ? (
-          /* Search filtering yielded 0 */
-          <EmptyRecipesState
-            onAddFirstRecipe={handleOpenAddModal}
-            isFiltering={true}
-            onResetSearch={() => setSearchQuery("")}
-          />
-        ) : (
-          /* 2-Column Recipe Grid */
-          <View style={styles.gridContainer}>
-            {/* Left Column */}
-            <View style={styles.column}>
-              {filteredRecipes
-                .filter((_, idx) => idx % 2 === 0)
-                .map((recipe) => (
-                  <RecipeCard
-                    key={recipe.id}
-                    recipe={recipe}
-                    isSaved={true}
-                    onPress={handleRecipePress}
-                    onToggleSave={handleToggleSave}
-                    onEdit={handleEditRecipe}
-                    onDelete={handleDeleteRecipe}
-                  />
-                ))}
+            {/* Category Filter Pills */}
+            <CategoryPills
+              categories={categories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={(cat) => {
+                setSelectedCategory(cat);
+              }}
+            />
+
+            {/* Regional Cuisine Filter Pills */}
+            <CuisinePills
+              cuisines={cuisines}
+              selectedCuisine={selectedCuisine}
+              onSelectCuisine={(cui) => {
+                setSelectedCuisine(cui);
+              }}
+            />
+
+            {/* Section Header with live count badge */}
+            <View style={styles.sectionHeaderRow}>
+              <View>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  {searchQuery.trim()
+                    ? `Results for "${searchQuery.trim()}"`
+                    : selectedCategory !== "All"
+                    ? `${selectedCategory} Recipes`
+                    : selectedCuisine !== "All"
+                    ? `${selectedCuisine} Cuisines`
+                    : "Discover Recipes"}
+                </Text>
+                {selectedCategory !== "All" && selectedCuisine !== "All" && (
+                  <Text style={[styles.sectionSubtitle, { color: colors.textSecondary }]}>
+                    Filtered by {selectedCategory} • {selectedCuisine}
+                  </Text>
+                )}
+              </View>
+
+              <View
+                style={[
+                  styles.countBadge,
+                  {
+                    backgroundColor: isDark ? "#28231E" : "#FFF0E2",
+                    borderColor: isDark ? "#38312A" : "#F8DEC6",
+                  },
+                ]}
+              >
+                <Text style={[styles.countBadgeText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
+                  {exploreRecipes.length} recipes
+                </Text>
+              </View>
             </View>
 
-            {/* Right Column */}
-            <View style={styles.column}>
-              {filteredRecipes
-                .filter((_, idx) => idx % 2 === 1)
-                .map((recipe) => (
-                  <RecipeCard
-                    key={recipe.id}
-                    recipe={recipe}
-                    isSaved={true}
-                    onPress={handleRecipePress}
-                    onToggleSave={handleToggleSave}
-                    onEdit={handleEditRecipe}
-                    onDelete={handleDeleteRecipe}
-                  />
-                ))}
-            </View>
-          </View>
+            {/* Recipe Grid / Loading / Empty States */}
+            {isLoadingExplore ? (
+              <View style={styles.loaderWrap}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loaderText, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
+                  Fetching real recipes from TheMealDB...
+                </Text>
+              </View>
+            ) : exploreRecipes.length === 0 ? (
+              <EmptyRecipesState
+                mode="explore"
+                isFiltering={!!searchQuery.trim() || selectedCategory !== "All" || selectedCuisine !== "All"}
+                onResetSearch={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("All");
+                  setSelectedCuisine("All");
+                }}
+              />
+            ) : (
+              <View style={styles.gridContainer}>
+                {/* Left Column */}
+                <View style={styles.column}>
+                  {exploreRecipes
+                    .filter((_, idx) => idx % 2 === 0)
+                    .map((recipe) => (
+                      <RecipeCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        isSaved={isRecipeSaved(recipe.id)}
+                        onPress={handleRecipePress}
+                        onToggleSave={handleToggleSave}
+                      />
+                    ))}
+                </View>
+
+                {/* Right Column */}
+                <View style={styles.column}>
+                  {exploreRecipes
+                    .filter((_, idx) => idx % 2 === 1)
+                    .map((recipe) => (
+                      <RecipeCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        isSaved={isRecipeSaved(recipe.id)}
+                        onPress={handleRecipePress}
+                        onToggleSave={handleToggleSave}
+                      />
+                    ))}
+                </View>
+              </View>
+            )}
+          </>
         )}
 
-        <View style={{ height: 32 }} />
+        {/* ══════════════════════════════════════════════════════════════
+            TAB 2: SAVED RECIPES (Personal Cookbook & Sync)
+           ══════════════════════════════════════════════════════════════ */}
+        {activeTab === "saved" && (
+          <>
+            <View style={styles.sectionHeaderRow}>
+              <View>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Your Saved Recipes
+                </Text>
+                <Text style={[styles.sectionSubtitle, { color: colors.textSecondary }]}>
+                  Synchronized with CookVerse Web
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.countBadge,
+                  {
+                    backgroundColor: isDark ? "#28231E" : "#FFF0E2",
+                    borderColor: isDark ? "#38312A" : "#F8DEC6",
+                  },
+                ]}
+              >
+                <Text style={[styles.countBadgeText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
+                  {savedRecipes.length} saved
+                </Text>
+              </View>
+            </View>
+
+            {isLoadingSaved ? (
+              <View style={styles.loaderWrap}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loaderText, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
+                  Loading your recipe collection...
+                </Text>
+              </View>
+            ) : savedRecipes.length === 0 ? (
+              <EmptyRecipesState
+                mode="saved"
+                onAddFirstRecipe={handleOpenAddModal}
+                onExplorePress={() => setActiveTab("explore")}
+              />
+            ) : filteredSavedRecipes.length === 0 ? (
+              <EmptyRecipesState
+                mode="saved"
+                isFiltering={true}
+                onResetSearch={() => setSearchQuery("")}
+              />
+            ) : (
+              <View style={styles.gridContainer}>
+                {/* Left Column */}
+                <View style={styles.column}>
+                  {filteredSavedRecipes
+                    .filter((_, idx) => idx % 2 === 0)
+                    .map((recipe) => (
+                      <RecipeCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        isSaved={true}
+                        onPress={handleRecipePress}
+                        onToggleSave={handleToggleSave}
+                        onEdit={recipe.isUserCreated ? handleEditRecipe : undefined}
+                        onDelete={recipe.isUserCreated ? handleDeleteRecipe : undefined}
+                      />
+                    ))}
+                </View>
+
+                {/* Right Column */}
+                <View style={styles.column}>
+                  {filteredSavedRecipes
+                    .filter((_, idx) => idx % 2 === 1)
+                    .map((recipe) => (
+                      <RecipeCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        isSaved={true}
+                        onPress={handleRecipePress}
+                        onToggleSave={handleToggleSave}
+                        onEdit={recipe.isUserCreated ? handleEditRecipe : undefined}
+                        onDelete={recipe.isUserCreated ? handleDeleteRecipe : undefined}
+                      />
+                    ))}
+                </View>
+              </View>
+            )}
+          </>
+        )}
+
+        <View style={{ height: 40 }} />
       </ScrollView>
 
       {/* ── Add / Edit Recipe Modal ── */}
@@ -363,7 +670,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 20,
+    paddingBottom: 24,
   },
   errorBanner: {
     marginHorizontal: 18,
@@ -384,12 +691,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 18,
+    marginTop: 6,
     marginBottom: 14,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "800",
     letterSpacing: -0.3,
+  },
+  sectionSubtitle: {
+    fontSize: 12,
+    marginTop: 2,
+    fontWeight: "500",
   },
   countBadge: {
     paddingHorizontal: 10,

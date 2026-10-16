@@ -28,6 +28,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onDelete,
 }) => {
   const { colors, isDark } = useTheme();
+  const [imageError, setImageError] = React.useState(false);
 
   // Helper for tag color schemes matching mockup
   const getTagStyle = (tag: string) => {
@@ -44,34 +45,49 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
         text: isDark ? "#4ADE80" : "#16A34A",
       };
     }
-    if (t.includes("protein") || t.includes("keto") || t.includes("seafood")) {
+    if (t.includes("protein") || t.includes("keto") || t.includes("seafood") || t.includes("fish")) {
       return {
         bg: isDark ? "#132338" : "#EBF4FE",
         text: isDark ? "#60A5FA" : "#2563EB",
       };
     }
-    // Indian, comfort, pantry, etc.
+    // Indian, Italian, Mexican, etc.
     return {
       bg: isDark ? "#2B220C" : "#FFF7E0",
       text: isDark ? "#FBBF24" : "#B45309",
     };
   };
 
-  // Image source resolution
+  // Image source resolution with TheMealDB thumbnail support
   const getImageSource = () => {
     if (recipe.localAsset) {
       return recipe.localAsset;
     }
-    if (recipe.imageUrl && recipe.imageUrl.startsWith("http")) {
-      return { uri: recipe.imageUrl };
+    const uri = recipe.imageUrl || recipe.thumbnail || recipe.image;
+    if (uri && uri.startsWith("http")) {
+      return { uri };
     }
-    // Fallback based on id or default
     return require("../../assets/images/recipes/dish-pasta.png");
   };
 
-  const displayTags = (recipe.tags && recipe.tags.length > 0)
-    ? recipe.tags.slice(0, 2)
-    : [recipe.category || "Homemade"];
+  // Derive relevant verified tags
+  const displayTags: string[] = [];
+  if (recipe.dietaryLabel && recipe.dietaryLabel !== "Non-Vegetarian") {
+    displayTags.push(recipe.dietaryLabel);
+  }
+  if (recipe.cuisine || recipe.area) {
+    displayTags.push((recipe.cuisine || recipe.area)!);
+  }
+  if (recipe.category && displayTags.length < 2 && !displayTags.includes(recipe.category)) {
+    displayTags.push(recipe.category);
+  }
+  if (displayTags.length === 0) {
+    if (recipe.tags && recipe.tags.length > 0) {
+      displayTags.push(...recipe.tags.slice(0, 2));
+    } else {
+      displayTags.push(recipe.category || "Classic");
+    }
+  }
 
   return (
     <TouchableOpacity
@@ -88,7 +104,8 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
       {/* ── Top Dish Image Section ── */}
       <View style={styles.imageWrap}>
         <Image
-          source={getImageSource()}
+          source={imageError ? require("../../assets/images/recipes/dish-pasta.png") : getImageSource()}
+          onError={() => setImageError(true)}
           style={styles.image}
           resizeMode="cover"
         />

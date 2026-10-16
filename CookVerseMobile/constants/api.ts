@@ -39,6 +39,11 @@ export const API_ENDPOINTS = {
   SAVED_RECIPES: `${API_BASE_URL}/user/saved-recipes`,
   CUSTOM_RECIPES: `${API_BASE_URL}/user/custom-recipes`,
   MEAL_PLAN: `${API_BASE_URL}/user/meal-plan`,
+  RECIPES: `${API_BASE_URL}/recipes`,
+  RECIPE_SEARCH: `${API_BASE_URL}/recipes/search`,
+  RECIPE_CATEGORIES: `${API_BASE_URL}/recipes/categories`,
+  RECIPE_CUISINES: `${API_BASE_URL}/recipes/cuisines`,
+  RECIPE_RANDOM: `${API_BASE_URL}/recipes/random`,
 };
 
 export default {

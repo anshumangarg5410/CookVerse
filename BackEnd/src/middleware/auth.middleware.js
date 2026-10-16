@@ -42,4 +42,43 @@ export const requireAuth = async (req, _res, next) => {
   }
 };
 
+/**
+ * Optional Authentication Middleware
+ * Decodes user if token is provided, but allows unauthenticated requests
+ */
+export const optionalAuth = async (req, _res, next) => {
+  try {
+    let token = null;
+    const cookieName = process.env.COOKIE_NAME || "cookverse_token";
+
+    if (req.cookies && req.cookies[cookieName]) {
+      token = req.cookies[cookieName];
+    } else if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
+    if (token) {
+      try {
+        const decoded = AuthService.verifyToken(token);
+        if (decoded && decoded.id) {
+          req.user = {
+            id: decoded.id,
+            role: decoded.role,
+          };
+        }
+      } catch {
+        // Token invalid or expired - proceed as guest
+        req.user = null;
+      }
+    } else {
+      req.user = null;
+    }
+
+    next();
+  } catch {
+    req.user = null;
+    next();
+  }
+};
+
 export default requireAuth;

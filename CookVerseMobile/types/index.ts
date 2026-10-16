@@ -15,17 +15,38 @@ export interface InstructionStep {
 export interface Recipe {
   id: string;
   title: string;
+  name?: string;
+  mealId?: string;
   description: string;
   imageUrl: string;
+  thumbnail?: string;
+  image?: string;
   cookTimeMinutes: number;
   prepTimeMinutes: number;
   calories: number;
   servings: number;
   difficulty: Difficulty;
   category: string;
+  cuisine?: string;
+  area?: string;
   tags: string[];
   ingredients: Ingredient[];
   instructions: InstructionStep[];
+  rawInstructions?: string;
+  sourceUrl?: string;
+  youtubeUrl?: string;
+  dietaryLabel?: string;
+  dietary?: {
+    isVegetarian?: boolean;
+    isVegan?: boolean;
+    isDairyFree?: boolean;
+    isEggFree?: boolean;
+    isGlutenFree?: boolean;
+    isNutFree?: boolean;
+    label?: string;
+  };
+  isExternal?: boolean;
+  provider?: string;
   aiChefTip?: string;
   isSaved?: boolean;
   isUserCreated?: boolean;

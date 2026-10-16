@@ -6,6 +6,8 @@ import {
   ScrollView,
   Image,
   TouchableOpacity,
+  Linking,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -19,6 +21,10 @@ import {
   Sparkles,
   CheckCircle2,
   Circle,
+  Play,
+  ExternalLink,
+  ShieldCheck,
+  Globe,
 } from "lucide-react-native";
 
 import { LoadingIndicator } from "../../components/LoadingIndicator";
@@ -37,6 +43,7 @@ export default function RecipeDetailsScreen() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const [checkedIngredients, setCheckedIngredients] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -65,6 +72,39 @@ export default function RecipeDetailsScreen() {
     }));
   };
 
+  const handleOpenExternal = async (url?: string) => {
+    if (!url) return;
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (supported) {
+        await Linking.openURL(url);
+      } else {
+        Alert.alert("Unable to open link", "This URL cannot be opened on your device.");
+      }
+    } catch {
+      Alert.alert("Link Error", "Could not launch external browser.");
+    }
+  };
+
+  const handleToggleFavorite = async () => {
+    if (!recipe) return;
+    const nextSavedState = !isSaved;
+    setIsSaved(nextSavedState);
+
+    const updatedRecipe = { ...recipe, isSaved: nextSavedState };
+    setRecipe(updatedRecipe);
+
+    try {
+      if (nextSavedState) {
+        await syncService.toggleSavedRecipe(updatedRecipe);
+      } else {
+        await syncService.deleteSavedRecipe(String(recipe.id));
+      }
+    } catch (err) {
+      console.warn("Failed to update favorite status:", err);
+    }
+  };
+
   if (isLoading) {
     return (
       <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
@@ -76,7 +116,7 @@ export default function RecipeDetailsScreen() {
             <ArrowLeft size={18} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
-        <LoadingIndicator message="Loading recipe details..." style={{ flex: 1 }} />
+        <LoadingIndicator message="Loading recipe details from TheMealDB..." style={{ flex: 1 }} />
       </SafeAreaView>
     );
   }
@@ -95,7 +135,7 @@ export default function RecipeDetailsScreen() {
         <View style={styles.notFoundWrap}>
           <Text style={[styles.notFoundTitle, { color: colors.textPrimary }]}>Recipe Not Found</Text>
           <Text style={[styles.notFoundDesc, { color: colors.textSecondary }]}>
-            This recipe may have been removed or is no longer available.
+            This recipe may have been removed or is no longer available on TheMealDB.
           </Text>
           <PrimaryButton
             title="Back to Recipes"
@@ -107,6 +147,13 @@ export default function RecipeDetailsScreen() {
     );
   }
 
+  const recipeImageUri =
+    !imageError && recipe.imageUrl && recipe.imageUrl.startsWith("http")
+      ? { uri: recipe.imageUrl }
+      : recipe.localAsset
+      ? recipe.localAsset
+      : require("../../assets/images/recipes/recipe-pasta-card.png");
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
@@ -117,15 +164,10 @@ export default function RecipeDetailsScreen() {
         {/* ── Top Hero Image & Floating Controls ── */}
         <View style={styles.heroWrapper}>
           <Image
-            source={
-              recipe.localAsset
-                ? recipe.localAsset
-                : recipe.imageUrl && recipe.imageUrl.startsWith("http")
-                ? { uri: recipe.imageUrl }
-                : require("../../assets/images/recipes/recipe-pasta-card.png")
-            }
+            source={recipeImageUri}
             style={styles.heroImage}
             resizeMode="cover"
+            onError={() => setImageError(true)}
           />
 
           {/* Floating Back & Favorite buttons */}
@@ -143,13 +185,7 @@ export default function RecipeDetailsScreen() {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => {
-                const next = !isSaved;
-                setIsSaved(next);
-                if (recipe) {
-                  syncService.toggleSavedRecipe(recipe);
-                }
-              }}
+              onPress={handleToggleFavorite}
               style={[
                 styles.floatingButton,
                 { backgroundColor: isDark ? "rgba(16, 14, 12, 0.75)" : "rgba(255, 252, 246, 0.85)" },
@@ -163,32 +199,66 @@ export default function RecipeDetailsScreen() {
             </TouchableOpacity>
           </SafeAreaView>
 
-          {/* Category Tag on Image */}
-          <View
-            style={[
-              styles.heroCategoryPill,
-              { backgroundColor: isDark ? "rgba(16, 14, 12, 0.85)" : "rgba(255, 252, 246, 0.9)" },
-            ]}
-          >
-            <Text style={[styles.heroCategoryText, { color: colors.primary }]}>
-              {recipe.isUserCreated ? "My Recipe • " : ""}
-              {recipe.category || "Homemade"}
-            </Text>
+          {/* Badges on Image (Category & Cuisine & Dietary) */}
+          <View style={styles.heroBadgesRow}>
+            {recipe.category ? (
+              <View
+                style={[
+                  styles.heroPill,
+                  { backgroundColor: isDark ? "rgba(16, 14, 12, 0.85)" : "rgba(255, 252, 246, 0.9)" },
+                ]}
+              >
+                <Text style={[styles.heroPillText, { color: colors.primary }]}>
+                  {recipe.isUserCreated ? "My Recipe • " : ""}
+                  {recipe.category}
+                </Text>
+              </View>
+            ) : null}
+
+            {(recipe.cuisine || recipe.area) ? (
+              <View
+                style={[
+                  styles.heroPill,
+                  { backgroundColor: isDark ? "rgba(16, 14, 12, 0.85)" : "rgba(255, 252, 246, 0.9)" },
+                ]}
+              >
+                <Text style={[styles.heroPillText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
+                  🌍 {recipe.cuisine || recipe.area}
+                </Text>
+              </View>
+            ) : null}
+
+            {recipe.dietaryLabel ? (
+              <View
+                style={[
+                  styles.heroPill,
+                  { backgroundColor: isDark ? "rgba(6, 78, 59, 0.85)" : "rgba(236, 253, 245, 0.9)" },
+                ]}
+              >
+                <Text style={[styles.heroPillText, { color: "#10B981" }]}>
+                  ✓ {recipe.dietaryLabel}
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
 
         {/* ── Main Details Body ── */}
         <View style={styles.bodyContainer}>
           <Text style={[styles.recipeTitle, { color: colors.textPrimary }]}>{recipe.title}</Text>
-          <Text style={[styles.recipeDescription, { color: colors.textSecondary }]}>
-            {recipe.description}
-          </Text>
+          {recipe.description ? (
+            <Text style={[styles.recipeDescription, { color: colors.textSecondary }]}>
+              {recipe.description}
+            </Text>
+          ) : null}
 
           {/* Metadata Badges Strip */}
           <View style={[styles.metaStrip, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={styles.metaBox}>
               <Clock size={16} color={colors.primary} />
-              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>{recipe.cookTimeMinutes}m</Text>
+              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>
+                {recipe.cookTimeMinutes || 25}m
+              </Text>
               <Text style={[styles.metaLabel, { color: colors.textSecondary }]}>Cook Time</Text>
             </View>
 
@@ -196,7 +266,9 @@ export default function RecipeDetailsScreen() {
 
             <View style={styles.metaBox}>
               <Flame size={16} color="#EF4444" />
-              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>{recipe.calories}</Text>
+              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>
+                {recipe.calories || 380}
+              </Text>
               <Text style={[styles.metaLabel, { color: colors.textSecondary }]}>Calories</Text>
             </View>
 
@@ -204,7 +276,9 @@ export default function RecipeDetailsScreen() {
 
             <View style={styles.metaBox}>
               <Users size={16} color="#3B82F6" />
-              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>{recipe.servings}</Text>
+              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>
+                {recipe.servings || 4}
+              </Text>
               <Text style={[styles.metaLabel, { color: colors.textSecondary }]}>Servings</Text>
             </View>
 
@@ -212,10 +286,56 @@ export default function RecipeDetailsScreen() {
 
             <View style={styles.metaBox}>
               <ChefHat size={16} color="#10B981" />
-              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>{recipe.difficulty}</Text>
+              <Text style={[styles.metaValue, { color: colors.textPrimary }]}>
+                {recipe.difficulty || "Medium"}
+              </Text>
               <Text style={[styles.metaLabel, { color: colors.textSecondary }]}>Level</Text>
             </View>
           </View>
+
+          {/* External Links Strip (YouTube Video Tutorial & Original Source) */}
+          {(recipe.youtubeUrl || recipe.sourceUrl) ? (
+            <View style={styles.externalLinksWrap}>
+              {recipe.youtubeUrl ? (
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => handleOpenExternal(recipe.youtubeUrl)}
+                  style={[
+                    styles.externalBtn,
+                    {
+                      backgroundColor: isDark ? "#2A1515" : "#FEF2F2",
+                      borderColor: isDark ? "#4B1D1D" : "#FECACA",
+                    },
+                  ]}
+                >
+                  <Play size={16} color="#EF4444" fill="#EF4444" />
+                  <Text style={[styles.externalBtnText, { color: "#EF4444" }]}>
+                    Watch Video Tutorial
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+
+              {recipe.sourceUrl ? (
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => handleOpenExternal(recipe.sourceUrl)}
+                  style={[
+                    styles.externalBtn,
+                    {
+                      backgroundColor: isDark ? "#17202A" : "#EFF6FF",
+                      borderColor: isDark ? "#1E3A5F" : "#BFDBFE",
+                    },
+                  ]}
+                >
+                  <Globe size={16} color="#3B82F6" />
+                  <Text style={[styles.externalBtnText, { color: "#3B82F6" }]}>
+                    Original Source
+                  </Text>
+                  <ExternalLink size={13} color="#3B82F6" />
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
 
           {/* AI Chef Tip Card */}
           {recipe.aiChefTip ? (
@@ -241,7 +361,7 @@ export default function RecipeDetailsScreen() {
             <View style={styles.sectionTitleRow}>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Ingredients</Text>
               <Text style={[styles.sectionCount, { color: colors.textSecondary }]}>
-                {recipe.ingredients.length} items
+                {recipe.ingredients?.length || 0} items
               </Text>
             </View>
 
@@ -254,7 +374,7 @@ export default function RecipeDetailsScreen() {
                 },
               ]}
             >
-              {recipe.ingredients.map((ing: any, idx: number) => {
+              {(recipe.ingredients || []).map((ing: any, idx: number) => {
                 const ingId = ing.id || `ing_${idx}`;
                 const isChecked = !!checkedIngredients[ingId];
                 const name = typeof ing === "string" ? ing : ing.name;
@@ -304,7 +424,7 @@ export default function RecipeDetailsScreen() {
                 },
               ]}
             >
-              {recipe.instructions.map((step: any, idx: number) => {
+              {(recipe.instructions || []).map((step: any, idx: number) => {
                 const stepNumber = step.stepNumber || idx + 1;
                 const instructionText = typeof step === "string" ? step : step.instruction;
                 return (
@@ -398,17 +518,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.2)",
   },
-  heroCategoryPill: {
+  heroBadgesRow: {
     position: "absolute",
     bottom: Layout.spacing.base,
     left: Layout.spacing.base,
+    right: Layout.spacing.base,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  heroPill: {
     paddingHorizontal: Layout.spacing.md,
     paddingVertical: 5,
     borderRadius: Layout.radius.full,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.2)",
   },
-  heroCategoryText: {
+  heroPillText: {
     fontSize: 11,
     fontWeight: "800",
     textTransform: "uppercase",
@@ -458,6 +584,25 @@ const styles = StyleSheet.create({
   metaDivider: {
     width: 1,
     height: 28,
+  },
+  externalLinksWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    marginBottom: Layout.spacing.base,
+  },
+  externalBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: Layout.radius.lg,
+    borderWidth: 1,
+  },
+  externalBtnText: {
+    fontSize: 12.5,
+    fontWeight: "700",
   },
   aiTipCard: {
     borderRadius: Layout.radius.xl,
