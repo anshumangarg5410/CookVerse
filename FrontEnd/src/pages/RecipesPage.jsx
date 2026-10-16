@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Sparkles,
   Clock,
@@ -135,9 +136,38 @@ export default function RecipesPage() {
 
   // Collapsible multi-option filter state initialized by default to registration preferences
   const [filters, setFilters] = useState(() => profileDefaults);
-  const [searchQuery, setSearchQuery] = useState("");
+  const location = useLocation();
+  const [searchQuery, setSearchQuery] = useState(() => {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      return p.get("q") || p.get("search") || "";
+    } catch {
+      return "";
+    }
+  });
   const [isSearching, setIsSearching] = useState(false);
   const [isSurpriseLoading, setIsSurpriseLoading] = useState(false);
+
+  // Sync query params if user navigates with search or filter
+  useEffect(() => {
+    try {
+      const p = new URLSearchParams(location.search);
+      const q = p.get("q") || p.get("search");
+      if (q && q !== searchQuery) {
+        setSearchQuery(q);
+      }
+      const filter = p.get("filter");
+      if (filter === "vegetarian") {
+        setFilters((prev) => ({ ...prev, dietType: "Vegetarian" }));
+      } else if (filter === "quick" || filter === "30min") {
+        setFilters((prev) => ({ ...prev, cookingTime: "Under 30 mins" }));
+      } else if (filter === "protein") {
+        setFilters((prev) => ({ ...prev, dietType: "High-Protein" }));
+      }
+    } catch (err) {
+      console.warn("Could not parse query params:", err);
+    }
+  }, [location.search]);
 
   // Sync profile defaults when user logs in or user profile data becomes available
   useEffect(() => {

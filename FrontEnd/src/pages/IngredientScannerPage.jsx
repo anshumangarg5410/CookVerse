@@ -24,7 +24,8 @@ export default function IngredientScannerPage() {
   const [loadingHistory, setLoadingHistory] = useState(true);
 
   const [currentProduct, setCurrentProduct] = useState(null);
-  const [selectedBarcode, setSelectedBarcode] = useState("8901262010010");
+  const initialBarcode = new URLSearchParams(window.location.search).get("barcode") || "8901262010010";
+  const [selectedBarcode, setSelectedBarcode] = useState(initialBarcode);
   const [loadingProduct, setLoadingProduct] = useState(true);
   const [lookupError, setLookupError] = useState("");
 
@@ -90,7 +91,7 @@ export default function IngredientScannerPage() {
       }
     });
 
-    productService.getProductByBarcode("8901262010010").then((res) => {
+    productService.getProductByBarcode(initialBarcode).then((res) => {
       if (isMounted) {
         if (res.success && res.data) {
           setCurrentProduct(res.data);
