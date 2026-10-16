@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="supported-color-schemes" content="dark light">
+  <title>Welcome to CookVerse!</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #100d08;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #fff8ef;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    table {
+      border-collapse: collapse;
+      border-spacing: 0;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 0;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .wrapper {
+      width: 100%;
+      padding: 20px 8px;
+      background-color: #100d08;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid #49301d;
+      border-radius: 18px;
+      background-color: #18130f;
+    }
+
+    .header {
+      padding: 24px 28px;
+      background-color: #18110b;
+      border-bottom: 1px solid #49301d;
+    }
+
+    .brand {
+      color: #ffffff;
+      font-size: 29px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .brand-accent {
+      color: #ff922e;
+    }
+
+    .tagline {
+      margin-top: 5px;
+      color: #b8ada0;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .header-note {
+      color: #fff0dc;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: right;
+    }
+
+    .hero {
+      padding: 34px 28px;
+      background-color: #21170f;
+      background-image: linear-gradient(
+        135deg,
+        #24170e 0%,
+        #100d08 65%,
+        #39200c 100%
+      );
+    }
+
+    .hero-title {
+      margin: 0 0 16px;
+      color: #fff8ef;
+      font-size: 39px;
+      line-height: 1.12;
+      letter-spacing: -1px;
+      font-weight: 800;
+    }
+
+    .hero-title span {
+      color: #ff922e;
+    }
+
+    .greeting {
+      margin: 0 0 12px;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .hero-description {
+      margin: 0;
+      color: #ded2c4;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .primary-button {
+      display: inline-block;
+      padding: 15px 25px;
+      border-radius: 30px;
+      background-color: #ff922e;
+      color: #160f08 !important;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .section {
+      margin: 0 20px 20px;
+      padding: 24px 20px;
+      border: 1px solid #49301d;
+      border-radius: 15px;
+      background-color: #21170f;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      color: #fff8ef;
+      font-size: 23px;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .section-description {
+      margin: 0;
+      color: #c7b9a9;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .feature-card {
+      height: 100%;
+      padding: 14px 10px;
+      border: 1px solid #65401f;
+      border-radius: 12px;
+      background-color: #2b1d12;
+      vertical-align: top;
+    }
+
+    .feature-title {
+      margin: 0 0 7px;
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .feature-description {
+      margin: 0;
+      color: #d4c4b3;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .account-card {
+      margin: 0 20px 20px;
+      padding: 25px 20px;
+      border-radius: 15px;
+      background-color: #fff8ef;
+      color: #21170f;
+    }
+
+    .account-title {
+      margin: 0 0 7px;
+      color: #21170f;
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .account-description {
+      margin: 0 0 18px;
+      color: #706458;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .account-row td {
+      padding: 13px 12px;
+      border-bottom: 1px solid #eee2d4;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .account-row:last-child td {
+      border-bottom: none;
+    }
+
+    .account-label {
+      width: 37%;
+      color: #706458;
+    }
+
+    .account-value {
+      color: #21170f;
+      font-weight: 700;
+    }
+
+    .next-step-card {
+      padding: 16px 12px;
+      border: 1px solid #49301d;
+      border-radius: 12px;
+      background-color: #2a2018;
+    }
+
+    .next-step-title {
+      margin: 0 0 7px;
+      color: #ffb347;
+      font-size: 14px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .next-step-description {
+      margin: 0;
+      color: #d4c4b3;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .next-step-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: #ff922e !important;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .footer {
+      padding: 24px 28px;
+      background-color: #21170f;
+      border-top: 1px solid #49301d;
+    }
+
+    .footer-heading {
+      margin: 0 0 10px;
+      color: #ffb347;
+      font-size: 22px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .footer-text {
+      margin: 0;
+      color: #c7b9a9;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .footer-links {
+      padding: 16px 20px;
+      background-color: #100d08;
+      text-align: center;
+      color: #b8ada0;
+      font-size: 11px;
+      line-height: 2;
+    }
+
+    .footer-links a {
+      color: #ffb347 !important;
+    }
+
+    @media screen and (max-width: 600px) {
+      .wrapper {
+        padding: 5px 0;
+      }
+
+      .container {
+        border-radius: 0;
+      }
+
+      .header {
+        padding: 20px 16px;
+      }
+
+      .brand {
+        font-size: 24px;
+      }
+
+      .hero {
+        padding: 28px 18px;
+      }
+
+      .hero-title {
+        font-size: 32px;
+      }
+
+      .section,
+      .account-card {
+        margin-right: 10px;
+        margin-left: 10px;
+        padding: 18px 12px;
+      }
+
+      .section-title,
+      .account-title {
+        font-size: 21px;
+      }
+
+      .account-row td {
+        padding: 11px 7px;
+        font-size: 12px;
+      }
+
+      .account-label {
+        width: 36%;
+      }
+
+      .footer {
+        padding: 22px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<table role="presentation" width="100%" cellpadding="0"
+  cellspacing="0" border="0">
+<tr>
+<td align="center">
+
+<table role="presentation" class="container" width="700"
+  cellpadding="0" cellspacing="0" border="0">
+
+  <!-- HEADER -->
+
+  <tr>
+    <td class="header">
+
+      <table role="presentation" width="100%" cellpadding="0"
+        cellspacing="0" border="0">
+      <tr>
+
+        <td valign="middle">
+
+          <div class="brand">
+            Cook<span class="brand-accent">Verse</span>
+          </div>
+
+          <div class="tagline">
+            AI THAT COOKS SMILES
+          </div>
+
+        </td>
+
+        <td align="right" valign="middle" class="header-note">
+          Good Food.<br>
+          Brighter You! <span style="color:#ff922e;">&#9825;</span>
+        </td>
+
+      </tr>
+      </table>
+
+    </td>
+  </tr>
+
+  <!-- HERO -->
+
+  <tr>
+    <td class="hero">
+
+      <table role="presentation" width="100%" cellpadding="0"
+        cellspacing="0" border="0">
+      <tr>
+
+        <td width="58%" valign="middle">
+
+          <h1 class="hero-title">
+            Welcome to<br>
+            <span>CookVerse!</span>
+          </h1>
+
+          <p class="greeting">
+            Hi {{userName}}, &#128075;
+          </p>
+
+          <p class="hero-description">
+            Your account has been created successfully!
+
+            <br><br>
+
+            We're thrilled to have you join our community of food
+            lovers, health enthusiasts, and curious cooks.
+          </p>
+
+          <div style="height:24px;line-height:24px;font-size:1px;">
+            &nbsp;
+          </div>
+
+          <a href="{{dashboardUrl}}" class="primary-button">
+            Start Exploring &nbsp; &#8594;
+          </a>
+
+        </td>
+
+        <td width="42%" align="center" valign="middle"
+          style="padding-left:12px;">
+
+          <!-- Replace with a real, publicly accessible HTTPS URL. -->
+
+          <img
+            src="{{robotChefImageUrl}}"
+            alt="CookVerse Robot Chef"
+            width="240"
+            style="display:block;width:100%;max-width:240px;height:auto;"
+          >
+
+          <p style="margin:10px 0 0;color:#ffb347;font-size:15px;
+            font-style:italic;line-height:1.7;text-align:center;">
+            Let's Cook Something Amazing!
+          </p>
+
+        </td>
+
+      </tr>
+      </table>
+
+    </td>
+  </tr>
+
+  <!-- FEATURE INTRODUCTION -->
+
+  <tr>
+    <td style="padding-top:20px;">
+
+      <table role="presentation" class="section" width="calc(100% - 40px)"
+        cellpadding="0" cellspacing="0" border="0">
+
+      <tr>
+        <td colspan="5" style="padding-bottom:18px;">
+
+          <h2 class="section-title">
+            What you can do with CookVerse
+          </h2>
+
+          <p class="section-description">
+            Explore powerful AI tools to make your food journey
+            easier and healthier.
+          </p>
+
+        </td>
+      </tr>
+
+      <tr>
+
+        <td width="20%" style="padding-right:5px;" valign="top">
+
+          <table role="presentation" width="100%" class="feature-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <div style="font-size:28px;margin-bottom:12px;">
+                &#127837;
+              </div>
+
+              <h3 class="feature-title">
+                AI Recipe Generator
+              </h3>
+
+              <p class="feature-description">
+                Create amazing recipes with AI.
+              </p>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+        <td width="20%" style="padding:0 3px;" valign="top">
+
+          <table role="presentation" width="100%" class="feature-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <div style="font-size:28px;margin-bottom:12px;">
+                &#128197;
+              </div>
+
+              <h3 class="feature-title">
+                Meal Planner
+              </h3>
+
+              <p class="feature-description">
+                Plan your meals for a healthier you.
+              </p>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+        <td width="20%" style="padding:0 3px;" valign="top">
+
+          <table role="presentation" width="100%" class="feature-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <div style="font-size:28px;margin-bottom:12px;">
+                &#128247;
+              </div>
+
+              <h3 class="feature-title">
+                Food Scanner
+              </h3>
+
+              <p class="feature-description">
+                Scan and analyze food items.
+              </p>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+        <td width="20%" style="padding:0 3px;" valign="top">
+
+          <table role="presentation" width="100%" class="feature-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <div style="font-size:28px;margin-bottom:12px;">
+                &#129367;
+              </div>
+
+              <h3 class="feature-title">
+                Nutrition Insights
+              </h3>
+
+              <p class="feature-description">
+                Track your health and nutrition.
+              </p>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+        <td width="20%" style="padding-left:5px;" valign="top">
+
+          <table role="presentation" width="100%" class="feature-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <div style="font-size:28px;margin-bottom:12px;">
+                &#129361;
+              </div>
+
+              <h3 class="feature-title">
+                AI Diet Planner
+              </h3>
+
+              <p class="feature-description">
+                Get personalized meal plans.
+              </p>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+      </tr>
+      </table>
+
+    </td>
+  </tr>
+
+  <!-- ACCOUNT DETAILS -->
+
+  <tr>
+    <td>
+
+      <table role="presentation" class="account-card"
+        width="calc(100% - 40px)" cellpadding="0" cellspacing="0" border="0">
+
+      <tr>
+        <td>
+
+          <h2 class="account-title">
+            Your Account Details
+          </h2>
+
+          <p class="account-description">
+            Here's a summary of your account information.
+          </p>
+
+          <table role="presentation" width="100%" cellpadding="0"
+            cellspacing="0" border="0">
+
+            <tr class="account-row">
+              <td class="account-label">Name</td>
+              <td class="account-value">{{userName}}</td>
+            </tr>
+
+            <tr class="account-row">
+              <td class="account-label">Email</td>
+              <td class="account-value">{{userEmail}}</td>
+            </tr>
+
+            <tr class="account-row">
+              <td class="account-label">Account Created</td>
+              <td class="account-value">{{createdAt}}</td>
+            </tr>
+
+            <tr class="account-row">
+              <td class="account-label">User ID</td>
+              <td class="account-value">{{userId}}</td>
+            </tr>
+
+          </table>
+
+        </td>
+      </tr>
+      </table>
+
+    </td>
+  </tr>
+
+  <!-- NEXT STEPS -->
+
+  <tr>
+    <td>
+
+      <table role="presentation" class="section"
+        width="calc(100% - 40px)" cellpadding="0" cellspacing="0" border="0">
+
+      <tr>
+        <td colspan="3" style="padding-bottom:16px;">
+
+          <h2 class="section-title">
+            &#128640; Next Steps
+          </h2>
+
+          <p class="section-description">
+            Get started with these quick actions.
+          </p>
+
+        </td>
+      </tr>
+
+      <tr>
+
+        <td width="33%" style="padding-right:5px;" valign="top">
+
+          <table role="presentation" width="100%" class="next-step-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <h3 class="next-step-title">
+                Explore Recipes
+              </h3>
+
+              <p class="next-step-description">
+                Discover thousands of recipes.
+              </p>
+
+              <a href="{{recipesUrl}}" class="next-step-link">
+                Explore &#8594;
+              </a>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+        <td width="34%" style="padding:0 3px;" valign="top">
+
+          <table role="presentation" width="100%" class="next-step-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <h3 class="next-step-title">
+                Generate a Recipe
+              </h3>
+
+              <p class="next-step-description">
+                Create your first AI recipe.
+              </p>
+
+              <a href="{{recipeGeneratorUrl}}" class="next-step-link">
+                Generate &#8594;
+              </a>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+        <td width="33%" style="padding-left:5px;" valign="top">
+
+          <table role="presentation" width="100%" class="next-step-card"
+            cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td>
+
+              <h3 class="next-step-title">
+                Plan Your Meals
+              </h3>
+
+              <p class="next-step-description">
+                Set up your meal plan for the week.
+              </p>
+
+              <a href="{{mealPlannerUrl}}" class="next-step-link">
+                Get Started &#8594;
+              </a>
+
+            </td>
+          </tr>
+          </table>
+
+        </td>
+
+      </tr>
+      </table>
+
+    </td>
+  </tr>
+
+  <!-- FOOTER -->
+
+  <tr>
+    <td class="footer">
+
+      <h2 class="footer-heading">
+        Good Food. Brighter You! &#9825;
+      </h2>
+
+      <p class="footer-text">
+        Thank you for joining CookVerse. We're excited to be part
+        of your food journey!
+      </p>
+
+      <div style="height:12px;line-height:12px;font-size:1px;">
+        &nbsp;
+      </div>
+
+      <p class="footer-text">
+        The AI-Powered Cooking Companion
+      </p>
+
+    </td>
+  </tr>
+
+  <tr>
+    <td class="footer-links">
+
+      <strong style="color:#ff922e;">CookVerse</strong>
+      &nbsp; | &nbsp; AI THAT COOKS SMILES
+
+      <br>
+
+      <a href="{{helpCenterUrl}}">Help Center</a>
+      &nbsp; | &nbsp;
+
+      <a href="{{privacyPolicyUrl}}">Privacy Policy</a>
+      &nbsp; | &nbsp;
+
+      <a href="{{contactUrl}}">Contact Us</a>
+
+      <br><br>
+
+      You received this email because an account was created
+      using your email address.
+
+    </td>
+  </tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</div>
+
+</body>
+</html>

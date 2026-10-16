@@ -2,6 +2,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import AuthService from "../services/auth.service.js";
 import EmailService from "../services/email.service.js";
+import BrevoEmailService from "../services/brevo.service.js";
 
 const getCookieName = () => process.env.COOKIE_NAME || "cookverse_token";
 
@@ -28,7 +29,10 @@ export const register = asyncHandler(async (req, res) => {
     res.cookie(getCookieName(), token, cookieOptions);
   }
 
-  // Trigger administrator notification email (non-blocking)
+  // 1. Trigger user-facing welcome email via Brevo (non-blocking)
+  BrevoEmailService.triggerWelcomeEmail(user);
+
+  // 2. Trigger administrator notification email via Resend (non-blocking)
   EmailService.triggerRegistrationNotification(user, req);
 
   return ApiResponse.created(res, "Account created successfully.", { user, token });
