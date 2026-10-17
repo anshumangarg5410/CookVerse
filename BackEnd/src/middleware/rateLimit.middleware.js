@@ -50,4 +50,58 @@ export const supportRateLimiter = rateLimit({
   skip: () => process.env.NODE_ENV === "test",
 });
 
+/**
+ * Rate limiter for expensive AI recipe generation endpoints
+ */
+export const aiRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // Max 20 recipe generations per 15 minutes per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, _res, next) => {
+    next(
+      ApiError.tooManyRequests(
+        "AI recipe generation limit reached for this session. Please wait a few minutes before generating more recipes."
+      )
+    );
+  },
+  skip: () => process.env.NODE_ENV === "test",
+});
+
+/**
+ * Rate limiter for barcode lookup and food label OCR analysis
+ */
+export const scannerRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 60, // Max 60 scanner requests per 15 minutes per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, _res, next) => {
+    next(
+      ApiError.tooManyRequests(
+        "Too many food scanner requests from this IP. Please wait a few minutes before scanning again."
+      )
+    );
+  },
+  skip: () => process.env.NODE_ENV === "test",
+});
+
+/**
+ * Global rate limiter across all public/general API routes to prevent brute-force and DoS
+ */
+export const globalApiRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 300, // Max 300 requests per 15 mins per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, _res, next) => {
+    next(
+      ApiError.tooManyRequests(
+        "Too many requests from this IP address. Please slow down and try again shortly."
+      )
+    );
+  },
+  skip: () => process.env.NODE_ENV === "test",
+});
+
 export default authRateLimiter;

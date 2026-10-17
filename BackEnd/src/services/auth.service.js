@@ -254,6 +254,7 @@ export class AuthService {
 
   /**
    * Update user dietary, nutrition, app preferences, and notifications
+   * Prevents mass assignment of privileged fields (role, email, password, etc.)
    */
   static async updatePreferences(userId, data) {
     const user = await User.findById(userId);
@@ -261,26 +262,36 @@ export class AuthService {
       throw ApiError.unauthorized("User account not found.");
     }
 
-    if (data.onboardingCompleted !== undefined) {
-      user.onboardingCompleted = Boolean(data.onboardingCompleted);
+    // Defense-in-depth: explicitly disallow privilege and identity fields
+    const safeData = { ...data };
+    delete safeData.role;
+    delete safeData.email;
+    delete safeData.password;
+    delete safeData._id;
+    delete safeData.id;
+    delete safeData.resetPasswordToken;
+    delete safeData.resetPasswordExpires;
+
+    if (safeData.onboardingCompleted !== undefined) {
+      user.onboardingCompleted = Boolean(safeData.onboardingCompleted);
     }
 
-    if (data.preferences) {
+    if (safeData.preferences) {
       user.preferences = {
         ...(user.preferences || {}),
-        ...data.preferences,
+        ...safeData.preferences,
       };
 
-      if (data.preferences.dietaryPreference !== undefined) {
-        user.preferences.dietaryPreference = data.preferences.dietaryPreference;
-        if (data.preferences.dietaryPreference) {
-          user.dietaryPreferences = [data.preferences.dietaryPreference];
+      if (safeData.preferences.dietaryPreference !== undefined) {
+        user.preferences.dietaryPreference = safeData.preferences.dietaryPreference;
+        if (safeData.preferences.dietaryPreference) {
+          user.dietaryPreferences = [safeData.preferences.dietaryPreference];
         } else {
           user.dietaryPreferences = [];
         }
       }
-      if (data.preferences.usualServings) {
-        const servingsNum = parseInt(data.preferences.usualServings, 10);
+      if (safeData.preferences.usualServings) {
+        const servingsNum = parseInt(safeData.preferences.usualServings, 10);
         if (!isNaN(servingsNum)) {
           user.appPreferences = {
             ...user.appPreferences,
@@ -291,21 +302,21 @@ export class AuthService {
       user.markModified("preferences");
     }
 
-    if (Array.isArray(data.dietaryExclusions)) {
+    if (Array.isArray(safeData.dietaryExclusions)) {
       user.preferences = user.preferences || {};
-      user.preferences.dietaryExclusions = data.dietaryExclusions;
+      user.preferences.dietaryExclusions = safeData.dietaryExclusions;
       user.markModified("preferences");
     }
-    if (Array.isArray(data.allergies)) {
+    if (Array.isArray(safeData.allergies)) {
       user.preferences = user.preferences || {};
-      user.preferences.allergies = data.allergies;
+      user.preferences.allergies = safeData.allergies;
       user.markModified("preferences");
     }
 
-    if (data.dietaryPreferences) user.dietaryPreferences = data.dietaryPreferences;
-    if (data.nutritionGoals) user.nutritionGoals = { ...user.nutritionGoals, ...data.nutritionGoals };
-    if (data.appPreferences) user.appPreferences = { ...user.appPreferences, ...data.appPreferences };
-    if (data.notifications) user.notifications = { ...user.notifications, ...data.notifications };
+    if (safeData.dietaryPreferences) user.dietaryPreferences = safeData.dietaryPreferences;
+    if (safeData.nutritionGoals) user.nutritionGoals = { ...user.nutritionGoals, ...safeData.nutritionGoals };
+    if (safeData.appPreferences) user.appPreferences = { ...user.appPreferences, ...safeData.appPreferences };
+    if (safeData.notifications) user.notifications = { ...user.notifications, ...safeData.notifications };
 
     user.markModified("nutritionGoals");
     user.markModified("appPreferences");
@@ -342,19 +353,21 @@ export class AuthService {
   }
 
   /**
-   * Permanently delete user account
+   * Permanently delete user account (strictly requires password confirmation)
    */
   static async deleteAccount(userId, password) {
+    if (!password || typeof password !== "string" || !password.trim()) {
+      throw ApiError.badRequest("Password confirmation is required to delete your account.");
+    }
+
     const user = await User.findById(userId).select("+password");
     if (!user) {
       throw ApiError.unauthorized("User account not found.");
     }
 
-    if (password) {
-      const isMatch = await user.comparePassword(password);
-      if (!isMatch) {
-        throw ApiError.badRequest("Incorrect password for account deletion confirmation.");
-      }
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      throw ApiError.badRequest("Incorrect password for account deletion confirmation.");
     }
 
     await User.findByIdAndDelete(userId);

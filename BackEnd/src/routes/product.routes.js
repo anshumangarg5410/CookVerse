@@ -10,23 +10,59 @@ import {
   analyzeIngredientLabel,
 } from "../controllers/product.controller.js";
 import { optionalAuth, requireAuth } from "../middleware/auth.middleware.js";
+import { scannerRateLimiter } from "../middleware/rateLimit.middleware.js";
+import { validate, validateParams } from "../middleware/validate.middleware.js";
+import {
+  barcodeParamSchema,
+  productHistorySchema,
+  productFavoriteSchema,
+  labelAnalysisSchema,
+} from "../validators/product.validator.js";
 
 const router = Router();
 
-// Public product barcode lookup (enriched with isSaved if authenticated)
-router.get("/barcode/:barcode", optionalAuth, getProductByBarcode);
+// Public product barcode lookup (rate limited and parameter validated)
+router.get(
+  "/barcode/:barcode",
+  scannerRateLimiter,
+  validateParams(barcodeParamSchema),
+  optionalAuth,
+  getProductByBarcode
+);
 
 // Scan history
 router.get("/history", optionalAuth, getScanHistory);
-router.post("/history", optionalAuth, saveProductToHistory);
-router.delete("/history/:barcode", requireAuth, deleteScanHistoryItem);
+router.post(
+  "/history",
+  scannerRateLimiter,
+  validate(productHistorySchema),
+  optionalAuth,
+  saveProductToHistory
+);
+router.delete(
+  "/history/:barcode",
+  requireAuth,
+  validateParams(barcodeParamSchema),
+  deleteScanHistoryItem
+);
 router.delete("/history", requireAuth, clearScanHistory);
 
 // Product favorites
 router.get("/favorites", requireAuth, getSavedProducts);
-router.post("/favorites", requireAuth, toggleProductFavorite);
+router.post(
+  "/favorites",
+  requireAuth,
+  validate(productFavoriteSchema),
+  toggleProductFavorite
+);
 
-// Ingredient label text / OCR analysis
-router.post("/label-analysis", optionalAuth, analyzeIngredientLabel);
+// Ingredient label text / OCR analysis (rate limited and payload validated)
+router.post(
+  "/label-analysis",
+  scannerRateLimiter,
+  validate(labelAnalysisSchema),
+  optionalAuth,
+  analyzeIngredientLabel
+);
 
 export default router;

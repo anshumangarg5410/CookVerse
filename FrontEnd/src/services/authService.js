@@ -99,13 +99,20 @@ export async function getCurrentUser() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Failed to fetch user session");
+      return {
+        success: false,
+        status: response.status,
+        isUnauthorized: response.status === 401 || response.status === 403,
+        message: data.message || "Failed to fetch user session",
+      };
     }
 
     return { success: true, data: data.data };
   } catch (error) {
+    const isNetwork = error.name === "TypeError" && error.message.includes("fetch");
     return {
       success: false,
+      isNetworkError: isNetwork,
       message: error.message,
     };
   }

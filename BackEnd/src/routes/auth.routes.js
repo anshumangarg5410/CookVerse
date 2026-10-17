@@ -19,6 +19,10 @@ import {
   loginSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  updateProfileSchema,
+  updatePreferencesSchema,
+  changePasswordSchema,
+  deleteAccountSchema,
 } from "../validators/auth.validator.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { authRateLimiter } from "../middleware/rateLimit.middleware.js";
@@ -32,14 +36,14 @@ router.post("/logout", logout);
 router.post("/forgot-password", authRateLimiter, validate(forgotPasswordSchema), forgotPassword);
 router.post("/reset-password", authRateLimiter, validate(resetPasswordSchema), resetPassword);
 
-// Protected routes requiring valid JWT
+// Protected routes requiring valid JWT and schema validation
 router.get("/me", requireAuth, getCurrentUser);
-router.patch("/profile", requireAuth, updateProfile);
+router.patch("/profile", requireAuth, validate(updateProfileSchema), updateProfile);
 router.get("/preferences", requireAuth, getPreferences);
-router.patch("/preferences", requireAuth, updatePreferences);
-router.put("/preferences", requireAuth, updatePreferences);
-router.post("/change-password", requireAuth, changePassword);
-router.delete("/account", requireAuth, deleteAccount);
+router.patch("/preferences", requireAuth, validate(updatePreferencesSchema), updatePreferences);
+router.put("/preferences", requireAuth, validate(updatePreferencesSchema), updatePreferences);
+router.post("/change-password", requireAuth, validate(changePasswordSchema), changePassword);
+router.delete("/account", requireAuth, validate(deleteAccountSchema), deleteAccount);
 router.get("/export-data", requireAuth, exportData);
 
 export default router;

@@ -31,8 +31,10 @@ export function AuthProvider({ children }) {
               const updated = {
                 ...prev,
                 ...fetchedUser,
+                id: fetchedUser.id,
                 name: fetchedUser.name || prev?.name || "Chef",
                 email: fetchedUser.email || prev?.email || "",
+                role: fetchedUser.role || "user",
                 onboardingCompleted: fetchedUser.onboardingCompleted ?? prev?.onboardingCompleted ?? false,
                 preferences: fetchedUser.preferences || prev?.preferences || {},
               };
@@ -40,9 +42,13 @@ export function AuthProvider({ children }) {
               return updated;
             });
           } else {
-            // Only clear if no local saved user exists or if backend rejected session
-            // Keep local user if offline or network glitch
-            if (res && !res.success && res.message?.includes("Authentication required")) {
+            // If backend explicitly rejected the session (401/403/invalid token), purge local state
+            if (
+              res?.isUnauthorized ||
+              res?.status === 401 ||
+              res?.status === 403 ||
+              (res && !res.success && !res.isNetworkError)
+            ) {
               setUser(null);
               localStorage.removeItem("cookverse_user");
             }

@@ -81,4 +81,28 @@ export const optionalAuth = async (req, _res, next) => {
   }
 };
 
+/**
+ * Role-Based Access Control Middleware
+ * Validates that the authenticated user possesses one of the required roles
+ */
+export const requireRole = (...roles) => {
+  return async (req, _res, next) => {
+    try {
+      if (!req.user || !req.user.id) {
+        throw ApiError.unauthorized("Authentication required to perform this action.");
+      }
+
+      if (!roles.includes(req.user.role)) {
+        throw ApiError.forbidden("Access denied: You do not have permission to access this resource.");
+      }
+
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};
+
+export const requireAdmin = requireRole("admin");
+
 export default requireAuth;

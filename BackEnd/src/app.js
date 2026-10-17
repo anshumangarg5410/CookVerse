@@ -12,6 +12,7 @@ import productRoutes from "./routes/product.routes.js";
 import newsletterRoutes from "./routes/newsletter.routes.js";
 import supportRoutes from "./routes/support.routes.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.middleware.js";
+import { globalApiRateLimiter } from "./middleware/rateLimit.middleware.js";
 
 const app = express();
 
@@ -45,22 +46,24 @@ const isDevOrigin = (origin) => {
 };
 
 const isAllowedOrigin = (origin) => {
+  // Native mobile apps (React Native / Expo) and same-origin or server-to-server requests lack Origin header
   if (!origin) return true;
-  if (clientUrl === "*" || process.env.CORS_ORIGIN === "*" || process.env.CLIENT_URL === "*") {
-    return true;
-  }
+
   if (allowedOrigins.includes(origin)) return true;
+
   try {
     const { hostname } = new URL(origin);
     if (
       hostname === "localhost" ||
       hostname === "127.0.0.1" ||
       hostname.endsWith(".vercel.app") ||
-      hostname === "vercel.app"
+      hostname === "cookverse5410.vercel.app" ||
+      hostname === "cookverse.app"
     ) {
       return true;
     }
   } catch {}
+
   if (!isProduction && isDevOrigin(origin)) return true;
   return false;
 };
@@ -84,12 +87,15 @@ if (!isTest) {
   app.use(morgan(isProduction ? "combined" : "dev"));
 }
 
-// 4. Body & Cookie Parsing
-app.use(express.json({ limit: "16kb" }));
-app.use(express.urlencoded({ extended: true, limit: "16kb" }));
+// 4. Body & Cookie Parsing (Payload size strictly limited to mitigate DoS)
+app.use(express.json({ limit: "64kb" }));
+app.use(express.urlencoded({ extended: true, limit: "64kb" }));
 app.use(cookieParser());
 
-// 5. Root Welcome Route
+// 5. Global API Rate Limiter
+app.use("/api", globalApiRateLimiter);
+
+// 6. Root Welcome Route
 app.get("/", (_req, res) => {
   res.status(200).json({
     success: true,
@@ -98,7 +104,7 @@ app.get("/", (_req, res) => {
   });
 });
 
-// 6. Mount Application Routes
+// 7. Mount Application Routes
 app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/user", syncRoutes);

@@ -1,5 +1,18 @@
 import { Router } from "express";
 import requireAuth from "../middleware/auth.middleware.js";
+import { validate } from "../middleware/validate.middleware.js";
+import {
+  updateShoppingListSchema,
+  addShoppingItemSchema,
+  updateShoppingItemSchema,
+  updateSavedRecipesSchema,
+  toggleSavedRecipeSchema,
+  createCustomRecipeSchema,
+  updateCustomRecipeSchema,
+  createCollectionSchema,
+  importRecipeSchema,
+  updateMealPlanSchema,
+} from "../validators/sync.validator.js";
 import {
   getSyncData,
   updateShoppingList,
@@ -30,41 +43,41 @@ router.get("/sync", getSyncData);
 
 // Shopping list operations
 router.route("/shopping-list")
-  .put(updateShoppingList)
-  .post(addShoppingItem);
+  .put(validate(updateShoppingListSchema), updateShoppingList)
+  .post(validate(addShoppingItemSchema), addShoppingItem);
 
 router.route("/shopping-list/:id")
-  .patch(updateShoppingItem)
+  .patch(validate(updateShoppingItemSchema), updateShoppingItem)
   .delete(deleteShoppingItem);
 
 // Saved recipes operations
 router.route("/saved-recipes")
-  .put(updateSavedRecipes)
-  .post(toggleSavedRecipe);
+  .put(validate(updateSavedRecipesSchema), updateSavedRecipes)
+  .post(validate(toggleSavedRecipeSchema), toggleSavedRecipe);
 
 router.delete("/saved-recipes/:id", deleteSavedRecipe);
 
 // Custom user-created recipes operations
 router.route("/custom-recipes")
   .get(getCustomRecipes)
-  .post(createCustomRecipe);
+  .post(validate(createCustomRecipeSchema), createCustomRecipe);
 
 router.route("/custom-recipes/:id")
-  .put(updateCustomRecipe)
+  .put(validate(updateCustomRecipeSchema), updateCustomRecipe)
   .delete(deleteCustomRecipe);
 
 // Recipe collections operations
 router.route("/collections")
   .get(getCollections)
-  .post(createCollection);
+  .post(validate(createCollectionSchema), createCollection);
 
 router.delete("/collections/:name", deleteCollection);
 
 // Recipe URL importer
-router.post("/recipes/import", importRecipeFromUrl);
+router.post("/recipes/import", validate(importRecipeSchema), importRecipeFromUrl);
 
 // Meal planner operations
-router.put("/meal-plan", updateMealPlan);
+router.put("/meal-plan", validate(updateMealPlanSchema), updateMealPlan);
 
 export default router;
 
