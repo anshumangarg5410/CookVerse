@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Menu,
   Search,
@@ -13,6 +13,8 @@ import {
   Calendar,
   ChefHat,
   Home,
+  Settings,
+  ChevronDown,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -23,6 +25,7 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
   const { user } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -105,18 +108,40 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
 
         {/* Current Context / Breadcrumb */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <span className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wide text-stone-400">
-            <Flame className="w-4 h-4 text-[#FF922E]" />
-            <span>CookVerse</span>
-            <span className="text-stone-600">/</span>
-          </span>
-          <h1
-            className={`text-sm sm:text-base font-bold ${
-              isDark ? "text-[#FFF8EF]" : "text-stone-900"
-            }`}
-          >
-            Dashboard
-          </h1>
+          {location.pathname === "/settings" ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wide text-stone-400 hover:text-[#FF922E] transition-colors"
+              >
+                <Settings className="w-4 h-4 text-[#FF922E]" />
+                <span>Dashboard</span>
+              </Link>
+              <span className="text-stone-600">/</span>
+              <h1
+                className={`text-sm sm:text-base font-bold ${
+                  isDark ? "text-[#FFF8EF]" : "text-stone-900"
+                }`}
+              >
+                Settings
+              </h1>
+            </>
+          ) : (
+            <>
+              <span className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wide text-stone-400">
+                <Flame className="w-4 h-4 text-[#FF922E]" />
+                <span>CookVerse</span>
+                <span className="text-stone-600">/</span>
+              </span>
+              <h1
+                className={`text-sm sm:text-base font-bold ${
+                  isDark ? "text-[#FFF8EF]" : "text-stone-900"
+                }`}
+              >
+                Dashboard
+              </h1>
+            </>
+          )}
 
           <span className="text-stone-600 hidden sm:inline">|</span>
 
@@ -138,8 +163,30 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
 
       {/* ── Right Area: Compact Controls ── */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Compact Quick Search Trigger / Bar */}
-        <div className="relative">
+        {/* Desktop Search Bar */}
+        <form
+          onSubmit={handleSearchSubmit}
+          className={`hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all text-xs w-60 lg:w-72 ${
+            isDark
+              ? "bg-[#181410] border-white/10 text-[#FFF8EF] focus-within:border-[#FF922E]/50 focus-within:shadow-[0_0_15px_rgba(255,146,46,0.15)]"
+              : "bg-white border-stone-200 text-stone-900 focus-within:border-[#C96A20]/50 shadow-2xs"
+          }`}
+        >
+          <Search className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+          <input
+            type="text"
+            value={searchVal}
+            onChange={(e) => setSearchVal(e.target.value)}
+            placeholder="Search recipes, ingredients..."
+            className="bg-transparent border-none outline-none text-xs w-full placeholder-stone-500 text-inherit"
+          />
+          <kbd className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/10 text-stone-400 shrink-0">
+            ⌘ K
+          </kbd>
+        </form>
+
+        {/* Mobile Search Button */}
+        <div className="md:hidden relative">
           {quickSearchOpen ? (
             <form
               onSubmit={handleSearchSubmit}
@@ -151,8 +198,8 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
                 type="text"
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
-                placeholder="Search recipes..."
-                className="bg-transparent border-none outline-none text-[#FFF8EF] placeholder-stone-500 w-32 sm:w-48 text-xs"
+                placeholder="Search..."
+                className="bg-transparent border-none outline-none text-[#FFF8EF] placeholder-stone-500 w-32 text-xs"
               />
               <button
                 type="button"
@@ -164,19 +211,13 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
             </form>
           ) : (
             <button
-              onClick={() => {
-                if (onFocusSearch) {
-                  onFocusSearch();
-                } else {
-                  setQuickSearchOpen(true);
-                }
-              }}
+              onClick={() => setQuickSearchOpen(true)}
               className={`p-2 rounded-xl transition-all duration-200 border cursor-pointer ${
                 isDark
                   ? "bg-[#1C1611]/80 hover:bg-[#251D16] border-white/10 text-stone-300 hover:text-white"
                   : "bg-white hover:bg-stone-50 border-stone-200 text-stone-700"
               }`}
-              title="Search recipes (⌘K)"
+              title="Search recipes"
               aria-label="Search recipes"
             >
               <Search className="w-4 h-4" />
@@ -198,8 +239,10 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
             aria-expanded={notificationsOpen}
           >
             <Bell className="w-4 h-4" />
-            {/* Unread dot */}
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#FF922E] ring-2 ring-[#100C08]" />
+            {/* Unread number badge */}
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#FF922E] text-[10px] font-bold text-black flex items-center justify-center ring-2 ring-[#100C08]">
+              1
+            </span>
           </button>
 
           {/* Notifications Dropdown Modal */}

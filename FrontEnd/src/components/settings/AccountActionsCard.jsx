@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Settings, Lock, Mail, ShieldCheck, ChevronRight } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -13,7 +13,7 @@ export default function AccountActionsCard({
     {
       id: "password",
       title: "Change Password",
-      desc: "Update your password",
+      desc: "Update your account password",
       icon: Lock,
       onClick: onChangePassword,
     },
@@ -35,26 +35,37 @@ export default function AccountActionsCard({
 
   return (
     <div
-      className={`w-full h-full flex flex-col justify-between rounded-3xl p-5 sm:p-7 border transition-all duration-300 shadow-sm ${
+      className={`w-full rounded-[26px] p-6 sm:p-7 border transition-all duration-300 shadow-sm flex flex-col justify-between ${
         isDark
-          ? "bg-[#1B1917]/95 border-white/[0.08] text-[#F8EFE3]"
-          : "bg-[#FFFCF6]/95 border-[#EFE6D9] text-[#2D2119]"
+          ? "bg-[#181512] border-white/[0.08] text-[#FFF8EF]"
+          : "bg-white border-stone-200 text-stone-900 shadow-sm"
       }`}
     >
       {/* Header */}
-      <div className="flex items-center gap-3 pb-4 mb-3 border-b border-black/[0.06] dark:border-white/[0.06]">
+      <div className="flex items-center gap-3 pb-4 mb-4 border-b border-black/[0.06] dark:border-white/[0.06]">
         <div
-          className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
-            isDark ? "bg-[#FF9828]/15 text-[#FF9828]" : "bg-[#FCECDA] text-[#C96A20]"
+          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${
+            isDark
+              ? "bg-[#2D2115] text-[#FF922E] border-[#FF922E]/25"
+              : "bg-[#FCECDA] text-[#C96A20] border-[#C96A20]/25"
           }`}
         >
           <Settings className="w-4 h-4" />
         </div>
-        <h2 className="text-base sm:text-lg font-bold">Account Actions</h2>
+        <div>
+          <h2 className="text-base sm:text-lg font-bold">Account Actions</h2>
+          <p
+            className={`text-xs ${
+              isDark ? "text-stone-400" : "text-stone-500"
+            }`}
+          >
+            Manage your account security and access.
+          </p>
+        </div>
       </div>
 
       {/* Action Rows */}
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {actions.map((act) => {
           const Icon = act.icon;
           return (
@@ -64,25 +75,27 @@ export default function AccountActionsCard({
               onClick={act.onClick}
               className={`w-full flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer text-left group ${
                 isDark
-                  ? "bg-[#24211E]/70 hover:bg-[#2A2623] border-white/[0.06] hover:border-white/[0.12]"
-                  : "bg-white hover:bg-slate-50/80 border-[#EFE6D9] shadow-sm hover:border-[#E2D4C0]"
+                  ? "bg-[#201B16]/80 hover:bg-[#28221C] border-white/5 hover:border-white/10"
+                  : "bg-white hover:bg-stone-50 border-stone-200 shadow-2xs hover:border-stone-300"
               }`}
             >
               <div className="flex items-center gap-3.5">
                 <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                     isDark
-                      ? "bg-white/[0.08] text-[#FF9828] group-hover:bg-[#FF9828]/20"
-                      : "bg-[#FCECDA]/70 text-[#C96A20] group-hover:bg-[#FCECDA]"
+                      ? "bg-[#271E17] text-[#FF922E] border border-white/5 group-hover:bg-[#FF922E]/20"
+                      : "bg-[#FCECDA] text-[#C96A20] group-hover:bg-[#FCECDA]/80"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold tracking-tight">{act.title}</h3>
+                  <h3 className="text-xs sm:text-sm font-bold tracking-tight">
+                    {act.title}
+                  </h3>
                   <p
                     className={`text-[11px] sm:text-xs ${
-                      isDark ? "text-[#A89E94]" : "text-[#7C6E65]"
+                      isDark ? "text-stone-400" : "text-stone-500"
                     }`}
                   >
                     {act.desc}
@@ -91,8 +104,8 @@ export default function AccountActionsCard({
               </div>
 
               <ChevronRight
-                className={`w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all ${
-                  isDark ? "text-white" : "text-[#2D2119]"
+                className={`w-4 h-4 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all ${
+                  isDark ? "text-white" : "text-stone-900"
                 }`}
               />
             </button>

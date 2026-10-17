@@ -1,16 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  BarChart3,
-  Target,
-  Scale,
-  Flame,
-  Dumbbell,
-  Activity,
-  Edit2,
-  Check,
-  X,
-  Loader2,
-} from "lucide-react";
+import { BarChart2, Flame, Leaf, Activity, Check, ChevronDown, Loader2 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { updateUserPreferences } from "../../services/authService";
@@ -19,15 +8,11 @@ export default function NutritionGoalsCard() {
   const { isDark } = useTheme();
   const { user, updateUser } = useAuth();
 
-  const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
 
   const [goals, setGoals] = useState({
-    goal: user?.nutritionGoals?.goal || "Gain Healthy Weight",
-    targetWeight: user?.nutritionGoals?.targetWeight || "65 kg",
-    dailyCalories: user?.nutritionGoals?.dailyCalories || 3000,
+    dailyCalories: user?.nutritionGoals?.dailyCalories || 2200,
     proteinGoal: user?.nutritionGoals?.proteinGoal || 120,
     activityLevel: user?.nutritionGoals?.activityLevel || "Moderate (3-5 days/week)",
   });
@@ -35,243 +20,206 @@ export default function NutritionGoalsCard() {
   useEffect(() => {
     if (user?.nutritionGoals) {
       setGoals({
-        goal: user.nutritionGoals.goal || "Gain Healthy Weight",
-        targetWeight: user.nutritionGoals.targetWeight || "65 kg",
-        dailyCalories: user.nutritionGoals.dailyCalories || 3000,
+        dailyCalories: user.nutritionGoals.dailyCalories || 2200,
         proteinGoal: user.nutritionGoals.proteinGoal || 120,
         activityLevel: user.nutritionGoals.activityLevel || "Moderate (3-5 days/week)",
       });
     }
   }, [user]);
 
-  const handleSave = async () => {
+  const saveGoals = async (updatedGoals) => {
     setLoading(true);
-    setErrorMessage("");
-    setSuccessMessage("");
-
     try {
       const res = await updateUserPreferences({
-        nutritionGoals: goals,
+        nutritionGoals: updatedGoals,
       });
-
       if (res.success) {
-        updateUser(res.user || { nutritionGoals: goals });
-        setSuccessMessage("Nutrition goals updated!");
-        setIsEditing(false);
-        setTimeout(() => setSuccessMessage(""), 3000);
-      } else {
-        setErrorMessage(res.message || "Failed to update goals.");
+        updateUser(res.user || { nutritionGoals: updatedGoals });
+        setSuccessMessage("Goals saved");
+        setTimeout(() => setSuccessMessage(""), 2000);
       }
-    } catch {
-      setErrorMessage("Network error updating goals.");
+    } catch (err) {
+      console.warn("Goals error:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    if (user?.nutritionGoals) {
-      setGoals(user.nutritionGoals);
-    }
-    setIsEditing(false);
-    setErrorMessage("");
+  const handleCaloriesChange = (val) => {
+    const updated = { ...goals, dailyCalories: Number(val) || 0 };
+    setGoals(updated);
+  };
+
+  const handleProteinChange = (val) => {
+    const updated = { ...goals, proteinGoal: Number(val) || 0 };
+    setGoals(updated);
+  };
+
+  const handleActivityChange = (val) => {
+    const updated = { ...goals, activityLevel: val };
+    setGoals(updated);
+    saveGoals(updated);
   };
 
   return (
     <div
       id="nutrition"
-      className={`w-full h-full rounded-3xl p-5 sm:p-7 border transition-all duration-300 shadow-sm flex flex-col justify-between ${
+      className={`relative w-full rounded-[26px] p-6 sm:p-7 border transition-all duration-300 shadow-sm flex flex-col justify-between overflow-hidden ${
         isDark
-          ? "bg-[#1B1917]/95 border-white/[0.08] text-[#F8EFE3]"
-          : "bg-[#FFFCF6]/95 border-[#EFE6D9] text-[#2D2119]"
+          ? "bg-[#181512] border-white/[0.08] text-[#FFF8EF]"
+          : "bg-white border-stone-200 text-stone-900 shadow-sm"
       }`}
     >
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between pb-4 mb-4 border-b border-black/[0.06] dark:border-white/[0.06]">
-        <div className="flex items-center gap-3">
-          <div
-            className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
-              isDark ? "bg-[#FF9828]/15 text-[#FF9828]" : "bg-[#FCECDA] text-[#C96A20]"
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-base sm:text-lg font-bold">Nutrition Goals</h2>
-            <p
-              className={`text-xs ${
-                isDark ? "text-[#A89E94]" : "text-[#7C6E65]"
+      <div>
+        {/* ── Header with 3D Target Sticker ── */}
+        <div className="flex items-center justify-between pb-4 mb-5 border-b border-black/[0.06] dark:border-white/[0.06] relative">
+          <div className="flex items-center gap-3">
+            <div
+              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${
+                isDark
+                  ? "bg-[#2D2115] text-[#FF922E] border-[#FF922E]/25"
+                  : "bg-[#FCECDA] text-[#C96A20] border-[#C96A20]/25"
               }`}
             >
-              Set your health and nutrition goals.
-            </p>
+              <BarChart2 className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-base sm:text-lg font-bold">Nutrition Goals</h2>
+              <p
+                className={`text-xs ${
+                  isDark ? "text-stone-400" : "text-stone-500"
+                }`}
+              >
+                Set your daily nutrition goals.
+              </p>
+            </div>
+          </div>
+
+          {/* Top-Right Decorative Target Illustration */}
+          <div className="hidden sm:block absolute -top-1 right-0 pointer-events-none select-none">
+            <img
+              src="/assets/settings/nutrition_goals_badge.png"
+              alt="Nutrition Target"
+              className="w-16 h-14 object-contain drop-shadow-md"
+              onError={(e) => {
+                e.currentTarget.src = "/assets/settings/sticker_4.png";
+              }}
+            />
           </div>
         </div>
 
-        {!isEditing ? (
-          <button
-            type="button"
-            onClick={() => setIsEditing(true)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-              isDark
-                ? "bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-white"
-                : "bg-white hover:bg-slate-50 border-[#EFE6D9] text-[#2D2119] shadow-sm"
-            }`}
-          >
-            <Edit2 className="w-3.5 h-3.5 text-[#FF9828]" />
-            <span>Edit</span>
-          </button>
-        ) : (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={loading}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
-                isDark ? "text-white/60 hover:text-white" : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={loading}
-              className="flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-bold bg-[#FF9828] hover:bg-orange-600 text-white shadow-md shadow-orange-500/20 cursor-pointer"
-            >
-              {loading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Check className="w-3.5 h-3.5" />
-              )}
-              Save
-            </button>
+        {/* Status indicator */}
+        {successMessage && (
+          <div className="p-2 mb-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5" />
+            <span>{successMessage}</span>
           </div>
         )}
-      </div>
 
-      {successMessage && (
-        <div className="p-2.5 mb-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
-          {successMessage}
-        </div>
-      )}
-      {errorMessage && (
-        <div className="p-2.5 mb-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium">
-          {errorMessage}
-        </div>
-      )}
-
-      {/* ── Goals Rows ── */}
-      <div className="space-y-3.5 text-xs sm:text-sm">
-        {/* Goal */}
-        <div className="flex items-center justify-between py-1 border-b border-black/[0.04] dark:border-white/[0.04]">
-          <span className="flex items-center gap-2.5 text-slate-500 dark:text-white/70">
-            <Target className="w-4 h-4 text-emerald-500" /> Goal
-          </span>
-          {isEditing ? (
-            <select
-              value={goals.goal}
-              onChange={(e) => setGoals((prev) => ({ ...prev, goal: e.target.value }))}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
-                isDark ? "bg-[#24211E] border-white/20 text-white" : "bg-white border-slate-300"
+        {/* ── Rows ── */}
+        <div className="space-y-4">
+          {/* Daily Calorie Goal */}
+          <div className="flex items-center justify-between py-1">
+            <span
+              className={`text-xs font-medium ${
+                isDark ? "text-stone-300" : "text-stone-700"
               }`}
             >
-              <option value="Gain Healthy Weight">Gain Healthy Weight</option>
-              <option value="Maintain Weight">Maintain Weight</option>
-              <option value="Lose Weight">Lose Weight</option>
-              <option value="Build Muscle">Build Muscle</option>
-            </select>
-          ) : (
-            <span className="font-bold">{goals.goal}</span>
-          )}
-        </div>
+              Daily Calorie Goal
+            </span>
+            <div className="flex items-center gap-2">
+              <div
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all ${
+                  isDark
+                    ? "bg-[#201B16] border-white/10 focus-within:border-[#FF922E]/60"
+                    : "bg-white border-stone-200 focus-within:border-[#C96A20]/60 shadow-2xs"
+                }`}
+              >
+                <Flame className="w-4 h-4 text-[#FF922E] shrink-0" />
+                <input
+                  type="number"
+                  value={goals.dailyCalories}
+                  onChange={(e) => handleCaloriesChange(e.target.value)}
+                  onBlur={() => saveGoals(goals)}
+                  className="bg-transparent border-none outline-none text-xs font-bold w-14 text-right text-inherit"
+                />
+              </div>
+              <span
+                className={`text-xs font-medium w-8 ${
+                  isDark ? "text-stone-400" : "text-stone-500"
+                }`}
+              >
+                kcal
+              </span>
+            </div>
+          </div>
 
-        {/* Target Weight */}
-        <div className="flex items-center justify-between py-1 border-b border-black/[0.04] dark:border-white/[0.04]">
-          <span className="flex items-center gap-2.5 text-slate-500 dark:text-white/70">
-            <Scale className="w-4 h-4 text-emerald-500" /> Target Weight
-          </span>
-          {isEditing ? (
-            <input
-              type="text"
-              value={goals.targetWeight}
-              onChange={(e) =>
-                setGoals((prev) => ({ ...prev, targetWeight: e.target.value }))
-              }
-              className={`px-3 py-1 rounded-xl border text-xs font-bold text-right outline-none w-24 ${
-                isDark ? "bg-[#24211E] border-white/20 text-white" : "bg-white border-slate-300"
-              }`}
-            />
-          ) : (
-            <span className="font-bold">{goals.targetWeight}</span>
-          )}
-        </div>
-
-        {/* Daily Calorie Goal */}
-        <div className="flex items-center justify-between py-1 border-b border-black/[0.04] dark:border-white/[0.04]">
-          <span className="flex items-center gap-2.5 text-slate-500 dark:text-white/70">
-            <Flame className="w-4 h-4 text-[#FF9828]" /> Daily Calorie Goal
-          </span>
-          {isEditing ? (
-            <input
-              type="number"
-              value={goals.dailyCalories}
-              onChange={(e) =>
-                setGoals((prev) => ({ ...prev, dailyCalories: Number(e.target.value) }))
-              }
-              className={`px-3 py-1 rounded-xl border text-xs font-bold text-right outline-none w-28 ${
-                isDark ? "bg-[#24211E] border-white/20 text-white" : "bg-white border-slate-300"
-              }`}
-            />
-          ) : (
-            <span className="font-bold">{goals.dailyCalories} kcal</span>
-          )}
-        </div>
-
-        {/* Protein Goal */}
-        <div className="flex items-center justify-between py-1 border-b border-black/[0.04] dark:border-white/[0.04]">
-          <span className="flex items-center gap-2.5 text-slate-500 dark:text-white/70">
-            <Dumbbell className="w-4 h-4 text-blue-500" /> Protein Goal
-          </span>
-          {isEditing ? (
-            <input
-              type="number"
-              value={goals.proteinGoal}
-              onChange={(e) =>
-                setGoals((prev) => ({ ...prev, proteinGoal: Number(e.target.value) }))
-              }
-              className={`px-3 py-1 rounded-xl border text-xs font-bold text-right outline-none w-24 ${
-                isDark ? "bg-[#24211E] border-white/20 text-white" : "bg-white border-slate-300"
-              }`}
-            />
-          ) : (
-            <span className="font-bold">{goals.proteinGoal} g</span>
-          )}
-        </div>
-
-        {/* Activity Level */}
-        <div className="flex items-center justify-between py-1">
-          <span className="flex items-center gap-2.5 text-slate-500 dark:text-white/70">
-            <Activity className="w-4 h-4 text-emerald-500" /> Activity Level
-          </span>
-          {isEditing ? (
-            <select
-              value={goals.activityLevel}
-              onChange={(e) =>
-                setGoals((prev) => ({ ...prev, activityLevel: e.target.value }))
-              }
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
-                isDark ? "bg-[#24211E] border-white/20 text-white" : "bg-white border-slate-300"
+          {/* Daily Protein Goal */}
+          <div className="flex items-center justify-between py-1">
+            <span
+              className={`text-xs font-medium ${
+                isDark ? "text-stone-300" : "text-stone-700"
               }`}
             >
-              <option value="Sedentary">Sedentary</option>
-              <option value="Light (1-2 days/week)">Light (1-2 days/week)</option>
-              <option value="Moderate (3-5 days/week)">Moderate (3-5 days/week)</option>
-              <option value="Very Active (6-7 days/week)">Very Active (6-7 days/week)</option>
-            </select>
-          ) : (
-            <span className="font-bold text-right">{goals.activityLevel}</span>
-          )}
+              Daily Protein Goal
+            </span>
+            <div className="flex items-center gap-2">
+              <div
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all ${
+                  isDark
+                    ? "bg-[#201B16] border-white/10 focus-within:border-[#32D583]/60"
+                    : "bg-white border-stone-200 focus-within:border-[#2F8A43]/60 shadow-2xs"
+                }`}
+              >
+                <Leaf className="w-4 h-4 text-[#32D583] shrink-0" />
+                <input
+                  type="number"
+                  value={goals.proteinGoal}
+                  onChange={(e) => handleProteinChange(e.target.value)}
+                  onBlur={() => saveGoals(goals)}
+                  className="bg-transparent border-none outline-none text-xs font-bold w-14 text-right text-inherit"
+                />
+              </div>
+              <span
+                className={`text-xs font-medium w-8 ${
+                  isDark ? "text-stone-400" : "text-stone-500"
+                }`}
+              >
+                g
+              </span>
+            </div>
+          </div>
+
+          {/* Activity Level */}
+          <div className="flex items-center justify-between py-1">
+            <span
+              className={`text-xs font-medium ${
+                isDark ? "text-stone-300" : "text-stone-700"
+              }`}
+            >
+              Activity Level
+            </span>
+            <div
+              className={`relative flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all ${
+                isDark
+                  ? "bg-[#201B16] border-white/10 hover:border-white/20"
+                  : "bg-white border-stone-200 hover:border-stone-300 shadow-2xs"
+              }`}
+            >
+              <Activity className="w-4 h-4 text-[#FF922E] shrink-0" />
+              <select
+                value={goals.activityLevel}
+                onChange={(e) => handleActivityChange(e.target.value)}
+                className="bg-transparent border-none outline-none text-xs font-bold appearance-none pr-5 text-inherit cursor-pointer"
+              >
+                <option value="Sedentary">Sedentary</option>
+                <option value="Light (1-2 days/week)">Light (1-2 days/week)</option>
+                <option value="Moderate (3-5 days/week)">Moderate (3-5 days/week)</option>
+                <option value="Very Active (6-7 days/week)">Very Active (6-7 days/week)</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 absolute right-2 pointer-events-none opacity-50" />
+            </div>
+          </div>
         </div>
       </div>
     </div>

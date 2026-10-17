@@ -16,9 +16,9 @@ export default function ProfileInformationCard() {
 
   const [formData, setFormData] = useState({
     name: user?.name || "Anshuman Garg",
-    email: user?.email || "anshumangarg5410@gmail.com",
+    email: user?.email || "anshumangarg141@gmail.com",
     countryCode: "+91",
-    phone: user?.phone?.replace("+91 ", "")?.replace("+91", "") || "7889083418",
+    phone: user?.phone?.replace("+91 ", "")?.replace("+91", "") || "7838063418",
     avatarUrl: user?.avatarUrl || "",
   });
 
@@ -28,7 +28,7 @@ export default function ProfileInformationCard() {
         ...prev,
         name: user.name || prev.name,
         email: user.email || prev.email,
-        phone: user.phone?.replace("+91 ", "")?.replace("+91", "") || prev.phone,
+        phone: user.phone ? user.phone.replace("+91 ", "").replace("+91", "").trim() : prev.phone,
         avatarUrl: user.avatarUrl || prev.avatarUrl,
       }));
     }
@@ -66,9 +66,9 @@ export default function ProfileInformationCard() {
   const handleCancel = () => {
     setFormData({
       name: user?.name || "Anshuman Garg",
-      email: user?.email || "anshumangarg5410@gmail.com",
+      email: user?.email || "anshumangarg141@gmail.com",
       countryCode: "+91",
-      phone: user?.phone?.replace("+91 ", "")?.replace("+91", "") || "7889083418",
+      phone: user?.phone ? user.phone.replace("+91 ", "").replace("+91", "").trim() : "7838063418",
       avatarUrl: user?.avatarUrl || "",
     });
     setIsEditing(false);
@@ -78,7 +78,7 @@ export default function ProfileInformationCard() {
   const handleAvatarChange = () => {
     const newUrl = prompt(
       "Enter a public image URL for your profile picture:",
-      formData.avatarUrl
+      formData.avatarUrl || "/assets/settings/chef_profile_avatar.png"
     );
     if (newUrl && newUrl.trim()) {
       setFormData((prev) => ({ ...prev, avatarUrl: newUrl.trim() }));
@@ -88,21 +88,27 @@ export default function ProfileInformationCard() {
     }
   };
 
+  const currentAvatar = formData.avatarUrl
+    ? getUserAvatar(formData.avatarUrl, isDark)
+    : "/assets/settings/chef_profile_avatar.png";
+
   return (
     <div
       id="account"
-      className={`w-full h-full rounded-3xl p-5 sm:p-7 border transition-all duration-300 shadow-sm ${
+      className={`w-full rounded-[26px] p-6 sm:p-7 border transition-all duration-300 shadow-sm flex flex-col justify-between ${
         isDark
-          ? "bg-[#1B1917]/95 border-white/[0.08] text-[#F8EFE3]"
-          : "bg-[#FFFCF6]/95 border-[#EFE6D9] text-[#2D2119]"
+          ? "bg-[#181512] border-white/[0.08] text-[#FFF8EF]"
+          : "bg-white border-stone-200 text-stone-900 shadow-sm"
       }`}
     >
       {/* ── Card Header ── */}
       <div className="flex items-center justify-between pb-4 mb-5 border-b border-black/[0.06] dark:border-white/[0.06]">
         <div className="flex items-center gap-3">
           <div
-            className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
-              isDark ? "bg-[#FF9828]/15 text-[#FF9828]" : "bg-[#FCECDA] text-[#C96A20]"
+            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${
+              isDark
+                ? "bg-[#2D2115] text-[#FF922E] border-[#FF922E]/25"
+                : "bg-[#FCECDA] text-[#C96A20] border-[#C96A20]/25"
             }`}
           >
             <User className="w-4 h-4" />
@@ -111,7 +117,7 @@ export default function ProfileInformationCard() {
             <h2 className="text-base sm:text-lg font-bold">Profile Information</h2>
             <p
               className={`text-xs ${
-                isDark ? "text-[#A89E94]" : "text-[#7C6E65]"
+                isDark ? "text-stone-400" : "text-stone-500"
               }`}
             >
               Update your basic information and profile picture.
@@ -119,18 +125,18 @@ export default function ProfileInformationCard() {
           </div>
         </div>
 
-        {/* Edit / Save Button */}
+        {/* Edit / Save Action */}
         {!isEditing ? (
           <button
             type="button"
             onClick={() => setIsEditing(true)}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               isDark
-                ? "bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-white"
-                : "bg-white hover:bg-slate-50 border-[#EFE6D9] text-[#2D2119] shadow-sm"
+                ? "bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-stone-200 hover:text-white"
+                : "bg-white hover:bg-stone-50 border-stone-200 text-stone-800 shadow-2xs"
             }`}
           >
-            <Edit2 className="w-3.5 h-3.5 text-[#FF9828]" />
+            <Edit2 className="w-3.5 h-3.5 text-[#FF922E]" />
             <span>Edit</span>
           </button>
         ) : (
@@ -140,7 +146,7 @@ export default function ProfileInformationCard() {
               onClick={handleCancel}
               disabled={loading}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                isDark ? "text-white/60 hover:text-white" : "text-slate-500 hover:text-slate-800"
+                isDark ? "text-stone-400 hover:text-white" : "text-stone-500 hover:text-stone-800"
               }`}
             >
               Cancel
@@ -149,49 +155,55 @@ export default function ProfileInformationCard() {
               type="button"
               onClick={handleSave}
               disabled={loading}
-              className="flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-bold bg-[#FF9828] hover:bg-orange-600 text-white shadow-md shadow-orange-500/20 cursor-pointer"
+              className="flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-bold bg-[#FF922E] hover:bg-orange-600 text-black shadow-md shadow-orange-500/20 cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <Check className="w-3.5 h-3.5" />
               )}
-              Save
+              Save Changes
             </button>
           </div>
         )}
       </div>
 
-      {/* Messages */}
+      {/* Status Messages */}
       {successMessage && (
-        <div className="p-3 mb-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+        <div className="p-3 mb-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
           {successMessage}
         </div>
       )}
       {errorMessage && (
-        <div className="p-3 mb-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium">
+        <div className="p-3 mb-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium">
           {errorMessage}
         </div>
       )}
 
       {/* ── Content: Avatar + Form Inputs ── */}
-      <div className="flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8">
-        {/* Profile Avatar with Camera Overlay */}
+      <div className="flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-7">
+        {/* Profile Avatar with Camera Button */}
         <div className="relative shrink-0">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden ring-4 ring-[#FF9828]/25 p-0.5">
-            <img
-              src={getUserAvatar(formData.avatarUrl, isDark)}
-              alt={formData.name}
-              className="w-full h-full object-cover rounded-full"
-            />
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-br from-[#FF922E] via-[#E65100] to-[#FF922E]/40 shadow-lg flex items-center justify-center">
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#181512] flex items-center justify-center">
+              <img
+                src={currentAvatar}
+                alt={formData.name}
+                className="w-full h-full object-cover rounded-full"
+                onError={(e) => {
+                  e.currentTarget.src = "/assets/settings/chef_profile_avatar.png";
+                }}
+              />
+            </div>
           </div>
           <button
             type="button"
             onClick={handleAvatarChange}
-            className="absolute bottom-1 right-1 p-2 rounded-full bg-black/80 hover:bg-black text-white shadow-lg border border-white/20 transition-transform hover:scale-110 cursor-pointer"
+            className="absolute bottom-0 right-0 p-2 rounded-full bg-black/90 hover:bg-black text-white shadow-lg border border-white/20 transition-transform hover:scale-110 cursor-pointer"
             title="Change Profile Photo"
+            aria-label="Change profile photo"
           >
-            <Camera className="w-4 h-4" />
+            <Camera className="w-3.5 h-3.5 text-white" />
           </button>
         </div>
 
@@ -200,8 +212,8 @@ export default function ProfileInformationCard() {
           {/* Full Name */}
           <div>
             <label
-              className={`block text-xs font-semibold mb-1.5 ${
-                isDark ? "text-white/80" : "text-[#5C4F45]"
+              className={`block text-xs font-medium mb-1.5 ${
+                isDark ? "text-stone-300" : "text-stone-600"
               }`}
             >
               Full Name
@@ -216,11 +228,11 @@ export default function ProfileInformationCard() {
               className={`w-full px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium border outline-none transition-all ${
                 isEditing
                   ? isDark
-                    ? "bg-[#24211E] border-[#FF9828]/60 text-white focus:ring-2 focus:ring-[#FF9828]/30"
-                    : "bg-white border-[#C96A20]/60 text-[#2D2119] focus:ring-2 focus:ring-[#C96A20]/20"
+                    ? "bg-[#201B16] border-[#FF922E]/60 text-white focus:ring-2 focus:ring-[#FF922E]/30"
+                    : "bg-white border-[#C96A20]/60 text-stone-900 focus:ring-2 focus:ring-[#C96A20]/20"
                   : isDark
-                  ? "bg-[#24211E]/60 border-white/[0.08] text-white/90"
-                  : "bg-[#F7F2EA]/70 border-[#E8DFC8] text-[#2D2119]"
+                  ? "bg-[#201B16]/80 border-white/10 text-white"
+                  : "bg-stone-50 border-stone-200 text-stone-800"
               }`}
             />
           </div>
@@ -228,8 +240,8 @@ export default function ProfileInformationCard() {
           {/* Email Address */}
           <div>
             <label
-              className={`block text-xs font-semibold mb-1.5 ${
-                isDark ? "text-white/80" : "text-[#5C4F45]"
+              className={`block text-xs font-medium mb-1.5 ${
+                isDark ? "text-stone-300" : "text-stone-600"
               }`}
             >
               Email Address
@@ -238,33 +250,33 @@ export default function ProfileInformationCard() {
               type="email"
               disabled
               value={formData.email}
-              className={`w-full px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium border outline-none opacity-70 cursor-not-allowed ${
+              className={`w-full px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium border outline-none cursor-not-allowed ${
                 isDark
-                  ? "bg-[#24211E]/40 border-white/[0.06] text-white/70"
-                  : "bg-[#F7F2EA]/50 border-[#E8DFC8] text-[#7C6E65]"
+                  ? "bg-[#201B16]/50 border-white/5 text-stone-400"
+                  : "bg-stone-100 border-stone-200 text-stone-500"
               }`}
             />
           </div>
 
-          {/* Phone Number with Calling Code */}
+          {/* Phone Number */}
           <div className="sm:col-span-2">
             <label
-              className={`block text-xs font-semibold mb-1.5 ${
-                isDark ? "text-white/80" : "text-[#5C4F45]"
+              className={`block text-xs font-medium mb-1.5 ${
+                isDark ? "text-stone-300" : "text-stone-600"
               }`}
             >
               Phone Number
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {/* Flag + Country Code Pill */}
               <div
                 className={`flex items-center gap-1.5 px-3 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold shrink-0 select-none ${
                   isDark
-                    ? "bg-[#24211E] border-white/[0.08] text-white"
-                    : "bg-white border-[#EFE6D9] text-[#2D2119]"
+                    ? "bg-[#201B16] border-white/10 text-white"
+                    : "bg-white border-stone-200 text-stone-900 shadow-2xs"
                 }`}
               >
-                <span className="text-base">🇮🇳</span>
+                <span className="text-base leading-none">🇮🇳</span>
                 <span>{formData.countryCode}</span>
               </div>
 
@@ -276,14 +288,15 @@ export default function ProfileInformationCard() {
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, phone: e.target.value }))
                 }
+                placeholder="7838063418"
                 className={`flex-1 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium border outline-none transition-all ${
                   isEditing
                     ? isDark
-                      ? "bg-[#24211E] border-[#FF9828]/60 text-white focus:ring-2 focus:ring-[#FF9828]/30"
-                      : "bg-white border-[#C96A20]/60 text-[#2D2119] focus:ring-2 focus:ring-[#C96A20]/20"
+                      ? "bg-[#201B16] border-[#FF922E]/60 text-white focus:ring-2 focus:ring-[#FF922E]/30"
+                      : "bg-white border-[#C96A20]/60 text-stone-900 focus:ring-2 focus:ring-[#C96A20]/20"
                     : isDark
-                    ? "bg-[#24211E]/60 border-white/[0.08] text-white/90"
-                    : "bg-[#F7F2EA]/70 border-[#E8DFC8] text-[#2D2119]"
+                    ? "bg-[#201B16]/80 border-white/10 text-white"
+                    : "bg-stone-50 border-stone-200 text-stone-800"
                 }`}
               />
             </div>
