@@ -8,9 +8,8 @@ import {
   Loader2,
   PackageOpen,
   ArrowUp,
-  RefreshCw,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Skeleton from "react-loading-skeleton";
 import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
@@ -24,7 +23,6 @@ import RecipeDetailModal from "../components/recipes/RecipeDetailModal";
 import {
   fetchGeneratedRecipes,
   generateAiRecipes,
-  deleteGeneratedRecipe,
 } from "../services/aiRecipeService";
 import { fetchSyncData, toggleSavedRecipe } from "../services/syncService";
 
