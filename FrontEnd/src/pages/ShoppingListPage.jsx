@@ -1,5 +1,5 @@
 import React from "react";
-import { ShoppingCart, ListPlus, CheckSquare, Layers, Sparkles, Store } from "lucide-react";
+import { ListPlus, CheckSquare, Layers, Store } from "lucide-react";
 import FeatureLayout from "../components/layout/FeatureLayout";
 import ComingSoonView from "../components/common/ComingSoonView";
 

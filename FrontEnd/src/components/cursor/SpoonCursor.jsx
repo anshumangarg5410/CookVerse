@@ -33,6 +33,31 @@ export default function SpoonCursor() {
   const lastSpawnTime = useRef(0);
   const particleIndex = useRef(0);
 
+  // Recycled particle spawner for subtle seasoning trail
+  const spawnTrailParticle = (x, y) => {
+    const particles = particlesRef.current;
+    if (!particles || particles.length === 0) return;
+
+    const el = particles[particleIndex.current % particles.length];
+    if (!el) return;
+    particleIndex.current += 1;
+
+    // Small natural jitter around spoon tip
+    const offsetX = (Math.random() - 0.5) * 8;
+    const offsetY = (Math.random() - 0.5) * 8;
+
+    el.style.transform = `translate3d(${x + offsetX}px, ${y + offsetY}px, 0) scale(1)`;
+    el.style.opacity = "0.75";
+
+    // Smoothly fade out
+    setTimeout(() => {
+      if (el) {
+        el.style.opacity = "0";
+        el.style.transform = `translate3d(${x + offsetX}px, ${y + offsetY + 10}px, 0) scale(0.3)`;
+      }
+    }, 40);
+  };
+
   useEffect(() => {
     // 1. Accessibility & Device Capability Checks
     const isFinePointer = window.matchMedia("(pointer: fine)").matches;
@@ -160,31 +185,6 @@ export default function SpoonCursor() {
       if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
     };
   }, [isVisible]);
-
-  // Recycled particle spawner for subtle seasoning trail
-  const spawnTrailParticle = (x, y) => {
-    const particles = particlesRef.current;
-    if (!particles || particles.length === 0) return;
-
-    const el = particles[particleIndex.current % particles.length];
-    if (!el) return;
-    particleIndex.current += 1;
-
-    // Small natural jitter around spoon tip
-    const offsetX = (Math.random() - 0.5) * 8;
-    const offsetY = (Math.random() - 0.5) * 8;
-
-    el.style.transform = `translate3d(${x + offsetX}px, ${y + offsetY}px, 0) scale(1)`;
-    el.style.opacity = "0.75";
-
-    // Smoothly fade out
-    setTimeout(() => {
-      if (el) {
-        el.style.opacity = "0";
-        el.style.transform = `translate3d(${x + offsetX}px, ${y + offsetY + 10}px, 0) scale(0.3)`;
-      }
-    }, 40);
-  };
 
   if (!isEnabled) return null;
 

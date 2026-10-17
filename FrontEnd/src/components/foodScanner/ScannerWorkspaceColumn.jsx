@@ -8,7 +8,6 @@ import {
   ZapOff,
   AlertCircle,
   RefreshCw,
-  Search,
   X,
   FileText,
   PlusCircle,

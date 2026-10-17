@@ -5,7 +5,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
 export default function DashboardCard({
-  id,
+  _id,
   title,
   description,
   features = [],

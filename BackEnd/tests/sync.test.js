@@ -122,6 +122,7 @@ describe("CookVerse User Data Synchronization Suite", () => {
           title: "My Garlic Pasta",
           category: "Vegetarian",
           cookTime: "15 min",
+          isFavorite: true,
           ingredients: ["Garlic", "Pasta", "Olive Oil"],
           instructions: ["Boil pasta", "Saute garlic", "Mix"],
         });

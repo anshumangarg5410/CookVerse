@@ -42,6 +42,25 @@ export default function AddRecipeModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  const resetForm = () => {
+    setTitle("");
+    setDescription("");
+    setCategory("Quick & Easy");
+    setPrepTime("10 mins");
+    setCookTime("20 mins");
+    setServings("2");
+    setCalories("350");
+    setProtein("14");
+    setCollection("Uncategorized");
+    setDifficulty("Easy");
+    setSelectedImageId("pasta");
+    setCustomImageUrl("");
+    setIngredientsText("");
+    setInstructionsText("");
+    setChefTip("");
+    setErrorMessage("");
+  };
+
   useEffect(() => {
     if (initialRecipe) {
       setTitle(initialRecipe.title || "");
@@ -94,25 +113,6 @@ export default function AddRecipeModal({
     }
   }, [initialRecipe, isOpen]);
 
-  const resetForm = () => {
-    setTitle("");
-    setDescription("");
-    setCategory("Quick & Easy");
-    setPrepTime("10 mins");
-    setCookTime("20 mins");
-    setServings("2");
-    setCalories("350");
-    setProtein("14");
-    setCollection("Uncategorized");
-    setDifficulty("Easy");
-    setSelectedImageId("pasta");
-    setCustomImageUrl("");
-    setIngredientsText("");
-    setInstructionsText("");
-    setChefTip("");
-    setErrorMessage("");
-  };
-
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
@@ -154,7 +154,7 @@ export default function AddRecipeModal({
         .map((line) => line.trim())
         .filter((line) => line.length > 0)
         .map((line, idx) => {
-          const cleanText = line.replace(/^\d+[\.\)]\s*/, "");
+          const cleanText = line.replace(/^\d+[.)]\s*/, "");
           return {
             stepNumber: idx + 1,
             instruction: cleanText,

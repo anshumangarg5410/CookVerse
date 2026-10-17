@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { History, ChevronRight, Trash2, ArrowRight, PackageSearch, Sparkles } from "lucide-react";
+import { History, ChevronRight, Trash2, PackageSearch, Sparkles } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
 /**

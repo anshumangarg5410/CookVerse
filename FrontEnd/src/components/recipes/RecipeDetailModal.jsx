@@ -50,7 +50,7 @@ export default function RecipeDetailModal({
         .filter((s) => s.length > 5)
         .map((step, idx) => ({
           stepNumber: idx + 1,
-          instruction: step.replace(/^\d+[\.\)]\s*/, ""),
+          instruction: step.replace(/^\d+[.)]\s*/, ""),
         }));
 
   return (

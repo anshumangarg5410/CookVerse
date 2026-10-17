@@ -56,7 +56,9 @@ export default function SavedRecipesPage() {
     if (item?.isUserCreated) {
       try {
         await deleteCustomRecipe(idStr);
-      } catch {}
+      } catch (_err) {
+        // Silently handled if recipe was already deleted
+      }
     }
     queryClient.invalidateQueries({ queryKey: ["savedRecipes", userKey] });
     queryClient.invalidateQueries({ queryKey: ["dashboardSync", userKey] });

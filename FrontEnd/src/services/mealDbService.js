@@ -178,7 +178,7 @@ export function normalizeMeal(rawMeal) {
     .filter((s) => s.length > 5)
     .map((step, idx) => ({
       stepNumber: idx + 1,
-      instruction: step.replace(/^\d+[\.\)]\s*/, ""),
+      instruction: step.replace(/^\d+[.)]\s*/, ""),
     }));
 
   return {
@@ -405,7 +405,7 @@ export async function discoverPersonalizedRecipes(userPreferences = [], options 
   }
 
   // 2. Fetch by Category (Meal Type & Diet Type)
-  let targetCategories = [];
+  let targetCategories;
   if (effectiveMeal === "Breakfast") {
     targetCategories = ["Breakfast", "Dessert"];
   } else if (effectiveMeal === "Dessert") {

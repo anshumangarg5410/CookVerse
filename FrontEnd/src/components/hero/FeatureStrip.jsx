@@ -45,7 +45,7 @@ export default function FeatureStrip() {
     >
       {/* 5 Distinct Evenly Spaced Glass Feature Capsules */}
       <div className="max-w-[1380px] mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4">
-        {features.map((item, index) => {
+        {features.map((item) => {
           const Icon = item.icon;
           return (
             <motion.div

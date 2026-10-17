@@ -91,7 +91,7 @@ export default function ImportRecipeModal({
       if (isInstructionsMode) {
         instructions.push({
           stepNumber: instructions.length + 1,
-          instruction: line.replace(/^\d+[\.\)]\s*/, ""),
+          instruction: line.replace(/^\d+[.)]\s*/, ""),
         });
       } else {
         ingredients.push({

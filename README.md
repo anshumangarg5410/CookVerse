@@ -185,7 +185,30 @@ git clone https://github.com/anshumangarg5410/CookVerse.git
 cd CookVerse
 ```
 
-### 2. Start the Backend Server
+### 2. Configure Environment Variables
+
+#### Backend (`BackEnd/.env`)
+Copy the provided example file and supply your configuration keys:
+```bash
+cp BackEnd/.env.example BackEnd/.env
+```
+Key environment variables:
+- `PORT`: HTTP port for API server (default: `8000`)
+- `MONGODB_URI`: MongoDB connection string
+- `JWT_SECRET`: Secret key for signing authentication tokens
+- `CLIENT_URL`: Web client URL for CORS permissions (e.g. `http://localhost:5173`)
+- `BREVO_API` & `RESEND_API`: Optional email service integration keys
+
+#### Frontend (`FrontEnd/.env`)
+Copy the provided example file:
+```bash
+cp FrontEnd/.env.example FrontEnd/.env
+```
+- `VITE_API_URL`: Points to backend REST API (default: `http://localhost:8000/api`)
+
+---
+
+### 3. Start the Backend Server
 ```bash
 cd BackEnd
 npm install
@@ -193,7 +216,7 @@ npm run dev
 # Server running at http://localhost:8000
 ```
 
-### 3. Start the Web Frontend
+### 4. Start the Web Frontend
 ```bash
 cd ../FrontEnd
 npm install
@@ -201,7 +224,7 @@ npm run dev
 # Web running at http://localhost:5173
 ```
 
-### 4. Run Mobile Application
+### 5. Run Mobile Application
 
 #### Option A: Direct APK Installation (Android)
 Download and install the pre-built standalone CookVerse Android application:
@@ -212,18 +235,47 @@ Download and install the pre-built standalone CookVerse Android application:
 cd ../CookVerseMobile
 npm install
 npx expo start
-# Scan the QR code with Expo Go on your mobile device!
+# Scan the QR code with Expo Go on your physical iOS or Android device!
 ```
+
+---
+
+## 🔌 Frontend-Backend Communication
+
+- **Client**: `FrontEnd/src/services/api.js` configures an Axios instance with `baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api"` and `withCredentials: true` for secure HttpOnly cookie sessions.
+- **Server**: Express server at `BackEnd/src/server.js` enables CORS with credentials support for `CLIENT_URL`, parses cookies with `cookie-parser`, and protects routes with `authMiddleware.js`.
+- **Mobile**: `CookVerseMobile/services/authService.ts` handles Bearer token authentication stored safely in `expo-secure-store`.
+
+---
+
+## 🗺️ Feature Implementation Map
+
+| Feature Module | Web Frontend | Backend API | Mobile App |
+|:---|:---|:---|:---|
+| **AI Recipe Generator** | `FrontEnd/src/pages/RecipesPage.jsx` | `BackEnd/src/routes/recipeRoutes.js` | `CookVerseMobile/app/(tabs)/recipes.tsx` |
+| **Personal Cookbook** | `FrontEnd/src/pages/MyRecipesPage.jsx` | `BackEnd/src/routes/syncRoutes.js` | `CookVerseMobile/app/saved-recipes.tsx` |
+| **Ingredient Scanner** | `FrontEnd/src/pages/IngredientScannerPage.jsx` | `BackEnd/src/routes/productRoutes.js` | `CookVerseMobile/app/(tabs)/scanner.tsx` |
+| **Meal Planner** | `FrontEnd/src/pages/MealPlannerPage.jsx` | `BackEnd/src/routes/syncRoutes.js` | `CookVerseMobile/app/(tabs)/planner.tsx` |
+| **Nutrition Insights** | `FrontEnd/src/pages/NutritionPage.jsx` | `BackEnd/src/routes/authRoutes.js` | `CookVerseMobile/app/nutrition.tsx` |
+| **Diet Planner** | `FrontEnd/src/pages/DietPlannerPage.jsx` | `BackEnd/src/routes/authRoutes.js` | `CookVerseMobile/app/diet-planner.tsx` |
+| **Settings & Security** | `FrontEnd/src/pages/SettingsPage.jsx` | `BackEnd/src/routes/authRoutes.js` | `CookVerseMobile/app/settings.tsx` |
 
 ---
 
 ## 🧪 Testing & Quality Assurance
 
-The backend includes a comprehensive automated test suite verifying authentication, profile updates, and security:
+The backend includes a comprehensive automated test suite verifying authentication, barcode lookup, data synchronization, and email notifications:
 
 ```bash
 cd BackEnd
 npm test
+```
+
+To run build verification on the web frontend:
+```bash
+cd FrontEnd
+npm run build
+npm run lint
 ```
 
 To run TypeScript verification on the mobile application:

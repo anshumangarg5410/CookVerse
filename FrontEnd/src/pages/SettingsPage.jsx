@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { HelpCircle, Mail, MessageSquare } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
