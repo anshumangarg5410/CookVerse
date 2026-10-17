@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
+  ScrollView,
 } from "react-native";
 import { ChevronRight, Utensils } from "lucide-react-native";
 import { useRouter } from "expo-router";
@@ -14,22 +15,27 @@ const CATEGORIES = [
   {
     id: "breakfast",
     name: "Breakfast",
-    image: require("../../assets/images/cat-breakfast.png"),
+    image: require("../../assets/images/landing/cat-breakfast.png"),
   },
   {
     id: "lunch",
     name: "Lunch",
-    image: require("../../assets/images/cat-lunch.png"),
+    image: require("../../assets/images/landing/cat-lunch.png"),
   },
   {
     id: "dinner",
     name: "Dinner",
-    image: require("../../assets/images/cat-dinner.png"),
+    image: require("../../assets/images/landing/cat-dinner.png"),
   },
   {
     id: "snacks",
     name: "Snacks",
-    image: require("../../assets/images/cat-snacks.png"),
+    image: require("../../assets/images/landing/cat-snacks.png"),
+  },
+  {
+    id: "desserts",
+    name: "Desserts",
+    image: require("../../assets/images/landing/cat-desserts.png"),
   },
 ];
 
@@ -48,9 +54,19 @@ export const CategorySection: React.FC = () => {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.headerRow}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>
-          Explore by Category
-        </Text>
+        <View style={styles.titleWithIcon}>
+          <View style={styles.iconContainer}>
+            <Utensils size={16} color="#22C55E" strokeWidth={2.4} />
+          </View>
+          <Text
+            style={[
+              styles.title,
+              { color: isDark ? "#FFF4E6" : colors.textPrimary },
+            ]}
+          >
+            Explore by Category
+          </Text>
+        </View>
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={() => router.push("/recipes")}
@@ -63,8 +79,12 @@ export const CategorySection: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* 4 Category Cards in a single row */}
-      <View style={styles.gridRow}>
+      {/* 5 Horizontal Category Cards */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         {CATEGORIES.map((cat) => (
           <TouchableOpacity
             key={cat.id}
@@ -74,32 +94,37 @@ export const CategorySection: React.FC = () => {
               styles.categoryCard,
               {
                 backgroundColor: isDark ? "#211D19" : "#FFFFFF",
-                borderColor: isDark ? "#2E2822" : "#EFE6D9",
+                borderColor: isDark ? "#2F2720" : "#EFE6D9",
               },
             ]}
           >
             {/* Food Thumbnail */}
-            <View style={styles.imageContainer}>
+            <View
+              style={[
+                styles.imageContainer,
+                { backgroundColor: isDark ? "#171411" : "#F7F0E6" },
+              ]}
+            >
               <Image
                 source={cat.image}
                 style={styles.categoryImage}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             </View>
 
-            {/* Label Row */}
-            <View style={styles.labelRow}>
-              <Utensils size={9} color={colors.primary} />
-              <Text
-                style={[styles.categoryName, { color: colors.textPrimary }]}
-                numberOfLines={1}
-              >
-                {cat.name}
-              </Text>
-            </View>
+            {/* Label */}
+            <Text
+              style={[
+                styles.categoryName,
+                { color: isDark ? "#FFF4E6" : colors.textPrimary },
+              ]}
+              numberOfLines={1}
+            >
+              {cat.name}
+            </Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
     </View>
   );
 };
@@ -107,13 +132,22 @@ export const CategorySection: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     marginVertical: 10,
-    paddingHorizontal: 16,
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingHorizontal: 16,
     marginBottom: 10,
+  },
+  titleWithIcon: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  iconContainer: {
+    justifyContent: "center",
+    alignItems: "center",
   },
   title: {
     fontSize: 16,
@@ -130,42 +164,42 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
-  gridRow: {
+  scrollContent: {
+    paddingHorizontal: 16,
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 8,
+    gap: 10,
   },
   categoryCard: {
-    flex: 1,
-    borderRadius: 14,
+    width: 86,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 6,
+    padding: 7,
     alignItems: "center",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
   },
   imageContainer: {
-    width: "100%",
-    aspectRatio: 1.1,
-    borderRadius: 10,
+    width: 70,
+    height: 70,
+    borderRadius: 12,
     overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 6,
+    padding: 6,
   },
   categoryImage: {
     width: "100%",
     height: "100%",
   },
-  labelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-  },
   categoryName: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: "700",
+    textAlign: "center",
+    letterSpacing: -0.2,
   },
 });
 

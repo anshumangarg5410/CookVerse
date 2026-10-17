@@ -14,6 +14,7 @@ import { RecipeCardItem, HomeRecipeItem } from "./RecipeCardItem";
 interface RecipeSectionProps {
   title: string;
   recipes: HomeRecipeItem[];
+  icon?: React.ReactNode;
   seeAllRoute?: string;
   onFavoriteToggle?: (recipeId: string, isSaved: boolean) => void;
 }
@@ -21,19 +22,28 @@ interface RecipeSectionProps {
 export const RecipeSection: React.FC<RecipeSectionProps> = ({
   title,
   recipes,
+  icon,
   seeAllRoute = "/recipes",
   onFavoriteToggle,
 }) => {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   return (
     <View style={styles.container}>
       {/* Section Header */}
       <View style={styles.headerRow}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>
-          {title}
-        </Text>
+        <View style={styles.titleWithIcon}>
+          {icon && <View style={styles.iconContainer}>{icon}</View>}
+          <Text
+            style={[
+              styles.title,
+              { color: isDark ? "#FFF4E6" : colors.textPrimary },
+            ]}
+          >
+            {title}
+          </Text>
+        </View>
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={() => router.push(seeAllRoute as any)}
@@ -74,6 +84,15 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     marginBottom: 10,
+  },
+  titleWithIcon: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  iconContainer: {
+    justifyContent: "center",
+    alignItems: "center",
   },
   title: {
     fontSize: 16,

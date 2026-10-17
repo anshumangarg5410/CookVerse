@@ -1,10 +1,10 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
-import { ChevronRight, Play } from "lucide-react-native";
+import { ChevronRight, Play, ChefHat } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
 
-const IMG_THUMB = require("../../assets/images/continue-pasta.png");
+const IMG_THUMB = require("../../assets/images/landing/continue-cooking-pasta.png");
 
 interface ContinueCookingSectionProps {
   recipeTitle?: string;
@@ -36,20 +36,25 @@ export const ContinueCookingSection: React.FC<ContinueCookingSectionProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Section Header */}
+      {/* Section Header with Chef Hat Icon Badge */}
       <View style={styles.headerRow}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>
-          Continue Cooking
-        </Text>
+        <View style={styles.titleWithBadge}>
+          <View style={[styles.headerIconBadge, { backgroundColor: isDark ? "rgba(255, 152, 38, 0.15)" : "#FFE8D2" }]}>
+            <ChefHat size={15} color="#FF9826" strokeWidth={2.4} />
+          </View>
+          <Text style={[styles.title, { color: isDark ? "#FFF4E6" : colors.textPrimary }]}>
+            Continue Cooking
+          </Text>
+        </View>
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={handleContinue}
           style={styles.seeAllButton}
         >
-          <Text style={[styles.seeAllText, { color: colors.primary }]}>
+          <Text style={[styles.seeAllText, { color: isDark ? "#E08324" : colors.primary }]}>
             See All
           </Text>
-          <ChevronRight size={13} color={colors.primary} strokeWidth={2.5} />
+          <ChevronRight size={13} color={isDark ? "#E08324" : colors.primary} strokeWidth={2.5} />
         </TouchableOpacity>
       </View>
 
@@ -61,7 +66,7 @@ export const ContinueCookingSection: React.FC<ContinueCookingSectionProps> = ({
           styles.card,
           {
             backgroundColor: isDark ? "#211D19" : "#FFFFFF",
-            borderColor: isDark ? "#2E2822" : "#EFE6D9",
+            borderColor: isDark ? "#332C25" : "#EFE6D9",
           },
         ]}
       >
@@ -132,8 +137,20 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 10,
   },
+  titleWithBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  headerIconBadge: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   title: {
-    fontSize: 16,
+    fontSize: 15.5,
     fontWeight: "800",
     letterSpacing: -0.3,
   },

@@ -3,8 +3,7 @@ import { View, Text, StyleSheet, Image } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 
-const IMG_CHEF_LIGHT = require("../../assets/images/chef-hero-light.png");
-const IMG_CHEF_DARK = require("../../assets/images/chef-hero-dark.png");
+const IMG_CHEF_ROBOT = require("../../assets/images/landing/hero-chef-robot.png");
 
 export const HomeHero: React.FC = () => {
   const { colors, isDark } = useTheme();
@@ -18,27 +17,29 @@ export const HomeHero: React.FC = () => {
   };
 
   const displayName = currentUser?.name ? currentUser.name.split(" ")[0] : "Anshuman";
-  const chefImage = isDark ? IMG_CHEF_DARK : IMG_CHEF_LIGHT;
 
   return (
     <View style={styles.container}>
       {/* Left greeting and message */}
       <View style={styles.textContainer}>
-        <Text style={[styles.greetingLabel, { color: colors.textSecondary }]}>
+        <Text style={[styles.greetingLabel, { color: isDark ? "#A89E94" : colors.textSecondary }]}>
           {getGreeting()}
         </Text>
-        <Text style={[styles.userName, { color: colors.textPrimary }]}>
+        <Text style={[styles.userName, { color: isDark ? "#FFF4E6" : colors.textPrimary }]}>
           {displayName} <Text style={styles.sunEmoji}>☀️</Text>
         </Text>
-        <Text style={[styles.subMessage, { color: colors.textSecondary }]}>
-          Let's cook something{"\n"}healthy, tasty and{"\n"}amazing today!
+        <Text style={[styles.questionText, { color: isDark ? "#E8DED1" : colors.textPrimary }]}>
+          What are we cooking today?
+        </Text>
+        <Text style={[styles.subMessage, { color: isDark ? "#8E8277" : colors.textSecondary }]}>
+          Let's make something healthy, tasty and amazing!
         </Text>
       </View>
 
-      {/* Right Robot Chef 3D Mascot */}
+      {/* Right Robot Chef 3D Mascot from mobilelandingpageap */}
       <View style={styles.imageContainer}>
         <Image
-          source={chefImage}
+          source={IMG_CHEF_ROBOT}
           style={styles.chefIllustration}
           resizeMode="contain"
         />
@@ -70,19 +71,25 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "800",
     letterSpacing: -0.5,
-    marginBottom: 6,
+    marginBottom: 4,
   },
   sunEmoji: {
     fontSize: 18,
   },
+  questionText: {
+    fontSize: 14.5,
+    fontWeight: "700",
+    lineHeight: 19,
+    marginBottom: 3,
+  },
   subMessage: {
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 11.5,
+    lineHeight: 16,
     fontWeight: "500",
   },
   imageContainer: {
-    width: 128,
-    height: 128,
+    width: 135,
+    height: 135,
     alignItems: "center",
     justifyContent: "center",
   },

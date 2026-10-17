@@ -3,9 +3,11 @@ import {
   StyleSheet,
   ScrollView,
   RefreshControl,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { Leaf } from "lucide-react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
@@ -16,7 +18,6 @@ import {
   HomeHeader,
   HomeHero,
   AIRecipeSearch,
-  QuickActions,
   RecipeSection,
   MealPlannerBanner,
   CategorySection,
@@ -27,13 +28,14 @@ import {
 } from "../../components/home";
 import { HomeRecipeItem } from "../../components/home/RecipeCardItem";
 
-// Static illustration imports for crisp high-performance local bundling
-const IMG_PASTA = require("../../assets/images/recipe-pasta.png");
-const IMG_BOWL = require("../../assets/images/recipe-bowl.png");
-const IMG_PANCAKES = require("../../assets/images/recipe-pancakes.png");
-const IMG_QUINOA = require("../../assets/images/recipe-quinoa.png");
-const IMG_PANEER = require("../../assets/images/recipe-paneer.png");
-const IMG_LENTIL = require("../../assets/images/recipe-lentil.png");
+// Verified initial recipe cards with crisp local bundled photography matching reference design
+const IMG_PASTA = require("../../assets/images/recipes/recipe-pasta-card.png");
+const IMG_PANEER = require("../../assets/images/recipes/recipe-paneer-card.png");
+const IMG_QUINOA = require("../../assets/images/recipes/recipe-quinoa-card.png");
+const IMG_AVOCADO = require("../../assets/images/recipes/recipe-avocado-card.png");
+const IMG_CHOLE = require("../../assets/images/recipes/recipe-chole-card.png");
+const IMG_PANCAKES = require("../../assets/images/recipes/recipe-pancakes-card.png");
+const IMG_FLAME = require("../../assets/images/landing/badge-flame-3d.png");
 
 const INITIAL_POPULAR_RECIPES: HomeRecipeItem[] = [
   {
@@ -41,19 +43,46 @@ const INITIAL_POPULAR_RECIPES: HomeRecipeItem[] = [
     title: "Creamy Garlic Pasta",
     cookTime: "20 min",
     image: IMG_PASTA,
-    badges: ["Quick", "Vegetarian"],
+    badges: ["Quick", "Vegetarian", "Healthy"],
     isSaved: false,
   },
   {
     id: "pop-2",
-    title: "Grilled Chicken Bowl",
-    cookTime: "30 min",
-    image: IMG_BOWL,
-    badges: ["High Protein", "Healthy"],
+    title: "Paneer Stir Fry",
+    cookTime: "25 min",
+    image: IMG_PANEER,
+    badges: ["High Protein", "Indian", "Healthy"],
     isSaved: true,
   },
   {
     id: "pop-3",
+    title: "Quinoa Salad",
+    cookTime: "15 min",
+    image: IMG_QUINOA,
+    badges: ["Healthy", "Vegan"],
+    isSaved: false,
+  },
+];
+
+const INITIAL_HEALTHY_PICKS: HomeRecipeItem[] = [
+  {
+    id: "hp-1",
+    title: "Mediterranean Salad",
+    cookTime: "15 min",
+    image: IMG_AVOCADO,
+    badges: ["Healthy", "Vegetarian"],
+    isSaved: false,
+  },
+  {
+    id: "hp-2",
+    title: "Dal Tadka",
+    cookTime: "30 min",
+    image: IMG_CHOLE,
+    badges: ["Indian", "High Protein"],
+    isSaved: true,
+  },
+  {
+    id: "hp-3",
     title: "Banana Oat Pancakes",
     cookTime: "15 min",
     image: IMG_PANCAKES,
@@ -62,45 +91,49 @@ const INITIAL_POPULAR_RECIPES: HomeRecipeItem[] = [
   },
 ];
 
-const INITIAL_HEALTHY_PICKS: HomeRecipeItem[] = [
-  {
-    id: "hp-1",
-    title: "Quinoa Salad",
-    cookTime: "15 min",
-    image: IMG_QUINOA,
-    badges: ["Healthy", "Vegan"],
-    isSaved: false,
-  },
-  {
-    id: "hp-2",
-    title: "Paneer Stir Fry",
-    cookTime: "25 min",
-    image: IMG_PANEER,
-    badges: ["High Protein", "Indian"],
-    isSaved: true,
-  },
-  {
-    id: "hp-3",
-    title: "Lentil Soup",
-    cookTime: "30 min",
-    image: IMG_LENTIL,
-    badges: ["Healthy", "Vegan"],
-    isSaved: false,
-  },
-];
-
 export default function HomeScreen() {
   const router = useRouter();
-  const { colors, isDark } = useTheme();
-  const { isLoggedIn } = useAuth();
+  const { colors } = useTheme();
+  const { isLoggedIn, currentUser } = useAuth();
 
   const [refreshing, setRefreshing] = useState(false);
   const [popularRecipes, setPopularRecipes] = useState<HomeRecipeItem[]>(INITIAL_POPULAR_RECIPES);
   const [healthyPicks, setHealthyPicks] = useState<HomeRecipeItem[]>(INITIAL_HEALTHY_PICKS);
 
+  // Fetch live recipes from TheMealDB / backend catalog
+  const fetchRecipesData = useCallback(async () => {
+    try {
+      const liveRecipes = await recipeService.getRecipes({ limit: 12 });
+      if (liveRecipes && liveRecipes.length >= 3) {
+        const normalized: HomeRecipeItem[] = liveRecipes.map((r) => ({
+          id: String(r.id),
+          title: r.title || r.name || "Delicious Dish",
+          cookTime: r.time || (r.cookTimeMinutes ? `${r.cookTimeMinutes} min` : "20 min"),
+          image: r.imageUrl || r.thumbnail || r.image || "",
+          badges:
+            r.tags && r.tags.length > 0
+              ? r.tags.slice(0, 3)
+              : r.category
+              ? [r.category, "Healthy"]
+              : ["Healthy"],
+          isSaved: !!r.isSaved,
+        }));
+
+        setPopularRecipes(normalized.slice(0, 5));
+        if (normalized.length > 5) {
+          setHealthyPicks(normalized.slice(5, 11));
+        }
+      }
+    } catch (err) {
+      console.warn("Could not fetch live recipes from backend:", err);
+    }
+  }, []);
+
   // Sync user saved recipes on load
   const loadInitialData = useCallback(async () => {
     try {
+      await fetchRecipesData();
+
       if (isLoggedIn) {
         const syncRes = await syncService.fetchSyncData();
         if (syncRes.success && syncRes.data?.savedRecipes) {
@@ -124,7 +157,7 @@ export default function HomeScreen() {
     } catch (err) {
       console.warn("Failed to sync initial home data:", err);
     }
-  }, [isLoggedIn]);
+  }, [isLoggedIn, fetchRecipesData]);
 
   useEffect(() => {
     loadInitialData();
@@ -170,56 +203,58 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* SECTION A: TOP HEADER */}
+        {/* 1. TOP HEADER */}
         <HomeHeader
           onSearchPress={() => router.push("/recipes")}
           onNotificationPress={() => router.push("/settings")}
           onProfilePress={() => router.push("/profile")}
         />
 
-        {/* SECTION B: PERSONALIZED GREETING AND HERO */}
+        {/* 2. PERSONALIZED HERO WITH CHEF ROBOT */}
         <HomeHero />
 
-        {/* SECTION C: AI RECIPE SEARCH */}
+        {/* 3. AI RECIPE SEARCH */}
         <AIRecipeSearch onSearchSubmit={handleSearchSubmit} />
 
-        {/* SECTION D: SCAN PRODUCT & QUICK TILES (Screen 1 Design) */}
-        <HomeScanActionGrid />
-
-        {/* SECTION E: POPULAR RECIPES */}
-        <RecipeSection
-          title="Popular Recipes"
-          recipes={popularRecipes}
-          seeAllRoute="/recipes"
-          onFavoriteToggle={handleFavoriteToggle}
-        />
-
-        {/* SECTION F: MEAL-PLANNING BANNER */}
-        <MealPlannerBanner />
-
-        {/* SECTION G: HEALTHY PICKS FOR YOU */}
-        <RecipeSection
-          title="Healthy Picks for You"
-          recipes={healthyPicks}
-          seeAllRoute="/recipes"
-          onFavoriteToggle={handleFavoriteToggle}
-        />
-
-        {/* SECTION H: EXPLORE BY CATEGORY */}
-        <CategorySection />
-
-        {/* SECTION I: FOOD SCANNER BANNER */}
-        <FoodScannerBanner />
-
-        {/* SECTION J: TIPS FROM COOKVERSE */}
-        <CookingTipCard />
-
-        {/* SECTION K: CONTINUE COOKING */}
+        {/* 4. CONTINUE COOKING (Must appear immediately after AI search bar!) */}
         <ContinueCookingSection
           recipeTitle="Chicken Alfredo Pasta"
           stepCurrent={3}
           stepTotal={6}
           recipeId="1"
+        />
+
+        {/* 5. TIPS FROM COOKVERSE (Must appear directly after Continue Cooking!) */}
+        <CookingTipCard />
+
+        {/* 6. YOUR KITCHEN HUB (2x2 Illustrated Feature Grid) */}
+        <HomeScanActionGrid />
+
+        {/* 7. POPULAR RECIPES */}
+        <RecipeSection
+          title="Popular Recipes"
+          icon={<Image source={IMG_FLAME} style={styles.flameIcon} resizeMode="contain" />}
+          recipes={popularRecipes}
+          seeAllRoute="/recipes"
+          onFavoriteToggle={handleFavoriteToggle}
+        />
+
+        {/* 8. EXPLORE BY CATEGORY */}
+        <CategorySection />
+
+        {/* 9. PLAN YOUR MEALS BANNER */}
+        <MealPlannerBanner />
+
+        {/* 10. SCAN FOOD, KNOW BETTER BANNER */}
+        <FoodScannerBanner />
+
+        {/* 11. HEALTHY PICKS FOR YOU */}
+        <RecipeSection
+          title="Healthy Picks for You"
+          icon={<Leaf size={17} color="#22C55E" strokeWidth={2.4} />}
+          recipes={healthyPicks}
+          seeAllRoute="/recipes"
+          onFavoriteToggle={handleFavoriteToggle}
         />
       </ScrollView>
     </SafeAreaView>
@@ -234,6 +269,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingBottom: 24,
+    paddingBottom: 115,
+  },
+  flameIcon: {
+    width: 17,
+    height: 17,
   },
 });

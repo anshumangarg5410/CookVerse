@@ -1,10 +1,10 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
-import { ArrowRight } from "lucide-react-native";
+import { ArrowRight, Calendar } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
 
-const IMG_PLANNER = require("../../assets/images/meal-planner.png");
+const IMG_PLANNER = require("../../assets/images/landing/hub-meal-plan.png");
 
 export const MealPlannerBanner: React.FC = () => {
   const router = useRouter();
@@ -18,20 +18,24 @@ export const MealPlannerBanner: React.FC = () => {
         style={[
           styles.bannerCard,
           {
-            backgroundColor: isDark ? "#211D19" : "#FFF7EB",
-            borderColor: isDark ? "#2D2822" : "#F3E7D5",
+            backgroundColor: isDark ? "#FFF4E6" : "#FFF4E6",
+            borderColor: isDark ? "#FFE0B8" : "#FFE0B8",
           },
         ]}
       >
-        {/* Left Text Content */}
+        {/* Left Content */}
         <View style={styles.leftContent}>
-          <Text style={[styles.heading, { color: colors.textPrimary }]}>
-            Plan Your Meals{"\n"}for a{" "}
-            <Text style={{ color: colors.primary }}>Healthier You</Text>
-          </Text>
+          <View style={styles.badgeRow}>
+            <View style={styles.calendarBadge}>
+              <Calendar size={18} color="#FF9826" strokeWidth={2.4} />
+            </View>
+            <Text style={styles.heading}>
+              Plan Your Meals{"\n"}for a Healthier You
+            </Text>
+          </View>
 
-          <Text style={[styles.subText, { color: colors.textSecondary }]}>
-            Create personalized meal plans{"\n"}based on your goals and preferences.
+          <Text style={styles.subText}>
+            Create personalized meal plans based on your goals and preferences.
           </Text>
         </View>
 
@@ -43,8 +47,8 @@ export const MealPlannerBanner: React.FC = () => {
             resizeMode="contain"
           />
 
-          <View style={[styles.arrowButton, { backgroundColor: colors.primary }]}>
-            <ArrowRight size={16} color="#FFFFFF" strokeWidth={2.4} />
+          <View style={styles.arrowButton}>
+            <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.5} />
           </View>
         </View>
       </TouchableOpacity>
@@ -66,52 +70,73 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
     position: "relative",
     overflow: "hidden",
   },
   leftContent: {
     flex: 1,
-    paddingRight: 8,
+    paddingRight: 6,
+  },
+  badgeRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    marginBottom: 6,
+  },
+  calendarBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: "rgba(255, 152, 38, 0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
   },
   heading: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: "800",
     lineHeight: 20,
-    marginBottom: 5,
     letterSpacing: -0.3,
+    color: "#1F1A15",
+    flex: 1,
   },
   subText: {
     fontSize: 11,
     lineHeight: 15,
     fontWeight: "500",
+    color: "#6B5C4D",
+    marginTop: 2,
   },
   rightContent: {
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
+    width: 100,
+    height: 80,
   },
   bannerImage: {
-    width: 95,
-    height: 75,
+    width: 96,
+    height: 80,
   },
   arrowButton: {
     position: "absolute",
-    right: -4,
-    top: 22,
+    right: -2,
+    bottom: 4,
     width: 32,
     height: 32,
     borderRadius: 16,
+    backgroundColor: "#FF9826",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#FF7A00",
+    shadowColor: "#FF9826",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.35,
     shadowRadius: 4,
-    elevation: 3,
+    elevation: 4,
   },
 });
 

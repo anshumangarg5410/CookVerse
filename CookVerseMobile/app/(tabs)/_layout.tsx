@@ -3,8 +3,7 @@ import { Tabs } from "expo-router";
 import { StyleSheet, View, TouchableOpacity, Platform } from "react-native";
 import {
   Home,
-  UtensilsCrossed,
-  Plus,
+  Search,
   CalendarDays,
   User,
   Barcode,
@@ -43,18 +42,18 @@ export default function TabLayout() {
         }}
       />
 
-      {/* 2. Recipes */}
+      {/* 2. Discover */}
       <Tabs.Screen
         name="recipes"
         options={{
-          title: "Recipes",
+          title: "Discover",
           tabBarIcon: ({ color, size }) => (
-            <UtensilsCrossed size={size || 22} color={color} strokeWidth={2.2} />
+            <Search size={size || 22} color={color} strokeWidth={2.2} />
           ),
         }}
       />
 
-      {/* 3. Central Product Scanner (Reference Design Screen 1) */}
+      {/* 3. Central Product Scanner */}
       <Tabs.Screen
         name="scanner"
         options={{
@@ -74,11 +73,11 @@ export default function TabLayout() {
         }}
       />
 
-      {/* 4. Planner */}
+      {/* 4. Meal Plan */}
       <Tabs.Screen
         name="meal-planner"
         options={{
-          title: "Plan",
+          title: "Meal Plan",
           tabBarIcon: ({ color, size }) => (
             <CalendarDays size={size || 22} color={color} strokeWidth={2.2} />
           ),

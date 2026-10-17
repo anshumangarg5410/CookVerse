@@ -60,21 +60,21 @@ export const AIRecipeSearch: React.FC<AIRecipeSearchProps> = ({
         style={[
           styles.inputContainer,
           {
-            backgroundColor: isDark ? "#211D19" : "#FFFFFF",
-            borderColor: isDark ? "#2F2A25" : "#EFE6D9",
+            backgroundColor: isDark ? "#1C1814" : "#FFFFFF",
+            borderColor: isDark ? "rgba(255, 152, 38, 0.32)" : "#EFE6D9",
           },
         ]}
       >
         {/* Sparkle Icon */}
         <View style={styles.iconContainer}>
-          <Sparkles size={18} color={colors.primary} />
+          <Sparkles size={18} color="#FF9826" strokeWidth={2.2} />
         </View>
 
         {/* Text Input */}
         <TextInput
-          style={[styles.input, { color: colors.textPrimary }]}
-          placeholder="Describe a recipe, ingredient or cuisine..."
-          placeholderTextColor={colors.textMuted}
+          style={[styles.input, { color: isDark ? "#FFF4E6" : colors.textPrimary }]}
+          placeholder="Ask your AI chef... (e.g. high protein dinner)"
+          placeholderTextColor={isDark ? "#8E8277" : colors.textMuted}
           value={query}
           onChangeText={setQuery}
           returnKeyType="search"
@@ -86,7 +86,7 @@ export const AIRecipeSearch: React.FC<AIRecipeSearchProps> = ({
           activeOpacity={0.8}
           onPress={() => handleSubmit()}
           disabled={isLoading}
-          style={[styles.submitButton, { backgroundColor: colors.primary }]}
+          style={[styles.submitButton, { backgroundColor: "#FF9826" }]}
           accessibilityLabel="Search recipe"
         >
           {isLoading ? (
