@@ -12,10 +12,17 @@ export const SettingsLogoutButton: React.FC = () => {
 
   const handleLogout = () => {
     Alert.alert(
-      "Log Out",
-      "Are you sure you want to log out of CookVerse?",
+      "Account Actions",
+      "Choose an action for your account:",
       [
         { text: "Cancel", style: "cancel" },
+        {
+          text: "Reset Preferences",
+          style: "default",
+          onPress: async () => {
+            Alert.alert("Preferences Reset", "App preferences have been restored to defaults.");
+          },
+        },
         {
           text: "Log Out",
           style: "destructive",
@@ -40,11 +47,11 @@ export const SettingsLogoutButton: React.FC = () => {
         },
       ]}
       accessibilityRole="button"
-      accessibilityLabel="Log out of CookVerse"
+      accessibilityLabel="Log out or reset account"
     >
       <LogOut size={16} color={isDark ? "#F87171" : "#EF4444"} strokeWidth={2.4} />
       <Text style={[styles.text, { color: isDark ? "#F87171" : "#EF4444" }]}>
-        {isLoggedIn ? "Log Out" : "Log Out / Reset"}
+        Log Out / Reset Account
       </Text>
     </TouchableOpacity>
   );

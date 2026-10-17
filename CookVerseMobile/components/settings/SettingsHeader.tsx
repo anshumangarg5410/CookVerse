@@ -14,7 +14,7 @@ export const SettingsHeader: React.FC<SettingsHeaderProps> = ({
   onBackPress,
 }) => {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   const handleBack = () => {
     if (onBackPress) {
@@ -30,53 +30,64 @@ export const SettingsHeader: React.FC<SettingsHeaderProps> = ({
 
   return (
     <View style={styles.header}>
-      {/* Left Back Navigation */}
-      {showBackButton ? (
+      {showBackButton && (
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={handleBack}
           style={styles.backButton}
           accessibilityLabel="Go back"
         >
-          <ChevronLeft size={24} color={colors.textPrimary} strokeWidth={2.4} />
+          <ChevronLeft size={24} color={isDark ? "#FFF4E6" : colors.textPrimary} strokeWidth={2.4} />
         </TouchableOpacity>
-      ) : (
-        <View style={styles.placeholder} />
       )}
 
-      {/* Centered Title */}
-      <Text style={[styles.title, { color: colors.textPrimary }]}>
-        Settings
-      </Text>
-
-      {/* Right Placeholder for balanced center alignment */}
-      <View style={styles.placeholder} />
+      <View style={styles.titleContainer}>
+        <Text
+          style={[
+            styles.title,
+            { color: isDark ? "#FFF4E6" : colors.textPrimary },
+          ]}
+        >
+          Settings
+        </Text>
+        <Text
+          style={[
+            styles.subtitle,
+            { color: isDark ? "#B5AAA0" : "#7D7063" },
+          ]}
+        >
+          Manage your account, preferences and app experience.
+        </Text>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 10,
+    paddingBottom: 8,
   },
   backButton: {
     width: 36,
     height: 36,
     alignItems: "flex-start",
     justifyContent: "center",
+    marginBottom: 6,
+  },
+  titleContainer: {
+    gap: 3,
   },
   title: {
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: "800",
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
-  placeholder: {
-    width: 36,
-    height: 36,
+  subtitle: {
+    fontSize: 12,
+    fontWeight: "500",
+    letterSpacing: -0.1,
   },
 });
 

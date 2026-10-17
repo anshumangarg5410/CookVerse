@@ -6,6 +6,7 @@ import {
   Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import Constants from "expo-constants";
 import {
   Sun,
@@ -53,6 +54,7 @@ interface SettingsViewProps {
 export const SettingsView: React.FC<SettingsViewProps> = ({
   showBackButton = false,
 }) => {
+  const router = useRouter();
   const { colors, isDark } = useTheme();
   const { currentUser, updateUserPreferences } = useAuth();
 
@@ -103,33 +105,43 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const appVersion = Constants.expoConfig?.version || "1.0.0";
-  const primaryDiet =
-    currentUser?.dietaryPreferences && currentUser.dietaryPreferences.length > 0
-      ? currentUser.dietaryPreferences[0]
-      : "Vegetarian";
-
-  const primaryGoal =
-    currentUser?.nutritionGoals?.targetWeight || "Maintain Weight";
 
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: colors.background }]}
       edges={["top"]}
     >
-      {/* ── 1. HEADER ── */}
-      <SettingsHeader showBackButton={showBackButton} />
+      <View style={styles.mainContainer}>
+        {/* ── 1. HEADER ── */}
+        <SettingsHeader showBackButton={showBackButton} />
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* ── 2. TOP PROFILE CARD ── */}
-        <SettingsProfileCard onPress={() => setActiveModal("editProfile")} />
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
+        >
+        {/* ── A. PROFILE SUMMARY CARD ── */}
+        <SettingsProfileCard onPress={() => router.push("/edit-profile")} />
 
-        {/* ── 3. APPEARANCE SECTION ── */}
+        {/* ── B. PROFILE & PREFERENCES ── */}
+        <SettingsSection
+          title="Profile & Preferences"
+          subtitle="Manage your personal information and goals"
+          icon={<User size={16} color="#FF7A00" strokeWidth={2.4} />}
+        >
+          <SettingsRow
+            icon={<User size={18} color="#FF7A00" strokeWidth={2.4} />}
+            label="Edit Profile & Preferences"
+            subtitle="Manage your personal details, dietary choices and health goals."
+            showDivider={false}
+            onPress={() => router.push("/edit-profile")}
+          />
+        </SettingsSection>
+
+        {/* ── C. APPEARANCE SECTION ── */}
         <SettingsSection
           title="Appearance"
+          subtitle="Customize how the app looks"
           icon={<Sun size={16} color={colors.textPrimary} strokeWidth={2.4} />}
         >
           {/* Theme Selector */}
@@ -154,60 +166,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           />
         </SettingsSection>
 
-        {/* ── 4. ACCOUNT SECTION ── */}
-        <SettingsSection
-          title="Account"
-          icon={<User size={16} color={colors.textPrimary} strokeWidth={2.4} />}
-        >
-          {/* Edit Profile */}
-          <SettingsRow
-            icon={<User size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
-            label="Edit Profile"
-            showDivider={true}
-            onPress={() => setActiveModal("editProfile")}
-          />
-
-          {/* Dietary Preferences */}
-          <SettingsRow
-            icon={<Leaf size={18} color="#16A34A" strokeWidth={2.4} />}
-            label="Dietary Preferences"
-            badge={{
-              text: primaryDiet,
-              bg: isDark ? "rgba(34, 197, 94, 0.18)" : "#EAF7ED",
-              color: isDark ? "#4ADE80" : "#16A34A",
-            }}
-            showDivider={true}
-            onPress={() => setActiveModal("dietary")}
-          />
-
-          {/* Health Goals */}
-          <SettingsRow
-            icon={<Target size={18} color="#FF7A00" strokeWidth={2.4} />}
-            label="Health Goals"
-            value={primaryGoal}
-            showDivider={true}
-            onPress={() => setActiveModal("healthGoals")}
-          />
-
-          {/* Manage Subscription */}
-          <SettingsRow
-            icon={<Crown size={18} color="#D97706" strokeWidth={2.4} />}
-            label="Manage Subscription"
-            value="Premium"
-            valueColor="#FF7A00"
-            showDivider={false}
-            onPress={() => setActiveModal("subscription")}
-          />
-        </SettingsSection>
-
-        {/* ── 5. NOTIFICATIONS SECTION ── */}
+        {/* ── D. NOTIFICATIONS SECTION ── */}
         <SettingsSection
           title="Notifications"
+          subtitle="Control what you want to be notified about"
           icon={<Bell size={16} color={colors.textPrimary} strokeWidth={2.4} />}
         >
           <NotificationPreferenceRow
             icon={<Bell size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
             label="Recipe Recommendations"
+            subtitle="Get personalized recipe suggestions"
             value={recipeRecs}
             onValueChange={handleToggleRecipeRecs}
             showDivider={true}
@@ -215,6 +183,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <NotificationPreferenceRow
             icon={<Calendar size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
             label="Meal Reminders"
+            subtitle="Reminders for your planned meals"
             value={mealReminders}
             onValueChange={handleToggleMealReminders}
             showDivider={true}
@@ -222,40 +191,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <NotificationPreferenceRow
             icon={<Megaphone size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
             label="New Features & Updates"
+            subtitle="Stay updated with new features"
             value={newUpdates}
             onValueChange={handleToggleNewUpdates}
             showDivider={false}
           />
         </SettingsSection>
 
-        {/* ── 6. DATA & PRIVACY SECTION ── */}
+        {/* ── E. ACCOUNT & SUBSCRIPTION SECTION ── */}
         <SettingsSection
-          title="Data & Privacy"
-          icon={<Shield size={16} color={colors.textPrimary} strokeWidth={2.4} />}
+          title="Account & Subscription"
+          subtitle="Manage your account and subscription"
+          icon={<Crown size={16} color="#D97706" strokeWidth={2.4} />}
         >
+          <SettingsRow
+            icon={<Crown size={18} color="#FF7A00" strokeWidth={2.4} />}
+            label="Manage Subscription"
+            value="Premium"
+            valueColor="#FF7A00"
+            showDivider={true}
+            onPress={() => setActiveModal("subscription")}
+          />
           <SettingsRow
             icon={<Database size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
             label="Manage My Data"
-            showDivider={true}
-            onPress={() => setActiveModal("manageData")}
-          />
-          <SettingsRow
-            icon={<FileText size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
-            label="Privacy Policy"
-            showDivider={true}
-            onPress={() => setActiveModal("privacyPolicy")}
-          />
-          <SettingsRow
-            icon={<FileText size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
-            label="Terms of Service"
+            subtitle="View or delete your data"
             showDivider={false}
-            onPress={() => setActiveModal("terms")}
+            onPress={() => setActiveModal("manageData")}
           />
         </SettingsSection>
 
-        {/* ── 7. SUPPORT SECTION ── */}
+        {/* ── F. SUPPORT SECTION ── */}
         <SettingsSection
           title="Support"
+          subtitle="Get help or share your feedback"
           icon={<HelpCircle size={16} color={colors.textPrimary} strokeWidth={2.4} />}
         >
           <SettingsRow
@@ -278,16 +247,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           />
         </SettingsSection>
 
-        {/* ── 8. ABOUT SECTION ── */}
+        {/* ── G. LEGAL & ABOUT SECTION ── */}
         <SettingsSection
-          title="About"
-          icon={<Info size={16} color={colors.textPrimary} strokeWidth={2.4} />}
+          title="Legal & About"
+          subtitle="App information and legal details"
+          icon={<Shield size={16} color={colors.textPrimary} strokeWidth={2.4} />}
         >
+          <SettingsRow
+            icon={<FileText size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
+            label="Privacy Policy"
+            showDivider={true}
+            onPress={() => setActiveModal("privacyPolicy")}
+          />
+          <SettingsRow
+            icon={<FileText size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
+            label="Terms of Service"
+            showDivider={true}
+            onPress={() => setActiveModal("terms")}
+          />
           <SettingsRow
             icon={<Layers size={18} color={isDark ? "#D7CDC1" : "#54463B"} strokeWidth={2.2} />}
             label="App Version"
             value={appVersion}
-            showChevron={false}
+            showChevron={true}
             showDivider={true}
           />
           <SettingsRow
@@ -298,7 +280,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           />
         </SettingsSection>
 
-        {/* ── 9. LOG OUT BUTTON ── */}
+        {/* ── H. LOG OUT / RESET ACCOUNT BUTTON ── */}
         <SettingsLogoutButton />
 
         {/* ── 10. BOTTOM DECORATIVE ARTWORK ── */}
@@ -310,6 +292,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           />
         </View>
       </ScrollView>
+      </View>
 
       {/* ── INTERACTIVE MODALS ── */}
       <SettingsModals
@@ -323,6 +306,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+  },
+  mainContainer: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
   },
   scrollView: {
     flex: 1,

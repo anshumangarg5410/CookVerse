@@ -66,6 +66,13 @@ function RootNavigator() {
             presentation: "card",
           }}
         />
+        <Stack.Screen
+          name="edit-profile"
+          options={{
+            headerShown: false,
+            presentation: "card",
+          }}
+        />
       </Stack>
       <AuthModal />
     </>

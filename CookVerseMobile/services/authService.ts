@@ -36,12 +36,22 @@ export interface UserData {
   dietaryPreferences?: string[];
   dietaryExclusions?: string[];
   allergies?: string[];
+  preferences?: {
+    dietaryPreference?: string;
+    dietaryExclusions?: string[];
+    allergies?: string[];
+    healthGoals?: string[];
+    favoriteCuisines?: string[];
+  };
   nutritionGoals?: {
     goal?: string;
     targetWeight?: string;
     dailyCalories?: number;
     proteinGoal?: number;
     activityLevel?: string;
+    age?: number;
+    height?: string;
+    weight?: string;
   };
   appPreferences?: {
     language?: string;

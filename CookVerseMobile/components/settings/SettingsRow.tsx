@@ -6,6 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 interface SettingsRowProps {
   icon: React.ReactNode;
   label: string;
+  subtitle?: string;
   value?: string;
   badge?: {
     text: string;
@@ -22,6 +23,7 @@ interface SettingsRowProps {
 export const SettingsRow: React.FC<SettingsRowProps> = ({
   icon,
   label,
+  subtitle,
   value,
   badge,
   valueColor,
@@ -43,9 +45,21 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         {/* Left Icon and Label */}
         <View style={styles.left}>
           <View style={styles.iconContainer}>{icon}</View>
-          <Text style={[styles.label, { color: colors.textPrimary }]}>
-            {label}
-          </Text>
+          <View style={styles.labelWrapper}>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>
+              {label}
+            </Text>
+            {subtitle ? (
+              <Text
+                style={[
+                  styles.subtitle,
+                  { color: isDark ? "#A3978B" : "#8A7B6E" },
+                ]}
+              >
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
         </View>
 
         {/* Right Content */}
@@ -133,9 +147,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  labelWrapper: {
+    flex: 1,
+  },
   label: {
     fontSize: 13.5,
-    fontWeight: "600",
+    fontWeight: "700",
+    letterSpacing: -0.2,
+  },
+  subtitle: {
+    fontSize: 11,
+    fontWeight: "500",
+    marginTop: 2,
+    letterSpacing: -0.1,
   },
   right: {
     flexDirection: "row",

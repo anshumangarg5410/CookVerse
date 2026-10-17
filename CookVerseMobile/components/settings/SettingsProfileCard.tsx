@@ -180,8 +180,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   mascotImage: {
-    width: "100%",
-    height: "100%",
+    width: 90,
+    height: 96,
   },
 });
 
