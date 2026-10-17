@@ -72,18 +72,18 @@ export default function RecentScansColumn({
             </h2>
           </div>
 
-          {history.length > 6 && (
+          {history.length > 0 && (
             <button
               type="button"
               onClick={() => setShowAll(!showAll)}
-              className={`text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              className={`text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 isDark
-                  ? "text-[#FF9F43] hover:text-[#FFAF60]"
-                  : "text-[#E65100] hover:text-[#FF7A00]"
+                  ? "text-stone-400 hover:text-[#FFA654]"
+                  : "text-stone-500 hover:text-[#FF922E]"
               }`}
             >
               <span>{showAll ? "Show Less" : "View All"}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
@@ -136,11 +136,11 @@ export default function RecentScansColumn({
               No scans yet
             </h3>
             <p
-              className={`text-xs max-w-[210px] leading-relaxed mb-4 ${
+              className={`text-xs max-w-[220px] leading-relaxed mb-4 ${
                 isDark ? "text-white/60" : "text-[#6B5E52]"
               }`}
             >
-              Scan your first product to start building your personal food history.
+              Scan your first product to explore its ingredients and nutrition.
             </p>
             {onStartScanner && (
               <button
@@ -185,11 +185,28 @@ export default function RecentScansColumn({
                     >
                       {item.imageUrl ? (
                         <img
-                          src={item.imageUrl}
+                          src={
+                            item.imageUrl.startsWith("http") && (item.name || "").toLowerCase().includes("milk")
+                              ? "/assets/ingredient-scanner/product_milk.png"
+                              : item.imageUrl
+                          }
                           alt={item.name}
                           className="w-full h-full object-contain select-none"
                           onError={(e) => {
-                            e.currentTarget.style.display = "none";
+                            const nameLower = (item.name || "").toLowerCase();
+                            if (nameLower.includes("milk")) {
+                              e.currentTarget.src = "/assets/ingredient-scanner/product_milk.png";
+                            } else if (nameLower.includes("coca") || nameLower.includes("coke")) {
+                              e.currentTarget.src = "/assets/ingredient-scanner/product_coke.png";
+                            } else if (nameLower.includes("lays") || nameLower.includes("chips")) {
+                              e.currentTarget.src = "/assets/ingredient-scanner/product_chips.png";
+                            } else if (nameLower.includes("maggi") || nameLower.includes("noodle")) {
+                              e.currentTarget.src = "/assets/ingredient-scanner/product_noodles.png";
+                            } else if (nameLower.includes("oil") || nameLower.includes("fortune")) {
+                              e.currentTarget.src = "/assets/ingredient-scanner/product_oil.png";
+                            } else {
+                              e.currentTarget.style.display = "none";
+                            }
                           }}
                         />
                       ) : (

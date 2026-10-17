@@ -126,6 +126,24 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
                 My Recipes
               </h1>
             </>
+          ) : location.pathname === "/ingredient-scanner" ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wide text-stone-400 hover:text-[#FF922E] transition-colors"
+              >
+                <Home className="w-4 h-4 text-[#FF922E]" />
+                <span>Dashboard</span>
+              </Link>
+              <span className="text-stone-600">|</span>
+              <h1
+                className={`text-sm sm:text-base font-bold ${
+                  isDark ? "text-[#FFF8EF]" : "text-stone-900"
+                }`}
+              >
+                Ingredient Scanner
+              </h1>
+            </>
           ) : location.pathname === "/meal-planner" ? (
             <>
               <Link

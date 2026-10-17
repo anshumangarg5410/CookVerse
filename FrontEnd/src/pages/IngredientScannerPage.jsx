@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
-import { useTheme } from "../context/ThemeContext";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
+import DashboardLayout from "../components/dashboard/DashboardLayout";
 import ScannerHero from "../components/foodScanner/ScannerHero";
 import RecentScansColumn from "../components/foodScanner/RecentScansColumn";
 import ScannerWorkspaceColumn from "../components/foodScanner/ScannerWorkspaceColumn";
@@ -10,22 +8,23 @@ import ProductDetailsColumn from "../components/foodScanner/ProductDetailsColumn
 import productService from "../services/productService";
 
 /**
- * CookVerse Food Scanner Page
- * Fully implements the 3-column production food scanning experience matching design reference:
- * - Persistent floating pill Navbar with corner leaves & splashes
- * - Scanner Hero with 3D Robot Mascot & 4 benefit indicators
- * - Left: Recent Scans History (persisted in MongoDB backend)
- * - Center: Barcode Camera Scanner, Label OCR, Manual Entry, Category Shortcuts
- * - Right: Product Details, Nutrition Facts, Ingredients & Dietary Analysis
+ * CookVerse Ingredient Scanner Page
+ * Integrates inside the authenticated DashboardLayout:
+ * - Persistent hover-expandable Sidebar with Ingredient Scanner active
+ * - Top Utility Bar with Breadcrumb: Dashboard | Ingredient Scanner
+ * - Scanner Hero with warm cream gradient, 4 indicators, 3D mascot scanner
+ * - 3-Column Responsive Layout:
+ *   - Left (~25%): Recent Scans History (persisted in MongoDB backend)
+ *   - Center (~33%): Barcode Camera Scanner, Label OCR, Manual Entry, 5 Reference Examples
+ *   - Right (~42%): Product Details, 5 Tabs (Overview, Ingredients, Nutrition, Health Insights, Recipes)
  */
 export default function IngredientScannerPage() {
-  const { isDark } = useTheme();
-
   const [history, setHistory] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
 
   const [currentProduct, setCurrentProduct] = useState(null);
-  const initialBarcode = new URLSearchParams(window.location.search).get("barcode") || "8901262010010";
+  const initialBarcode =
+    new URLSearchParams(window.location.search).get("barcode") || "8901262010010";
   const [selectedBarcode, setSelectedBarcode] = useState(initialBarcode);
   const [loadingProduct, setLoadingProduct] = useState(true);
   const [lookupError, setLookupError] = useState("");
@@ -49,43 +48,46 @@ export default function IngredientScannerPage() {
   /**
    * Load product details by barcode
    */
-  const loadProduct = useCallback(async (barcode, shouldRecordHistory = true) => {
-    if (!barcode) return;
-    const cleanBarcode = String(barcode).trim();
-    setSelectedBarcode(cleanBarcode);
-    setLoadingProduct(true);
-    setLookupError("");
+  const loadProduct = useCallback(
+    async (barcode, shouldRecordHistory = true) => {
+      if (!barcode) return;
+      const cleanBarcode = String(barcode).trim();
+      setSelectedBarcode(cleanBarcode);
+      setLoadingProduct(true);
+      setLookupError("");
 
-    try {
-      const res = await productService.getProductByBarcode(cleanBarcode);
+      try {
+        const res = await productService.getProductByBarcode(cleanBarcode);
 
-      if (res.success && res.data) {
-        setCurrentProduct(res.data);
-        toast.success(`Found: ${res.data.name || "Product"}`);
+        if (res.success && res.data) {
+          setCurrentProduct(res.data);
+          toast.success(`Found: ${res.data.name || "Product"}`);
 
-        // Record scan into user history if requested & authenticated
-        if (shouldRecordHistory) {
-          productService.saveProductToHistory(res.data).then(() => {
-            loadHistory();
-          });
+          // Record scan into user history if requested & authenticated
+          if (shouldRecordHistory) {
+            productService.saveProductToHistory(res.data).then(() => {
+              loadHistory();
+            });
+          }
+        } else {
+          const errorMsg = res.message || `No product found for barcode ${cleanBarcode}`;
+          setLookupError(errorMsg);
+          toast.error(errorMsg);
         }
-      } else {
-        const errorMsg = res.message || `No product found for barcode ${cleanBarcode}`;
+      } catch (err) {
+        const errorMsg = err.message || "Product lookup failed";
         setLookupError(errorMsg);
         toast.error(errorMsg);
+      } finally {
+        setLoadingProduct(false);
       }
-    } catch (err) {
-      const errorMsg = err.message || "Product lookup failed";
-      setLookupError(errorMsg);
-      toast.error(errorMsg);
-    } finally {
-      setLoadingProduct(false);
-    }
-  }, [loadHistory]);
+    },
+    [loadHistory]
+  );
 
   // Initial load: Fetch scan history & default Amul Taaza reference product
   useEffect(() => {
-    document.title = "Food Scanner & Nutrition Facts | CookVerse";
+    document.title = "Ingredient Scanner | CookVerse";
     let isMounted = true;
 
     productService.getScanHistory().then((res) => {
@@ -109,10 +111,10 @@ export default function IngredientScannerPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialBarcode]);
 
   /**
-   * Handle barcode detection from camera, file upload, manual entry, or category shortcut
+   * Handle barcode detection from camera, file upload, or example shortcut
    */
   const handleBarcodeDetected = (barcode) => {
     loadProduct(barcode, true);
@@ -132,6 +134,7 @@ export default function IngredientScannerPage() {
     const res = await productService.deleteScanHistoryItem(barcode);
     if (res.success) {
       setHistory((prev) => prev.filter((item) => String(item.barcode) !== String(barcode)));
+      toast.success("Removed from scan history");
     }
   };
 
@@ -142,6 +145,7 @@ export default function IngredientScannerPage() {
     const res = await productService.toggleProductFavorite(product);
     if (res.success) {
       setCurrentProduct((prev) => (prev ? { ...prev, isSaved: res.isSaved } : prev));
+      toast.success(res.isSaved ? "Saved to your products" : "Removed from saved products");
     }
   };
 
@@ -153,12 +157,11 @@ export default function IngredientScannerPage() {
     try {
       const res = await productService.analyzeIngredientLabel({ text, imageBase64 });
       if (res.success && res.data) {
-        // Construct synthesized product view from analyzed label
         const synthesizedProduct = {
           barcode: "LABEL-" + Math.floor(100000 + Math.random() * 900000),
           name: "Scanned Ingredient Label",
           brand: "Label Vision Analysis",
-          imageUrl: imageBase64 || null,
+          imageUrl: imageBase64 || "/assets/ingredient-scanner/product_milk.png",
           source: res.data.source || "CookVerse Food Label Intelligence",
           ingredientsText: res.data.ingredientsText,
           allergens: res.data.allergens || [],
@@ -179,29 +182,33 @@ export default function IngredientScannerPage() {
         };
 
         setCurrentProduct(synthesizedProduct);
+        toast.success("Label analyzed successfully");
       }
+    } catch (err) {
+      toast.error(err.message || "Failed to analyze label");
     } finally {
       setLoadingProduct(false);
     }
   };
 
-  return (
-    <div
-      className={`min-h-screen w-full flex flex-col justify-between overflow-x-hidden selection:bg-[#FF7A00]/25 transition-colors duration-500 ${
-        isDark ? "bg-[#0B0F17] text-white" : "bg-[#FAF7F2] text-[#241A12]"
-      }`}
-    >
-      {/* ── Fixed Single Floating Navbar with Corner Leaves & Splashes ── */}
-      <Navbar />
+  /**
+   * Handle user manual product entry
+   */
+  const handleManualProductCreated = (manualProduct) => {
+    setCurrentProduct(manualProduct);
+    setSelectedBarcode(manualProduct.barcode);
+    toast.success(`Added: ${manualProduct.name}`);
+  };
 
-      {/* ── Main Food Scanner Container ── */}
-      <main className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-16 flex-1 flex flex-col">
-        {/* 1. Hero Section */}
+  return (
+    <DashboardLayout>
+      <div className="w-full max-w-[1640px] mx-auto py-2 space-y-6">
+        {/* 1. Top Hero Section */}
         <ScannerHero />
 
-        {/* 2. Error Banner if lookup failed */}
+        {/* 2. Error Alert Banner */}
         {lookupError && (
-          <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between text-xs sm:text-sm text-amber-600 dark:text-amber-400">
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between text-xs sm:text-sm text-amber-600 dark:text-amber-400">
             <span>{lookupError}</span>
             <button
               type="button"
@@ -213,9 +220,9 @@ export default function IngredientScannerPage() {
           </div>
         )}
 
-        {/* 3. Three-Column Scanner Grid Layout */}
+        {/* 3. Three-Column Workspace Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-          {/* LEFT COLUMN: Recent Scans (~25% width on xl: 3/12, lg: 4/12) */}
+          {/* LEFT COLUMN: Recent Scans (~25% on desktop: 3/12) */}
           <div className="lg:col-span-4 xl:col-span-3 order-2 lg:order-1">
             <RecentScansColumn
               history={history}
@@ -226,16 +233,17 @@ export default function IngredientScannerPage() {
             />
           </div>
 
-          {/* CENTER COLUMN: Scanner Workspace (~34% width on xl: 4/12, lg: 4/12) */}
+          {/* CENTER COLUMN: Scanner Workspace (~33% on desktop: 4/12) */}
           <div className="lg:col-span-4 xl:col-span-4 order-1 lg:order-2">
             <ScannerWorkspaceColumn
               onBarcodeDetected={handleBarcodeDetected}
               onAnalyzeLabel={handleAnalyzeLabel}
+              onManualProductCreated={handleManualProductCreated}
               isScanning={loadingProduct}
             />
           </div>
 
-          {/* RIGHT COLUMN: Product Details & Analysis (~41% width on xl: 5/12, lg: 4/12) */}
+          {/* RIGHT COLUMN: Product Details & Nutrition Analysis (~42% on desktop: 5/12) */}
           <div className="lg:col-span-4 xl:col-span-5 order-3">
             <ProductDetailsColumn
               product={currentProduct}
@@ -244,10 +252,7 @@ export default function IngredientScannerPage() {
             />
           </div>
         </div>
-      </main>
-
-      {/* ── CookVerse Footer ── */}
-      <Footer />
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

@@ -101,12 +101,12 @@ const MOCKUP_AMUL_TAAZA = {
   name: "Amul Taaza Milk",
   brand: "Amul",
   quantity: "500 ml",
-  imageUrl: "https://images.openfoodfacts.org/images/products/890/126/201/0010/front_en.10.400.jpg",
+  imageUrl: "/assets/ingredient-scanner/product_milk.png",
   source: "Open Food Facts",
   categories: "Milk, Dairy, Beverages",
   isVegetarian: true,
   description:
-    "Amul Taaza is a homogeneised toned milk with consistent quality and good nutritional value. It is a popular choice for daily nutrition.",
+    "Amul Taaza is a homogenised toned milk with consistent quality and good nutritional value. It is a popular choice for daily nutrition.",
   nutriments: {
     energy: 61,
     protein: 3.2,
@@ -179,12 +179,223 @@ const MOCKUP_AMUL_TAAZA = {
     title: "Good Choice",
     description: "Good source of protein and calcium",
   },
+  keyInsights: [
+    { title: "Rich in Calcium", desc: "Supports bone health", icon: "leaf", color: "emerald" },
+    { title: "Good Source of Protein", desc: "Helps in muscle building", icon: "dumbbell", color: "blue" },
+    { title: "Low Sugar", desc: "Naturally low in sugar", icon: "shield", color: "amber" },
+    { title: "Contains Essential Nutrients", desc: "Vitamins and minerals", icon: "sparkles", color: "purple" },
+  ],
   keyHighlights: [
     "Good source of protein",
     "Rich in calcium",
     "No added sugar",
     "Suitable for vegetarian diet",
   ],
+};
+
+const MOCKUP_COCA_COLA = {
+  barcode: "5449000000996",
+  name: "Coca-Cola Original",
+  brand: "Coca-Cola",
+  quantity: "330 ml",
+  imageUrl: "/assets/ingredient-scanner/product_coke.png",
+  source: "Open Food Facts",
+  categories: "Beverages, Soft Drinks, Carbonated Drinks",
+  isVegetarian: true,
+  description: "Coca-Cola Original Taste is a refreshing sparkling carbonated soft drink with natural flavors.",
+  nutriments: {
+    energy: 42,
+    protein: 0,
+    carbohydrates: 10.6,
+    sugars: 10.6,
+    fat: 0,
+    saturatedFat: 0,
+    fiber: 0,
+    salt: 0,
+    sodium: 0,
+  },
+  ingredientsText: "Carbonated Water, Sugar, Colour (Caramel E150d), Acid (Phosphoric Acid), Natural Flavourings Including Caffeine.",
+  allergens: [],
+  analysis: {
+    addedSugar: true,
+    containsGluten: false,
+    containsDairy: false,
+    containsSoy: false,
+    artificialColours: true,
+    warnings: [
+      {
+        id: "sugar",
+        title: "High in Added Sugar",
+        description: "Contains 10.6g of added sugar per 100ml. Use in moderation.",
+        level: "warning",
+      },
+    ],
+  },
+  dietary: {
+    vegetarian: { status: "suitable", label: "Vegetarian", reason: "Suitable for vegetarians" },
+    vegan: { status: "suitable", label: "Vegan", reason: "No animal products" },
+    glutenFree: { status: "suitable", label: "Gluten-Free", reason: "Naturally gluten free" },
+    dairyFree: { status: "suitable", label: "Dairy-Free", reason: "Contains no dairy" },
+    lowSugar: { status: "not_suitable", label: "High Sugar", reason: "High in refined sugars" },
+  },
+  overallAssessment: {
+    level: "moderate",
+    title: "Treat in Moderation",
+    description: "High in sugar content; best enjoyed occasionally.",
+  },
+  keyHighlights: ["Zero fat", "Quick refreshment", "Contains caffeine", "Vegetarian & Vegan"],
+};
+
+const MOCKUP_LAYS = {
+  barcode: "8901491101836",
+  name: "Lay's Classic Chips",
+  brand: "Lay's",
+  quantity: "52 g",
+  imageUrl: "/assets/ingredient-scanner/product_chips.png",
+  source: "Open Food Facts",
+  categories: "Snacks, Salty Snacks, Chips",
+  isVegetarian: true,
+  description: "Lay's Classic Salted potato chips made with specially selected potatoes and seasoned with salt.",
+  nutriments: {
+    energy: 544,
+    protein: 6.9,
+    carbohydrates: 52.8,
+    sugars: 1.1,
+    fat: 34.3,
+    saturatedFat: 12.0,
+    fiber: 4.2,
+    salt: 1.4,
+    sodium: 0.55,
+  },
+  ingredientsText: "Potato (89%), Edible Vegetable Oil (Palmolein, Rice Bran Oil), Iodised Salt (1.2%).",
+  allergens: [],
+  analysis: {
+    addedSugar: false,
+    containsGluten: false,
+    containsDairy: false,
+    containsSoy: false,
+    artificialColours: false,
+    warnings: [
+      {
+        id: "sodium",
+        title: "Moderate Sodium",
+        description: "Seasoned with table salt; monitor if on low-sodium diet.",
+        level: "warning",
+      },
+    ],
+  },
+  dietary: {
+    vegetarian: { status: "suitable", label: "Vegetarian", reason: "100% vegetarian ingredients" },
+    vegan: { status: "suitable", label: "Vegan", reason: "No animal ingredients" },
+    glutenFree: { status: "suitable", label: "Gluten-Free", reason: "Made from potatoes and salt" },
+    dairyFree: { status: "suitable", label: "Dairy-Free", reason: "Contains no dairy" },
+    lowSugar: { status: "suitable", label: "Low Sugar", reason: "Very low sugar content" },
+  },
+  overallAssessment: {
+    level: "good",
+    title: "Simple Ingredients",
+    description: "Made from just potatoes, edible oil, and salt.",
+  },
+  keyHighlights: ["No artificial colors", "Simple recipe", "Crispy snack", "100% Vegetarian"],
+};
+
+const MOCKUP_MAGGI = {
+  barcode: "8901058852230",
+  name: "Nestlé Maggi Noodles",
+  brand: "Nestlé",
+  quantity: "70 g",
+  imageUrl: "/assets/ingredient-scanner/product_noodles.png",
+  source: "Open Food Facts",
+  categories: "Noodles, Instant Noodles, Snacks",
+  isVegetarian: true,
+  description: "India's favorite Maggi 2-Minute Masala instant noodles enriched with iron and blend of roasted spices.",
+  nutriments: {
+    energy: 427,
+    protein: 8.0,
+    carbohydrates: 63.5,
+    sugars: 2.2,
+    fat: 15.7,
+    saturatedFat: 6.8,
+    fiber: 3.5,
+    salt: 2.3,
+    sodium: 0.92,
+  },
+  ingredientsText: "Noodles: Refined wheat flour (Maida), Palm oil, Iodised salt, Wheat gluten, Thickeners. Tastemaker: Mixed spices, Sugar, Salt, Hydrolysed groundnut protein.",
+  allergens: ["Gluten", "Peanuts"],
+  analysis: {
+    addedSugar: false,
+    containsGluten: true,
+    containsDairy: false,
+    containsSoy: false,
+    artificialColours: false,
+    warnings: [
+      {
+        id: "gluten",
+        title: "Contains Wheat Gluten",
+        description: "Contains refined wheat flour and wheat gluten.",
+        level: "warning",
+      },
+    ],
+  },
+  dietary: {
+    vegetarian: { status: "suitable", label: "Vegetarian", reason: "100% vegetarian masala noodles" },
+    vegan: { status: "suitable", label: "Vegan", reason: "Plant-based spices and wheat noodles" },
+    glutenFree: { status: "not_suitable", label: "Not suitable", reason: "Contains wheat flour" },
+    dairyFree: { status: "suitable", label: "Dairy-Free", reason: "Contains no dairy" },
+    lowSugar: { status: "suitable", label: "Low Sugar", reason: "Low in sugars" },
+  },
+  overallAssessment: {
+    level: "moderate",
+    title: "Quick Snack",
+    description: "Classic spiced comfort noodles; balance with fresh greens.",
+  },
+  keyHighlights: ["Enriched with Iron", "Authentic roasted spices", "Quick 2-minute meal", "Vegetarian"],
+};
+
+const MOCKUP_FORTUNE = {
+  barcode: "8906007280014",
+  name: "Fortune Sunflower Oil",
+  brand: "Fortune",
+  quantity: "1 L",
+  imageUrl: "/assets/ingredient-scanner/product_oil.png",
+  source: "Open Food Facts",
+  categories: "Oils, Cooking Oils, Plant-based Oils",
+  isVegetarian: true,
+  description: "Fortune Sunlite refined sunflower oil is light, healthy, and enriched with vitamins A and D.",
+  nutriments: {
+    energy: 900,
+    protein: 0,
+    carbohydrates: 0,
+    sugars: 0,
+    fat: 100,
+    saturatedFat: 11.0,
+    fiber: 0,
+    salt: 0,
+    sodium: 0,
+  },
+  ingredientsText: "Refined Sunflower Oil, Vitamin A, Vitamin D, Antioxidant (TBHQ).",
+  allergens: [],
+  analysis: {
+    addedSugar: false,
+    containsGluten: false,
+    containsDairy: false,
+    containsSoy: false,
+    artificialColours: false,
+    warnings: [],
+  },
+  dietary: {
+    vegetarian: { status: "suitable", label: "Vegetarian", reason: "100% pure sunflower oil" },
+    vegan: { status: "suitable", label: "Vegan", reason: "Plant derived" },
+    glutenFree: { status: "suitable", label: "Gluten-Free", reason: "Naturally gluten free" },
+    dairyFree: { status: "suitable", label: "Dairy-Free", reason: "Contains no dairy" },
+    lowSugar: { status: "suitable", label: "Zero Sugar", reason: "Zero carbohydrates or sugars" },
+  },
+  overallAssessment: {
+    level: "good",
+    title: "Heart Healthy Oil",
+    description: "Rich in polyunsaturated fatty acids and vitamin E.",
+  },
+  keyHighlights: ["Fortified with Vit A & D", "Light on stomach", "High smoke point", "100% Vegetarian"],
 };
 
 /**
@@ -508,9 +719,21 @@ export const productService = {
       return cached.data;
     }
 
-    // Reference mockup barcode mapping (8901262010010 for Amul Taaza, 8901234567897 for Sunfeast)
+    // Reference mockup barcode mapping
     if (cleanBarcode === "8901262010010") {
       return { ...MOCKUP_AMUL_TAAZA, barcode: cleanBarcode };
+    }
+    if (cleanBarcode === "5449000000996") {
+      return { ...MOCKUP_COCA_COLA, barcode: cleanBarcode };
+    }
+    if (cleanBarcode === "8901491101836") {
+      return { ...MOCKUP_LAYS, barcode: cleanBarcode };
+    }
+    if (cleanBarcode === "8901058852230") {
+      return { ...MOCKUP_MAGGI, barcode: cleanBarcode };
+    }
+    if (cleanBarcode === "8906007280014") {
+      return { ...MOCKUP_FORTUNE, barcode: cleanBarcode };
     }
     if (cleanBarcode === "8901234567897" || cleanBarcode === "8901234567890") {
       return { ...MOCKUP_MARIE_LIGHT, barcode: cleanBarcode };
