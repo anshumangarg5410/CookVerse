@@ -154,6 +154,14 @@ export default function App() {
           }
         />
         <Route
+          path="/cookbook"
+          element={
+            <ProtectedRoute>
+              <SavedRecipesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/shopping-list"
           element={
             <ProtectedRoute>

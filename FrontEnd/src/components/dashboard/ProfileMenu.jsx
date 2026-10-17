@@ -13,7 +13,12 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { getUserAvatar } from "../../utils/avatar";
 
-export default function ProfileMenu({ isOpen, onClose }) {
+export default function ProfileMenu({
+  isOpen,
+  onClose,
+  placement = "bottom-right",
+  className = "",
+}) {
   const { user, logout } = useAuth();
   const { isDark } = useTheme();
   const navigate = useNavigate();
@@ -22,6 +27,9 @@ export default function ProfileMenu({ isOpen, onClose }) {
   // Close on outside click
   useEffect(() => {
     function handleClickOutside(event) {
+      if (event.target.closest && event.target.closest("[data-profile-trigger]")) {
+        return;
+      }
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         onClose();
       }
@@ -57,10 +65,17 @@ export default function ProfileMenu({ isOpen, onClose }) {
   const userName = user?.name || "Chef";
   const userEmail = user?.email || "chef@cookverse.ai";
 
+  const placementClasses =
+    placement === "sidebar-expanded"
+      ? "bottom-full mb-2 left-0 right-0 w-full"
+      : placement === "sidebar-collapsed"
+      ? "left-full ml-3 bottom-0 w-72"
+      : "right-0 top-full mt-2 w-72";
+
   return (
     <div
       ref={menuRef}
-      className={`absolute right-0 top-full mt-2 w-72 rounded-2xl border p-2 z-50 shadow-2xl transition-all duration-200 ${
+      className={`absolute ${placementClasses} ${className} rounded-2xl border p-2 z-50 shadow-2xl transition-all duration-200 ${
         isDark
           ? "bg-[#1E1712] border-white/10 text-[#FFF8EF] shadow-[0_16px_40px_rgba(0,0,0,0.6)]"
           : "bg-white border-[#E7DFD4] text-slate-800 shadow-[0_16px_40px_rgba(40,25,10,0.12)]"
