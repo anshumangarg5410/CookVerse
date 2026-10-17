@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Heart, Clock, Flame, BookOpen, ChefHat, Pencil, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Skeleton from "react-loading-skeleton";
+import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
+import { useAuth } from "../context/AuthContext";
 import FeatureLayout from "../components/layout/FeatureLayout";
 import RecipeDetailModal from "../components/recipes/RecipeDetailModal";
 import AddRecipeModal from "../components/recipes/AddRecipeModal";
@@ -18,48 +22,44 @@ import {
 
 export default function SavedRecipesPage() {
   const { isDark } = useTheme();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const userKey = user?.id || user?.email || "anonymous";
+
   const [savedItems, setSavedItems] = useState([]);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [editingRecipe, setEditingRecipe] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+
+  // TanStack Query for saved recipes (cached with 5min staleTime)
+  const { data: syncData, isLoading } = useQuery({
+    queryKey: ["savedRecipes", userKey],
+    queryFn: async () => {
+      const res = await fetchSyncData();
+      return res?.success && res.data ? res.data : { savedRecipes: [] };
+    },
+    staleTime: 1000 * 60 * 5,
+  });
 
   useEffect(() => {
-    let isMounted = true;
-    setIsLoading(true);
-
-    fetchSyncData()
-      .then((res) => {
-        if (isMounted) {
-          if (res.success && res.data?.savedRecipes) {
-            setSavedItems(res.data.savedRecipes.map((r) => ({ ...r, isSaved: true })));
-          } else {
-            setSavedItems([]);
-          }
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to load saved recipes:", err);
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    if (syncData?.savedRecipes) {
+      setSavedItems(syncData.savedRecipes.map((r) => ({ ...r, isSaved: true })));
+    }
+  }, [syncData]);
 
   const handleRemove = async (id) => {
     const idStr = String(id);
     const item = savedItems.find((r) => String(r.id) === idStr);
     setSavedItems((prev) => prev.filter((item) => String(item.id) !== idStr));
+    toast.info(`"${item?.title || "Recipe"}" removed from favorites.`);
     await deleteSavedRecipe(idStr);
     if (item?.isUserCreated) {
       try {
         await deleteCustomRecipe(idStr);
       } catch {}
     }
+    queryClient.invalidateQueries({ queryKey: ["savedRecipes", userKey] });
+    queryClient.invalidateQueries({ queryKey: ["dashboardSync", userKey] });
   };
 
   const handleToggleSave = async (recipe) => {
@@ -78,11 +78,14 @@ export default function SavedRecipesPage() {
         if (selectedRecipe && String(selectedRecipe.id) === String(editingRecipe.id)) {
           setSelectedRecipe(updated);
         }
+        toast.success(`"${updated.title}" updated successfully!`);
         setEditingRecipe(null);
+        queryClient.invalidateQueries({ queryKey: ["savedRecipes", userKey] });
         return true;
       }
     } catch (err) {
       console.error("Failed to update custom recipe:", err);
+      toast.error("Failed to update recipe.");
       throw err;
     }
     return false;
@@ -95,7 +98,24 @@ export default function SavedRecipesPage() {
       badgeText="Personal Cookbook"
       badgeColor="text-[#F43F5E] bg-[#F43F5E]/15"
     >
-      {!isLoading && savedItems.length === 0 ? (
+      {isLoading ? (
+        /* Loading Skeletons for Saved Recipes */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className={`rounded-3xl p-5 border ${
+                isDark ? "bg-[#161A24]/90 border-white/10" : "bg-white border-slate-200"
+              }`}
+            >
+              <Skeleton height={176} borderRadius={16} className="mb-4" />
+              <Skeleton height={14} width="35%" className="mb-2" />
+              <Skeleton height={20} width="70%" className="mb-3" />
+              <Skeleton height={36} borderRadius={12} width="100%" />
+            </div>
+          ))}
+        </div>
+      ) : savedItems.length === 0 ? (
         <div
           className={`rounded-3xl p-12 text-center border flex flex-col items-center justify-center ${
             isDark

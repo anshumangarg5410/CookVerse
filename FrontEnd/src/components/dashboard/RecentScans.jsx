@@ -1,12 +1,18 @@
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ScanLine, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import Skeleton from "react-loading-skeleton";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
 import productService from "../../services/productService";
 
 export default function RecentScans() {
   const { isDark } = useTheme();
+  const { user } = useAuth();
   const navigate = useNavigate();
+
+  const userKey = user?.id || user?.email || "anonymous";
 
   // Curated recent scans matching the approved design reference
   const defaultScans = [
@@ -48,63 +54,54 @@ export default function RecentScans() {
     },
   ];
 
-  const [scans, setScans] = useState(defaultScans);
+  // TanStack Query (Shared cache with DashboardStats)
+  const { data: scanHistoryData, isLoading } = useQuery({
+    queryKey: ["scanHistory", userKey],
+    queryFn: async () => {
+      const res = await productService.getScanHistory();
+      return res?.success ? res : {};
+    },
+    staleTime: 1000 * 60 * 5,
+  });
 
-  useEffect(() => {
-    let isMounted = true;
+  const scans = useMemo(() => {
+    if (scanHistoryData && Array.isArray(scanHistoryData.history) && scanHistoryData.history.length > 0) {
+      const mapped = scanHistoryData.history.slice(0, 4).map((item, idx) => {
+        const rawStatus = item.nutriscore_grade || item.health_rating || "";
+        let status = "Healthy";
+        let statusColor = "bg-[#32D583]/15 text-[#32D583] border-[#32D583]/30";
 
-    async function loadScans() {
-      try {
-        const res = await productService.getScanHistory();
-        if (isMounted && res.success && Array.isArray(res.history) && res.history.length > 0) {
-          const mapped = res.history.slice(0, 4).map((item, idx) => {
-            const rawStatus = item.nutriscore_grade || item.health_rating || "";
-            let status = "Healthy";
-            let statusColor = "bg-[#32D583]/15 text-[#32D583] border-[#32D583]/30";
-
-            if (rawStatus === "c" || rawStatus === "moderate" || rawStatus === "medium") {
-              status = "Moderate";
-              statusColor = "bg-[#FFB347]/15 text-[#FFB347] border-[#FFB347]/30";
-            } else if (rawStatus === "d" || rawStatus === "e" || rawStatus === "high") {
-              status = "High";
-              statusColor = "bg-[#FF5A52]/15 text-[#FF5A52] border-[#FF5A52]/30";
-            }
-
-            return {
-              id: item._id || item.barcode || `scan-${idx}`,
-              barcode: item.barcode,
-              productName: item.product_name || item.name || "Scanned Food Item",
-              timeAgo: item.scannedAt
-                ? new Date(item.scannedAt).toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                  })
-                : "Recently",
-              status,
-              statusColor,
-              image: item.image_url || defaultScans[idx % defaultScans.length].image,
-            };
-          });
-
-          // Fill up to 4 if user has 1-3 scans
-          if (mapped.length < 4) {
-            const combined = [...mapped, ...defaultScans.slice(mapped.length)];
-            setScans(combined);
-          } else {
-            setScans(mapped);
-          }
+        if (rawStatus === "c" || rawStatus === "moderate" || rawStatus === "medium") {
+          status = "Moderate";
+          statusColor = "bg-[#FFB347]/15 text-[#FFB347] border-[#FFB347]/30";
+        } else if (rawStatus === "d" || rawStatus === "e" || rawStatus === "high") {
+          status = "High";
+          statusColor = "bg-[#FF5A52]/15 text-[#FF5A52] border-[#FF5A52]/30";
         }
-      } catch (err) {
-        console.warn("Could not load real scan history:", err);
+
+        return {
+          id: item._id || item.barcode || `scan-${idx}`,
+          barcode: item.barcode,
+          productName: item.product_name || item.name || "Scanned Food Item",
+          timeAgo: item.scannedAt
+            ? new Date(item.scannedAt).toLocaleDateString(undefined, {
+                month: "short",
+                day: "numeric",
+              })
+            : "Recently",
+          status,
+          statusColor,
+          image: item.image_url || defaultScans[idx % defaultScans.length].image,
+        };
+      });
+
+      if (mapped.length < 4) {
+        return [...mapped, ...defaultScans.slice(mapped.length)];
       }
+      return mapped;
     }
-
-    loadScans();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    return defaultScans;
+  }, [scanHistoryData]);
 
   const handleScanClick = (item) => {
     navigate(`/ingredient-scanner?barcode=${encodeURIComponent(item.barcode)}`);
@@ -145,14 +142,27 @@ export default function RecentScans() {
             : "bg-white border-[#EAE2D5] shadow-[0_6px_20px_rgba(50,30,10,0.06)]"
         }`}
       >
-        {scans.map((scan) => (
-          <div
-            key={scan.id}
-            onClick={() => handleScanClick(scan)}
-            className={`group p-2 rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-              isDark ? "hover:bg-white/5" : "hover:bg-stone-50"
-            }`}
-          >
+        {isLoading && !scanHistoryData ? (
+          <div className="space-y-2.5 p-1">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="flex items-center gap-3 p-1">
+                <Skeleton width={40} height={40} borderRadius={8} />
+                <div className="flex-1">
+                  <Skeleton width="65%" height={14} className="mb-1" />
+                  <Skeleton width="40%" height={10} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          scans.map((scan) => (
+            <div
+              key={scan.id}
+              onClick={() => handleScanClick(scan)}
+              className={`group p-2 rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                isDark ? "hover:bg-white/5" : "hover:bg-stone-50"
+              }`}
+            >
             {/* Left: Thumbnail + Names */}
             <div className="flex items-center gap-3 min-w-0">
               <div
@@ -200,7 +210,8 @@ export default function RecentScans() {
               </span>
             </div>
           </div>
-        ))}
+        ))
+      )}
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -60,6 +61,7 @@ export default function IngredientScannerPage() {
 
       if (res.success && res.data) {
         setCurrentProduct(res.data);
+        toast.success(`Found: ${res.data.name || "Product"}`);
 
         // Record scan into user history if requested & authenticated
         if (shouldRecordHistory) {
@@ -68,10 +70,14 @@ export default function IngredientScannerPage() {
           });
         }
       } else {
-        setLookupError(res.message || `No product found for barcode ${cleanBarcode}`);
+        const errorMsg = res.message || `No product found for barcode ${cleanBarcode}`;
+        setLookupError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (err) {
-      setLookupError(err.message || "Product lookup failed");
+      const errorMsg = err.message || "Product lookup failed";
+      setLookupError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoadingProduct(false);
     }

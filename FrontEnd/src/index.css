@@ -1,6 +1,7 @@
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
+@import "react-loading-skeleton/dist/skeleton.css";
 
 :root {
   --brand-bg: #0B0F17;
@@ -143,4 +144,29 @@ body,
     cursor: not-allowed !important;
   }
 }
+
+/* Accessibility: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* React Loading Skeleton Theme Integration */
+.react-loading-skeleton {
+  --base-color: #261f18;
+  --highlight-color: #3b2f24;
+}
+
+html.light .react-loading-skeleton,
+html[data-theme="light"] .react-loading-skeleton {
+  --base-color: #ede7dc;
+  --highlight-color: #f7f3ec;
+}
+
 

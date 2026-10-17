@@ -1,75 +1,72 @@
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { ChefHat, ScanLine, Calendar, Heart } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import Skeleton from "react-loading-skeleton";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
 import { fetchSyncData } from "../../services/syncService";
 import productService from "../../services/productService";
 
 export default function DashboardStats() {
   const { isDark } = useTheme();
+  const { user } = useAuth();
 
-  const [stats, setStats] = useState({
-    recipesGenerated: 12,
-    itemsScanned: 8,
-    mealPlansCreated: 3,
-    savedRecipes: 5,
+  const userKey = user?.id || user?.email || "anonymous";
+
+  // TanStack Query for Sync and History Data (Deduplicated & Cached)
+  const { data: syncData, isLoading: isSyncLoading } = useQuery({
+    queryKey: ["dashboardSync", userKey],
+    queryFn: async () => {
+      const res = await fetchSyncData();
+      return res?.success && res.data ? res.data : {};
+    },
+    staleTime: 1000 * 60 * 5,
   });
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let isMounted = true;
+  const { data: scanHistoryData, isLoading: isScanLoading } = useQuery({
+    queryKey: ["scanHistory", userKey],
+    queryFn: async () => {
+      const res = await productService.getScanHistory();
+      return res?.success ? res : {};
+    },
+    staleTime: 1000 * 60 * 5,
+  });
 
-    async function loadStatsData() {
-      try {
-        const [syncRes, scanRes] = await Promise.allSettled([
-          fetchSyncData(),
-          productService.getScanHistory(),
-        ]);
+  const loading = isSyncLoading && isScanLoading;
 
-        if (isMounted) {
-          let savedCount = 5;
-          let customCount = 12;
-          let planCount = 3;
-          let scanCount = 8;
+  const stats = useMemo(() => {
+    let savedCount = 5;
+    let customCount = 12;
+    let planCount = 3;
+    let scanCount = 8;
 
-          if (syncRes.status === "fulfilled" && syncRes.value?.success) {
-            const data = syncRes.value.data || {};
-            if (Array.isArray(data.savedRecipes)) {
-              savedCount = data.savedRecipes.length > 0 ? data.savedRecipes.length : 5;
-            }
-            if (Array.isArray(data.customRecipes)) {
-              customCount = data.customRecipes.length > 0 ? data.customRecipes.length : 12;
-            }
-            if (data.mealPlan && typeof data.mealPlan === "object") {
-              const activeDays = Object.keys(data.mealPlan).length;
-              planCount = activeDays > 0 ? activeDays : 3;
-            }
-          }
-
-          if (scanRes.status === "fulfilled" && scanRes.value?.success) {
-            const total = scanRes.value.total ?? (Array.isArray(scanRes.value.history) ? scanRes.value.history.length : 0);
-            scanCount = total > 0 ? total : 8;
-          }
-
-          setStats({
-            recipesGenerated: customCount,
-            itemsScanned: scanCount,
-            mealPlansCreated: planCount,
-            savedRecipes: savedCount,
-          });
-        }
-      } catch (err) {
-        console.warn("Failed to load dashboard metrics, using defaults:", err);
-      } finally {
-        if (isMounted) setLoading(false);
+    if (syncData) {
+      if (Array.isArray(syncData.savedRecipes) && syncData.savedRecipes.length > 0) {
+        savedCount = syncData.savedRecipes.length;
+      }
+      if (Array.isArray(syncData.customRecipes) && syncData.customRecipes.length > 0) {
+        customCount = syncData.customRecipes.length;
+      }
+      if (syncData.mealPlan && typeof syncData.mealPlan === "object") {
+        const activeDays = Object.keys(syncData.mealPlan).length;
+        if (activeDays > 0) planCount = activeDays;
       }
     }
 
-    loadStatsData();
+    if (scanHistoryData) {
+      const total =
+        scanHistoryData.total ??
+        (Array.isArray(scanHistoryData.history) ? scanHistoryData.history.length : 0);
+      if (total > 0) scanCount = total;
+    }
 
-    return () => {
-      isMounted = false;
+    return {
+      recipesGenerated: customCount,
+      itemsScanned: scanCount,
+      mealPlansCreated: planCount,
+      savedRecipes: savedCount,
     };
-  }, []);
+  }, [syncData, scanHistoryData]);
 
   const cards = [
     {
@@ -138,7 +135,7 @@ export default function DashboardStats() {
 
                 <div>
                   {loading ? (
-                    <div className="h-6 w-10 bg-white/10 animate-pulse rounded my-1" />
+                    <Skeleton width={38} height={24} borderRadius={6} className="my-0.5" />
                   ) : (
                     <div
                       className={`text-xl sm:text-2xl font-black tracking-tight leading-none ${

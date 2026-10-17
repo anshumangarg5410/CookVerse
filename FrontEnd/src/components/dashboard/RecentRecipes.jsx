@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Clock, Heart, Flame, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 import { useTheme } from "../../context/ThemeContext";
 import { fetchSyncData, toggleSavedRecipe } from "../../services/syncService";
 import RecipeDetailModal from "../recipes/RecipeDetailModal";
@@ -170,6 +171,12 @@ export default function RecentRecipes() {
       prev.map((r) => (r.id === recipe.id ? { ...r, isSaved: newSavedStatus } : r))
     );
 
+    if (newSavedStatus) {
+      toast.success(`"${recipe.title}" added to favorites!`);
+    } else {
+      toast.info(`"${recipe.title}" removed from favorites.`);
+    }
+
     try {
       await toggleSavedRecipe({
         id: recipe.id,
@@ -182,6 +189,7 @@ export default function RecentRecipes() {
       });
     } catch (err) {
       console.warn("Favorite toggle failed:", err);
+      toast.error("Failed to update favorite status.");
     }
   };
 

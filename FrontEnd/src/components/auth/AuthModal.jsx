@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import {
   X,
   Mail,
@@ -180,16 +181,17 @@ export default function AuthModal() {
       if (viewMode === "forgotPassword") {
         const res = await requestPasswordReset(formData.email.trim());
         if (res.success) {
-          setSuccessMessage(
-            res.data?.resetToken
-              ? "Reset link generated! Token auto-filled below."
-              : "Password reset instructions have been sent to your email."
-          );
+          const msg = res.data?.resetToken
+            ? "Reset link generated! Token auto-filled below."
+            : "Password reset instructions have been sent to your email.";
+          setSuccessMessage(msg);
+          toast.info("Password reset instructions sent.");
           if (res.data?.resetToken) {
             setResetToken(res.data.resetToken);
           }
         } else {
           setErrorMessage(res.message);
+          toast.error(res.message || "Failed to process reset request.");
         }
       } else if (activeTab === "login") {
         const res = await loginUser({
@@ -205,6 +207,7 @@ export default function AuthModal() {
           };
           login(userObj);
           setSuccessMessage("Login successful! Welcome back.");
+          toast.success(`Welcome back, ${userObj.name || "Chef"}!`);
           setTimeout(() => {
             if (userObj.onboardingCompleted === false) {
               setViewMode("onboarding");
@@ -223,9 +226,10 @@ export default function AuthModal() {
                   : "/dashboard";
               navigate(validDest);
             }
-          }, 600);
+          }, 500);
         } else {
           setErrorMessage(res.message);
+          toast.error(res.message || "Invalid email or password.");
         }
       } else {
         const res = await registerUser({
@@ -252,16 +256,19 @@ export default function AuthModal() {
           };
           login(userObj);
           setSuccessMessage("Account created successfully! Let's personalize your experience.");
+          toast.success("Account created successfully! Welcome to CookVerse.");
           setTimeout(() => {
             setViewMode("onboarding");
             setSuccessMessage("");
-          }, 600);
+          }, 500);
         } else {
           setErrorMessage(res.message);
+          toast.error(res.message || "Registration failed. Please check your details.");
         }
       }
     } catch {
       setErrorMessage("A network error occurred. Please try again.");
+      toast.error("A network error occurred. Please check your connection.");
     } finally {
       setLoading(false);
     }
@@ -295,16 +302,19 @@ export default function AuthModal() {
 
       if (res.success) {
         setSuccessMessage("Password reset successfully! Redirecting to login...");
+        toast.success("Password reset successfully! You can now log in.");
         setTimeout(() => {
           setViewMode("auth");
           setActiveTab("login");
           setSuccessMessage("");
-        }, 1500);
+        }, 1200);
       } else {
         setErrorMessage(res.message);
+        toast.error(res.message || "Failed to reset password.");
       }
     } catch {
       setErrorMessage("A network error occurred. Please try again.");
+      toast.error("A network error occurred. Please try again.");
     } finally {
       setLoading(false);
     }

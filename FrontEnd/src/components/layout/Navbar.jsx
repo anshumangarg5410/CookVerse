@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import {
   Home,
   Crown,
@@ -26,27 +27,6 @@ import { getUserAvatar } from "../../utils/avatar";
 
 /**
  * Unified CookVerse Navbar
- *
- * Structure:
- * - LEFT: CookVerse Logo (navigates to "/" for both logged-in and logged-out users)
- * - CENTER: Public Navigation links:
- *     - Home ("/")
- *     - Features ("/features")
- *     - Pricing ("/pricing")
- *     - About ("/about")
- *     - Contact ("/contact")
- * - RIGHT (Logged-Out):
- *     - Theme toggle
- *     - Sign In ("openLogin()")
- *     - Get Started ("openSignUp()")
- * - RIGHT (Logged-In):
- *     - Dashboard button ("/dashboard", highlighted when active)
- *     - Theme toggle
- *     - Notifications Bell with popover
- *     - User profile dropdown (Profile, Settings, Saved Recipes, Meal Plan, Sign Out)
- *
- * Preserves CookVerse organic corner splashes, basil sprout, tomato slice,
- * floating rounded container, and orange active styling.
  */
 export default function Navbar() {
   const { isDark } = useTheme();
@@ -105,6 +85,7 @@ export default function Navbar() {
     setProfileDropdownOpen(false);
     setMobileMenuOpen(false);
     await logout();
+    toast.success("Signed out successfully.");
     navigate("/");
   };
 
@@ -151,9 +132,9 @@ export default function Navbar() {
 
         {/* ── 3. FLOATING PILL NAVBAR SURFACE ── */}
         <motion.div
-          initial={{ y: -25, opacity: 0 }}
+          initial={{ y: -16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className={`pointer-events-auto relative w-full h-[64px] sm:h-[78px] rounded-full px-3.5 sm:px-6 lg:px-7 flex items-center justify-between transition-all duration-300 backdrop-blur-xl ${
             isDark
               ? "bg-[#131722]/90 border border-white/[0.12] shadow-[0_16px_50px_rgba(0,0,0,0.7),0_0_20px_rgba(255,159,67,0.06)] hover:border-white/[0.20]"

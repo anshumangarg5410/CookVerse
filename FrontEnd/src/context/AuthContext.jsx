@@ -1,9 +1,11 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { getCurrentUser, logoutUser as apiLogoutUser } from "../services/authService";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem("cookverse_user");
@@ -84,10 +86,11 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.warn("Backend logout warning:", err);
     } finally {
+      queryClient.clear();
       setUser(null);
       localStorage.removeItem("cookverse_user");
     }
-  }, []);
+  }, [queryClient]);
 
   const updateUser = useCallback((updatedUserData) => {
     setUser((prev) => {

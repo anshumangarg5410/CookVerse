@@ -76,8 +76,7 @@ export default function ComingSoonView({
           {/* Illustration Viewport */}
           <div className="md:col-span-5 flex justify-center">
             <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ y: -4, transition: { duration: 0.25 } }}
               className={`relative w-48 h-48 sm:w-56 sm:h-56 rounded-3xl p-6 flex items-center justify-center border shadow-xl ${
                 isDark
                   ? "bg-gradient-to-b from-[#222938] to-[#161C26] border-white/10"

@@ -26,6 +26,8 @@ import {
   Soup,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import Skeleton from "react-loading-skeleton";
+import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import FeatureLayout from "../components/layout/FeatureLayout";
@@ -195,8 +197,15 @@ export default function RecipesPage() {
   const carouselRef = useRef(null);
 
   // Show a toast notice
-  const showNotification = (msg) => {
+  const showNotification = (msg, type = "success") => {
     setActionNotice(msg);
+    if (type === "info") {
+      toast.info(msg);
+    } else if (type === "error") {
+      toast.error(msg);
+    } else {
+      toast.success(msg);
+    }
     setTimeout(() => setActionNotice(null), 3500);
   };
 
@@ -582,7 +591,13 @@ export default function RecipesPage() {
                   : "bg-white border-slate-200"
               }`}
             >
-              {personalCookbook.length === 0 ? (
+              {isCookbookLoading ? (
+                /* Loading Skeleton State */
+                <div className="w-full space-y-3 p-4">
+                  <Skeleton height={22} width="55%" className="mx-auto mb-2" />
+                  <Skeleton height={72} borderRadius={16} count={2} className="mb-2" />
+                </div>
+              ) : personalCookbook.length === 0 ? (
                 /* Empty Cookbook State */
                 <div className="flex flex-col items-center max-w-sm">
                   <div className="w-12 h-12 rounded-2xl bg-orange-500/10 text-[#FF9828] flex items-center justify-center mb-3">
@@ -849,21 +864,21 @@ export default function RecipesPage() {
 
           {/* ── Recipe Cards Grid / Carousel ── */}
           {isExploreLoading ? (
-            /* Loading Skeletons */
+            /* Loading Skeletons with React Loading Skeleton */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className={`rounded-3xl p-5 border animate-pulse ${
+                  className={`rounded-3xl p-5 border ${
                     isDark
                       ? "bg-[#181D2A]/80 border-white/10"
                       : "bg-white border-slate-200"
                   }`}
                 >
-                  <div className="w-full h-44 rounded-2xl bg-white/10 mb-4" />
-                  <div className="h-4 bg-white/10 rounded-md w-3/4 mb-2" />
-                  <div className="h-3 bg-white/10 rounded-md w-1/2 mb-4" />
-                  <div className="h-8 bg-white/10 rounded-xl w-full" />
+                  <Skeleton height={176} borderRadius={16} className="mb-4" />
+                  <Skeleton height={20} width="80%" className="mb-2" />
+                  <Skeleton height={14} width="50%" className="mb-4" />
+                  <Skeleton height={38} borderRadius={12} width="100%" />
                 </div>
               ))}
             </div>
