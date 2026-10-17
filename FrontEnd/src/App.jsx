@@ -184,16 +184,6 @@ export default function App() {
                 </PageTransition>
               }
             />
-            <Route
-              path="/saved-recipes"
-              element={
-                <ProtectedRoute>
-                  <PageTransition>
-                    <SavedRecipesPage />
-                  </PageTransition>
-                </ProtectedRoute>
-              }
-            />
           </Route>
 
           {/* ── Auth Redirect Routes ── */}
@@ -283,6 +273,16 @@ export default function App() {
               <ProtectedRoute>
                 <PageTransition>
                   <MyRecipesPage />
+                </PageTransition>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/saved-recipes"
+            element={
+              <ProtectedRoute>
+                <PageTransition>
+                  <SavedRecipesPage />
                 </PageTransition>
               </ProtectedRoute>
             }

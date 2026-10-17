@@ -1,12 +1,18 @@
-import React, { useState, useEffect } from "react";
-import { Heart, Clock, Flame, BookOpen, ChefHat, Pencil, Plus, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { Heart, Sparkles, BookOpen, Clock, Utensils, Search } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Skeleton from "react-loading-skeleton";
 import { toast } from "sonner";
+
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
-import FeatureLayout from "../components/layout/FeatureLayout";
+import DashboardLayout from "../components/dashboard/DashboardLayout";
+import SavedRecipesHero from "../components/saved-recipes/SavedRecipesHero";
+import SavedRecipesQuickActions from "../components/saved-recipes/SavedRecipesQuickActions";
+import SavedRecipesFilterTabs from "../components/saved-recipes/SavedRecipesFilterTabs";
+import SavedRecipeCard from "../components/saved-recipes/SavedRecipeCard";
 import RecipeDetailModal from "../components/recipes/RecipeDetailModal";
 import AddRecipeModal from "../components/recipes/AddRecipeModal";
 import {
@@ -14,24 +20,31 @@ import {
   deleteSavedRecipe,
   updateCustomRecipe,
   deleteCustomRecipe,
+  addShoppingItem,
 } from "../services/syncService";
-import {
-  getRecipeImage,
-  RECIPE_ARTWORKS,
-} from "../components/recipes/recipeAssets";
 
 export default function SavedRecipesPage() {
   const { isDark } = useTheme();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const userKey = user?.id || user?.email || "anonymous";
 
+  // ── States ──
   const [savedItems, setSavedItems] = useState([]);
+  const [activeTab, setActiveTab] = useState("all"); // 'all' | 'quick' | 'protein' | 'veg' | 'creations'
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDietary, setSelectedDietary] = useState([]);
+  const [sortBy, setSortBy] = useState("newest");
+  const [viewMode, setViewMode] = useState("grid");
+
+  // Modals state
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [editingRecipe, setEditingRecipe] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // TanStack Query for saved recipes (cached with 5min staleTime)
+  // ── 1. Load Sync Data using TanStack Query ──
   const { data: syncData, isLoading } = useQuery({
     queryKey: ["savedRecipes", userKey],
     queryFn: async () => {
@@ -47,25 +60,195 @@ export default function SavedRecipesPage() {
     }
   }, [syncData]);
 
-  const handleRemove = async (id) => {
-    const idStr = String(id);
-    const item = savedItems.find((r) => String(r.id) === idStr);
-    setSavedItems((prev) => prev.filter((item) => String(item.id) !== idStr));
-    toast.info(`"${item?.title || "Recipe"}" removed from favorites.`);
-    await deleteSavedRecipe(idStr);
-    if (item?.isUserCreated) {
-      try {
-        await deleteCustomRecipe(idStr);
-      } catch (_err) {
-        // Silently handled if recipe was already deleted
+  // Handle Search Query from URL if provided (?q=...)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q");
+    if (q) setSearchQuery(q);
+  }, [location.search]);
+
+  // ── 2. Live Tab Counts ──
+  const counts = useMemo(() => {
+    let all = savedItems.length;
+    let quick = 0;
+    let protein = 0;
+    let veg = 0;
+    let creations = 0;
+
+    savedItems.forEach((r) => {
+      const timeNum =
+        r.cookTimeMinutes ||
+        (typeof r.cookTime === "number" ? r.cookTime : parseInt(r.cookTime) || 25);
+      if (timeNum <= 25) quick++;
+
+      const protNum = r.protein || 0;
+      const isHighProtTag = (r.dietaryTags || []).some((t) =>
+        t.toLowerCase().includes("protein")
+      );
+      if (protNum >= 15 || isHighProtTag) protein++;
+
+      const isVegTag =
+        (r.category || "").toLowerCase().includes("veg") ||
+        (r.dietaryTags || []).some(
+          (t) => t.toLowerCase().includes("veg") && !t.toLowerCase().includes("non")
+        );
+      if (isVegTag) veg++;
+
+      if (r.isUserCreated) creations++;
+    });
+
+    return { all, quick, protein, veg, creations };
+  }, [savedItems]);
+
+  // ── 3. Filter and Sort Logic ──
+  const filteredRecipes = useMemo(() => {
+    return savedItems.filter((recipe) => {
+      // A. Tab Filter
+      if (activeTab === "quick") {
+        const timeNum =
+          recipe.cookTimeMinutes ||
+          (typeof recipe.cookTime === "number" ? recipe.cookTime : parseInt(recipe.cookTime) || 25);
+        if (timeNum > 25) return false;
       }
+      if (activeTab === "protein") {
+        const protNum = recipe.protein || 0;
+        const isHighProtTag = (recipe.dietaryTags || []).some((t) =>
+          t.toLowerCase().includes("protein")
+        );
+        if (protNum < 15 && !isHighProtTag) return false;
+      }
+      if (activeTab === "veg") {
+        const isVegTag =
+          (recipe.category || "").toLowerCase().includes("veg") ||
+          (recipe.dietaryTags || []).some(
+            (t) => t.toLowerCase().includes("veg") && !t.toLowerCase().includes("non")
+          );
+        if (!isVegTag) return false;
+      }
+      if (activeTab === "creations") {
+        if (!recipe.isUserCreated) return false;
+      }
+
+      // B. Search Query Filter
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        const titleMatch = (recipe.title || recipe.name || "").toLowerCase().includes(q);
+        const descMatch = (recipe.description || "").toLowerCase().includes(q);
+        const categoryMatch = (recipe.category || "").toLowerCase().includes(q);
+        const ingMatch = Array.isArray(recipe.ingredients)
+          ? recipe.ingredients.some((i) =>
+              (typeof i === "string" ? i : i.name || "").toLowerCase().includes(q)
+            )
+          : false;
+
+        if (!titleMatch && !descMatch && !categoryMatch && !ingMatch) return false;
+      }
+
+      // C. Dietary Tags Filter
+      if (selectedDietary.length > 0) {
+        const allTags = [
+          ...(recipe.dietaryTags || []),
+          ...(recipe.tags || []),
+          recipe.category || "",
+        ].map((t) => t.toLowerCase());
+
+        const hasAll = selectedDietary.every((d) =>
+          allTags.some((t) => t.includes(d.toLowerCase()))
+        );
+        if (!hasAll) return false;
+      }
+
+      return true;
+    });
+  }, [savedItems, activeTab, searchQuery, selectedDietary]);
+
+  const sortedRecipes = useMemo(() => {
+    const list = [...filteredRecipes];
+    if (sortBy === "newest") {
+      return list.sort(
+        (a, b) => new Date(b.createdAt || b.savedAt || 0) - new Date(a.createdAt || a.savedAt || 0)
+      );
     }
-    queryClient.invalidateQueries({ queryKey: ["savedRecipes", userKey] });
-    queryClient.invalidateQueries({ queryKey: ["dashboardSync", userKey] });
+    if (sortBy === "oldest") {
+      return list.sort(
+        (a, b) => new Date(a.createdAt || a.savedAt || 0) - new Date(b.createdAt || b.savedAt || 0)
+      );
+    }
+    if (sortBy === "az") {
+      return list.sort((a, b) => (a.title || a.name || "").localeCompare(b.title || b.name || ""));
+    }
+    if (sortBy === "za") {
+      return list.sort((a, b) => (b.title || b.name || "").localeCompare(a.title || a.name || ""));
+    }
+    if (sortBy === "time") {
+      return list.sort(
+        (a, b) =>
+          (a.cookTimeMinutes || parseInt(a.cookTime) || 20) -
+          (b.cookTimeMinutes || parseInt(b.cookTime) || 20)
+      );
+    }
+    if (sortBy === "protein") {
+      return list.sort((a, b) => (b.protein || 0) - (a.protein || 0));
+    }
+    if (sortBy === "calories") {
+      return list.sort((a, b) => (a.calories || 0) - (b.calories || 0));
+    }
+    return list;
+  }, [filteredRecipes, sortBy]);
+
+  // ── 4. Action Handlers ──
+  const handleRemove = async (recipe) => {
+    const idStr = String(recipe.id);
+    const itemTitle = recipe.title || recipe.name || "Recipe";
+
+    // Optimistic UI update
+    setSavedItems((prev) => prev.filter((r) => String(r.id) !== idStr));
+    toast.info(`"${itemTitle}" removed from saved favorites.`);
+
+    try {
+      await deleteSavedRecipe(idStr);
+      if (recipe.isUserCreated) {
+        try {
+          await deleteCustomRecipe(idStr);
+        } catch (_err) {
+          // Handled silently
+        }
+      }
+      queryClient.invalidateQueries({ queryKey: ["savedRecipes", userKey] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardSync", userKey] });
+    } catch (err) {
+      console.error("Failed to remove saved recipe:", err);
+      toast.error("Failed to sync removal with server.");
+    }
   };
 
-  const handleToggleSave = async (recipe) => {
-    await handleRemove(recipe.id);
+  const handleAddToShoppingList = async (recipe) => {
+    const ingredients = recipe.ingredients || [];
+    if (ingredients.length === 0) {
+      toast.info("No ingredients specified in this recipe.");
+      return;
+    }
+
+    let addedCount = 0;
+    try {
+      for (const ing of ingredients.slice(0, 8)) {
+        const name = typeof ing === "string" ? ing : ing.name;
+        if (name) {
+          await addShoppingItem({ name, category: "Groceries" });
+          addedCount++;
+        }
+      }
+      queryClient.invalidateQueries({ queryKey: ["shoppingList", userKey] });
+      toast.success(`Added ${addedCount} ingredients to your shopping list!`);
+    } catch (err) {
+      console.error("Failed adding to shopping list:", err);
+      toast.error("Could not add items to shopping list.");
+    }
+  };
+
+  const handleAddToMealPlan = (recipe) => {
+    toast.success(`Opening meal planner with "${recipe.title || recipe.name}"...`);
+    navigate("/meal-planner");
   };
 
   const handleSaveEditedRecipe = async (recipeData) => {
@@ -82,203 +265,257 @@ export default function SavedRecipesPage() {
         }
         toast.success(`"${updated.title}" updated successfully!`);
         setEditingRecipe(null);
+        setIsAddModalOpen(false);
         queryClient.invalidateQueries({ queryKey: ["savedRecipes", userKey] });
         return true;
       }
     } catch (err) {
-      console.error("Failed to update custom recipe:", err);
+      console.error("Failed to update recipe:", err);
       toast.error("Failed to update recipe.");
-      throw err;
     }
     return false;
   };
 
-  return (
-    <FeatureLayout
-      title="Saved Recipes & Favorites"
-      subtitle="Your curated library of bookmark recipes, custom tweaks, and favorite chef creations ready to cook anytime."
-      badgeText="Personal Cookbook"
-      badgeColor="text-[#F43F5E] bg-[#F43F5E]/15"
-    >
-      {isLoading ? (
-        /* Loading Skeletons for Saved Recipes */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className={`rounded-3xl p-5 border ${
-                isDark ? "bg-[#161A24]/90 border-white/10" : "bg-white border-slate-200"
-              }`}
-            >
-              <Skeleton height={176} borderRadius={16} className="mb-4" />
-              <Skeleton height={14} width="35%" className="mb-2" />
-              <Skeleton height={20} width="70%" className="mb-3" />
-              <Skeleton height={36} borderRadius={12} width="100%" />
-            </div>
-          ))}
-        </div>
-      ) : savedItems.length === 0 ? (
-        <div
-          className={`rounded-3xl p-12 text-center border flex flex-col items-center justify-center ${
-            isDark
-              ? "bg-[#161A24]/90 border-white/10"
-              : "bg-white border-slate-200 shadow-sm"
-          }`}
-        >
-          <img
-            src={RECIPE_ARTWORKS.savedRecipesChef}
-            alt="Saved recipes mascot"
-            className="w-40 h-40 object-contain mb-4 opacity-85"
-          />
-          <h3 className="text-lg font-bold mb-1">No saved recipes yet</h3>
-          <p className="text-xs opacity-60 max-w-sm mb-5">
-            Add your own dishes or save recipes from your cookbook to see them here.
-          </p>
-          <Link
-            to="/recipes"
-            className="px-5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 bg-[#FF9828] hover:bg-[#ff8c12] text-white shadow-md shadow-orange-500/25 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Go to Recipes
-          </Link>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {savedItems.map((item) => {
-            const imgSrc = getRecipeImage(item);
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setSelectedDietary([]);
+    setActiveTab("all");
+    setSortBy("newest");
+  };
 
-            return (
+  return (
+    <DashboardLayout>
+      <div className="space-y-6 sm:space-y-7 pb-12">
+        {/* ── 1. Hero Banner: Saved Recipes ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <SavedRecipesHero />
+        </motion.div>
+
+        {/* ── 2. Quick Action Cards ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.08 }}
+        >
+          <SavedRecipesQuickActions />
+        </motion.div>
+
+        {/* ── 3. Filter Tabs Bar with Live Database Counts & Search ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.12 }}
+        >
+          <SavedRecipesFilterTabs
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            counts={counts}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            selectedDietary={selectedDietary}
+            onToggleDietary={(tag) => {
+              setSelectedDietary((prev) =>
+                prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+              );
+            }}
+            onClearFilters={clearAllFilters}
+          />
+        </motion.div>
+
+        {/* ── 4. Recipe Cards Responsive Grid / List ── */}
+        {isLoading ? (
+          /* Loading Skeletons */
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
               <div
-                key={item.id}
-                className={`rounded-3xl p-5 border flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                  isDark
-                    ? "bg-[#161A24]/90 border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.5)] hover:border-rose-500/30"
-                    : "bg-white border-slate-200 shadow-md hover:shadow-xl"
+                key={idx}
+                className={`rounded-3xl p-4 border ${
+                  isDark ? "bg-[#18130E] border-white/10" : "bg-white border-stone-200"
                 }`}
               >
-                <div>
-                  <div
-                    className="relative w-full h-44 rounded-2xl overflow-hidden mb-4 bg-rose-500/5 cursor-pointer group"
-                    onClick={() => setSelectedRecipe(item)}
-                  >
-                    <img
-                      src={imgSrc}
-                      alt={item.title}
-                      className="w-full h-full object-cover select-none group-hover:scale-105 transition-transform duration-300"
-                    />
-
-                    {/* My Recipe badge */}
-                    {item.isUserCreated && (
-                      <div className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center gap-1 shadow">
-                        <ChefHat className="w-3 h-3" />
-                        <span>My Recipe</span>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRemove(item.id);
-                      }}
-                      className="absolute top-3 right-3 p-2 rounded-full bg-rose-500 text-white shadow-md shadow-rose-500/30 hover:bg-rose-600 transition-colors cursor-pointer"
-                      title="Remove from Saved"
-                    >
-                      <Heart className="w-4 h-4 fill-white" />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[11px] font-bold text-rose-500 uppercase tracking-wider">
-                      {item.category || "General"}
-                    </span>
-                    {item.isUserCreated && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditingRecipe(item);
-                          setIsAddModalOpen(true);
-                        }}
-                        className="text-xs text-[#FF9828] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
-                      >
-                        <Pencil className="w-3 h-3" />
-                        Edit
-                      </button>
-                    )}
-                  </div>
-
-                  <h3
-                    className="text-base font-bold mt-1 mb-2 line-clamp-1 cursor-pointer hover:text-rose-500 transition-colors"
-                    onClick={() => setSelectedRecipe(item)}
-                  >
-                    {item.title}
-                  </h3>
-
-                  <div className="flex items-center gap-3 text-xs opacity-75 mb-4">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#FF9F43]" />
-                      {item.time || (item.cookTimeMinutes ? `${item.cookTimeMinutes} mins` : "20 mins")}
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Flame className="w-3.5 h-3.5 text-rose-500" />
-                      {item.calories ? `${item.calories} kcal` : "350 kcal"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRecipe(item)}
-                    className="flex-1 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 bg-[#FF9828] hover:bg-[#ff8c12] text-white shadow-md shadow-orange-500/20 transition-all cursor-pointer"
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    Open Recipe
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(item.id)}
-                    className={`p-2.5 rounded-xl transition-colors cursor-pointer border ${
-                      isDark
-                        ? "bg-rose-500/10 border-rose-500/20 hover:bg-rose-500/20 text-rose-400"
-                        : "bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-600"
-                    }`}
-                    title="Remove Recipe"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                <Skeleton height={180} borderRadius={20} className="mb-4" />
+                <Skeleton height={20} width="70%" className="mb-2" />
+                <Skeleton height={14} width="40%" className="mb-3" />
+                <Skeleton height={36} className="mb-4" />
+                <Skeleton height={40} borderRadius={16} />
               </div>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        ) : sortedRecipes.length > 0 ? (
+          viewMode === "grid" ? (
+            /* 4-Column Responsive Grid matching reference layout */
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+              {sortedRecipes.map((recipe) => (
+                <SavedRecipeCard
+                  key={recipe.id}
+                  recipe={recipe}
+                  onView={(r) => setSelectedRecipe(r)}
+                  onRemove={handleRemove}
+                  onEdit={(r) => {
+                    setEditingRecipe(r);
+                    setIsAddModalOpen(true);
+                  }}
+                  onAddToShoppingList={handleAddToShoppingList}
+                  onAddToMealPlan={handleAddToMealPlan}
+                  viewMode="grid"
+                />
+              ))}
+            </div>
+          ) : (
+            /* List View */
+            <div className="flex flex-col gap-4">
+              {sortedRecipes.map((recipe) => (
+                <SavedRecipeCard
+                  key={recipe.id}
+                  recipe={recipe}
+                  onView={(r) => setSelectedRecipe(r)}
+                  onRemove={handleRemove}
+                  onEdit={(r) => {
+                    setEditingRecipe(r);
+                    setIsAddModalOpen(true);
+                  }}
+                  onAddToShoppingList={handleAddToShoppingList}
+                  onAddToMealPlan={handleAddToMealPlan}
+                  viewMode="list"
+                />
+              ))}
+            </div>
+          )
+        ) : savedItems.length > 0 ? (
+          /* Filter Empty State (no recipes match current query / tab) */
+          <div
+            className={`w-full rounded-3xl p-8 sm:p-12 text-center border flex flex-col items-center justify-center transition-all ${
+              isDark
+                ? "bg-[#18130E] border-white/10"
+                : "bg-white border-stone-200/90 shadow-2xs"
+            }`}
+          >
+            <div className="w-16 h-16 rounded-full bg-[#FF922E]/15 text-[#FF922E] flex items-center justify-center mb-4">
+              <Search className="w-8 h-8" />
+            </div>
 
-      {/* ── Add / Edit Modal for Saved Custom Recipes ── */}
-      <AddRecipeModal
-        isOpen={isAddModalOpen}
-        onClose={() => {
-          setIsAddModalOpen(false);
-          setEditingRecipe(null);
-        }}
-        onSave={handleSaveEditedRecipe}
-        initialRecipe={editingRecipe}
-      />
+            <h3
+              className={`text-xl sm:text-2xl font-bold tracking-tight ${
+                isDark ? "text-[#FFF8EF]" : "text-stone-900"
+              }`}
+            >
+              No matching favorites found
+            </h3>
 
-      {/* ── Recipe Detail & Cooking Assistant Modal ── */}
-      <RecipeDetailModal
-        recipe={selectedRecipe}
-        isOpen={!!selectedRecipe}
-        onClose={() => setSelectedRecipe(null)}
-        isSaved={true}
-        onToggleSave={handleToggleSave}
-        onEdit={(recipe) => {
-          setEditingRecipe(recipe);
-          setIsAddModalOpen(true);
-        }}
-      />
-    </FeatureLayout>
+            <p
+              className={`text-xs sm:text-sm max-w-md mt-2 mb-6 ${
+                isDark ? "text-stone-400" : "text-stone-500"
+              }`}
+            >
+              We couldn't find any saved recipes matching your active filters or search terms. Try clearing your filters to see all your bookmarked recipes.
+            </p>
+
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="px-6 py-3 rounded-2xl bg-[#FF922E] hover:bg-[#E67E22] text-white font-bold text-xs sm:text-sm cursor-pointer shadow-sm transition-all"
+            >
+              Reset All Filters
+            </button>
+          </div>
+        ) : (
+          /* Global Empty State (0 saved recipes bookmarked yet) */
+          <div
+            className={`w-full rounded-3xl p-8 sm:p-12 text-center border flex flex-col items-center justify-center transition-all ${
+              isDark
+                ? "bg-[#18130E] border-white/10"
+                : "bg-white border-stone-200/90 shadow-2xs"
+            }`}
+          >
+            <div className="relative mb-5">
+              <img
+                src="/assets/my-recipes/saved_recipes_hero_chef.png"
+                alt="CookVerse Robot Chef with Heart"
+                className="w-32 sm:w-40 h-auto object-contain mx-auto drop-shadow-md"
+              />
+            </div>
+
+            <h3
+              className={`text-xl sm:text-2xl font-bold tracking-tight ${
+                isDark ? "text-[#FFF8EF]" : "text-stone-900"
+              }`}
+            >
+              Your recipe vault is waiting!
+            </h3>
+
+            <p
+              className={`text-xs sm:text-sm max-w-md mt-2 mb-6 ${
+                isDark ? "text-stone-400" : "text-stone-500"
+              }`}
+            >
+              You haven't bookmarked any recipes yet. Browse recipes created by AI or from your cookbook, and click the heart icon on any recipe to save it here for quick access.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => navigate("/recipes")}
+                className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#FF922E] hover:bg-[#E67E22] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-all"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Explore AI Recipes</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/cookbook")}
+                className={`w-full sm:w-auto px-6 py-3 rounded-2xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                  isDark
+                    ? "bg-white/5 border-white/10 text-stone-200 hover:bg-white/10"
+                    : "bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100"
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Browse My Cookbook</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── 5. Interactive Modals ── */}
+        {selectedRecipe && (
+          <RecipeDetailModal
+            recipe={selectedRecipe}
+            isOpen={Boolean(selectedRecipe)}
+            onClose={() => setSelectedRecipe(null)}
+            isSaved={true}
+            onToggleSave={() => handleRemove(selectedRecipe)}
+            onEdit={
+              selectedRecipe.isUserCreated
+                ? () => {
+                    setEditingRecipe(selectedRecipe);
+                    setIsAddModalOpen(true);
+                  }
+                : undefined
+            }
+          />
+        )}
+
+        {isAddModalOpen && (
+          <AddRecipeModal
+            isOpen={isAddModalOpen}
+            onClose={() => {
+              setIsAddModalOpen(false);
+              setEditingRecipe(null);
+            }}
+            onSave={handleSaveEditedRecipe}
+            initialData={editingRecipe}
+          />
+        )}
+      </div>
+    </DashboardLayout>
   );
 }
