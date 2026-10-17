@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { ChefHat, Search, Bell } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { getUserAvatarSource } from "../../utils/avatar";
+import { notificationService } from "../../services/notificationService";
 
 interface HomeHeaderProps {
   onSearchPress?: () => void;
@@ -20,8 +21,33 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { currentUser } = useAuth();
+  const [unreadCount, setUnreadCount] = useState<number>(0);
+  const isNavigatingRef = useRef(false);
+
+  // Subscribe to unread notification count
+  useEffect(() => {
+    let isMounted = true;
+    notificationService.getUnreadCount(currentUser).then((count) => {
+      if (isMounted) setUnreadCount(count);
+    });
+
+    const unsubscribe = notificationService.subscribe((count) => {
+      if (isMounted) setUnreadCount(count);
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, [currentUser]);
 
   const handleProfilePress = () => {
+    if (isNavigatingRef.current) return;
+    isNavigatingRef.current = true;
+    setTimeout(() => {
+      isNavigatingRef.current = false;
+    }, 400);
+
     if (onProfilePress) {
       onProfilePress();
       return;
@@ -30,19 +56,34 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   };
 
   const handleSearchPress = () => {
+    if (isNavigatingRef.current) return;
+    isNavigatingRef.current = true;
+    setTimeout(() => {
+      isNavigatingRef.current = false;
+    }, 400);
+
     if (onSearchPress) {
       onSearchPress();
       return;
     }
-    router.push("/recipes");
+    router.navigate({
+      pathname: "/(tabs)/recipes",
+      params: { focusSearch: "1", fromHome: "1" },
+    } as any);
   };
 
   const handleNotificationPress = () => {
+    if (isNavigatingRef.current) return;
+    isNavigatingRef.current = true;
+    setTimeout(() => {
+      isNavigatingRef.current = false;
+    }, 400);
+
     if (onNotificationPress) {
       onNotificationPress();
       return;
     }
-    router.push("/settings");
+    router.push("/notifications");
   };
 
   const avatarSource = getUserAvatarSource(currentUser?.avatarUrl, isDark);
@@ -66,6 +107,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           onPress={handleSearchPress}
           style={styles.iconButton}
           accessibilityLabel="Search recipes"
+          accessibilityRole="button"
+          accessibilityHint="Search recipes and discover new dishes"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Search size={21} color={colors.textPrimary} strokeWidth={2} />
         </TouchableOpacity>
@@ -75,9 +119,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           onPress={handleNotificationPress}
           style={styles.iconButton}
           accessibilityLabel="Notifications"
+          accessibilityRole="button"
+          accessibilityHint="View meal reminders and updates"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Bell size={21} color={colors.textPrimary} strokeWidth={2} />
-          <View style={[styles.notificationDot, { backgroundColor: colors.primary }]} />
+          {unreadCount > 0 && (
+            <View style={[styles.notificationDot, { backgroundColor: colors.primary }]} />
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -85,6 +134,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           onPress={handleProfilePress}
           style={[styles.avatarWrapper, { borderColor: colors.primary }]}
           accessibilityLabel="User profile"
+          accessibilityRole="button"
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         >
           <Image source={avatarSource} style={styles.avatarImage} />
         </TouchableOpacity>

@@ -17,6 +17,8 @@ interface RecipesSearchAndAddProps {
   placeholder?: string;
   isSearching?: boolean;
   showAddButton?: boolean;
+  autoFocus?: boolean;
+  inputRef?: React.RefObject<TextInput>;
 }
 
 export const RecipesSearchAndAdd: React.FC<RecipesSearchAndAddProps> = ({
@@ -26,6 +28,8 @@ export const RecipesSearchAndAdd: React.FC<RecipesSearchAndAddProps> = ({
   placeholder = "Search recipes by name...",
   isSearching = false,
   showAddButton = true,
+  autoFocus = false,
+  inputRef,
 }) => {
   const { colors, isDark } = useTheme();
 
@@ -47,6 +51,7 @@ export const RecipesSearchAndAdd: React.FC<RecipesSearchAndAddProps> = ({
           <Search size={17} color={isDark ? "#8E8277" : "#9C8F84"} style={styles.searchIcon} />
         )}
         <TextInput
+          ref={inputRef}
           value={searchQuery}
           onChangeText={onSearchChange}
           placeholder={placeholder}
@@ -55,6 +60,7 @@ export const RecipesSearchAndAdd: React.FC<RecipesSearchAndAddProps> = ({
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
+          autoFocus={autoFocus}
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity

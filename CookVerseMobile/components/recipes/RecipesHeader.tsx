@@ -1,20 +1,39 @@
 import React from "react";
-import { View, Text, StyleSheet, Image } from "react-native";
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { ChevronLeft } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 
 interface RecipesHeaderProps {
   title?: string;
   subtitle?: string;
+  showBackButton?: boolean;
+  onBackPress?: () => void;
 }
 
 export const RecipesHeader: React.FC<RecipesHeaderProps> = ({
   title = "Recipes",
   subtitle = "Your saved recipes,\nall in one place. ❤️",
+  showBackButton = false,
+  onBackPress,
 }) => {
   const { colors, isDark } = useTheme();
 
   return (
     <View style={styles.container}>
+      {showBackButton && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={onBackPress}
+          style={styles.backButton}
+          accessibilityLabel="Go back to Home"
+        >
+          <ChevronLeft
+            size={24}
+            color={isDark ? "#FFF4E6" : colors.textPrimary}
+            strokeWidth={2.4}
+          />
+        </TouchableOpacity>
+      )}
       <View style={styles.textWrap}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
         <Text style={[styles.subtitle, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
@@ -44,6 +63,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 12,
     paddingBottom: 8,
+  },
+  backButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 8,
   },
   textWrap: {
     flex: 1,

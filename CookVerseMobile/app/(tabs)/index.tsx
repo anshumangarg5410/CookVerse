@@ -179,9 +179,9 @@ export default function HomeScreen() {
   };
 
   const handleSearchSubmit = (query: string) => {
-    router.push({
-      pathname: "/recipes",
-      params: { q: query },
+    router.navigate({
+      pathname: "/(tabs)/recipes",
+      params: { q: query, fromHome: "1" },
     } as any);
   };
 
@@ -205,9 +205,14 @@ export default function HomeScreen() {
       >
         {/* 1. TOP HEADER */}
         <HomeHeader
-          onSearchPress={() => router.push("/recipes")}
-          onNotificationPress={() => router.push("/settings")}
-          onProfilePress={() => router.push("/profile")}
+          onSearchPress={() =>
+            router.navigate({
+              pathname: "/(tabs)/recipes",
+              params: { focusSearch: "1", fromHome: "1" },
+            } as any)
+          }
+          onNotificationPress={() => router.push("/notifications")}
+          onProfilePress={() => router.navigate("/(tabs)/profile" as any)}
         />
 
         {/* 2. PERSONALIZED HERO WITH CHEF ROBOT */}
@@ -235,7 +240,7 @@ export default function HomeScreen() {
           title="Popular Recipes"
           icon={<Image source={IMG_FLAME} style={styles.flameIcon} resizeMode="contain" />}
           recipes={popularRecipes}
-          seeAllRoute="/recipes"
+          seeAllRoute="/(tabs)/recipes"
           onFavoriteToggle={handleFavoriteToggle}
         />
 
@@ -253,7 +258,7 @@ export default function HomeScreen() {
           title="Healthy Picks for You"
           icon={<Leaf size={17} color="#22C55E" strokeWidth={2.4} />}
           recipes={healthyPicks}
-          seeAllRoute="/recipes"
+          seeAllRoute="/(tabs)/recipes"
           onFavoriteToggle={handleFavoriteToggle}
         />
       </ScrollView>

@@ -9,7 +9,7 @@ import {
   Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { Recipe } from "../../types";
@@ -29,6 +29,7 @@ import { AddRecipeModal } from "../../components/recipes/AddRecipeModal";
 
 export default function RecipesScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ q?: string; focusSearch?: string; fromHome?: string }>();
   const { colors, isDark } = useTheme();
   const { isLoggedIn, currentUser } = useAuth();
 
@@ -71,6 +72,16 @@ export default function RecipesScreen() {
     }, 350);
     return () => clearTimeout(handler);
   }, [searchQuery]);
+
+  // Handle incoming search query or focusSearch parameter from home header
+  useEffect(() => {
+    if (params.q) {
+      setSearchQuery(params.q);
+      setActiveTab("explore");
+    } else if (params.focusSearch === "1") {
+      setActiveTab("explore");
+    }
+  }, [params.q, params.focusSearch]);
 
   // Initial Data Fetch
   useEffect(() => {
@@ -406,6 +417,14 @@ export default function RecipesScreen() {
               ? "Explore culinary creations powered by TheMealDB 🌍"
               : "Your personal cookbook, saved across web & mobile ❤️"
           }
+          showBackButton={params.fromHome === "1"}
+          onBackPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.navigate("/(tabs)");
+            }
+          }}
         />
 
         {/* ── 2. Segmented Tab Switch: Explore vs Saved ── */}
@@ -423,6 +442,7 @@ export default function RecipesScreen() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           isSearching={isSearching}
+          autoFocus={params.focusSearch === "1"}
           placeholder={
             activeTab === "explore"
               ? "Search real recipes (e.g. Arrabiata, Curry)..."
@@ -532,9 +552,9 @@ export default function RecipesScreen() {
                 <View style={styles.column}>
                   {exploreRecipes
                     .filter((_, idx) => idx % 2 === 0)
-                    .map((recipe) => (
+                    .map((recipe, idx) => (
                       <RecipeCard
-                        key={recipe.id}
+                        key={`${recipe.id}-col0-${idx}`}
                         recipe={recipe}
                         isSaved={isRecipeSaved(recipe.id)}
                         onPress={handleRecipePress}
@@ -547,9 +567,9 @@ export default function RecipesScreen() {
                 <View style={styles.column}>
                   {exploreRecipes
                     .filter((_, idx) => idx % 2 === 1)
-                    .map((recipe) => (
+                    .map((recipe, idx) => (
                       <RecipeCard
-                        key={recipe.id}
+                        key={`${recipe.id}-col1-${idx}`}
                         recipe={recipe}
                         isSaved={isRecipeSaved(recipe.id)}
                         onPress={handleRecipePress}
@@ -617,9 +637,9 @@ export default function RecipesScreen() {
                 <View style={styles.column}>
                   {filteredSavedRecipes
                     .filter((_, idx) => idx % 2 === 0)
-                    .map((recipe) => (
+                    .map((recipe, idx) => (
                       <RecipeCard
-                        key={recipe.id}
+                        key={`${recipe.id}-saved-col0-${idx}`}
                         recipe={recipe}
                         isSaved={true}
                         onPress={handleRecipePress}
@@ -634,9 +654,9 @@ export default function RecipesScreen() {
                 <View style={styles.column}>
                   {filteredSavedRecipes
                     .filter((_, idx) => idx % 2 === 1)
-                    .map((recipe) => (
+                    .map((recipe, idx) => (
                       <RecipeCard
-                        key={recipe.id}
+                        key={`${recipe.id}-saved-col1-${idx}`}
                         recipe={recipe}
                         isSaved={true}
                         onPress={handleRecipePress}

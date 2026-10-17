@@ -45,14 +45,14 @@ export const CategoryPills: React.FC<CategoryPillsProps> = ({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {categories.map((cat) => {
+        {categories.map((cat, idx) => {
           const isSelected =
             selectedCategory.toLowerCase() === cat.name.toLowerCase();
           const emoji = CATEGORY_EMOJIS[cat.name] || "🍲";
 
           return (
             <TouchableOpacity
-              key={cat.id || cat.name}
+              key={`${cat.id || cat.name}-${idx}`}
               activeOpacity={0.8}
               onPress={() => onSelectCategory(cat.name)}
               style={[

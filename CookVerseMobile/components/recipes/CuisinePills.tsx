@@ -80,14 +80,14 @@ export const CuisinePills: React.FC<CuisinePillsProps> = ({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {cuisines.map((cuisine) => {
+        {cuisines.map((cuisine, idx) => {
           const isSelected =
             selectedCuisine.toLowerCase() === cuisine.toLowerCase();
           const flag = CUISINE_FLAGS[cuisine] || "🍽️";
 
           return (
             <TouchableOpacity
-              key={cuisine}
+              key={`${cuisine}-${idx}`}
               activeOpacity={0.8}
               onPress={() => onSelectCuisine(isSelected && cuisine !== "All" ? "All" : cuisine)}
               style={[

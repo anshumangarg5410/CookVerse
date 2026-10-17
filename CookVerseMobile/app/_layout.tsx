@@ -67,6 +67,13 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="notifications"
+          options={{
+            headerShown: false,
+            presentation: "card",
+          }}
+        />
+        <Stack.Screen
           name="edit-profile"
           options={{
             headerShown: false,
