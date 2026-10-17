@@ -154,8 +154,8 @@ export default function DashboardWelcomeHero({ searchInputRef }) {
         </div>
 
         {/* ── Right Content: Robot Chef & Culinary Slogan ── */}
-        <div className="w-full lg:max-w-[44%] flex items-center justify-center lg:justify-end relative select-none">
-          <div className="relative flex items-center justify-center">
+        <div className="w-full lg:max-w-[44%] flex items-center justify-center lg:justify-end lg:pr-8 xl:pr-12 relative select-none">
+          <div className="relative flex items-center justify-center lg:-translate-x-4 xl:-translate-x-6">
             {/* Slogan Text: 'Better Ingredients Happier You! 🧡' */}
             <div className="hidden sm:block absolute -left-12 sm:-left-20 top-6 text-center rotate-[-4deg] pointer-events-none z-20">
               <p
