@@ -74,7 +74,11 @@ export default function BackendOfflineModal() {
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#FF6422] to-[#FF8540] flex items-center justify-center text-white shadow-md shadow-orange-500/20">
                   <ChefHat className="w-5 h-5" />
                 </div>
-                <span className="text-xl sm:text-2xl font-black font-heading tracking-tight text-[#2B1810] dark:text-white">
+                <span
+                  className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${
+                    isDark ? "text-white" : "text-[#2B1810]"
+                  }`}
+                >
                   Cook<span className="text-[#FF6422]">Verse</span>
                 </span>
               </div>
@@ -86,7 +90,7 @@ export default function BackendOfflineModal() {
                   onClick={handleDecorativeClose}
                   className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
                     isDark
-                      ? "bg-[#29221D] border-[#3D332B] text-neutral-400 hover:text-white hover:bg-[#342B24]"
+                      ? "bg-[#29211B] border-[#44362B] text-[#D8CCC1] hover:text-white hover:bg-[#382C23]"
                       : "bg-[#F5EFE6] border-[#E8DEC0]/80 text-[#786558] hover:text-[#2B1810] hover:bg-[#EFE5D8]"
                   }`}
                   aria-label="Kitchen offline"
@@ -102,7 +106,11 @@ export default function BackendOfflineModal() {
                       initial={{ opacity: 0, y: -6, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -4, scale: 0.95 }}
-                      className="absolute right-0 top-12 z-10 w-52 p-2.5 rounded-xl text-center text-xs font-medium shadow-lg bg-[#2B1810] text-white dark:bg-neutral-800 dark:text-neutral-100 border border-white/10 pointer-events-none"
+                      className={`absolute right-0 top-12 z-10 w-52 p-2.5 rounded-xl text-center text-xs font-medium shadow-lg border pointer-events-none ${
+                        isDark
+                          ? "bg-[#241E19] text-[#F0E6DC] border-[#423429]"
+                          : "bg-[#2B1810] text-white border-black/10"
+                      }`}
                     >
                       Kitchen offline — please use the <strong>Try Again</strong> button below.
                     </motion.div>
@@ -139,7 +147,7 @@ export default function BackendOfflineModal() {
                   <span
                     className={`inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase border ${
                       isDark
-                        ? "bg-[#3D2214] text-[#FF7A38] border-[#5A311A]"
+                        ? "bg-[#FF6422]/20 text-[#FF8A4C] border-[#FF6422]/35"
                         : "bg-[#FFEADA] text-[#FF5B14] border-[#FFD9C2]"
                     }`}
                   >
@@ -150,7 +158,9 @@ export default function BackendOfflineModal() {
                 {/* Main Heading */}
                 <h2
                   id="backend-offline-title"
-                  className="text-2xl sm:text-3xl md:text-[32px] font-black font-heading tracking-tight text-[#2B1810] dark:text-white leading-tight mb-2.5"
+                  className={`text-2xl sm:text-3xl md:text-[32px] font-black font-heading tracking-tight leading-tight mb-2.5 ${
+                    isDark ? "text-white" : "text-[#2B1810]"
+                  }`}
                 >
                   Our Kitchen is Taking a Break
                 </h2>
@@ -158,7 +168,9 @@ export default function BackendOfflineModal() {
                 {/* Description */}
                 <p
                   id="backend-offline-desc"
-                  className="text-sm sm:text-base leading-relaxed text-[#786558] dark:text-[#B5A599] mb-5 sm:mb-6"
+                  className={`text-sm sm:text-base leading-relaxed mb-5 sm:mb-6 ${
+                    isDark ? "text-[#E0D5CB]" : "text-[#6B574B]"
+                  }`}
                 >
                   Looks like our servers are temporarily unavailable. We're working
                   hard to get everything back and cooking soon! 🍲
@@ -170,20 +182,24 @@ export default function BackendOfflineModal() {
                   <div
                     className={`flex flex-col items-center text-center p-2.5 sm:p-3 rounded-2xl border transition-all ${
                       isDark
-                        ? "bg-[#241F1B]/90 border-[#382F28]"
-                        : "bg-[#F8F3EB]/90 border-[#EDE4D5]/80"
+                        ? "bg-[#27201B] border-[#44372D] shadow-sm"
+                        : "bg-[#F7F2E9] border-[#EDE4D5]/80"
                     }`}
                   >
                     <div
                       className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center mb-1.5 shadow-sm ${
                         isDark
-                          ? "bg-[#3D2214] text-[#FF7A38]"
+                          ? "bg-[#FF6422]/20 text-[#FF8540]"
                           : "bg-[#FFEADA] text-[#FF6422]"
                       }`}
                     >
                       <ChefHat className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <span className="text-[11px] sm:text-xs font-semibold leading-tight text-[#543D2F] dark:text-[#D1C2B5]">
+                    <span
+                      className={`text-[11px] sm:text-xs font-semibold leading-tight ${
+                        isDark ? "text-[#F5EDE4]" : "text-[#4A3528]"
+                      }`}
+                    >
                       Checking our servers
                     </span>
                   </div>
@@ -192,20 +208,24 @@ export default function BackendOfflineModal() {
                   <div
                     className={`flex flex-col items-center text-center p-2.5 sm:p-3 rounded-2xl border transition-all ${
                       isDark
-                        ? "bg-[#241F1B]/90 border-[#382F28]"
-                        : "bg-[#F8F3EB]/90 border-[#EDE4D5]/80"
+                        ? "bg-[#27201B] border-[#44372D] shadow-sm"
+                        : "bg-[#F7F2E9] border-[#EDE4D5]/80"
                     }`}
                   >
                     <div
                       className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center mb-1.5 shadow-sm ${
                         isDark
-                          ? "bg-[#382B14] text-[#F5A623]"
+                          ? "bg-[#F59E0B]/20 text-[#FBBF24]"
                           : "bg-[#FEF3D6] text-[#D98A16]"
                       }`}
                     >
                       <RotateCw className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <span className="text-[11px] sm:text-xs font-semibold leading-tight text-[#543D2F] dark:text-[#D1C2B5]">
+                    <span
+                      className={`text-[11px] sm:text-xs font-semibold leading-tight ${
+                        isDark ? "text-[#F5EDE4]" : "text-[#4A3528]"
+                      }`}
+                    >
                       Restoring everything
                     </span>
                   </div>
@@ -214,20 +234,24 @@ export default function BackendOfflineModal() {
                   <div
                     className={`flex flex-col items-center text-center p-2.5 sm:p-3 rounded-2xl border transition-all ${
                       isDark
-                        ? "bg-[#241F1B]/90 border-[#382F28]"
-                        : "bg-[#F8F3EB]/90 border-[#EDE4D5]/80"
+                        ? "bg-[#27201B] border-[#44372D] shadow-sm"
+                        : "bg-[#F7F2E9] border-[#EDE4D5]/80"
                     }`}
                   >
                     <div
                       className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center mb-1.5 shadow-sm ${
                         isDark
-                          ? "bg-[#1A3322] text-[#48BB78]"
+                          ? "bg-[#10B981]/20 text-[#34D399]"
                           : "bg-[#EAF5E9] text-[#2E8B57]"
                       }`}
                     >
                       <Heart className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                     </div>
-                    <span className="text-[11px] sm:text-xs font-semibold leading-tight text-[#543D2F] dark:text-[#D1C2B5]">
+                    <span
+                      className={`text-[11px] sm:text-xs font-semibold leading-tight ${
+                        isDark ? "text-[#F5EDE4]" : "text-[#4A3528]"
+                      }`}
+                    >
                       Back to delicious recipes soon
                     </span>
                   </div>
