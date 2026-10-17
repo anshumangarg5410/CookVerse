@@ -25,36 +25,6 @@ import { useAuth } from "../../context/AuthContext";
 import ThemeToggle from "./ThemeToggle";
 import { getUserAvatar } from "../../utils/avatar";
 
-// Module-level guard: ensures the entrance animation is never repeated during client-side navigation
-let hasNavbarEntranceAnimated = false;
-
-function checkAlreadyAnimated() {
-  if (hasNavbarEntranceAnimated) return true;
-  try {
-    if (
-      typeof window !== "undefined" &&
-      sessionStorage.getItem("cookverse_navbar_animated") === "true"
-    ) {
-      hasNavbarEntranceAnimated = true;
-      return true;
-    }
-  } catch {
-    // Graceful fallback if storage is restricted
-  }
-  return false;
-}
-
-function markNavbarAnimated() {
-  hasNavbarEntranceAnimated = true;
-  try {
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("cookverse_navbar_animated", "true");
-    }
-  } catch {
-    // Graceful fallback
-  }
-}
-
 /**
  * Unified CookVerse Navbar
  */
@@ -64,15 +34,6 @@ export default function Navbar() {
   const { openLogin, openSignUp } = useAuthModal();
   const location = useLocation();
   const navigate = useNavigate();
-
-  // Entrance animation plays only once on the first site load in this session
-  const [shouldAnimateEntrance] = useState(() => !checkAlreadyAnimated());
-
-  useEffect(() => {
-    if (shouldAnimateEntrance) {
-      markNavbarAnimated();
-    }
-  }, [shouldAnimateEntrance]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -170,14 +131,7 @@ export default function Navbar() {
         />
 
         {/* ── 3. FLOATING PILL NAVBAR SURFACE ── */}
-        <motion.div
-          initial={shouldAnimateEntrance ? { y: -16, opacity: 0 } : false}
-          animate={{ y: 0, opacity: 1 }}
-          transition={
-            shouldAnimateEntrance
-              ? { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
-              : { duration: 0 }
-          }
+        <div
           className={`pointer-events-auto relative w-full h-[64px] sm:h-[78px] rounded-full px-3.5 sm:px-6 lg:px-7 flex items-center justify-between transition-all duration-300 backdrop-blur-xl ${
             isDark
               ? "bg-[#131722]/90 border border-white/[0.12] shadow-[0_16px_50px_rgba(0,0,0,0.7),0_0_20px_rgba(255,159,67,0.06)] hover:border-white/[0.20]"
@@ -497,7 +451,7 @@ export default function Navbar() {
               </button>
             </div>
           )}
-        </motion.div>
+        </div>
       </div>
 
       {/* ── RESPONSIVE MOBILE DROPDOWN MENU ── */}
