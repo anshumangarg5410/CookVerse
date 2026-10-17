@@ -55,7 +55,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   showBackButton = false,
 }) => {
   const router = useRouter();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, accentColor } = useTheme();
   const { currentUser, updateUserPreferences } = useAuth();
 
   const [activeModal, setActiveModal] = useState<ModalType>("none");
@@ -127,10 +127,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <SettingsSection
           title="Profile & Preferences"
           subtitle="Manage your personal information and goals"
-          icon={<User size={16} color="#FF7A00" strokeWidth={2.4} />}
+          icon={<User size={16} color={colors.primary} strokeWidth={2.4} />}
         >
           <SettingsRow
-            icon={<User size={18} color="#FF7A00" strokeWidth={2.4} />}
+            icon={<User size={18} color={colors.primary} strokeWidth={2.4} />}
             label="Edit Profile & Preferences"
             subtitle="Manage your personal details, dietary choices and health goals."
             showDivider={false}
@@ -149,9 +149,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           {/* App Color */}
           <SettingsRow
-            icon={<Droplet size={18} color="#FF7A00" strokeWidth={2.4} />}
+            icon={<Droplet size={18} color={colors.primary} strokeWidth={2.4} />}
             label="App Color"
-            value="Default Orange"
+            value={accentColor.name}
             showDivider={true}
             onPress={() => setActiveModal("appColor")}
           />

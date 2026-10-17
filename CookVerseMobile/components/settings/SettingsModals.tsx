@@ -14,6 +14,7 @@ import { X, Check, Sparkles, Shield, AlertTriangle } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { authService } from "../../services/authService";
+import { ACCENT_COLOR_PRESETS, AccentColorId } from "../../constants/Colors";
 
 export type ModalType =
   | "none"
@@ -58,20 +59,12 @@ const GOAL_CHOICES = [
 
 const LANGUAGE_CHOICES = ["English", "Spanish", "French", "German", "Hindi"];
 
-const APP_COLOR_CHOICES = [
-  { name: "Default Orange", hex: "#FF7A00" },
-  { name: "Emerald Green", hex: "#16A34A" },
-  { name: "Royal Blue", hex: "#2563EB" },
-  { name: "Amber Gold", hex: "#D97706" },
-  { name: "Crimson Red", hex: "#DC2626" },
-];
-
 export const SettingsModals: React.FC<SettingsModalsProps> = ({
   activeModal,
   onClose,
   onPreferencesUpdated,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, accentColorId, setAccentColor } = useTheme();
   const { currentUser, updateUserProfile, updateUserPreferences, logoutUser } = useAuth();
 
   // Edit Profile States
@@ -434,26 +427,44 @@ export const SettingsModals: React.FC<SettingsModalsProps> = ({
               </Text>
 
               <View style={styles.listWrap}>
-                {APP_COLOR_CHOICES.map((col, idx) => (
-                  <TouchableOpacity
-                    key={col.name}
-                    activeOpacity={0.8}
-                    onPress={onClose}
-                    style={[
-                      styles.listItem,
-                      {
-                        backgroundColor: idx === 0 ? (isDark ? "#29241E" : "#FFF7EB") : "transparent",
-                        borderColor: idx === 0 ? colors.primary : isDark ? "#2F2A24" : "#F0E4D5",
-                      },
-                    ]}
-                  >
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                      <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: col.hex }} />
-                      <Text style={[styles.listItemText, { color: colors.textPrimary }]}>{col.name}</Text>
-                    </View>
-                    {idx === 0 ? <Check size={16} color={colors.primary} strokeWidth={2.6} /> : null}
-                  </TouchableOpacity>
-                ))}
+                {Object.values(ACCENT_COLOR_PRESETS).map((col) => {
+                  const isSelected = col.id === accentColorId;
+                  return (
+                    <TouchableOpacity
+                      key={col.id}
+                      activeOpacity={0.8}
+                      onPress={async () => {
+                        await setAccentColor(col.id);
+                        onPreferencesUpdated?.();
+                        onClose();
+                      }}
+                      style={[
+                        styles.listItem,
+                        {
+                          backgroundColor: isSelected
+                            ? isDark
+                              ? "rgba(255, 255, 255, 0.05)"
+                              : "rgba(0, 0, 0, 0.03)"
+                            : "transparent",
+                          borderColor: isSelected
+                            ? col.hex
+                            : isDark
+                            ? "#2F2A24"
+                            : "#F0E4D5",
+                          borderWidth: isSelected ? 1.5 : 1,
+                        },
+                      ]}
+                    >
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                        <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: col.hex }} />
+                        <Text style={[styles.listItemText, { color: colors.textPrimary, fontWeight: isSelected ? "600" : "400" }]}>
+                          {col.name}
+                        </Text>
+                      </View>
+                      {isSelected ? <Check size={16} color={col.hex} strokeWidth={2.6} /> : null}
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             </View>
           )}
