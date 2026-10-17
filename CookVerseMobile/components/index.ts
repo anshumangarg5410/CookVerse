@@ -21,4 +21,5 @@ export { UpdateNotification } from "./UpdateNotification";
 export * from "./home";
 export * from "./settings";
 export { ComingSoonScreen } from "./common/ComingSoonScreen";
+export { BackendOfflineModal } from "./common/BackendOfflineModal";
 export { AnimatedSplashScreen } from "./splash/AnimatedSplashScreen";

@@ -6,8 +6,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { UpdateProvider } from "../context/UpdateContext";
+import { BackendHealthProvider } from "../context/BackendHealthContext";
 import { AuthModal } from "../components/AuthModal";
 import { UpdateNotification } from "../components/UpdateNotification";
+import { BackendOfflineModal } from "../components/common/BackendOfflineModal";
 import { AnimatedSplashScreen } from "../components/splash/AnimatedSplashScreen";
 import { AuthLoadingScreen } from "../components/AuthLoadingScreen";
 
@@ -144,18 +146,21 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AuthProvider>
-          <UpdateProvider>
-            <RootNavigator />
-            <UpdateNotification />
-            {!isSplashComplete && (
-              <AnimatedSplashScreen
-                onFinish={() => setIsSplashComplete(true)}
-                durationMs={2800}
-              />
-            )}
-          </UpdateProvider>
-        </AuthProvider>
+        <BackendHealthProvider>
+          <AuthProvider>
+            <UpdateProvider>
+              <RootNavigator />
+              <UpdateNotification />
+              <BackendOfflineModal />
+              {!isSplashComplete && (
+                <AnimatedSplashScreen
+                  onFinish={() => setIsSplashComplete(true)}
+                  durationMs={2800}
+                />
+              )}
+            </UpdateProvider>
+          </AuthProvider>
+        </BackendHealthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
