@@ -33,7 +33,7 @@
     "web": "expo start --web",
     "build:apk": "eas build --platform android --profile production",
     "build:apk:local": "eas build --platform android --profile production --local",
-    "update:ota": "eas update --channel production"
+    "update:ota": "eas update --channel production --environment production"
   },
   "private": true
 }
