@@ -16,7 +16,7 @@ export const HomeHero: React.FC = () => {
     return "Good Evening,";
   };
 
-  const displayName = currentUser?.name ? currentUser.name.split(" ")[0] : "Anshuman";
+  const displayName = currentUser?.name ? currentUser.name.split(" ")[0] : "Chef";
 
   return (
     <View style={styles.container}>

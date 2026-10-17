@@ -52,7 +52,7 @@ const INITIAL_POPULAR_RECIPES: HomeRecipeItem[] = [
     cookTime: "25 min",
     image: IMG_PANEER,
     badges: ["High Protein", "Indian", "Healthy"],
-    isSaved: true,
+    isSaved: false,
   },
   {
     id: "pop-3",
@@ -79,7 +79,7 @@ const INITIAL_HEALTHY_PICKS: HomeRecipeItem[] = [
     cookTime: "30 min",
     image: IMG_CHOLE,
     badges: ["Indian", "High Protein"],
-    isSaved: true,
+    isSaved: false,
   },
   {
     id: "hp-3",

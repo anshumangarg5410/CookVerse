@@ -77,7 +77,7 @@ export default function DashboardSidebar({ mobileOpen = false, onCloseMobile }) 
   ];
 
   const avatarSrc = getUserAvatar(user?.avatarUrl || user?.avatar, isDark);
-  const userName = user?.name || "Chef Anshuman";
+  const userName = user?.name || "Chef";
   const userPlan = user?.plan || "Free Plan";
 
   // Check if a nav item is currently active

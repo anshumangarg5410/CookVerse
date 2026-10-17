@@ -37,18 +37,7 @@ const CATEGORIES = [
   "Other",
 ];
 
-// Reference items matching the CookVerse shopping list design
-const INITIAL_DEMO_ITEMS = [
-  { id: "s1", name: "Tomatoes", category: "Vegetables & Fruits", quantity: "4 pcs", checked: true },
-  { id: "s2", name: "Onions", category: "Vegetables & Fruits", quantity: "2 pcs", checked: false },
-  { id: "s3", name: "Spinach", category: "Vegetables & Fruits", quantity: "1 bunch", checked: false },
-  { id: "s4", name: "Milk", category: "Dairy & Eggs", quantity: "1 L", checked: false },
-  { id: "s5", name: "Paneer", category: "Dairy & Eggs", quantity: "200 g", checked: false },
-  { id: "s6", name: "Eggs", category: "Dairy & Eggs", quantity: "6 pcs", checked: false },
-  { id: "s7", name: "Olive oil", category: "Pantry & Spices", quantity: "1 bottle", checked: false },
-  { id: "s8", name: "Turmeric powder", category: "Pantry & Spices", quantity: "1 pack", checked: false },
-  { id: "s9", name: "Basmati rice", category: "Pantry & Spices", quantity: "1 kg", checked: false },
-];
+
 
 // Helper to assign a fitting emoji icon based on ingredient name
 function getIngredientEmoji(name = "") {
@@ -132,8 +121,8 @@ function guessCategory(name = "") {
 export default function ShoppingListPage() {
   const { isDark } = useTheme();
 
-  // State management: Seed with reference items to match initial design
-  const [items, setItems] = useState(INITIAL_DEMO_ITEMS);
+  // State management: Clean real initial items
+  const [items, setItems] = useState([]);
   const [newItemName, setNewItemName] = useState("");
   const [newQuantity, setNewQuantity] = useState("1");
   const [newUnit, setNewUnit] = useState("pcs");
@@ -147,11 +136,11 @@ export default function ShoppingListPage() {
     async function loadData() {
       try {
         const res = await fetchSyncData();
-        if (isMounted && res?.success && Array.isArray(res.data?.shoppingList) && res.data.shoppingList.length > 0) {
+        if (isMounted && res?.success && Array.isArray(res.data?.shoppingList)) {
           setItems(res.data.shoppingList);
         }
       } catch (_err) {
-        // Silently preserve demo items on network failure
+        // Leave empty on network failure
       }
     }
 
@@ -248,11 +237,7 @@ export default function ShoppingListPage() {
     toast.success(`Cleared ${completedItems} completed item${completedItems > 1 ? "s" : ""}`);
   };
 
-  // Reset / Seed sample items
-  const handleResetSample = () => {
-    persistItems(INITIAL_DEMO_ITEMS);
-    toast.success("Loaded sample supermarket list");
-  };
+
 
   // Toggle category collapse
   const toggleCategoryCollapse = (cat) => {
@@ -302,21 +287,6 @@ export default function ShoppingListPage() {
                   </div>
                 </div>
 
-                {/* Reset demo action if needed */}
-                {totalItems === 0 && (
-                  <button
-                    type="button"
-                    onClick={handleResetSample}
-                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                      isDark
-                        ? "bg-[#1E1813] border-[#382F26] text-stone-300 hover:text-white"
-                        : "bg-white border-stone-200 text-stone-600 hover:text-stone-900 shadow-sm"
-                    }`}
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 text-[#FF6422]" />
-                    Load Sample List
-                  </button>
-                )}
               </div>
 
               {/* 2. Top Summary & Actions Bar */}
@@ -486,21 +456,11 @@ export default function ShoppingListPage() {
                   </p>
 
                   <div className="flex flex-wrap items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleResetSample}
-                      className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#FF5E1A] to-[#FF7E3D] hover:from-[#F05310] hover:to-[#FF6F2B] shadow-md shadow-orange-500/25 transition-all cursor-pointer"
-                    >
-                      Load Sample Items
-                    </button>
                     <Link
                       to="/recipes"
-                      className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition-all cursor-pointer ${
-                        isDark
-                          ? "bg-[#251E17] border-[#3D3125] text-stone-200 hover:text-white"
-                          : "bg-stone-100 border-stone-200 text-stone-700 hover:text-stone-900"
-                      }`}
+                      className="px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#FF5E1A] to-[#FF7E3D] hover:from-[#F05310] hover:to-[#FF6F2B] shadow-md shadow-orange-500/25 transition-all cursor-pointer inline-flex items-center gap-2"
                     >
+                      <Sparkles className="w-4 h-4" />
                       Explore Recipes
                     </Link>
                   </div>

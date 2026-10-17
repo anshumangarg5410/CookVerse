@@ -24,9 +24,9 @@ export default function IngredientScannerPage() {
 
   const [currentProduct, setCurrentProduct] = useState(null);
   const initialBarcode =
-    new URLSearchParams(window.location.search).get("barcode") || "8901262010010";
+    new URLSearchParams(window.location.search).get("barcode") || "";
   const [selectedBarcode, setSelectedBarcode] = useState(initialBarcode);
-  const [loadingProduct, setLoadingProduct] = useState(true);
+  const [loadingProduct, setLoadingProduct] = useState(!!initialBarcode);
   const [lookupError, setLookupError] = useState("");
 
   /**
@@ -99,14 +99,18 @@ export default function IngredientScannerPage() {
       }
     });
 
-    productService.getProductByBarcode(initialBarcode).then((res) => {
-      if (isMounted) {
-        if (res.success && res.data) {
-          setCurrentProduct(res.data);
+    if (initialBarcode) {
+      productService.getProductByBarcode(initialBarcode).then((res) => {
+        if (isMounted) {
+          if (res.success && res.data) {
+            setCurrentProduct(res.data);
+          }
+          setLoadingProduct(false);
         }
-        setLoadingProduct(false);
-      }
-    });
+      });
+    } else {
+      setLoadingProduct(false);
+    }
 
     return () => {
       isMounted = false;

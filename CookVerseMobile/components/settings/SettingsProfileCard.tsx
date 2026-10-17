@@ -15,8 +15,8 @@ export const SettingsProfileCard: React.FC<SettingsProfileCardProps> = ({ onPres
   const { colors, isDark } = useTheme();
   const { currentUser, isLoggedIn } = useAuth();
 
-  const displayName = currentUser?.name || (isLoggedIn ? "CookVerse Chef" : "Anshuman Garg");
-  const displayEmail = currentUser?.email || (isLoggedIn ? "chef@cookverse.ai" : "anshumangarg5410@gmail.com");
+  const displayName = currentUser?.name || (isLoggedIn ? "CookVerse Chef" : "Guest Chef");
+  const displayEmail = currentUser?.email || (isLoggedIn ? "" : "Sign in to sync recipes");
   const avatarSource = getUserAvatarSource(currentUser?.avatarUrl, isDark);
 
   return (

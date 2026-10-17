@@ -21,7 +21,6 @@ import { useRouter } from "expo-router";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import { Layout } from "../constants/Layout";
-import { MOCK_RECIPES } from "../data/mockData";
 import { Recipe } from "../types";
 import { syncService } from "../services/syncService";
 
@@ -30,20 +29,13 @@ export default function SavedRecipesScreen() {
   const { colors, isDark } = useTheme();
   const { isLoggedIn, openLogin } = useAuth();
 
-  // Initially populated with saved mock recipes
-  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>(
-    MOCK_RECIPES.filter((r) => r.isSaved)
-  );
+  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
 
   React.useEffect(() => {
     let isMounted = true;
     syncService.fetchSyncData().then((res) => {
-      if (isMounted && res.success && res.data?.savedRecipes && res.data.savedRecipes.length > 0) {
-        const enriched = res.data.savedRecipes.map((saved: any) => {
-          const match = MOCK_RECIPES.find((r) => String(r.id) === String(saved.id));
-          return match ? { ...match, ...saved } : saved;
-        });
-        setSavedRecipes(enriched);
+      if (isMounted && res.success && Array.isArray(res.data?.savedRecipes)) {
+        setSavedRecipes(res.data.savedRecipes);
       }
     });
     return () => {

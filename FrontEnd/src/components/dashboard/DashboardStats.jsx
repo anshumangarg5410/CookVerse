@@ -35,21 +35,20 @@ export default function DashboardStats() {
   const loading = isSyncLoading && isScanLoading;
 
   const stats = useMemo(() => {
-    let savedCount = 5;
-    let customCount = 12;
-    let planCount = 3;
-    let scanCount = 8;
+    let savedCount = 0;
+    let customCount = 0;
+    let planCount = 0;
+    let scanCount = 0;
 
     if (syncData) {
-      if (Array.isArray(syncData.savedRecipes) && syncData.savedRecipes.length > 0) {
+      if (Array.isArray(syncData.savedRecipes)) {
         savedCount = syncData.savedRecipes.length;
       }
-      if (Array.isArray(syncData.customRecipes) && syncData.customRecipes.length > 0) {
+      if (Array.isArray(syncData.customRecipes)) {
         customCount = syncData.customRecipes.length;
       }
       if (syncData.mealPlan && typeof syncData.mealPlan === "object") {
-        const activeDays = Object.keys(syncData.mealPlan).length;
-        if (activeDays > 0) planCount = activeDays;
+        planCount = Object.keys(syncData.mealPlan).length;
       }
     }
 
@@ -57,7 +56,7 @@ export default function DashboardStats() {
       const total =
         scanHistoryData.total ??
         (Array.isArray(scanHistoryData.history) ? scanHistoryData.history.length : 0);
-      if (total > 0) scanCount = total;
+      scanCount = total;
     }
 
     return {
@@ -71,43 +70,43 @@ export default function DashboardStats() {
   const cards = [
     {
       id: "recipes",
-      title: "Recipes Generated",
+      title: "Recipes Created",
       value: stats.recipesGenerated,
-      change: "↑ +3 this week",
+      change: stats.recipesGenerated > 0 ? `${stats.recipesGenerated} in cookbook` : "Ready to create",
       icon: ChefHat,
       iconBg: "bg-[#FF922E]/20 text-[#FF922E]",
       barColor: "bg-[#FF922E]",
-      bars: [30, 50, 75, 100],
+      bars: stats.recipesGenerated > 0 ? [30, 50, 75, 100] : [15, 15, 15, 15],
     },
     {
       id: "scanned",
       title: "Food Items Scanned",
       value: stats.itemsScanned,
-      change: "↑ +2 this week",
+      change: stats.itemsScanned > 0 ? `${stats.itemsScanned} in history` : "Ready to scan",
       icon: ScanLine,
       iconBg: "bg-[#32D583]/20 text-[#32D583]",
       barColor: "bg-[#32D583]",
-      bars: [25, 45, 80, 100],
+      bars: stats.itemsScanned > 0 ? [25, 45, 80, 100] : [15, 15, 15, 15],
     },
     {
       id: "plans",
       title: "Meal Plans Created",
       value: stats.mealPlansCreated,
-      change: "↑ +1 this week",
+      change: stats.mealPlansCreated > 0 ? `${stats.mealPlansCreated} active days` : "No plans set",
       icon: Calendar,
       iconBg: "bg-[#FF5A52]/20 text-[#FF5A52]",
       barColor: "bg-[#FF5A52]",
-      bars: [40, 60, 50, 90],
+      bars: stats.mealPlansCreated > 0 ? [40, 60, 50, 90] : [15, 15, 15, 15],
     },
     {
       id: "saved",
       title: "Saved Recipes",
       value: stats.savedRecipes,
-      change: "↑ +2 this week",
+      change: stats.savedRecipes > 0 ? `${stats.savedRecipes} in favorites` : "Ready to save",
       icon: Heart,
       iconBg: "bg-[#A855F7]/20 text-[#A855F7]",
       barColor: "bg-[#A855F7]",
-      bars: [35, 55, 70, 95],
+      bars: stats.savedRecipes > 0 ? [35, 55, 70, 95] : [15, 15, 15, 15],
     },
   ];
 

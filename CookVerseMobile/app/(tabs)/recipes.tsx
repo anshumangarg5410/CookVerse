@@ -13,7 +13,6 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { Recipe } from "../../types";
-import { MOCK_RECIPES } from "../../data/mockData";
 import { syncService } from "../../services/syncService";
 import { recipeService, RecipeCategoryItem } from "../../services/recipeService";
 
@@ -39,9 +38,7 @@ export default function RecipesScreen() {
   const [activeTab, setActiveTab] = useState<RecipeTab>("explore");
 
   // Saved Recipes State
-  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>(
-    MOCK_RECIPES.filter((r) => r.isSaved)
-  );
+  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
 
   // User Profile Default Dietary Preference & Discovery Override State
   const userProfileDiet =
@@ -129,19 +126,13 @@ export default function RecipesScreen() {
         recipeService.setCustomRecipes(backendCustom);
 
         if (backendSaved.length > 0) {
-          const enriched = backendSaved.map((saved: any) => {
-            const match = MOCK_RECIPES.find((r) => String(r.id) === String(saved.id));
-            if (match) {
-              return { ...match, ...saved, isSaved: true };
-            }
-            return { ...saved, isSaved: true };
-          });
-          setSavedRecipes(enriched);
+          const mapped = backendSaved.map((saved: any) => ({ ...saved, isSaved: true }));
+          setSavedRecipes(mapped);
         } else {
           setSavedRecipes([]);
         }
       } else {
-        setSavedRecipes(MOCK_RECIPES.filter((r) => r.isSaved));
+        setSavedRecipes([]);
       }
     } catch {
       setErrorMessage("Could not refresh from cloud. Showing offline recipes.");

@@ -3,23 +3,16 @@ import request from "supertest";
 import app from "../src/app.js";
 
 describe("CookVerse Product Barcode API Suite", () => {
-  it("1. should retrieve verified Sunfeast Marie Light product by reference barcode (8901234567897)", async () => {
+  it("1. should retrieve real product from Open Food Facts API (5449000000996 - Coca-Cola)", async () => {
     const res = await request(app)
-      .get("/api/products/barcode/8901234567897")
+      .get("/api/products/barcode/5449000000996")
       .expect(200);
 
     expect(res.body.success).toBe(true);
     expect(res.body.data.product).toBeDefined();
-    expect(res.body.data.product.barcode).toBe("8901234567897");
-    expect(res.body.data.product.name).toContain("Marie Light");
-    expect(res.body.data.product.brand).toBe("Sunfeast");
-    expect(res.body.data.product.nutriments.energy).toBe(450);
-    expect(res.body.data.product.nutriments.protein).toBe(7.5);
-    expect(res.body.data.product.nutriments.carbohydrates).toBe(72);
-    expect(res.body.data.product.nutriments.sugars).toBe(22);
-    expect(res.body.data.product.allergens).toContain("Gluten");
-    expect(res.body.data.product.allergens).toContain("Dairy");
-    expect(res.body.data.product.overallAssessment.title).toBe("Use in moderation");
+    expect(res.body.data.product.barcode).toBe("5449000000996");
+    expect(res.body.data.product.name).toMatch(/Coca-Cola/i);
+    expect(res.body.data.product.source).toBe("Open Food Facts");
   });
 
   it("2. should retrieve real product from Open Food Facts API (3017624010701 - Nutella)", async () => {
@@ -69,22 +62,17 @@ describe("CookVerse Product Barcode API Suite", () => {
     expect(res.body.success).toBe(true);
   });
 
-  it("6. should retrieve verified Amul Taaza Milk reference product (8901262010010)", async () => {
+  it("6. should retrieve real product from Open Food Facts API (7622210449283 - Prince)", async () => {
     const res = await request(app)
-      .get("/api/products/barcode/8901262010010")
+      .get("/api/products/barcode/7622210449283")
       .expect(200);
 
     expect(res.body.success).toBe(true);
     expect(res.body.data.product).toBeDefined();
-    expect(res.body.data.product.barcode).toBe("8901262010010");
-    expect(res.body.data.product.name).toBe("Amul Taaza Milk");
-    expect(res.body.data.product.brand).toBe("Amul");
-    expect(res.body.data.product.nutriments.energy).toBe(61);
-    expect(res.body.data.product.nutriments.protein).toBe(3.2);
-    expect(res.body.data.product.nutriments.fat).toBe(3.0);
-    expect(res.body.data.product.nutriments.carbohydrates).toBe(4.8);
-    expect(res.body.data.product.allergens).toContain("Dairy");
-    expect(res.body.data.product.overallAssessment.title).toBe("Good Choice");
+    expect(res.body.data.product.barcode).toBe("7622210449283");
+    expect(res.body.data.product.name).toBe("Prince");
+    expect(res.body.data.product.source).toBe("Open Food Facts");
+    expect(res.body.data.product.nutriments.energy).toBeGreaterThan(400);
   });
 
   it("7. should retrieve scan history endpoint successfully", async () => {

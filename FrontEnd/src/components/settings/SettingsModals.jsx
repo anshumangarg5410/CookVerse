@@ -191,7 +191,7 @@ export function ManageEmailModal({ isOpen, onClose }) {
       <div className="space-y-4">
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-2">
           <p className="font-semibold text-amber-500">Primary Registered Email</p>
-          <p className="font-mono text-sm">{user?.email || "anshumangarg5410@gmail.com"}</p>
+          <p className="font-mono text-sm">{user?.email || "No email registered"}</p>
           <p className="opacity-80">
             Status: <span className="text-emerald-500 font-bold">Verified & Active</span>
           </p>

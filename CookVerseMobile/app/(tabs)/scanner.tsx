@@ -614,13 +614,13 @@ export default function ScannerScreen() {
             </Text>
             <View style={styles.sampleChipsRow}>
               <TouchableOpacity
-                onPress={() => setManualBarcodeInput("8901234567897")}
+                onPress={() => setManualBarcodeInput("5449000000996")}
                 style={[
                   styles.chipBtn,
-                  manualBarcodeInput === "8901234567897" && styles.chipBtnActive,
+                  manualBarcodeInput === "5449000000996" && styles.chipBtnActive,
                 ]}
               >
-                <Text style={styles.chipBtnText}>Marie Light (Design Demo)</Text>
+                <Text style={styles.chipBtnText}>Coca-Cola</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -640,7 +640,7 @@ export default function ScannerScreen() {
                   manualBarcodeInput === "8901725013004" && styles.chipBtnActive,
                 ]}
               >
-                <Text style={styles.chipBtnText}>Sunfeast Family Pack</Text>
+                <Text style={styles.chipBtnText}>Sunfeast Cookies</Text>
               </TouchableOpacity>
             </View>
 

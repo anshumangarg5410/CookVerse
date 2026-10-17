@@ -1,7 +1,7 @@
 import { Recipe, DayPlan, UserProfile } from "../types";
-import { MOCK_RECIPES, MOCK_WEEKLY_PLAN, MOCK_USER_PROFILE } from "../data/mockData";
 import { API_ENDPOINTS, API_BASE_URL, FALLBACK_API_BASE_URL } from "../constants/api";
 import { authService } from "./authService";
+import { syncService } from "./syncService";
 
 let cachedCustomRecipes: Recipe[] = [];
 
@@ -162,10 +162,6 @@ export const recipeService = {
       console.warn(`[recipeService] Live lookup for ${cleanId} failed:`, err);
     }
 
-    // 3. Fallback to mock data
-    const foundMock = MOCK_RECIPES.find((r) => String(r.id) === cleanId);
-    if (foundMock) return foundMock;
-
     return undefined;
   },
 
@@ -235,9 +231,7 @@ export const recipeService = {
       console.warn("[recipeService] Live random recipe failed:", err);
     }
 
-    // Fallback to random mock
-    const randomIndex = Math.floor(Math.random() * MOCK_RECIPES.length);
-    return MOCK_RECIPES[randomIndex];
+    return undefined;
   },
 
   /**
@@ -284,12 +278,7 @@ export const recipeService = {
       } catch {}
     }
 
-    return {
-      ...MOCK_RECIPES[0],
-      id: `gen-${Date.now()}`,
-      title: `Chef AI: Gourmet ${firstWord || "Herb"} Creation`,
-      description: `Personalized AI recipe crafted around: ${ingredientsInput}. Rich in antioxidants and micro-nutrients.`,
-    };
+    throw new Error("Unable to craft recipes with these ingredients. Please try adjusting your ingredients.");
   },
 
   /**
@@ -329,14 +318,62 @@ export const recipeService = {
    * Weekly meal planner (contract preservation)
    */
   async getWeeklyMealPlan(): Promise<DayPlan[]> {
-    return [...MOCK_WEEKLY_PLAN];
+    try {
+      const syncRes = await syncService.fetchSyncData();
+      if (syncRes.success && syncRes.data?.mealPlan) {
+        const plan = syncRes.data.mealPlan;
+        const daysMap: Record<string, { full: string; date: string }> = {
+          Mon: { full: "Monday", date: "Mon" },
+          Tue: { full: "Tuesday", date: "Tue" },
+          Wed: { full: "Wednesday", date: "Wed" },
+          Thu: { full: "Thursday", date: "Thu" },
+          Fri: { full: "Friday", date: "Fri" },
+          Sat: { full: "Saturday", date: "Sat" },
+          Sun: { full: "Sunday", date: "Sun" },
+        };
+        return Object.keys(daysMap).map((day) => {
+          const item = (plan as Record<string, any>)[day] || {};
+          return {
+            dayName: day,
+            dayFull: daysMap[day].full,
+            dateFormatted: daysMap[day].date,
+            meals: {
+              breakfast: item.breakfast || { id: "", recipeId: "", recipeTitle: "", calories: 0, cookTimeMinutes: 0, imageUrl: "" },
+              lunch: item.lunch || { id: "", recipeId: "", recipeTitle: "", calories: 0, cookTimeMinutes: 0, imageUrl: "" },
+              dinner: item.dinner || { id: "", recipeId: "", recipeTitle: "", calories: 0, cookTimeMinutes: 0, imageUrl: "" },
+            },
+            totalCalories: (item.breakfast?.calories || 0) + (item.lunch?.calories || 0) + (item.dinner?.calories || 0),
+          };
+        });
+      }
+    } catch (err) {
+      console.warn("[recipeService] getWeeklyMealPlan failed:", err);
+    }
+    return [];
   },
 
   /**
    * User profile (contract preservation)
    */
-  async getUserProfile(): Promise<UserProfile> {
-    return { ...MOCK_USER_PROFILE };
+  async getUserProfile(): Promise<UserProfile | null> {
+    try {
+      const user = await authService.getCurrentUser();
+      if (user) {
+        return {
+          name: user.name || "CookVerse Chef",
+          email: user.email || "",
+          avatarUrl: user.avatarUrl || "",
+          tier: "Free",
+          recipesGenerated: 0,
+          dietaryPreferences: user.preferences?.dietaryPreference ? [user.preferences.dietaryPreference] : [],
+          dietaryExclusions: user.preferences?.dietaryExclusions || [],
+          allergies: user.preferences?.allergies || [],
+        };
+      }
+    } catch (err) {
+      console.warn("[recipeService] getUserProfile failed:", err);
+    }
+    return null;
   },
 };
 

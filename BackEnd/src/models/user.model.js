@@ -36,12 +36,11 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      default: "+91 7889083418",
+      default: "",
     },
     avatarUrl: {
       type: String,
-      default:
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+      default: "",
     },
     onboardingCompleted: {
       type: Boolean,
@@ -89,11 +88,11 @@ const userSchema = new mongoose.Schema(
     nutritionGoals: {
       type: Object,
       default: () => ({
-        goal: "Gain Healthy Weight",
-        targetWeight: "65 kg",
-        dailyCalories: 3000,
-        proteinGoal: 120,
-        activityLevel: "Moderate (3-5 days/week)",
+        goal: "Maintain Weight",
+        targetWeight: "",
+        dailyCalories: 2000,
+        proteinGoal: 60,
+        activityLevel: "Moderately Active",
       }),
     },
     appPreferences: {
@@ -142,56 +141,11 @@ const userSchema = new mongoose.Schema(
     },
     shoppingList: {
       type: Array,
-      default: () => [
-        { id: "1", name: "Fresh Italian Basil", category: "Produce", checked: false },
-        { id: "2", name: "Cherry Tomatoes (1 punnet)", category: "Produce", checked: true },
-        { id: "3", name: "Extra Virgin Olive Oil (500ml)", category: "Pantry", checked: false },
-        { id: "4", name: "Rigatoni or Penne Pasta (500g)", category: "Pantry", checked: false },
-        { id: "5", name: "Fresh Atlantic Salmon (2 pcs)", category: "Meat & Seafood", checked: true },
-        { id: "6", name: "Organic Hass Avocados (2 pcs)", category: "Produce", checked: false },
-        { id: "7", name: "Greek Whole Milk Yogurt", category: "Dairy", checked: false },
-        { id: "8", name: "Aged Parmigiano Reggiano", category: "Dairy", checked: true },
-      ],
+      default: () => [],
     },
     mealPlan: {
       type: Object,
-      default: () => ({
-        Mon: {
-          breakfast: "Avocado & Poached Egg Toast",
-          lunch: "Mediterranean Salmon Bowl",
-          dinner: "Creamy Tomato & Basil Penne",
-        },
-        Tue: {
-          breakfast: "Greek Yogurt Berry Parfait",
-          lunch: "Quinoa Harvest Salad",
-          dinner: "Grilled Herb Chicken Breast",
-        },
-        Wed: {
-          breakfast: "Golden Oats with Chia & Honey",
-          lunch: "Asian Sesame Tofu Stir-Fry",
-          dinner: "Steamed Sea Bass with Veggies",
-        },
-        Thu: {
-          breakfast: "Protein Banana Smoothie",
-          lunch: "Turkey Avocado Wrap",
-          dinner: "Vegetable Lentil Curry",
-        },
-        Fri: {
-          breakfast: "Scrambled Eggs & Sourdough",
-          lunch: "Chicken Caesar Power Bowl",
-          dinner: "Wood-Fired Veggie Pizza",
-        },
-        Sat: {
-          breakfast: "Buttermilk Protein Pancakes",
-          lunch: "Salmon Poke Bowl",
-          dinner: "Herb Crusted Lamb Chops",
-        },
-        Sun: {
-          breakfast: "Berry Acai Breakfast Bowl",
-          lunch: "Mediterranean Mezze Platter",
-          dinner: "Slow-Cooked Beef Stew",
-        },
-      }),
+      default: () => ({}),
     },
     resetPasswordToken: {
       type: String,

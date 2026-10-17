@@ -421,9 +421,15 @@ export const deleteCustomRecipe = asyncHandler(async (req, res) => {
     throw ApiError.notFound("User not found");
   }
 
-  user.customRecipes = (user.customRecipes || []).filter(
-    (r) => String(r.id) !== String(id)
+  const recipeIndex = (user.customRecipes || []).findIndex(
+    (r) => String(r.id) === String(id)
   );
+
+  if (recipeIndex === -1) {
+    throw ApiError.notFound("Recipe not found or you do not have permission to delete it");
+  }
+
+  user.customRecipes.splice(recipeIndex, 1);
   user.savedRecipes = (user.savedRecipes || []).filter(
     (r) => String(r.id) !== String(id)
   );

@@ -240,17 +240,17 @@ export default function EditProfileScreen() {
   const { currentUser, updateUserProfile, updateUserPreferences } = useAuth();
 
   // ── FORM STATE ──
-  const [name, setName] = useState(currentUser?.name || "Anshuman Garg");
-  const [email] = useState(currentUser?.email || "anshumangarg5410@gmail.com");
+  const [name, setName] = useState(currentUser?.name || "");
+  const [email] = useState(currentUser?.email || "");
   const [avatarUrl, setAvatarUrl] = useState(currentUser?.avatarUrl || "");
 
   // Phone parsing: check if phone starts with country code
-  const initialPhone = currentUser?.phone || "+91 7889083418";
+  const initialPhone = currentUser?.phone || "";
   const matchedCountry =
     COUNTRY_CODES.find((c) => initialPhone.startsWith(c.code)) || COUNTRY_CODES[0];
   const [countryCode, setCountryCode] = useState(matchedCountry);
   const [phone, setPhone] = useState(
-    initialPhone.replace(matchedCountry.code, "").trim()
+    initialPhone ? initialPhone.replace(matchedCountry.code, "").trim() : ""
   );
 
   // Dietary Preferences
@@ -273,12 +273,12 @@ export default function EditProfileScreen() {
   const [selectedGoal, setSelectedGoal] = useState<string>(initialGoal);
 
   // Additional Information (Optional)
-  const initialAge = (currentUser?.nutritionGoals as any)?.age || "20";
-  const initialHeight = (currentUser?.nutritionGoals as any)?.height || "5'6\" (168 cm)";
+  const initialAge = (currentUser?.nutritionGoals as any)?.age || "";
+  const initialHeight = (currentUser?.nutritionGoals as any)?.height || "";
   const initialWeight =
     (currentUser?.nutritionGoals as any)?.weight ||
     currentUser?.nutritionGoals?.targetWeight ||
-    "56 kg";
+    "";
   const initialActivity =
     currentUser?.nutritionGoals?.activityLevel?.includes("Moderate")
       ? "Moderately Active"

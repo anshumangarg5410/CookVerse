@@ -15,10 +15,10 @@ export default function ProfileInformationCard() {
   const [errorMessage, setErrorMessage] = useState("");
 
   const [formData, setFormData] = useState({
-    name: user?.name || "Anshuman Garg",
-    email: user?.email || "anshumangarg141@gmail.com",
+    name: user?.name || "",
+    email: user?.email || "",
     countryCode: "+91",
-    phone: user?.phone?.replace("+91 ", "")?.replace("+91", "") || "7838063418",
+    phone: user?.phone?.replace("+91 ", "")?.replace("+91", "") || "",
     avatarUrl: user?.avatarUrl || "",
   });
 
@@ -65,10 +65,10 @@ export default function ProfileInformationCard() {
 
   const handleCancel = () => {
     setFormData({
-      name: user?.name || "Anshuman Garg",
-      email: user?.email || "anshumangarg141@gmail.com",
+      name: user?.name || "",
+      email: user?.email || "",
       countryCode: "+91",
-      phone: user?.phone ? user.phone.replace("+91 ", "").replace("+91", "").trim() : "7838063418",
+      phone: user?.phone ? user.phone.replace("+91 ", "").replace("+91", "").trim() : "",
       avatarUrl: user?.avatarUrl || "",
     });
     setIsEditing(false);

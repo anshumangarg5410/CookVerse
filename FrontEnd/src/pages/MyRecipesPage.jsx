@@ -32,143 +32,6 @@ import {
   fetchCollections,
 } from "../services/syncService";
 
-// Showcase starter dishes from reference design
-const STARTER_RECIPES = [
-  {
-    title: "Creamy Tomato Pasta",
-    name: "Creamy Tomato Pasta",
-    description: "A creamy and delicious pasta made with fresh tomatoes and herbs.",
-    category: "Vegetarian",
-    time: "25 mins",
-    cookTime: "25 mins",
-    prepTime: "10 mins",
-    cookTimeMinutes: 25,
-    prepTimeMinutes: 10,
-    servings: 2,
-    difficulty: "Easy",
-    calories: 420,
-    protein: 18,
-    dietaryTags: ["Vegetarian", "High Protein"],
-    collection: "Dinner",
-    imageUrl: "/assets/my-recipes/dish_creamy_pasta.png",
-    image: "/assets/my-recipes/dish_creamy_pasta.png",
-    ingredients: [
-      { name: "Rigatoni or Penne Pasta", amount: "200g" },
-      { name: "Crushed San Marzano Tomatoes", amount: "1.5 cups" },
-      { name: "Heavy Cream or Greek Yogurt", amount: "3 tbsp" },
-      { name: "Fresh Basil & Minced Garlic", amount: "1 tbsp" },
-      { name: "Grated Parmesan & Black Pepper", amount: "To taste" },
-    ],
-    instructions: [
-      { stepNumber: 1, instruction: "Cook pasta in a pot of heavily salted boiling water until al dente." },
-      { stepNumber: 2, instruction: "Simmer crushed tomatoes with garlic and olive oil in a wide pan for 8 minutes." },
-      { stepNumber: 3, instruction: "Stir in cream and torn fresh basil leaves until smooth and velvety." },
-      { stepNumber: 4, instruction: "Toss warm pasta with sauce, top with fresh parmesan, and serve immediately." },
-    ],
-    isUserCreated: true,
-    isFavorite: true,
-  },
-  {
-    title: "Oats Vegetable Pancakes",
-    name: "Oats Vegetable Pancakes",
-    description: "Healthy and tasty pancakes made with oats and fresh vegetables.",
-    category: "Vegetarian",
-    time: "15 mins",
-    cookTime: "15 mins",
-    prepTime: "10 mins",
-    cookTimeMinutes: 15,
-    prepTimeMinutes: 10,
-    servings: 2,
-    difficulty: "Easy",
-    calories: 280,
-    protein: 12,
-    dietaryTags: ["Vegetarian", "High Fiber"],
-    collection: "Breakfast",
-    imageUrl: "/assets/my-recipes/dish_vegetable_pancakes.png",
-    image: "/assets/my-recipes/dish_vegetable_pancakes.png",
-    ingredients: [
-      { name: "Rolled Oats Flour", amount: "1 cup" },
-      { name: "Finely Diced Bell Peppers & Carrots", amount: "1/2 cup" },
-      { name: "Yogurt or Buttermilk", amount: "1/4 cup" },
-      { name: "Cumin, Salt, & Green Chilies", amount: "1 tsp" },
-    ],
-    instructions: [
-      { stepNumber: 1, instruction: "Whisk oats flour, yogurt, and warm water into a smooth, thick batter." },
-      { stepNumber: 2, instruction: "Fold in diced vegetables and season with cumin and sea salt." },
-      { stepNumber: 3, instruction: "Ladle batter onto a greased hot griddle and cook for 3 minutes per side until golden." },
-      { stepNumber: 4, instruction: "Serve warm with mint yogurt chutney or avocado slices." },
-    ],
-    isUserCreated: true,
-    isFavorite: false,
-  },
-  {
-    title: "Paneer Capsicum Stir Fry",
-    name: "Paneer Capsicum Stir Fry",
-    description: "A quick and flavourful stir fry with paneer, capsicum and aromatic spices.",
-    category: "Vegetarian",
-    time: "20 mins",
-    cookTime: "20 mins",
-    prepTime: "8 mins",
-    cookTimeMinutes: 20,
-    prepTimeMinutes: 8,
-    servings: 2,
-    difficulty: "Easy",
-    calories: 350,
-    protein: 20,
-    dietaryTags: ["Vegetarian", "Gluten Free"],
-    collection: "Lunch",
-    imageUrl: "/assets/my-recipes/dish_paneer_stirfry.png",
-    image: "/assets/my-recipes/dish_paneer_stirfry.png",
-    ingredients: [
-      { name: "Fresh Paneer Cubes", amount: "200g" },
-      { name: "Green & Yellow Bell Peppers", amount: "2 sliced" },
-      { name: "Sliced Red Onion & Ginger", amount: "1 large" },
-      { name: "Tamari Soy Sauce & Toasted Sesame", amount: "1 tbsp" },
-    ],
-    instructions: [
-      { stepNumber: 1, instruction: "Sear paneer cubes in sesame oil on high heat for 3 minutes until lightly blistered." },
-      { stepNumber: 2, instruction: "Add sliced bell peppers, onions, and ginger; toss vigorously to maintain crispness." },
-      { stepNumber: 3, instruction: "Splash with tamari and freshly ground black pepper." },
-      { stepNumber: 4, instruction: "Garnish with toasted sesame seeds and scallions." },
-    ],
-    isUserCreated: true,
-    isFavorite: true,
-  },
-  {
-    title: "Quinoa Salad",
-    name: "Quinoa Salad",
-    description: "A refreshing and nutritious salad with quinoa and fresh vegetables.",
-    category: "Vegan",
-    time: "10 mins",
-    cookTime: "10 mins",
-    prepTime: "10 mins",
-    cookTimeMinutes: 10,
-    prepTimeMinutes: 10,
-    servings: 2,
-    difficulty: "Easy",
-    calories: 260,
-    protein: 8,
-    dietaryTags: ["Vegan", "High Fiber"],
-    collection: "Lunch",
-    imageUrl: "/assets/my-recipes/dish_quinoa_salad.png",
-    image: "/assets/my-recipes/dish_quinoa_salad.png",
-    ingredients: [
-      { name: "Cooked Fluffy Quinoa", amount: "1.5 cups" },
-      { name: "Diced Cucumber, Tomato & Chickpeas", amount: "1 cup" },
-      { name: "Avocado & Fresh Parsley", amount: "1 ripe avocado" },
-      { name: "Extra Virgin Olive Oil & Lemon Juice", amount: "2 tbsp" },
-    ],
-    instructions: [
-      { stepNumber: 1, instruction: "Combine cooked quinoa with cucumber, chickpeas, and cherry tomatoes in a large bowl." },
-      { stepNumber: 2, instruction: "Drizzle with extra virgin olive oil, fresh lemon juice, and sea salt." },
-      { stepNumber: 3, instruction: "Gently fold in creamy avocado cubes and chopped parsley." },
-      { stepNumber: 4, instruction: "Chill for 5 minutes and serve fresh." },
-    ],
-    isUserCreated: true,
-    isFavorite: false,
-  },
-];
-
 export default function MyRecipesPage() {
   const { isDark } = useTheme();
   const { user } = useAuth();
@@ -328,23 +191,7 @@ export default function MyRecipesPage() {
     }
   };
 
-  // ── 7. Starter Recipe Seeder (One-Click) ──
-  const handleLoadStarters = async () => {
-    toast.loading("Adding starter dishes to your cookbook...", { id: "starter-toast" });
-    try {
-      const added = [];
-      for (const item of STARTER_RECIPES) {
-        const res = await createCustomRecipe(item);
-        if (res.success && res.recipe) {
-          added.push(res.recipe);
-        }
-      }
-      setRecipes((prev) => [...added, ...prev]);
-      toast.success("Loaded 4 starter recipes into your cookbook!", { id: "starter-toast" });
-    } catch {
-      toast.error("Could not add starter dishes", { id: "starter-toast" });
-    }
-  };
+
 
   // ── 8. Tab Counts (Live database metrics) ──
   const counts = useMemo(() => {
@@ -630,21 +477,7 @@ export default function MyRecipesPage() {
                 <span>Explore AI Recipes</span>
               </button>
 
-              {/* Instant Starter Dishes Shortcut */}
-              <button
-                type="button"
-                onClick={handleLoadStarters}
-                className={`flex items-center gap-1.5 px-4 py-3 rounded-2xl font-semibold text-xs transition-all border cursor-pointer ${
-                  isDark
-                    ? "border-orange-500/30 text-[#FF922E] hover:bg-[#FF922E]/10"
-                    : "border-orange-200 text-[#FF922E] hover:bg-orange-50"
-                }`}
-                title="Quickly populate with showcase dishes"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Load Starter Dishes</span>
-              </button>
-            </div>
+              </div>
           </div>
         )}
       </div>

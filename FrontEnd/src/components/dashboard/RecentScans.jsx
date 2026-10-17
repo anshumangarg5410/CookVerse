@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ScanLine, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { ScanLine, ArrowRight, ShieldCheck, AlertCircle, Sparkles, PackageSearch } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Skeleton from "react-loading-skeleton";
 import { useTheme } from "../../context/ThemeContext";
@@ -14,46 +14,6 @@ export default function RecentScans() {
 
   const userKey = user?.id || user?.email || "anonymous";
 
-  // Curated recent scans matching the approved design reference
-  const defaultScans = [
-    {
-      id: "scan-amul-milk",
-      barcode: "8901262010010",
-      productName: "Amul Toned Milk",
-      timeAgo: "2 hours ago",
-      status: "Healthy",
-      statusColor: "bg-[#32D583]/15 text-[#32D583] border-[#32D583]/30",
-      image: "/dashboard/scan_amul_clean.png",
-    },
-    {
-      id: "scan-maggi-noodles",
-      barcode: "8901058852272",
-      productName: "Maggi 2-Minute Noodles",
-      timeAgo: "1 day ago",
-      status: "Moderate",
-      statusColor: "bg-[#FFB347]/15 text-[#FFB347] border-[#FFB347]/30",
-      image: "/dashboard/scan_bag_clean.png",
-    },
-    {
-      id: "scan-quaker-oats",
-      barcode: "8901491101837",
-      productName: "Quaker Oats",
-      timeAgo: "2 days ago",
-      status: "Healthy",
-      statusColor: "bg-[#32D583]/15 text-[#32D583] border-[#32D583]/30",
-      image: "/dashboard/scan_bag_clean.png",
-    },
-    {
-      id: "scan-lays-classic",
-      barcode: "8901491100236",
-      productName: "Lay's Classic",
-      timeAgo: "3 days ago",
-      status: "High",
-      statusColor: "bg-[#FF5A52]/15 text-[#FF5A52] border-[#FF5A52]/30",
-      image: "/dashboard/scan_bag_clean.png",
-    },
-  ];
-
   // TanStack Query (Shared cache with DashboardStats)
   const { data: scanHistoryData, isLoading } = useQuery({
     queryKey: ["scanHistory", userKey],
@@ -66,7 +26,7 @@ export default function RecentScans() {
 
   const scans = useMemo(() => {
     if (scanHistoryData && Array.isArray(scanHistoryData.history) && scanHistoryData.history.length > 0) {
-      const mapped = scanHistoryData.history.slice(0, 4).map((item, idx) => {
+      return scanHistoryData.history.slice(0, 4).map((item, idx) => {
         const rawStatus = item.nutriscore_grade || item.health_rating || "";
         let status = "Healthy";
         let statusColor = "bg-[#32D583]/15 text-[#32D583] border-[#32D583]/30";
@@ -91,16 +51,11 @@ export default function RecentScans() {
             : "Recently",
           status,
           statusColor,
-          image: item.image_url || defaultScans[idx % defaultScans.length].image,
+          image: item.image_url || "/dashboard/scan_amul_clean.png",
         };
       });
-
-      if (mapped.length < 4) {
-        return [...mapped, ...defaultScans.slice(mapped.length)];
-      }
-      return mapped;
     }
-    return defaultScans;
+    return [];
   }, [scanHistoryData]);
 
   const handleScanClick = (item) => {
@@ -136,7 +91,7 @@ export default function RecentScans() {
 
       {/* ── Scan Items List Container ── */}
       <div
-        className={`rounded-2xl p-2.5 sm:p-3 border space-y-2 select-none ${
+        className={`rounded-2xl p-2.5 sm:p-3 border space-y-2 select-none transition-colors ${
           isDark
             ? "bg-[#1C1611]/90 border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
             : "bg-white border-[#EAE2D5] shadow-[0_6px_20px_rgba(50,30,10,0.06)]"
@@ -154,6 +109,29 @@ export default function RecentScans() {
               </div>
             ))}
           </div>
+        ) : scans.length === 0 ? (
+          <div className="py-6 px-3 text-center flex flex-col items-center justify-center">
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2.5 ${
+                isDark ? "bg-white/[0.06] text-white/40" : "bg-emerald-50 text-emerald-600"
+              }`}
+            >
+              <PackageSearch className="w-5 h-5" />
+            </div>
+            <p className={`text-xs sm:text-sm font-bold mb-1 ${isDark ? "text-white" : "text-stone-900"}`}>
+              No items scanned yet
+            </p>
+            <p className={`text-[11px] max-w-[200px] leading-tight mb-3 ${isDark ? "text-stone-400" : "text-stone-500"}`}>
+              Scan barcodes to check nutrition, ingredients, and allergen safety.
+            </p>
+            <Link
+              to="/ingredient-scanner"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#FF7A00] to-[#FF922E] shadow-sm hover:shadow transition-all"
+            >
+              <ScanLine className="w-3.5 h-3.5" />
+              <span>Scan a Product</span>
+            </Link>
+          </div>
         ) : (
           scans.map((scan) => (
             <div
@@ -163,55 +141,58 @@ export default function RecentScans() {
                 isDark ? "hover:bg-white/5" : "hover:bg-stone-50"
               }`}
             >
-            {/* Left: Thumbnail + Names */}
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className={`w-10 h-10 rounded-lg overflow-hidden p-1 shrink-0 flex items-center justify-center border ${
-                  isDark
-                    ? "bg-[#251A12] border-white/10"
-                    : "bg-stone-100 border-stone-200"
-                }`}
-              >
-                <img
-                  src={scan.image}
-                  alt={scan.productName}
-                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
-                  loading="lazy"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <p
-                  className={`text-xs sm:text-[13px] font-bold truncate leading-tight group-hover:text-[#FF922E] transition-colors ${
-                    isDark ? "text-[#FFF8EF]" : "text-stone-900"
+              {/* Left: Thumbnail + Names */}
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`w-10 h-10 rounded-lg overflow-hidden p-1 shrink-0 flex items-center justify-center border ${
+                    isDark
+                      ? "bg-[#251A12] border-white/10"
+                      : "bg-stone-100 border-stone-200"
                   }`}
                 >
-                  {scan.productName}
-                </p>
-                <p
-                  className={`text-[10px] sm:text-[11px] mt-0.5 ${
-                    isDark ? "text-stone-400" : "text-stone-600"
-                  }`}
+                  <img
+                    src={scan.image}
+                    alt={scan.productName}
+                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.src = "/dashboard/scan_amul_clean.png";
+                    }}
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <p
+                    className={`text-xs sm:text-[13px] font-bold truncate leading-tight group-hover:text-[#FF922E] transition-colors ${
+                      isDark ? "text-[#FFF8EF]" : "text-stone-900"
+                    }`}
+                  >
+                    {scan.productName}
+                  </p>
+                  <p
+                    className={`text-[10px] sm:text-[11px] mt-0.5 ${
+                      isDark ? "text-stone-400" : "text-stone-600"
+                    }`}
+                  >
+                    {scan.timeAgo}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right: Health Status Badge */}
+              <div className="shrink-0 flex items-center gap-1">
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase border ${scan.statusColor}`}
                 >
-                  {scan.timeAgo}
-                </p>
+                  {scan.status === "Healthy" && (
+                    <ShieldCheck className="w-2.5 h-2.5" />
+                  )}
+                  <span>{scan.status}</span>
+                </span>
               </div>
             </div>
-
-            {/* Right: Health Status Badge */}
-            <div className="shrink-0 flex items-center gap-1">
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase border ${scan.statusColor}`}
-              >
-                {scan.status === "Healthy" && (
-                  <ShieldCheck className="w-2.5 h-2.5" />
-                )}
-                <span>{scan.status}</span>
-              </span>
-            </div>
-          </div>
-        ))
-      )}
+          ))
+        )}
       </div>
     </section>
   );
