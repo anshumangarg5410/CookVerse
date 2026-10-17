@@ -38,7 +38,7 @@ Powered by a shared **Node.js + Express + MongoDB Atlas** backend, both the **Re
 |:---|:---|:---|
 | **Web Platform** | 🚀 [https://cookverse5410.vercel.app](https://cookverse5410.vercel.app) | Live |
 | **Android App (APK)** | 📲 [Download CookVerse APK](https://expo.dev/artifacts/eas/zD3F9DyaK2HzZ8TFt7KdOcdLhlaredj0me7p4-M52pA.apk) | Ready to Install |
-| **Mobile App (Source)** | 📱 `CookVerseMobile/` (Expo SDK 57 • iOS & Android) | Operational |
+| **Mobile App (Source)** | 📱 `CookVerseMobile/` (Expo SDK 57 • Android) | Operational |
 | **Cloud Backend** | ⚡ `https://cookverse-axix.onrender.com/api` | Live & Monitored |
 | **Database** | 🍃 MongoDB Atlas Cloud Cluster | Active |
 
