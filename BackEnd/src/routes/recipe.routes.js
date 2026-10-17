@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { optionalAuth } from "../middleware/auth.middleware.js";
+import requireAuth, { optionalAuth } from "../middleware/auth.middleware.js";
 import {
   discoverRecipes,
   searchRecipes,
@@ -7,20 +7,28 @@ import {
   getCategories,
   getCuisines,
   getRandomRecipe,
+  getGeneratedRecipes,
+  generateRecipes,
+  deleteGeneratedRecipe,
 } from "../controllers/recipe.controller.js";
 
 const router = Router();
 
-// 1. Static and discovery routes
+// 1. AI Generated recipes (Authenticated)
+router.get("/generated", requireAuth, getGeneratedRecipes);
+router.post("/generate", requireAuth, generateRecipes);
+router.delete("/generated/:id", requireAuth, deleteGeneratedRecipe);
+
+// 2. Static and discovery routes
 router.get("/categories", getCategories);
 router.get("/cuisines", getCuisines);
 router.get("/search", optionalAuth, searchRecipes);
 router.get("/random", optionalAuth, getRandomRecipe);
 
-// 2. Discover / explore
+// 3. Discover / explore
 router.get("/", optionalAuth, discoverRecipes);
 
-// 3. Dynamic lookup by ID
+// 4. Dynamic lookup by ID
 router.get("/:id", optionalAuth, getRecipeById);
 
 export default router;

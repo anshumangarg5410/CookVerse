@@ -132,6 +132,10 @@ const userSchema = new mongoose.Schema(
       type: Array,
       default: () => [],
     },
+    generatedRecipes: {
+      type: Array,
+      default: () => [],
+    },
     shoppingList: {
       type: Array,
       default: () => [

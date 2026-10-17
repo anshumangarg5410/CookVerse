@@ -17,6 +17,8 @@ export const getSyncData = asyncHandler(async (req, res) => {
     shoppingList: user.shoppingList || [],
     savedRecipes: user.savedRecipes || [],
     customRecipes: user.customRecipes || [],
+    scanHistory: user.scanHistory || [],
+    savedProducts: user.savedProducts || [],
     mealPlan: user.mealPlan || {},
   });
 });
