@@ -103,7 +103,7 @@ export default function Footer() {
           {/* Filled footer body underneath the curve */}
           <path
             d="M 0,35 C 380,85 860,10 1440,55 L 1440,90 L 0,90 Z"
-            fill={isDark ? "#06080D" : "#F3EFE6"}
+            fill="#06080D"
           />
 
           {/* Crisp Core Line */}
@@ -132,12 +132,11 @@ export default function Footer() {
               gradientUnits="userSpaceOnUse"
             >
               <stop offset="0%" stopColor="#FF9F43" stopOpacity="0.1" />
-              <stop offset="18%" stopColor={isDark ? "#FF9F43" : "#F59E42"} stopOpacity="0.85" />
-              <stop offset="50%" stopColor="#FFA959" stopOpacity="1" />
-              <stop offset="82%" stopColor={isDark ? "#FF8008" : "#EA580C"} stopOpacity="0.85" />
+              <stop offset="18%" stopColor="#FF8A24" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#FFAD45" stopOpacity="1" />
+              <stop offset="82%" stopColor="#FF8A24" stopOpacity="0.85" />
               <stop offset="100%" stopColor="#FF9F43" stopOpacity="0.1" />
             </linearGradient>
-
 
             <linearGradient
               id="curvedDividerHighlight"
@@ -159,9 +158,7 @@ export default function Footer() {
 
       {/* ── 2. FOOTER CONTENT BODY (Begins seamlessly right under the curve) ── */}
       <div
-        className={`relative w-full pb-8 transition-colors duration-500 ${
-          isDark ? "bg-[#06080D] text-white" : "bg-[#F3EFE6] text-[#111827]"
-        }`}
+        className="relative w-full pb-8 bg-[#06080D] text-white transition-colors duration-500"
       >
         {/* ── Background Ambient Lighting & Glows ── */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">

@@ -1,77 +1,123 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
   UtensilsCrossed,
   Calendar,
   Camera,
   BarChart3,
   ShoppingCart,
+  ArrowRight,
 } from "lucide-react";
 
 export default function FeatureStrip() {
   const features = [
     {
-      icon: UtensilsCrossed,
+      iconImg: "/assets/cookverse/landing/features/icon_chef_hat.png",
+      fallbackIcon: UtensilsCrossed,
       title: "AI Recipes",
       subtitle: "From your ingredients",
+      link: "/#recipes",
     },
     {
-      icon: Calendar,
+      iconImg: "/assets/cookverse/landing/features/icon_calendar.png",
+      fallbackIcon: Calendar,
       title: "Meal Planning",
       subtitle: "For your lifestyle",
+      link: "/meal-planner",
     },
     {
-      icon: Camera,
+      iconImg: "/assets/cookverse/landing/features/icon_barcode.png",
+      fallbackIcon: Camera,
       title: "Scan Ingredients",
       subtitle: "Snap & cook",
+      link: "/ingredient-scanner",
     },
     {
-      icon: BarChart3,
+      iconImg: "/assets/cookverse/landing/features/icon_nutrition.png",
+      fallbackIcon: BarChart3,
       title: "Nutrition Insights",
       subtitle: "Eat healthier",
+      link: "/nutrition",
     },
     {
-      icon: ShoppingCart,
+      iconImg: "/assets/cookverse/landing/features/icon_cart.png",
+      fallbackIcon: ShoppingCart,
       title: "Shopping Lists",
       subtitle: "Never miss an item",
+      link: "/shopping-list",
     },
   ];
 
   return (
-    <motion.div
-      initial={{ y: 35, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full z-30 px-4 sm:px-8 lg:px-12 pb-4 sm:pb-5 pt-1"
-    >
-      {/* 5 Distinct Evenly Spaced Glass Feature Capsules */}
-      <div className="max-w-[1380px] mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4">
-        {features.map((item) => {
-          const Icon = item.icon;
-          return (
-            <motion.div
-              key={item.title}
-              whileHover={{ y: -3, scale: 1.02 }}
-              transition={{ duration: 0.2 }}
-              className="rounded-2xl bg-[rgba(18,18,24,0.55)] backdrop-blur-xl border border-white/[0.10] p-3 sm:p-3.5 shadow-lg flex items-center gap-3 transition-all duration-300 hover:bg-white/[0.08] hover:border-[#FF9F43]/40 hover:shadow-[0_10px_25px_rgba(255,159,67,0.18)] group cursor-pointer"
-            >
-              {/* Feature Icon in rounded badge */}
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center text-white group-hover:border-[#FF9F43]/60 group-hover:text-[#FF9F43] group-hover:bg-[#FF9F43]/10 transition-all duration-300 shrink-0">
-                <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform group-hover:scale-110" />
-              </div>
+    <div className="w-full bg-[#0B0F17] py-6 sm:py-8 px-4 sm:px-6 lg:px-12 select-none">
+      <div className="max-w-[1380px] mx-auto">
+        {/* Horizontal scroll container on mobile, 5-col grid on desktop */}
+        <div className="flex sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 overflow-x-auto pb-2 sm:pb-0 scrollbar-none snap-x snap-mandatory">
+          {features.map((item, idx) => {
+            const FallbackIcon = item.fallbackIcon;
+            const isAnchor = item.link.startsWith("/#");
 
-              {/* Title & Subtitle */}
-              <div className="text-left overflow-hidden">
-                <h4 className="text-xs sm:text-[13px] font-bold text-white font-heading tracking-tight group-hover:text-[#FF9F43] transition-colors whitespace-nowrap leading-tight">
-                  {item.title}
-                </h4>
-                <p className="text-[10px] sm:text-[11px] text-neutral-400 font-medium whitespace-nowrap leading-tight mt-0.5">
-                  {item.subtitle}
-                </p>
-              </div>
-            </motion.div>
-          );
-        })}
+            const cardContent = (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.08 }}
+                whileHover={{ y: -4, scale: 1.02 }}
+                className="min-w-[210px] sm:min-w-0 flex-1 rounded-2xl bg-[#151A23] border border-white/[0.08] p-3.5 sm:p-4 shadow-lg flex items-center gap-3.5 transition-all duration-300 hover:border-[#FF8A24]/40 hover:bg-[#1A202C] hover:shadow-[0_10px_25px_rgba(255,138,36,0.12)] group cursor-pointer snap-start"
+              >
+                {/* Feature Icon in dark pill with subtle orange border */}
+                <div className="w-11 h-11 rounded-xl bg-[#0B0F17] border border-white/[0.1] flex items-center justify-center p-2 group-hover:border-[#FF8A24]/50 group-hover:scale-105 transition-all duration-300 shrink-0 shadow-inner">
+                  {item.iconImg ? (
+                    <img
+                      src={item.iconImg}
+                      alt={item.title}
+                      className="w-full h-full object-contain filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        if (e.currentTarget.nextSibling) {
+                          e.currentTarget.nextSibling.style.display = "flex";
+                        }
+                      }}
+                    />
+                  ) : null}
+                  <div className="hidden items-center justify-center text-[#FF8A24]">
+                    <FallbackIcon className="w-5 h-5" />
+                  </div>
+                </div>
+
+                {/* Title & Subtitle */}
+                <div className="text-left overflow-hidden flex-1">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs sm:text-[13px] font-bold text-[#F8F7F4] font-heading tracking-tight group-hover:text-[#FF8A24] transition-colors whitespace-nowrap leading-tight">
+                      {item.title}
+                    </h4>
+                    <ArrowRight className="w-3.5 h-3.5 text-white/20 group-hover:text-[#FF8A24] group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <p className="text-[10px] sm:text-[11px] text-[#A7A9B1] font-medium whitespace-nowrap leading-tight mt-1">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </motion.div>
+            );
+
+            if (isAnchor) {
+              return (
+                <a key={item.title} href={item.link.replace("/", "")} className="block">
+                  {cardContent}
+                </a>
+              );
+            }
+
+            return (
+              <Link key={item.title} to={item.link} className="block">
+                {cardContent}
+              </Link>
+            );
+          })}
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

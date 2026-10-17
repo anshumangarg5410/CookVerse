@@ -18,6 +18,7 @@ import {
   Layers,
   Info,
   Mail,
+  Search,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
@@ -66,8 +67,10 @@ export default function Navbar() {
   }
 
   // Active state indicators
-  const isHomeActive = location.pathname === "/";
-  const isFeaturesActive = location.pathname === "/features";
+  const isHomeActive = location.pathname === "/" && !location.hash;
+  const isFeaturesActive = location.pathname === "/features" || location.hash === "#features";
+  const isRecipesActive = location.pathname === "/recipes" || location.hash === "#recipes";
+  const isHowItWorksActive = location.hash === "#how-it-works";
   const isPricingActive = location.pathname === "/pricing";
   const isAboutActive = location.pathname === "/about";
   const isContactActive = location.pathname === "/contact";
@@ -75,7 +78,9 @@ export default function Navbar() {
 
   const publicNavLinks = [
     { name: "Home", path: "/", isActive: isHomeActive, icon: Home },
-    { name: "Features", path: "/features", isActive: isFeaturesActive, icon: Layers },
+    { name: "Features", path: "/#features", isActive: isFeaturesActive, icon: Layers },
+    { name: "Recipes", path: "/#recipes", isActive: isRecipesActive, icon: Sparkles },
+    { name: "How It Works", path: "/#how-it-works", isActive: isHowItWorksActive, icon: Heart },
     { name: "Pricing", path: "/pricing", isActive: isPricingActive, icon: Crown },
     { name: "About", path: "/about", isActive: isAboutActive, icon: Info },
     { name: "Contact", path: "/contact", isActive: isContactActive, icon: Mail },
@@ -407,6 +412,19 @@ export default function Navbar() {
               <div className="hidden sm:block">
                 <ThemeToggle />
               </div>
+
+              {/* Quick Search Shortcut */}
+              <Link
+                to="/#recipes"
+                className={`p-2 rounded-full border transition-all cursor-pointer ${
+                  isDark
+                    ? "bg-white/[0.06] border-white/10 text-white/80 hover:text-white hover:bg-white/[0.12] hover:border-white/20"
+                    : "bg-white/80 border-[#E8DCCF] text-stone-700 hover:text-black hover:bg-white"
+                }`}
+                title="Search Recipes"
+              >
+                <Search className="w-4 h-4" />
+              </Link>
 
               {/* Sign In Button */}
               <button

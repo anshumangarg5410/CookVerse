@@ -4,9 +4,17 @@ import { motion } from "framer-motion";
 import { Toaster } from "sonner";
 import { ChefHat } from "lucide-react";
 import HeroSection from "./components/hero/HeroSection";
-import HowItWorks from "./components/howItWorks/HowItWorks";
+import FeatureStrip from "./components/hero/FeatureStrip";
+import HowCookVerseWorks from "./components/landing/HowCookVerseWorks";
+import FeaturesOverview from "./components/landing/FeaturesOverview";
+import PopularRecipesSection from "./components/landing/PopularRecipesSection";
+import InteractiveAIDemo from "./components/landing/InteractiveAIDemo";
+import TestimonialsSection from "./components/landing/TestimonialsSection";
+import MobileAppPromotion from "./components/landing/MobileAppPromotion";
+import FAQSection from "./components/landing/FAQSection";
 import CTASection from "./components/cta/CTASection";
 import Footer from "./components/layout/Footer";
+import CurvedDivider from "./components/common/CurvedDivider";
 import PublicLayout from "./components/layout/PublicLayout";
 import AuthModal from "./components/auth/AuthModal";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -73,19 +81,65 @@ function PageTransition({ children }) {
   );
 }
 
-// Landing Page Component
+// Landing Page Component - Complete Redesign Following Official Reference
 function LandingPage() {
-  const { isDark } = useTheme();
-
   return (
-    <main
-      className={`w-full min-h-screen transition-colors duration-500 ${
-        isDark ? "bg-[#0B0F17] text-white" : "bg-[#F7F4EE] text-[#111827]"
-      }`}
-    >
+    <main className="w-full min-h-screen bg-[#0B0F17] text-[#F8F7F4] overflow-x-hidden selection:bg-[#FF8A24]/30 selection:text-white">
+      {/* 1. Hero Section with AI input and mascot */}
       <HeroSection />
-      <HowItWorks />
+
+      {/* 2. Feature Quick-Access Strip */}
+      <FeatureStrip />
+
+      {/* Curved Divider: Hero / Strip to How It Works */}
+      <CurvedDivider variant="wave" />
+
+      {/* 3. How CookVerse Works (4 Illustrated Steps) */}
+      <HowCookVerseWorks />
+
+      {/* Curved Divider: How It Works to Features */}
+      <CurvedDivider variant="crest" />
+
+      {/* 4. Features Overview (6 Core Features) */}
+      <FeaturesOverview />
+
+      {/* Curved Divider: Features to Popular Recipes */}
+      <CurvedDivider variant="gentle" />
+
+      {/* 5. Popular Recipes (Filter Chips & Real Discovery API) */}
+      <PopularRecipesSection />
+
+      {/* Curved Divider: Popular Recipes to Interactive Demo */}
+      <CurvedDivider variant="arch" />
+
+      {/* 6. Interactive AI Demo (Live Kitchen Ingredient Tester) */}
+      <InteractiveAIDemo />
+
+      {/* Curved Divider: Interactive Demo to Testimonials */}
+      <CurvedDivider variant="wave" />
+
+      {/* 7. Testimonials (What Our Users Say) */}
+      <TestimonialsSection />
+
+      {/* Curved Divider: Testimonials to Mobile App */}
+      <CurvedDivider variant="crest" />
+
+      {/* 8. Mobile App Promotion (PWA & Native App Preview) */}
+      <MobileAppPromotion />
+
+      {/* Curved Divider: Mobile App to FAQ */}
+      <CurvedDivider variant="gentle" />
+
+      {/* 9. FAQ Section (Accordion Controls) */}
+      <FAQSection />
+
+      {/* Curved Divider: FAQ to Final CTA */}
+      <CurvedDivider variant="arch" />
+
+      {/* 10. Final Call to Action */}
       <CTASection />
+
+      {/* 11. Multi-Column Dark Footer with Top Curved Boundary */}
       <Footer />
     </main>
   );
