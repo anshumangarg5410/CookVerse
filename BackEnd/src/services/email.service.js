@@ -223,6 +223,82 @@ export class EmailService {
       }
     });
   }
+
+  /**
+   * Send a support inquiry email to admin and log ticket
+   *
+   * @param {Object} params
+   * @param {string} params.name
+   * @param {string} params.email
+   * @param {string} params.subject
+   * @param {string} params.message
+   * @param {string} [params.category]
+   * @param {string} [params.userId]
+   * @returns {Promise<{ success: boolean, messageId?: string, logged?: boolean, error?: string }>}
+   */
+  static async sendSupportInquiry({ name, email, subject, message, category, userId }) {
+    const adminEmail = this.getAdminRecipient();
+    const sender = this.getSender();
+    const client = this.getClient();
+
+    const timestamp = new Date().toLocaleString("en-US", { timeZone: "UTC" });
+    const formattedSubject = `[CookVerse Support] ${category ? `[${category}] ` : ""}${subject}`;
+
+    const html = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #EFE6D9; border-radius: 12px; background-color: #FAF7F2;">
+        <h2 style="color: #FF7A00; margin-top: 0;">New Support Inquiry</h2>
+        <p style="font-size: 14px; color: #555;">Received at ${timestamp} UTC</p>
+        <hr style="border: none; border-top: 1px solid #E5D8C8; margin: 16px 0;" />
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #333;">
+          <tr>
+            <td style="padding: 6px 0; font-weight: bold; width: 100px;">From:</td>
+            <td style="padding: 6px 0;">${name} &lt;${email}&gt;</td>
+          </tr>
+          ${userId ? `<tr><td style="padding: 6px 0; font-weight: bold;">User ID:</td><td style="padding: 6px 0;">${userId}</td></tr>` : ""}
+          ${category ? `<tr><td style="padding: 6px 0; font-weight: bold;">Category:</td><td style="padding: 6px 0;">${category}</td></tr>` : ""}
+          <tr>
+            <td style="padding: 6px 0; font-weight: bold;">Subject:</td>
+            <td style="padding: 6px 0;">${subject}</td>
+          </tr>
+        </table>
+        <div style="margin-top: 20px; padding: 16px; background-color: #FFFFFF; border-radius: 8px; border: 1px solid #E5D8C8; font-size: 14px; line-height: 1.6; color: #222; white-space: pre-wrap;">
+          ${(message || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}
+        </div>
+        <p style="font-size: 12px; color: #888; margin-top: 24px; text-align: center;">
+          Sent via CookVerse Support System &bull; Cross-Platform (Web & Mobile)
+        </p>
+      </div>
+    `;
+
+    const text = `New Support Inquiry from ${name} (${email})\nCategory: ${category || "General"}\nSubject: ${subject}\n\nMessage:\n${message}\n\nTime: ${timestamp} UTC`;
+
+    if (!client) {
+      console.log(`[EmailService] Support Inquiry Logged (No Resend API Key) From: ${name} <${email}>, Subject: ${subject}`);
+      return { success: true, logged: true };
+    }
+
+    try {
+      const result = await client.emails.send({
+        from: sender,
+        to: adminEmail,
+        reply_to: email,
+        subject: formattedSubject,
+        html,
+        text,
+      });
+
+      if (result.error) {
+        console.error("[EmailService] Resend support delivery error:", result.error.message || result.error);
+        return { success: false, error: result.error.message };
+      }
+
+      console.log(`[EmailService] Support inquiry email sent successfully (ID: ${result.data?.id})`);
+      return { success: true, messageId: result.data?.id };
+    } catch (err) {
+      console.error("[EmailService] Support dispatch error:", err.message);
+      return { success: false, error: err.message };
+    }
+  }
 }
 
 export default EmailService;

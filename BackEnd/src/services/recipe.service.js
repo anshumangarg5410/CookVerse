@@ -265,8 +265,17 @@ export function matchesDietaryRules(recipe, preferences = [], exclusions = []) {
 
   if (preferences && preferences.length > 0) {
     const prefs = preferences.map((p) => p.toLowerCase());
-    if (prefs.includes("vegan") && !recipe.dietary.isVegan) return false;
-    if (prefs.includes("vegetarian") && !recipe.dietary.isVegetarian) return false;
+    const isExplicitNonVeg = prefs.some((p) => p.includes("non-veg"));
+
+    if (isExplicitNonVeg) {
+      // User explicitly filtered for non-vegetarian dishes
+      if (recipe.dietary.isVegetarian) return false;
+    } else {
+      if (prefs.includes("vegan") && !recipe.dietary.isVegan) return false;
+      if (prefs.includes("vegetarian") && !recipe.dietary.isVegetarian) return false;
+      if (prefs.includes("eggetarian") && !recipe.dietary.isVegetarian) return false;
+    }
+
     if (prefs.includes("dairy free") && !recipe.dietary.isDairyFree) return false;
     if (prefs.includes("gluten free") && !recipe.dietary.isGlutenFree) return false;
     if (prefs.includes("nut free") && !recipe.dietary.isNutFree) return false;
@@ -470,9 +479,12 @@ export class RecipeService {
         candidateMeals = data.meals || [];
       } else {
         // Broad discovery across top popular categories
-        const isVeg = dietaryPreferences.some((p) => p.toLowerCase().includes("veg"));
+        const isNonVeg = dietaryPreferences.some((p) => p.toLowerCase().includes("non-veg"));
+        const isVeg = !isNonVeg && dietaryPreferences.some((p) => p.toLowerCase().includes("veg"));
         const targetCategories = isVeg
           ? ["Vegetarian", "Pasta", "Side", "Breakfast"]
+          : isNonVeg
+          ? ["Chicken", "Seafood", "Beef", "Lamb", "Pork"]
           : ["Pasta", "Seafood", "Chicken", "Vegetarian", "Breakfast", "Dessert"];
         
         // Shuffle and pick 2 categories

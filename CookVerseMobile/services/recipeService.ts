@@ -54,7 +54,7 @@ export const recipeService = {
   /**
    * Fetch recipes catalog from backend (TheMealDB discovery)
    */
-  async getRecipes(options: { category?: string; cuisine?: string; limit?: number } = {}): Promise<Recipe[]> {
+  async getRecipes(options: { category?: string; cuisine?: string; diet?: string; limit?: number } = {}): Promise<Recipe[]> {
     try {
       const params = new URLSearchParams();
       if (options.category && options.category !== "All") {
@@ -62,6 +62,9 @@ export const recipeService = {
       }
       if (options.cuisine && options.cuisine !== "All") {
         params.append("cuisine", options.cuisine);
+      }
+      if (options.diet && options.diet !== "All") {
+        params.append("diet", options.diet);
       }
       if (options.limit) {
         params.append("limit", String(options.limit));
@@ -88,15 +91,21 @@ export const recipeService = {
   /**
    * Search recipes by query text through backend TheMealDB service
    */
-  async searchRecipes(query: string, category?: string, cuisine?: string): Promise<Recipe[]> {
+  async searchRecipes(query: string, category?: string, cuisine?: string, diet?: string): Promise<Recipe[]> {
     const clean = query.trim();
-    if (!clean && (!category || category === "All") && (!cuisine || cuisine === "All")) {
+    if (!clean && (!category || category === "All") && (!cuisine || cuisine === "All") && (!diet || diet === "All")) {
       return this.getRecipes();
     }
 
     try {
       if (clean) {
-        const url = `${API_ENDPOINTS.RECIPE_SEARCH}?q=${encodeURIComponent(clean)}`;
+        const params = new URLSearchParams();
+        params.append("q", clean);
+        if (diet && diet !== "All") {
+          params.append("diet", diet);
+        }
+
+        const url = `${API_ENDPOINTS.RECIPE_SEARCH}?${params.toString()}`;
         const res = await authenticatedMobileFetch(url, { method: "GET" });
 
         if (res.ok) {
@@ -120,7 +129,7 @@ export const recipeService = {
         }
         throw new Error(`Search request failed with status ${res.status}`);
       } else {
-        return this.getRecipes({ category, cuisine });
+        return this.getRecipes({ category, cuisine, diet });
       }
     } catch (err) {
       console.warn("[recipeService] Live search failed:", err);
@@ -232,13 +241,34 @@ export const recipeService = {
   },
 
   /**
-   * AI Recipe Generation from ingredients input
+   * AI Recipe Generation from ingredients input using backend AI service
    */
-  async generateRecipeFromIngredients(ingredientsInput: string): Promise<Recipe> {
-    const inputLower = ingredientsInput.toLowerCase().trim();
-    const firstWord = inputLower.split(/[\s,]+/)[0];
+  async generateRecipeFromIngredients(ingredientsInput: string, mealType = "Any"): Promise<Recipe> {
+    const rawList = ingredientsInput
+      .split(/[,;\n]+/)
+      .map((i) => i.trim())
+      .filter(Boolean);
+
+    const ingredients = rawList.length > 0 ? rawList : [ingredientsInput.trim()];
+
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.RECIPE_GENERATE, {
+        method: "POST",
+        body: JSON.stringify({ ingredients, mealType }),
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data && Array.isArray(json.data.recipes) && json.data.recipes.length > 0) {
+          return json.data.recipes[0];
+        }
+      }
+    } catch (err) {
+      console.warn("[recipeService] Live AI recipe generation failed, trying search fallback:", err);
+    }
 
     // Try finding matching real recipes via backend search
+    const firstWord = ingredients[0] || "";
     if (firstWord && firstWord.length > 2) {
       try {
         const matches = await this.searchRecipes(firstWord);
@@ -248,20 +278,51 @@ export const recipeService = {
             ...top,
             id: `ai-${Date.now()}`,
             title: `Chef AI: ${top.title}`,
-            description: `Personalized AI recipe crafted from your ingredients: ${ingredientsInput}.`,
+            description: `Personalized recipe curated from: ${ingredientsInput}.`,
           };
         }
       } catch {}
     }
 
-    // Fallback AI simulation
-    await new Promise((resolve) => setTimeout(resolve, 800));
     return {
       ...MOCK_RECIPES[0],
       id: `gen-${Date.now()}`,
-      title: `Chef AI: Gourmet ${ingredientsInput.split(",")[0] || "Herb"} Creation`,
+      title: `Chef AI: Gourmet ${firstWord || "Herb"} Creation`,
       description: `Personalized AI recipe crafted around: ${ingredientsInput}. Rich in antioxidants and micro-nutrients.`,
     };
+  },
+
+  /**
+   * Fetch all AI generated recipes for the authenticated user
+   */
+  async fetchGeneratedRecipes(): Promise<Recipe[]> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.RECIPES_GENERATED, { method: "GET" });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data && Array.isArray(json.data.recipes)) {
+          return json.data.recipes;
+        }
+      }
+    } catch (err) {
+      console.warn("[recipeService] fetchGeneratedRecipes failed:", err);
+    }
+    return [];
+  },
+
+  /**
+   * Delete an AI generated recipe
+   */
+  async deleteGeneratedRecipe(id: string): Promise<boolean> {
+    try {
+      const res = await authenticatedMobileFetch(`${API_ENDPOINTS.RECIPES_GENERATED}/${id}`, {
+        method: "DELETE",
+      });
+      return res.ok;
+    } catch (err) {
+      console.warn("[recipeService] deleteGeneratedRecipe failed:", err);
+      return false;
+    }
   },
 
   /**

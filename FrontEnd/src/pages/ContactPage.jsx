@@ -17,6 +17,8 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import FeatureLayout from "../components/layout/FeatureLayout";
+import { API_ENDPOINTS } from "../config/constants.js";
+import { toast } from "sonner";
 
 export default function ContactPage() {
   const { isDark } = useTheme();
@@ -33,22 +35,46 @@ export default function ContactPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [activeFaq, setActiveFaq] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      toast.warning("Please fill in your name, email, and message.");
       return;
     }
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const res = await fetch(API_ENDPOINTS.SUPPORT, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject,
+          category: formData.subject,
+          message: formData.message.trim(),
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        throw new Error(data?.message || "Failed to submit support request.");
+      }
+
       setIsSuccess(true);
+      toast.success("Your message has been sent successfully.");
       setFormData({
         name: user?.name || "",
         email: user?.email || "",
         subject: "Feedback & Suggestions",
         message: "",
       });
-    }, 900);
+    } catch (err) {
+      toast.error(err.message || "Failed to deliver message. Please check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const faqs = [

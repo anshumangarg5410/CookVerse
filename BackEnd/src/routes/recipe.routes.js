@@ -26,6 +26,7 @@ router.get("/search", optionalAuth, searchRecipes);
 router.get("/random", optionalAuth, getRandomRecipe);
 
 // 3. Discover / explore
+router.get("/discover", optionalAuth, discoverRecipes);
 router.get("/", optionalAuth, discoverRecipes);
 
 // 4. Dynamic lookup by ID

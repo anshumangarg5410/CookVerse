@@ -40,14 +40,22 @@ async function enrichWithUserStatus(recipes, userId) {
  * GET /api/recipes
  */
 export const discoverRecipes = asyncHandler(async (req, res) => {
-  const { category, cuisine, area, limit = 12 } = req.query;
+  const { category, cuisine, area, limit = 12, diet, dietaryPreference } = req.query;
 
   let dietaryPreferences = [];
   let exclusions = [];
   let favoriteCuisines = [];
 
-  // If user is authenticated, derive preferences unless overridden
-  if (req.user && req.user.id) {
+  const requestedDiet = diet || dietaryPreference;
+
+  // 1. If explicit diet query parameter is provided (session override)
+  if (requestedDiet) {
+    const clean = String(requestedDiet).trim();
+    if (clean.toLowerCase() !== "all" && clean.toLowerCase() !== "none") {
+      dietaryPreferences = [clean];
+    }
+  } else if (req.user && req.user.id) {
+    // 2. Default to authenticated user's saved profile preferences
     const user = await User.findById(req.user.id).select("preferences dietaryPreferences");
     if (user) {
       if (user.preferences?.dietaryPreference) {
@@ -60,6 +68,20 @@ export const discoverRecipes = asyncHandler(async (req, res) => {
         ...(user.preferences?.allergies || []),
       ];
       favoriteCuisines = user.preferences?.favoriteCuisines || [];
+    }
+  }
+
+  // If user is authenticated, ensure exclusions and favorite cuisines are applied
+  if (req.user && req.user.id && exclusions.length === 0) {
+    const user = await User.findById(req.user.id).select("preferences");
+    if (user?.preferences) {
+      exclusions = [
+        ...(user.preferences.dietaryExclusions || []),
+        ...(user.preferences.allergies || []),
+      ];
+      if (favoriteCuisines.length === 0) {
+        favoriteCuisines = user.preferences.favoriteCuisines || [];
+      }
     }
   }
 
@@ -77,6 +99,7 @@ export const discoverRecipes = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, 200, "Recipes retrieved successfully", {
     recipes: enriched,
     count: enriched.length,
+    activeDiet: dietaryPreferences[0] || "All",
   });
 });
 
@@ -86,6 +109,7 @@ export const discoverRecipes = asyncHandler(async (req, res) => {
  */
 export const searchRecipes = asyncHandler(async (req, res) => {
   const query = req.query.q || req.query.s || req.query.query || "";
+  const { diet, dietaryPreference } = req.query;
   const clean = String(query).trim();
 
   if (!clean) {
@@ -98,7 +122,14 @@ export const searchRecipes = asyncHandler(async (req, res) => {
   let dietaryPreferences = [];
   let exclusions = [];
 
-  if (req.user && req.user.id) {
+  const requestedDiet = diet || dietaryPreference;
+
+  if (requestedDiet) {
+    const cleanDiet = String(requestedDiet).trim();
+    if (cleanDiet.toLowerCase() !== "all" && cleanDiet.toLowerCase() !== "none") {
+      dietaryPreferences = [cleanDiet];
+    }
+  } else if (req.user && req.user.id) {
     const user = await User.findById(req.user.id).select("preferences dietaryPreferences");
     if (user) {
       if (user.preferences?.dietaryPreference) {
@@ -124,6 +155,7 @@ export const searchRecipes = asyncHandler(async (req, res) => {
     recipes: enriched,
     count: enriched.length,
     query: clean,
+    activeDiet: dietaryPreferences[0] || "All",
   });
 });
 

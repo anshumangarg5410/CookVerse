@@ -96,9 +96,15 @@ export const SettingsModals: React.FC<SettingsModalsProps> = ({
     currentUser?.appPreferences?.language || "English"
   );
 
-  // Support Message
+  // Support Form States
+  const [supportName, setSupportName] = useState(currentUser?.name || "");
+  const [supportEmail, setSupportEmail] = useState(currentUser?.email || "");
+  const [supportCategory, setSupportCategory] = useState("Feedback & Suggestions");
+  const [supportSubject, setSupportSubject] = useState("");
   const [supportMessage, setSupportMessage] = useState("");
+  const [isSubmittingSupport, setIsSubmittingSupport] = useState(false);
   const [supportSent, setSupportSent] = useState(false);
+  const [supportError, setSupportError] = useState("");
 
   // Rating State
   const [ratingStars, setRatingStars] = useState(5);
@@ -122,8 +128,55 @@ export const SettingsModals: React.FC<SettingsModalsProps> = ({
       ? selectedDiets.filter((d) => d !== diet)
       : [...selectedDiets, diet];
     setSelectedDiets(updated);
-    await updateUserPreferences({ dietaryPreferences: updated });
+    await updateUserPreferences({
+      dietaryPreferences: updated,
+      preferences: {
+        ...(currentUser?.preferences || {}),
+        dietaryPreference: updated[0] || undefined,
+      },
+    });
     onPreferencesUpdated?.();
+  };
+
+  const handleSendSupport = async () => {
+    const name = supportName.trim() || currentUser?.name || "Chef";
+    const email = supportEmail.trim() || currentUser?.email || "";
+    const subject = supportSubject.trim() || supportCategory;
+    const message = supportMessage.trim();
+
+    if (!email) {
+      setSupportError("Please enter your contact email address.");
+      return;
+    }
+    if (!message || message.length < 5) {
+      setSupportError("Please describe your question or issue (minimum 5 characters).");
+      return;
+    }
+
+    setSupportError("");
+    setIsSubmittingSupport(true);
+
+    try {
+      const res = await authService.submitContactSupport({
+        name,
+        email,
+        subject,
+        message,
+        category: supportCategory,
+      });
+
+      if (res.success) {
+        setSupportSent(true);
+        setSupportMessage("");
+        setSupportSubject("");
+      } else {
+        setSupportError(res.message || "Could not deliver message. Please try again.");
+      }
+    } catch (err: any) {
+      setSupportError(err.message || "Failed to deliver message. Please check your connection.");
+    } finally {
+      setIsSubmittingSupport(false);
+    }
   };
 
   const handleSelectGoal = async (goal: string) => {
@@ -663,7 +716,7 @@ export const SettingsModals: React.FC<SettingsModalsProps> = ({
 
           {/* ── 11. CONTACT SUPPORT MODAL ── */}
           {activeModal === "contactSupport" && (
-            <View>
+            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 520 }}>
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Contact Support</Text>
                 <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -671,18 +724,89 @@ export const SettingsModals: React.FC<SettingsModalsProps> = ({
                 </TouchableOpacity>
               </View>
               <Text style={[styles.modalSubtitle, { color: colors.textSecondary }]}>
-                Email our culinary engineering team at <Text style={{ color: colors.primary, fontWeight: "700" }}>support@cookverse.ai</Text> or leave a message below:
+                Have a question, feedback, or need help? Our culinary team responds within 24 hours.
               </Text>
 
               {supportSent ? (
                 <View style={styles.sentWrap}>
-                  <Check size={28} color="#16A34A" />
-                  <Text style={[styles.sentText, { color: colors.textPrimary }]}>
-                    Thank you! Our support team will reply within 24 hours.
+                  <Check size={32} color="#16A34A" />
+                  <Text style={[styles.sentText, { color: colors.textPrimary, fontSize: 16, fontWeight: "700" }]}>
+                    Your message has been sent successfully.
                   </Text>
+                  <Text style={[styles.modalSubtitle, { color: colors.textSecondary, textAlign: "center", marginTop: 4 }]}>
+                    Our team has received your inquiry and will reply to {supportEmail || currentUser?.email}.
+                  </Text>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      setSupportSent(false);
+                      onClose();
+                    }}
+                    style={[styles.primaryModalBtn, { backgroundColor: colors.primary, marginTop: 14, width: "100%" }]}
+                  >
+                    <Text style={styles.primaryModalBtnText}>Done</Text>
+                  </TouchableOpacity>
                 </View>
               ) : (
-                <View>
+                <View style={{ gap: 10 }}>
+                  {supportError ? (
+                    <View style={styles.errorBannerWrap}>
+                      <AlertTriangle size={14} color="#EF4444" />
+                      <Text style={styles.errorBannerText}>{supportError}</Text>
+                    </View>
+                  ) : null}
+
+                  <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Category</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingBottom: 4 }}>
+                    {[
+                      "Feedback & Suggestions",
+                      "Recipe Assistance",
+                      "Ingredient Scanner",
+                      "Dietary Preferences",
+                      "Bug Report",
+                      "Other",
+                    ].map((cat) => {
+                      const isCatSelected = supportCategory === cat;
+                      return (
+                        <TouchableOpacity
+                          key={cat}
+                          onPress={() => setSupportCategory(cat)}
+                          style={[
+                            styles.chipOption,
+                            {
+                              backgroundColor: isCatSelected
+                                ? colors.primary
+                                : isDark
+                                ? "#29241F"
+                                : "#F5ECE1",
+                              borderColor: isCatSelected
+                                ? colors.primary
+                                : isDark
+                                ? "#383129"
+                                : "#E8DCCE",
+                              paddingVertical: 6,
+                              paddingHorizontal: 10,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.chipOptionText,
+                              {
+                                color: isCatSelected ? "#FFFFFF" : colors.textPrimary,
+                                fontSize: 11,
+                                fontWeight: isCatSelected ? "700" : "500",
+                              },
+                            ]}
+                          >
+                            {cat}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Your Email</Text>
                   <TextInput
                     style={[
                       styles.textInput,
@@ -690,36 +814,70 @@ export const SettingsModals: React.FC<SettingsModalsProps> = ({
                         color: colors.textPrimary,
                         backgroundColor: isDark ? "#28231E" : "#F8F1E7",
                         borderColor: isDark ? "#383129" : "#EADBCC",
-                        minHeight: 80,
+                        marginBottom: 0,
+                      },
+                    ]}
+                    value={supportEmail}
+                    onChangeText={setSupportEmail}
+                    placeholder="you@example.com"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+
+                  <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Subject</Text>
+                  <TextInput
+                    style={[
+                      styles.textInput,
+                      {
+                        color: colors.textPrimary,
+                        backgroundColor: isDark ? "#28231E" : "#F8F1E7",
+                        borderColor: isDark ? "#383129" : "#EADBCC",
+                        marginBottom: 0,
+                      },
+                    ]}
+                    value={supportSubject}
+                    onChangeText={setSupportSubject}
+                    placeholder="Brief summary of your question"
+                    placeholderTextColor={colors.textMuted}
+                  />
+
+                  <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Message</Text>
+                  <TextInput
+                    style={[
+                      styles.textInput,
+                      {
+                        color: colors.textPrimary,
+                        backgroundColor: isDark ? "#28231E" : "#F8F1E7",
+                        borderColor: isDark ? "#383129" : "#EADBCC",
+                        minHeight: 90,
                         textAlignVertical: "top",
+                        marginBottom: 0,
                       },
                     ]}
                     multiline
                     numberOfLines={4}
                     value={supportMessage}
                     onChangeText={setSupportMessage}
-                    placeholder="Describe your issue or suggestion..."
+                    placeholder="Describe what you need help with..."
                     placeholderTextColor={colors.textMuted}
                   />
 
                   <TouchableOpacity
                     activeOpacity={0.85}
-                    onPress={() => {
-                      if (!supportMessage.trim()) return;
-                      setSupportSent(true);
-                      setTimeout(() => {
-                        setSupportSent(false);
-                        setSupportMessage("");
-                        onClose();
-                      }, 2000);
-                    }}
-                    style={[styles.primaryModalBtn, { backgroundColor: colors.primary }]}
+                    onPress={handleSendSupport}
+                    disabled={isSubmittingSupport}
+                    style={[styles.primaryModalBtn, { backgroundColor: colors.primary, marginTop: 10 }]}
                   >
-                    <Text style={styles.primaryModalBtnText}>Send Message</Text>
+                    {isSubmittingSupport ? (
+                      <ActivityIndicator color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.primaryModalBtnText}>Send Support Request</Text>
+                    )}
                   </TouchableOpacity>
                 </View>
               )}
-            </View>
+            </ScrollView>
           )}
 
           {/* ── 12. RATE COOKVERSE MODAL ── */}
@@ -1020,6 +1178,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     textAlign: "center",
+  },
+  errorBannerWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: "rgba(239, 68, 68, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.25)",
+  },
+  errorBannerText: {
+    color: "#EF4444",
+    fontSize: 12,
+    fontWeight: "600",
+    flex: 1,
   },
 });
 

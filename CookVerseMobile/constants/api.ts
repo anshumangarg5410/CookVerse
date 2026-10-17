@@ -47,6 +47,9 @@ export const API_ENDPOINTS = {
   PRODUCT_BY_BARCODE: `${API_BASE_URL}/products/barcode`,
   PRODUCT_HISTORY: `${API_BASE_URL}/products/history`,
   PRODUCT_FAVORITES: `${API_BASE_URL}/products/favorites`,
+  SUPPORT: `${API_BASE_URL}/support/contact`,
+  RECIPE_GENERATE: `${API_BASE_URL}/recipes/generate`,
+  RECIPES_GENERATED: `${API_BASE_URL}/recipes/generated`,
 };
 
 export default {

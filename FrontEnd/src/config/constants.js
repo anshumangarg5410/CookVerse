@@ -47,6 +47,7 @@ export const API_ENDPOINTS = {
   GENERATE_RECIPES: `${API_BASE_URL}/recipes/generate`,
   COLLECTIONS: `${API_BASE_URL}/user/collections`,
   IMPORT_RECIPE: `${API_BASE_URL}/user/recipes/import`,
+  SUPPORT: `${API_BASE_URL}/support/contact`,
 };
 
 export default {

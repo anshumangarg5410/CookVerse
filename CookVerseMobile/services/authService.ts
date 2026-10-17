@@ -460,6 +460,83 @@ export const authService = {
       };
     }
   },
+
+  /**
+   * Submit Contact Support inquiry to shared backend
+   */
+  async submitContactSupport(data: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    category?: string;
+  }): Promise<{ success: boolean; message: string; ticketId?: string }> {
+    try {
+      const headers = await this.getAuthHeaders();
+      const response = await apiFetch(API_ENDPOINTS.SUPPORT, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: result?.message || `Failed to send support inquiry (Status ${response.status})`,
+        };
+      }
+
+      return {
+        success: true,
+        message: result?.message || "Your message has been sent successfully.",
+        ticketId: result?.data?.ticketId,
+      };
+    } catch (err: any) {
+      console.warn("Mobile Support Network Error:", err);
+      return {
+        success: false,
+        message: "Unable to connect to CookVerse server. Please check your internet connection.",
+      };
+    }
+  },
+
+  /**
+   * Complete password reset using secure token
+   */
+  async confirmPasswordReset(token: string, password: string): Promise<AuthResponse> {
+    try {
+      if (!token || !password) {
+        return { success: false, message: "Token and new password are required." };
+      }
+
+      const response = await apiFetch(API_ENDPOINTS.RESET_PASSWORD, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token.trim(), password }),
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: result?.message || "Password reset token is invalid or expired.",
+        };
+      }
+
+      return {
+        success: true,
+        message: result?.message || "Password has been reset successfully. You can now log in.",
+      };
+    } catch {
+      return {
+        success: false,
+        message: "Unable to connect to server. Please check your internet connection.",
+      };
+    }
+  },
 };
 
 export default authService;

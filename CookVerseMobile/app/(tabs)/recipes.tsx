@@ -27,6 +27,7 @@ import { RecipeCard } from "../../components/recipes/RecipeCard";
 import { RecipeSkeletonGrid } from "../../components/recipes/RecipeCardSkeleton";
 import { EmptyRecipesState } from "../../components/recipes/EmptyRecipesState";
 import { AddRecipeModal } from "../../components/recipes/AddRecipeModal";
+import { DietPills } from "../../components/recipes/DietPills";
 
 export default function RecipesScreen() {
   const router = useRouter();
@@ -41,6 +42,22 @@ export default function RecipesScreen() {
   const [savedRecipes, setSavedRecipes] = useState<Recipe[]>(
     MOCK_RECIPES.filter((r) => r.isSaved)
   );
+
+  // User Profile Default Dietary Preference & Discovery Override State
+  const userProfileDiet =
+    currentUser?.preferences?.dietaryPreference ||
+    currentUser?.dietaryPreferences?.[0] ||
+    null;
+  const [selectedDiet, setSelectedDiet] = useState<string>(userProfileDiet || "All");
+
+  // Synchronize default filter when user profile loads or preferences update
+  useEffect(() => {
+    if (userProfileDiet) {
+      setSelectedDiet(userProfileDiet);
+    } else {
+      setSelectedDiet("All");
+    }
+  }, [userProfileDiet]);
 
   // Explore / Discovery State
   const [exploreRecipes, setExploreRecipes] = useState<Recipe[]>([]);
@@ -92,12 +109,12 @@ export default function RecipesScreen() {
     loadFeaturedRecipe();
   }, [isLoggedIn]);
 
-  // Fetch explore recipes whenever category, cuisine, or debounced search query changes
+  // Fetch explore recipes whenever category, cuisine, diet, or debounced search query changes
   useEffect(() => {
     if (activeTab === "explore") {
       loadExploreRecipes();
     }
-  }, [selectedCategory, selectedCuisine, debouncedQuery, activeTab]);
+  }, [selectedCategory, selectedCuisine, selectedDiet, debouncedQuery, activeTab]);
 
   // 1. Load User Saved Recipes from MongoDB Backend
   const loadSavedRecipes = async () => {
@@ -162,12 +179,13 @@ export default function RecipesScreen() {
     }
   };
 
-  // Clear search and all filter pills
+  // Clear search and reset filter pills (restoring saved dietary profile)
   const handleResetFilters = () => {
     setSearchQuery("");
     setDebouncedQuery("");
     setSelectedCategory("All");
     setSelectedCuisine("All");
+    setSelectedDiet(userProfileDiet || "All");
     setHasError(false);
     setErrorMessage(null);
   };
@@ -186,12 +204,14 @@ export default function RecipesScreen() {
         results = await recipeService.searchRecipes(
           debouncedQuery,
           selectedCategory !== "All" ? selectedCategory : undefined,
-          selectedCuisine !== "All" ? selectedCuisine : undefined
+          selectedCuisine !== "All" ? selectedCuisine : undefined,
+          selectedDiet !== "All" ? selectedDiet : undefined
         );
       } else {
         results = await recipeService.getRecipes({
           category: selectedCategory !== "All" ? selectedCategory : undefined,
           cuisine: selectedCuisine !== "All" ? selectedCuisine : undefined,
+          diet: selectedDiet !== "All" ? selectedDiet : undefined,
           limit: 24,
         });
       }
@@ -455,6 +475,9 @@ export default function RecipesScreen() {
             setSearchQuery("");
             setDebouncedQuery("");
             setHasError(false);
+            if (tab === "saved") {
+              loadSavedRecipes();
+            }
           }}
           savedCount={isLoadingSaved ? undefined : savedRecipes.length}
         />
@@ -491,6 +514,13 @@ export default function RecipesScreen() {
               />
             )}
 
+            {/* Dietary Preference Filter Pills (Respects profile, supports session override) */}
+            <DietPills
+              selectedDiet={selectedDiet}
+              onSelectDiet={setSelectedDiet}
+              profileDiet={userProfileDiet}
+            />
+
             {/* Category Filter Pills */}
             <CategoryPills
               categories={categories}
@@ -515,15 +545,17 @@ export default function RecipesScreen() {
                 <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
                   {searchQuery.trim()
                     ? `Results for "${searchQuery.trim()}"`
+                    : selectedDiet !== "All"
+                    ? `${selectedDiet} Recipes`
                     : selectedCategory !== "All"
                     ? `${selectedCategory} Recipes`
                     : selectedCuisine !== "All"
                     ? `${selectedCuisine} Cuisines`
                     : "Discover Recipes"}
                 </Text>
-                {selectedCategory !== "All" && selectedCuisine !== "All" && (
+                {(selectedCategory !== "All" || selectedCuisine !== "All" || (selectedDiet !== "All" && selectedDiet !== userProfileDiet)) && (
                   <Text style={[styles.sectionSubtitle, { color: colors.textSecondary }]}>
-                    Filtered by {selectedCategory} • {selectedCuisine}
+                    Filtered by {[selectedDiet !== "All" ? selectedDiet : null, selectedCategory !== "All" ? selectedCategory : null, selectedCuisine !== "All" ? selectedCuisine : null].filter(Boolean).join(" • ")}
                   </Text>
                 )}
               </View>
@@ -558,7 +590,12 @@ export default function RecipesScreen() {
             ) : exploreRecipes.length === 0 ? (
               <EmptyRecipesState
                 mode="explore"
-                isFiltering={!!searchQuery.trim() || selectedCategory !== "All" || selectedCuisine !== "All"}
+                isFiltering={
+                  !!searchQuery.trim() ||
+                  selectedCategory !== "All" ||
+                  selectedCuisine !== "All" ||
+                  (userProfileDiet ? selectedDiet !== userProfileDiet : selectedDiet !== "All")
+                }
                 title="No recipes found"
                 description="Try a different recipe name or change your filters."
                 onResetSearch={handleResetFilters}

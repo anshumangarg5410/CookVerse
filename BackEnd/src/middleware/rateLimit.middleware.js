@@ -35,4 +35,19 @@ export const newsletterRateLimiter = rateLimit({
   skip: () => process.env.NODE_ENV === "test",
 });
 
+export const supportRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Max 10 support submissions per window per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, _res, next) => {
+    next(
+      ApiError.tooManyRequests(
+        "Too many support requests submitted from this IP. Please try again after 15 minutes."
+      )
+    );
+  },
+  skip: () => process.env.NODE_ENV === "test",
+});
+
 export default authRateLimiter;
