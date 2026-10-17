@@ -24,6 +24,7 @@ import { CategoryPills } from "../../components/recipes/CategoryPills";
 import { CuisinePills } from "../../components/recipes/CuisinePills";
 import { FeaturedRecipeCard } from "../../components/recipes/FeaturedRecipeCard";
 import { RecipeCard } from "../../components/recipes/RecipeCard";
+import { RecipeSkeletonGrid } from "../../components/recipes/RecipeCardSkeleton";
 import { EmptyRecipesState } from "../../components/recipes/EmptyRecipesState";
 import { AddRecipeModal } from "../../components/recipes/AddRecipeModal";
 
@@ -33,7 +34,7 @@ export default function RecipesScreen() {
   const { colors, isDark } = useTheme();
   const { isLoggedIn, currentUser } = useAuth();
 
-  // Active Tab: "explore" (TheMealDB Discovery) or "saved" (CookVerse Saved Collection)
+  // Active Tab: "explore" (Recipe Discovery) or "saved" (CookVerse Saved Collection)
   const [activeTab, setActiveTab] = useState<RecipeTab>("explore");
 
   // Saved Recipes State
@@ -41,7 +42,7 @@ export default function RecipesScreen() {
     MOCK_RECIPES.filter((r) => r.isSaved)
   );
 
-  // Explore / TheMealDB State
+  // Explore / Discovery State
   const [exploreRecipes, setExploreRecipes] = useState<Recipe[]>([]);
   const [categories, setCategories] = useState<RecipeCategoryItem[]>([]);
   const [cuisines, setCuisines] = useState<string[]>([]);
@@ -52,24 +53,25 @@ export default function RecipesScreen() {
   // Search & Loading States
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
   const [isLoadingExplore, setIsLoadingExplore] = useState(true);
   const [isLoadingSaved, setIsLoadingSaved] = useState(true);
   const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Request counter ref to prevent race conditions from rapid typing or filter clicks
+  const currentRequestIdRef = useRef(0);
 
   // Modal State for custom recipes
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
 
-  // Debounce search query input (350ms)
+  // Debounce search query input (300ms)
   useEffect(() => {
-    setIsSearching(true);
     const handler = setTimeout(() => {
       setDebouncedQuery(searchQuery.trim());
-      setIsSearching(false);
-    }, 350);
+    }, 300);
     return () => clearTimeout(handler);
   }, [searchQuery]);
 
@@ -160,11 +162,24 @@ export default function RecipesScreen() {
     }
   };
 
+  // Clear search and all filter pills
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setDebouncedQuery("");
+    setSelectedCategory("All");
+    setSelectedCuisine("All");
+    setHasError(false);
+    setErrorMessage(null);
+  };
+
   // 4. Load Explore Recipes based on filters & search
   const loadExploreRecipes = async () => {
+    const requestId = ++currentRequestIdRef.current;
     setIsLoadingExplore(true);
+    setHasError(false);
+    setErrorMessage(null);
+
     try {
-      setErrorMessage(null);
       let results: Recipe[] = [];
 
       if (debouncedQuery) {
@@ -181,11 +196,16 @@ export default function RecipesScreen() {
         });
       }
 
-      setExploreRecipes(results);
+      if (requestId === currentRequestIdRef.current) {
+        setExploreRecipes(results);
+        setIsLoadingExplore(false);
+      }
     } catch (err: any) {
-      setErrorMessage("Unable to retrieve recipes. Please check your connection.");
-    } finally {
-      setIsLoadingExplore(false);
+      if (requestId === currentRequestIdRef.current) {
+        setHasError(true);
+        setErrorMessage("We couldn't load recipes right now. Please check your connection and try again.");
+        setIsLoadingExplore(false);
+      }
     }
   };
 
@@ -414,7 +434,7 @@ export default function RecipesScreen() {
           title="Recipes & Discovery"
           subtitle={
             activeTab === "explore"
-              ? "Explore culinary creations powered by TheMealDB 🌍"
+              ? "Discover flavorful recipes curated for you ✨"
               : "Your personal cookbook, saved across web & mobile ❤️"
           }
           showBackButton={params.fromHome === "1"}
@@ -433,38 +453,33 @@ export default function RecipesScreen() {
           onTabChange={(tab) => {
             setActiveTab(tab);
             setSearchQuery("");
+            setDebouncedQuery("");
+            setHasError(false);
           }}
-          savedCount={savedRecipes.length}
+          savedCount={isLoadingSaved ? undefined : savedRecipes.length}
         />
 
         {/* ── 3. Search Bar ── */}
         <RecipesSearchAndAdd
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          isSearching={isSearching}
+          isSearching={false}
           autoFocus={params.focusSearch === "1"}
           placeholder={
             activeTab === "explore"
-              ? "Search real recipes (e.g. Arrabiata, Curry)..."
+              ? "Search recipes (e.g. Pasta, Curry)..."
               : "Search your saved recipes..."
           }
           showAddButton={activeTab === "saved"}
           onAddPress={handleOpenAddModal}
         />
 
-        {/* ── Error Banner if any ── */}
-        {errorMessage && (
-          <View style={styles.errorBanner}>
-            <Text style={styles.errorBannerText}>{errorMessage}</Text>
-          </View>
-        )}
-
         {/* ══════════════════════════════════════════════════════════════
-            TAB 1: EXPLORE RECIPES (TheMealDB Global Discovery)
+            TAB 1: EXPLORE RECIPES (Recipe Discovery)
            ══════════════════════════════════════════════════════════════ */}
         {activeTab === "explore" && (
           <>
-            {/* Surprise / Featured Hero Card (when not deep in search) */}
+            {/* Surprise / Featured Hero Card (when not searching) */}
             {!searchQuery.trim() && (
               <FeaturedRecipeCard
                 recipe={featuredRecipe}
@@ -513,38 +528,40 @@ export default function RecipesScreen() {
                 )}
               </View>
 
-              <View
-                style={[
-                  styles.countBadge,
-                  {
-                    backgroundColor: isDark ? "#28231E" : "#FFF0E2",
-                    borderColor: isDark ? "#38312A" : "#F8DEC6",
-                  },
-                ]}
-              >
-                <Text style={[styles.countBadgeText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
-                  {exploreRecipes.length} recipes
-                </Text>
-              </View>
+              {!isLoadingExplore && !hasError && exploreRecipes.length > 0 && (
+                <View
+                  style={[
+                    styles.countBadge,
+                    {
+                      backgroundColor: isDark ? "#28231E" : "#FFF0E2",
+                      borderColor: isDark ? "#38312A" : "#F8DEC6",
+                    },
+                  ]}
+                >
+                  <Text style={[styles.countBadgeText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
+                    {exploreRecipes.length} recipes
+                  </Text>
+                </View>
+              )}
             </View>
 
-            {/* Recipe Grid / Loading / Empty States */}
+            {/* Recipe Grid / Skeletons / Error / Empty States */}
             {isLoadingExplore ? (
-              <View style={styles.loaderWrap}>
-                <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={[styles.loaderText, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
-                  Fetching real recipes from TheMealDB...
-                </Text>
-              </View>
+              <RecipeSkeletonGrid count={4} />
+            ) : hasError ? (
+              <EmptyRecipesState
+                mode="error"
+                title="We couldn't load recipes right now."
+                description="Please check your connection and try again."
+                onResetSearch={loadExploreRecipes}
+              />
             ) : exploreRecipes.length === 0 ? (
               <EmptyRecipesState
                 mode="explore"
                 isFiltering={!!searchQuery.trim() || selectedCategory !== "All" || selectedCuisine !== "All"}
-                onResetSearch={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("All");
-                  setSelectedCuisine("All");
-                }}
+                title="No recipes found"
+                description="Try a different recipe name or change your filters."
+                onResetSearch={handleResetFilters}
               />
             ) : (
               <View style={styles.gridContainer}>
@@ -597,28 +614,25 @@ export default function RecipesScreen() {
                 </Text>
               </View>
 
-              <View
-                style={[
-                  styles.countBadge,
-                  {
-                    backgroundColor: isDark ? "#28231E" : "#FFF0E2",
-                    borderColor: isDark ? "#38312A" : "#F8DEC6",
-                  },
-                ]}
-              >
-                <Text style={[styles.countBadgeText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
-                  {savedRecipes.length} saved
-                </Text>
-              </View>
+              {!isLoadingSaved && (
+                <View
+                  style={[
+                    styles.countBadge,
+                    {
+                      backgroundColor: isDark ? "#28231E" : "#FFF0E2",
+                      borderColor: isDark ? "#38312A" : "#F8DEC6",
+                    },
+                  ]}
+                >
+                  <Text style={[styles.countBadgeText, { color: isDark ? "#E6914C" : "#D4620A" }]}>
+                    {savedRecipes.length} saved
+                  </Text>
+                </View>
+              )}
             </View>
 
             {isLoadingSaved ? (
-              <View style={styles.loaderWrap}>
-                <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={[styles.loaderText, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
-                  Loading your recipe collection...
-                </Text>
-              </View>
+              <RecipeSkeletonGrid count={4} />
             ) : savedRecipes.length === 0 ? (
               <EmptyRecipesState
                 mode="saved"
@@ -629,6 +643,8 @@ export default function RecipesScreen() {
               <EmptyRecipesState
                 mode="saved"
                 isFiltering={true}
+                title="No recipes found"
+                description="Try a different recipe name or change your search."
                 onResetSearch={() => setSearchQuery("")}
               />
             ) : (

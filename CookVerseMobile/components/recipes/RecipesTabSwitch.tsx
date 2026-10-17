@@ -8,7 +8,7 @@ export type RecipeTab = "explore" | "saved";
 interface RecipesTabSwitchProps {
   activeTab: RecipeTab;
   onTabChange: (tab: RecipeTab) => void;
-  savedCount: number;
+  savedCount?: number;
 }
 
 export const RecipesTabSwitch: React.FC<RecipesTabSwitchProps> = ({
@@ -84,30 +84,32 @@ export const RecipesTabSwitch: React.FC<RecipesTabSwitchProps> = ({
         >
           My Saved
         </Text>
-        <View
-          style={[
-            styles.badge,
-            {
-              backgroundColor:
-                activeTab === "saved"
-                  ? isDark
-                    ? "#3D2411"
-                    : "#FFF0E0"
-                  : isDark
-                  ? "#24201C"
-                  : "#E8DFD3",
-            },
-          ]}
-        >
-          <Text
+        {typeof savedCount === "number" && (
+          <View
             style={[
-              styles.badgeText,
-              { color: activeTab === "saved" ? colors.primary : isDark ? "#A3978C" : "#7A6E64" },
+              styles.badge,
+              {
+                backgroundColor:
+                  activeTab === "saved"
+                    ? isDark
+                      ? "#3D2411"
+                      : "#FFF0E0"
+                    : isDark
+                    ? "#24201C"
+                    : "#E8DFD3",
+              },
             ]}
           >
-            {savedCount}
-          </Text>
-        </View>
+            <Text
+              style={[
+                styles.badgeText,
+                { color: activeTab === "saved" ? colors.primary : isDark ? "#A3978C" : "#7A6E64" },
+              ]}
+            >
+              {savedCount}
+            </Text>
+          </View>
+        )}
       </TouchableOpacity>
     </View>
   );

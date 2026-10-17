@@ -10,6 +10,7 @@ import {
 import { Sparkles, Dices, Clock, Heart, ArrowRight } from "lucide-react-native";
 import { Recipe } from "../../types";
 import { useTheme } from "../../context/ThemeContext";
+import { FeaturedRecipeSkeleton } from "./RecipeCardSkeleton";
 
 interface FeaturedRecipeCardProps {
   recipe: Recipe | null;
@@ -31,23 +32,7 @@ export const FeaturedRecipeCard: React.FC<FeaturedRecipeCardProps> = ({
   const { colors, isDark } = useTheme();
 
   if (isLoading && !recipe) {
-    return (
-      <View
-        style={[
-          styles.container,
-          styles.loadingContainer,
-          {
-            backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
-            borderColor: isDark ? "#28231E" : "#EFE6D9",
-          },
-        ]}
-      >
-        <ActivityIndicator size="small" color={colors.primary} />
-        <Text style={[styles.loadingText, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
-          Finding culinary inspiration...
-        </Text>
-      </View>
-    );
+    return <FeaturedRecipeSkeleton />;
   }
 
   if (!recipe) return null;

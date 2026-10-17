@@ -10,7 +10,7 @@ interface EmptyRecipesStateProps {
   onExplorePress?: () => void;
   title?: string;
   description?: string;
-  mode?: "explore" | "saved";
+  mode?: "explore" | "saved" | "error";
 }
 
 export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
@@ -24,6 +24,44 @@ export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
 
+  // 1. Error State
+  if (mode === "error") {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
+            borderColor: isDark ? "#28231E" : "#EFE6D9",
+          },
+        ]}
+      >
+        <Image
+          source={require("../../assets/images/recipes/recipe-notebook.png")}
+          style={styles.clipartImage}
+          resizeMode="contain"
+        />
+        <Text style={[styles.heading, { color: colors.textPrimary }]}>
+          {title || "We couldn't load recipes right now."}
+        </Text>
+        <Text style={[styles.subtext, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
+          {description || "Please check your connection and try again."}
+        </Text>
+        {onResetSearch && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={onResetSearch}
+            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+          >
+            <RotateCcw size={15} color="#FFFFFF" strokeWidth={2.4} />
+            <Text style={styles.primaryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  }
+
+  // 2. Filter / Search Empty State
   if (isFiltering) {
     return (
       <View
@@ -41,11 +79,11 @@ export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
           resizeMode="contain"
         />
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {title || "No Matching Recipes Found"}
+          {title || "No recipes found"}
         </Text>
         <Text style={[styles.subtext, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
           {description ||
-            "We couldn't find any recipes matching your search keywords or dietary filters. Try a different keyword or reset filters."}
+            "Try a different recipe name or change your filters."}
         </Text>
         {onResetSearch && (
           <TouchableOpacity
@@ -55,7 +93,7 @@ export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
           >
             <RotateCcw size={14} color={colors.primary} />
             <Text style={[styles.resetBtnText, { color: colors.primary }]}>
-              Reset Filters
+              Clear Filters
             </Text>
           </TouchableOpacity>
         )}
@@ -63,6 +101,7 @@ export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
     );
   }
 
+  // 3. Explore Mode General Empty State
   if (mode === "explore") {
     return (
       <View
@@ -80,25 +119,28 @@ export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
           resizeMode="contain"
         />
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {title || "No Recipes Available"}
+          {title || "No recipes found"}
         </Text>
         <Text style={[styles.subtext, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
-          {description || "Unable to reach the recipe discovery service. Check your connection and try refreshing."}
+          {description || "Try a different recipe name or change your filters."}
         </Text>
         {onResetSearch && (
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={onResetSearch}
-            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+            style={[styles.resetBtn, { borderColor: colors.primary }]}
           >
-            <RotateCcw size={15} color="#FFFFFF" />
-            <Text style={styles.primaryBtnText}>Retry Connection</Text>
+            <RotateCcw size={14} color={colors.primary} />
+            <Text style={[styles.resetBtnText, { color: colors.primary }]}>
+              Clear Filters
+            </Text>
           </TouchableOpacity>
         )}
       </View>
     );
   }
 
+  // 4. Saved Recipes Empty State
   return (
     <View
       style={[
@@ -118,7 +160,7 @@ export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
         Your Recipe Collection Starts Here!
       </Text>
       <Text style={[styles.subtext, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
-        Save favorite recipes from TheMealDB discovery feed or add your own custom culinary creations.
+        Save recipes you love while exploring or add your own custom culinary creations.
       </Text>
       <View style={styles.btnRow}>
         {onExplorePress && (
@@ -128,7 +170,7 @@ export const EmptyRecipesState: React.FC<EmptyRecipesStateProps> = ({
             style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
           >
             <Compass size={16} color="#FFFFFF" strokeWidth={2.4} />
-            <Text style={styles.primaryBtnText}>Explore TheMealDB</Text>
+            <Text style={styles.primaryBtnText}>Explore Recipes</Text>
           </TouchableOpacity>
         )}
         {onAddFirstRecipe && (

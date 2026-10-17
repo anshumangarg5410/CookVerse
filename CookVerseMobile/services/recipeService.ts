@@ -76,13 +76,13 @@ export const recipeService = {
         if (json.data && Array.isArray(json.data.recipes)) {
           return json.data.recipes;
         }
+        return [];
       }
+      throw new Error(`Failed to fetch recipes: status ${res.status}`);
     } catch (err) {
-      console.warn("[recipeService] Live getRecipes failed, using fallback:", err);
+      console.warn("[recipeService] Live getRecipes failed:", err);
+      throw err;
     }
-
-    // Offline / Network error fallback
-    return [...cachedCustomRecipes, ...MOCK_RECIPES];
   },
 
   /**
@@ -116,32 +116,16 @@ export const recipeService = {
             }
             return results;
           }
+          return [];
         }
+        throw new Error(`Search request failed with status ${res.status}`);
       } else {
         return this.getRecipes({ category, cuisine });
       }
     } catch (err) {
-      console.warn("[recipeService] Live search failed, using local filter fallback:", err);
+      console.warn("[recipeService] Live search failed:", err);
+      throw err;
     }
-
-    // Local fallback search
-    let localPool = [...cachedCustomRecipes, ...MOCK_RECIPES];
-    if (category && category !== "All") {
-      localPool = localPool.filter((r) => r.category.toLowerCase() === category.toLowerCase());
-    }
-    if (cuisine && cuisine !== "All") {
-      localPool = localPool.filter((r) => (r.cuisine || r.area || "").toLowerCase() === cuisine.toLowerCase());
-    }
-    if (clean) {
-      const q = clean.toLowerCase();
-      localPool = localPool.filter(
-        (r) =>
-          r.title.toLowerCase().includes(q) ||
-          r.description.toLowerCase().includes(q) ||
-          (r.tags && r.tags.some((t) => t.toLowerCase().includes(q)))
-      );
-    }
-    return localPool;
   },
 
   /**
