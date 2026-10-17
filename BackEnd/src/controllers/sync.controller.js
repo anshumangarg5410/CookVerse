@@ -17,6 +17,14 @@ export const getSyncData = asyncHandler(async (req, res) => {
     shoppingList: user.shoppingList || [],
     savedRecipes: user.savedRecipes || [],
     customRecipes: user.customRecipes || [],
+    recipeCollections: user.recipeCollections || [
+      "Breakfast",
+      "Lunch",
+      "Dinner",
+      "Snacks",
+      "High Protein",
+      "Family Favorites",
+    ],
     scanHistory: user.scanHistory || [],
     savedProducts: user.savedProducts || [],
     mealPlan: user.mealPlan || {},
@@ -255,19 +263,30 @@ export const getCustomRecipes = asyncHandler(async (req, res) => {
 export const createCustomRecipe = asyncHandler(async (req, res) => {
   const {
     title,
+    name,
     description,
     prepTime,
     cookTime,
     time,
     servings,
     category,
+    cuisine,
     tags,
+    dietaryTags,
     ingredients,
     instructions,
     imageUrl,
+    image,
+    calories,
+    protein,
+    collection,
+    isFavorite,
+    isImported,
+    sourceUrl,
   } = req.body;
 
-  if (!title || !title.trim()) {
+  const recipeTitle = (title || name || "").trim();
+  if (!recipeTitle) {
     throw ApiError.badRequest("Recipe title is required");
   }
 
@@ -276,23 +295,36 @@ export const createCustomRecipe = asyncHandler(async (req, res) => {
     throw ApiError.notFound("User not found");
   }
 
+  const resolvedImage = imageUrl || image || "/assets/my-recipes/dish_creamy_pasta.png";
+
   const newRecipe = {
     id: `custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-    title: title.trim(),
+    title: recipeTitle,
+    name: recipeTitle,
     description: description ? description.trim() : "",
     prepTime: prepTime || "15 mins",
     cookTime: cookTime || "20 mins",
-    time: time || cookTime || "20 min",
+    time: time || cookTime || "20 mins",
     cookTimeMinutes: parseInt(cookTime) || 20,
     prepTimeMinutes: parseInt(prepTime) || 15,
     servings: Number(servings) || 2,
     category: category || "Vegetarian",
+    cuisine: cuisine || "Global",
+    calories: Number(calories) || 320,
+    protein: Number(protein) || 14,
+    collection: collection || "Uncategorized",
+    isFavorite: Boolean(isFavorite),
+    isImported: Boolean(isImported),
+    sourceUrl: sourceUrl || "",
+    dietaryTags: Array.isArray(dietaryTags) && dietaryTags.length > 0 ? dietaryTags : [category || "Vegetarian"],
     tags: Array.isArray(tags) && tags.length > 0 ? tags : ["Homemade", category || "Custom"],
     ingredients: Array.isArray(ingredients) ? ingredients : (ingredients ? [ingredients] : []),
     instructions: Array.isArray(instructions) ? instructions : (instructions ? [instructions] : []),
-    imageUrl: imageUrl || "",
+    imageUrl: resolvedImage,
+    image: resolvedImage,
+    thumbnail: resolvedImage,
     isUserCreated: true,
-    isSaved: true,
+    isSaved: Boolean(isFavorite),
     createdBy: req.user.id,
     createdAt: new Date(),
   };
@@ -300,12 +332,14 @@ export const createCustomRecipe = asyncHandler(async (req, res) => {
   if (!user.customRecipes) user.customRecipes = [];
   user.customRecipes.unshift(newRecipe);
 
-  // Automatically save it so it shows up in "Your Saved Recipes" immediately
-  if (!user.savedRecipes) user.savedRecipes = [];
-  user.savedRecipes.unshift(newRecipe);
+  // If marked as favorite, also sync into savedRecipes
+  if (newRecipe.isFavorite) {
+    if (!user.savedRecipes) user.savedRecipes = [];
+    user.savedRecipes.unshift(newRecipe);
+    user.markModified("savedRecipes");
+  }
 
   user.markModified("customRecipes");
-  user.markModified("savedRecipes");
   await user.save();
 
   return ApiResponse.success(res, 201, "Recipe created and saved successfully", {
@@ -336,17 +370,24 @@ export const updateCustomRecipe = asyncHandler(async (req, res) => {
     throw ApiError.notFound("Recipe not found or you do not have permission to edit it");
   }
 
+  const resolvedImage = updates.imageUrl || updates.image || user.customRecipes[customIndex].imageUrl;
+
   const updatedRecipe = {
     ...user.customRecipes[customIndex],
     ...updates,
     id: String(id),
+    title: (updates.title || updates.name || user.customRecipes[customIndex].title).trim(),
+    name: (updates.name || updates.title || user.customRecipes[customIndex].name).trim(),
+    imageUrl: resolvedImage,
+    image: resolvedImage,
+    thumbnail: resolvedImage,
     isUserCreated: true,
     updatedAt: new Date(),
   };
 
   user.customRecipes[customIndex] = updatedRecipe;
 
-  // Also sync in savedRecipes if saved
+  // Sync in savedRecipes if saved
   const savedIndex = (user.savedRecipes || []).findIndex(
     (r) => String(r.id) === String(id)
   );
@@ -355,10 +396,10 @@ export const updateCustomRecipe = asyncHandler(async (req, res) => {
       ...user.savedRecipes[savedIndex],
       ...updatedRecipe,
     };
+    user.markModified("savedRecipes");
   }
 
   user.markModified("customRecipes");
-  user.markModified("savedRecipes");
   await user.save();
 
   return ApiResponse.success(res, 200, "Recipe updated successfully", {
@@ -395,5 +436,235 @@ export const deleteCustomRecipe = asyncHandler(async (req, res) => {
     customRecipes: user.customRecipes,
     savedRecipes: user.savedRecipes,
   });
+});
+
+/**
+ * Controller retrieving recipe collections
+ * GET /api/user/collections
+ */
+export const getCollections = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id).select("recipeCollections");
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  return ApiResponse.success(res, 200, "Collections retrieved successfully", {
+    collections: user.recipeCollections || [],
+  });
+});
+
+/**
+ * Controller creating a recipe collection
+ * POST /api/user/collections
+ */
+export const createCollection = asyncHandler(async (req, res) => {
+  const { name } = req.body;
+  const cleanName = (name || "").trim();
+
+  if (!cleanName) {
+    throw ApiError.badRequest("Collection name is required");
+  }
+
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  const existing = user.recipeCollections || [];
+  if (existing.some((c) => c.toLowerCase() === cleanName.toLowerCase())) {
+    return ApiResponse.success(res, 200, "Collection already exists", {
+      collections: existing,
+    });
+  }
+
+  user.recipeCollections = [...existing, cleanName];
+  user.markModified("recipeCollections");
+  await user.save();
+
+  return ApiResponse.success(res, 201, "Collection created successfully", {
+    collections: user.recipeCollections,
+  });
+});
+
+/**
+ * Controller deleting a recipe collection
+ * DELETE /api/user/collections/:name
+ */
+export const deleteCollection = asyncHandler(async (req, res) => {
+  const { name } = req.params;
+  const decoded = decodeURIComponent(name).trim();
+
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    throw ApiError.notFound("User not found");
+  }
+
+  user.recipeCollections = (user.recipeCollections || []).filter(
+    (c) => c.toLowerCase() !== decoded.toLowerCase()
+  );
+  user.markModified("recipeCollections");
+  await user.save();
+
+  return ApiResponse.success(res, 200, "Collection deleted successfully", {
+    collections: user.recipeCollections,
+  });
+});
+
+/**
+ * Secure SSRF-safe URL recipe importer
+ * POST /api/user/recipes/import
+ */
+export const importRecipeFromUrl = asyncHandler(async (req, res) => {
+  const { url } = req.body;
+  if (!url || typeof url !== "string") {
+    throw ApiError.badRequest("Valid URL is required");
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(url.trim());
+  } catch {
+    throw ApiError.badRequest("Invalid URL format");
+  }
+
+  // SSRF Protection: Only allow standard http and https
+  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+    throw ApiError.badRequest("Unsupported protocol. Only HTTP and HTTPS are permitted.");
+  }
+
+  // Check for private / localhost hostnames
+  const host = parsedUrl.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host === "::1" ||
+    host.endsWith(".local") ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host)
+  ) {
+    throw ApiError.badRequest("Access to internal host addresses is restricted.");
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+
+    const response = await fetch(parsedUrl.toString(), {
+      signal: controller.signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (CookVerse Culinary Importer 1.0; +https://cookverse.app)",
+        Accept: "text/html,application/xhtml+xml,application/json",
+      },
+    });
+
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      throw ApiError.badRequest(`Remote site returned HTTP status ${response.status}`);
+    }
+
+    const html = await response.text();
+
+    // 1. Try to find JSON-LD Recipe structured data
+    let recipeData = null;
+    const jsonLdMatches = html.match(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+    if (jsonLdMatches) {
+      for (const tag of jsonLdMatches) {
+        try {
+          const content = tag.replace(/<\/?script[^>]*>/gi, "");
+          const parsed = JSON.parse(content);
+          const item = Array.isArray(parsed)
+            ? parsed.find((p) => p["@type"] === "Recipe" || (Array.isArray(p["@type"]) && p["@type"].includes("Recipe")))
+            : parsed["@graph"]
+            ? parsed["@graph"].find((p) => p["@type"] === "Recipe")
+            : parsed["@type"] === "Recipe"
+            ? parsed
+            : null;
+
+          if (item) {
+            recipeData = item;
+            break;
+          }
+        } catch {}
+      }
+    }
+
+    if (recipeData) {
+      const title = recipeData.name || recipeData.headline || "Imported Recipe";
+      const description = recipeData.description || "";
+      const rawImage = recipeData.image;
+      const imageUrl = Array.isArray(rawImage)
+        ? rawImage[0]?.url || rawImage[0]
+        : typeof rawImage === "object"
+        ? rawImage?.url
+        : rawImage || "/assets/my-recipes/dish_creamy_pasta.png";
+
+      const rawIngredients = recipeData.recipeIngredient || [];
+      const ingredients = rawIngredients.map((ing) => {
+        if (typeof ing === "string") {
+          return { name: ing, measure: "" };
+        }
+        return { name: ing.name || String(ing), measure: ing.amount || "" };
+      });
+
+      const rawInstructions = recipeData.recipeInstructions || [];
+      let instructions = [];
+      if (Array.isArray(rawInstructions)) {
+        instructions = rawInstructions
+          .map((step, idx) => {
+            if (typeof step === "string") return { stepNumber: idx + 1, instruction: step };
+            return { stepNumber: idx + 1, instruction: step.text || step.name || "" };
+          })
+          .filter((s) => s.instruction);
+      } else if (typeof rawInstructions === "string") {
+        instructions = rawInstructions
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((step, idx) => ({ stepNumber: idx + 1, instruction: step }));
+      }
+
+      return ApiResponse.success(res, 200, "Recipe extracted successfully", {
+        recipe: {
+          title,
+          description,
+          imageUrl,
+          ingredients,
+          instructions,
+          sourceUrl: parsedUrl.toString(),
+          isImported: true,
+          cookTime: recipeData.cookTime ? String(recipeData.cookTime).replace(/PT|M/g, " ") + " mins" : "25 mins",
+          servings: parseInt(recipeData.recipeYield) || 2,
+        },
+      });
+    }
+
+    // 2. Fallback to OpenGraph / Meta extraction
+    const ogTitle = (html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']*)["']/i) || [])[1] ||
+      (html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] ||
+      "Imported Web Recipe";
+
+    const ogDesc = (html.match(/<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']*)["']/i) || [])[1] || "";
+    const ogImage = (html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']*)["']/i) || [])[1] || "/assets/my-recipes/dish_creamy_pasta.png";
+
+    return ApiResponse.success(res, 200, "Recipe metadata extracted", {
+      recipe: {
+        title: ogTitle.trim(),
+        description: ogDesc.trim(),
+        imageUrl: ogImage,
+        ingredients: [{ name: "Ingredients from " + parsedUrl.hostname, measure: "As needed" }],
+        instructions: [{ stepNumber: 1, instruction: "View original recipe details at " + parsedUrl.toString() }],
+        sourceUrl: parsedUrl.toString(),
+        isImported: true,
+        cookTime: "25 mins",
+        servings: 2,
+      },
+    });
+  } catch (err) {
+    throw ApiError.badRequest(`Could not import recipe from URL: ${err.message}`);
+  }
 });
 

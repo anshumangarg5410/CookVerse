@@ -218,3 +218,75 @@ export async function deleteCustomRecipe(id) {
   }
 }
 
+/**
+ * Retrieve recipe collections
+ */
+export async function fetchCollections() {
+  try {
+    const res = await fetch(API_ENDPOINTS.COLLECTIONS, {
+      method: "GET",
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to load collections");
+    return { success: true, collections: data.data?.collections || [] };
+  } catch (err) {
+    return { success: false, message: err.message, collections: [] };
+  }
+}
+
+/**
+ * Add a new recipe collection
+ */
+export async function addCollection(name) {
+  try {
+    const res = await fetch(API_ENDPOINTS.COLLECTIONS, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to add collection");
+    return { success: true, collections: data.data?.collections || [] };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
+ * Remove a recipe collection
+ */
+export async function removeCollection(name) {
+  try {
+    const res = await fetch(`${API_ENDPOINTS.COLLECTIONS}/${encodeURIComponent(name)}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to remove collection");
+    return { success: true, collections: data.data?.collections || [] };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
+ * Import recipe from URL
+ */
+export async function importRecipe(url) {
+  try {
+    const res = await fetch(API_ENDPOINTS.IMPORT_RECIPE, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to import recipe");
+    return { success: true, recipe: data.data?.recipe };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+

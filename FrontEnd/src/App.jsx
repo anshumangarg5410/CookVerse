@@ -29,6 +29,7 @@ const MealPlannerPage = lazy(() => import("./pages/MealPlannerPage"));
 const IngredientScannerPage = lazy(() => import("./pages/IngredientScannerPage"));
 const NutritionPage = lazy(() => import("./pages/NutritionPage"));
 const SavedRecipesPage = lazy(() => import("./pages/SavedRecipesPage"));
+const MyRecipesPage = lazy(() => import("./pages/MyRecipesPage"));
 const ShoppingListPage = lazy(() => import("./pages/ShoppingListPage"));
 const DietPlannerPage = lazy(() => import("./pages/DietPlannerPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
@@ -267,7 +268,17 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <PageTransition>
-                  <SavedRecipesPage />
+                  <MyRecipesPage />
+                </PageTransition>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-recipes"
+            element={
+              <ProtectedRoute>
+                <PageTransition>
+                  <MyRecipesPage />
                 </PageTransition>
               </ProtectedRoute>
             }

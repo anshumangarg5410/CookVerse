@@ -85,6 +85,9 @@ export default function DashboardSidebar({ mobileOpen = false, onCloseMobile }) 
     if (path === "/dashboard") {
       return location.pathname === "/dashboard";
     }
+    if (path === "/cookbook") {
+      return location.pathname === "/cookbook" || location.pathname === "/my-recipes";
+    }
     return location.pathname === path;
   };
 

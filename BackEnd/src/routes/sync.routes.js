@@ -14,6 +14,10 @@ import {
   updateCustomRecipe,
   deleteCustomRecipe,
   updateMealPlan,
+  getCollections,
+  createCollection,
+  deleteCollection,
+  importRecipeFromUrl,
 } from "../controllers/sync.controller.js";
 
 const router = Router();
@@ -48,6 +52,16 @@ router.route("/custom-recipes")
 router.route("/custom-recipes/:id")
   .put(updateCustomRecipe)
   .delete(deleteCustomRecipe);
+
+// Recipe collections operations
+router.route("/collections")
+  .get(getCollections)
+  .post(createCollection);
+
+router.delete("/collections/:name", deleteCollection);
+
+// Recipe URL importer
+router.post("/recipes/import", importRecipeFromUrl);
 
 // Meal planner operations
 router.put("/meal-plan", updateMealPlan);

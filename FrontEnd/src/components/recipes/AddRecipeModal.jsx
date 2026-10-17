@@ -35,6 +35,9 @@ export default function AddRecipeModal({
   const [ingredientsText, setIngredientsText] = useState("");
   const [instructionsText, setInstructionsText] = useState("");
   const [chefTip, setChefTip] = useState("");
+  const [calories, setCalories] = useState("350");
+  const [protein, setProtein] = useState("14");
+  const [collection, setCollection] = useState("Uncategorized");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -53,6 +56,9 @@ export default function AddRecipeModal({
           (initialRecipe.cookTimeMinutes ? `${initialRecipe.cookTimeMinutes} mins` : "20 mins")
       );
       setServings(String(initialRecipe.servings || 2));
+      setCalories(String(initialRecipe.calories || 350));
+      setProtein(String(initialRecipe.protein || 14));
+      setCollection(initialRecipe.collection || "Uncategorized");
       setDifficulty(initialRecipe.difficulty || "Easy");
       setChefTip(initialRecipe.aiChefTip || "");
       setSelectedImageId(initialRecipe.imageId || initialRecipe.presetImageId || "pasta");
@@ -95,6 +101,9 @@ export default function AddRecipeModal({
     setPrepTime("10 mins");
     setCookTime("20 mins");
     setServings("2");
+    setCalories("350");
+    setProtein("14");
+    setCollection("Uncategorized");
     setDifficulty("Easy");
     setSelectedImageId("pasta");
     setCustomImageUrl("");
@@ -169,6 +178,13 @@ export default function AddRecipeModal({
         servings: parseInt(servings) || 2,
         difficulty,
         tags: [category, "Homemade", "Chef Special"],
+        dietaryTags: [
+          category === "Vegetarian" || category === "Quick & Easy" ? "Vegetarian" : category === "Vegan" ? "Vegan" : "Vegetarian",
+          parseInt(protein) >= 15 ? "High Protein" : "Quick & Easy",
+        ],
+        calories: parseInt(calories) || 320,
+        protein: parseInt(protein) || 14,
+        collection: collection || "Uncategorized",
         ingredients: parsedIngredients,
         instructions: parsedInstructions,
         aiChefTip:
@@ -242,13 +258,14 @@ export default function AddRecipeModal({
           </button>
         </div>
 
-        {/* ── Form Body (Scrollable) ── */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-5 sm:p-6 space-y-5 flex-1">
-          {errorMessage && (
-            <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-semibold">
-              {errorMessage}
-            </div>
-          )}
+        {/* ── Form with Fixed Footer ── */}
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
+          <div className="overflow-y-auto p-5 sm:p-6 space-y-5 flex-1">
+            {errorMessage && (
+              <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-semibold">
+                {errorMessage}
+              </div>
+            )}
 
           {/* 1. Recipe Title */}
           <div>
@@ -318,8 +335,8 @@ export default function AddRecipeModal({
             </div>
           </div>
 
-          {/* 3. Prep Time, Cook Time, Servings */}
-          <div className="grid grid-cols-3 gap-3">
+          {/* 3. Prep Time, Cook Time, Servings, Calories, Protein */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80">
                 Prep Time
@@ -362,6 +379,40 @@ export default function AddRecipeModal({
                 placeholder="2"
                 value={servings}
                 onChange={(e) => setServings(e.target.value)}
+                className={`w-full px-3 py-2 rounded-xl text-xs border outline-none ${
+                  isDark
+                    ? "bg-[#1E2330] border-white/10 focus:border-[#FF9828] text-white"
+                    : "bg-white border-slate-200 focus:border-[#FF9828] text-slate-800"
+                }`}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80">
+                Calories (kcal)
+              </label>
+              <input
+                type="number"
+                min="0"
+                placeholder="350"
+                value={calories}
+                onChange={(e) => setCalories(e.target.value)}
+                className={`w-full px-3 py-2 rounded-xl text-xs border outline-none ${
+                  isDark
+                    ? "bg-[#1E2330] border-white/10 focus:border-[#FF9828] text-white"
+                    : "bg-white border-slate-200 focus:border-[#FF9828] text-slate-800"
+                }`}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-80">
+                Protein (g)
+              </label>
+              <input
+                type="number"
+                min="0"
+                placeholder="14"
+                value={protein}
+                onChange={(e) => setProtein(e.target.value)}
                 className={`w-full px-3 py-2 rounded-xl text-xs border outline-none ${
                   isDark
                     ? "bg-[#1E2330] border-white/10 focus:border-[#FF9828] text-white"
@@ -511,12 +562,13 @@ export default function AddRecipeModal({
                   : "bg-white border-slate-200 focus:border-[#FF9828] text-slate-800"
               }`}
             />
+            </div>
           </div>
 
-          {/* ── Modal Footer ── */}
+          {/* ── Modal Footer (Sticky Bottom) ── */}
           <div
-            className={`pt-4 border-t flex items-center justify-end gap-3 flex-shrink-0 ${
-              isDark ? "border-white/10" : "border-[#EFE6D9]"
+            className={`p-4 sm:px-6 sm:py-4 border-t flex items-center justify-end gap-3 flex-shrink-0 ${
+              isDark ? "border-white/10 bg-[#121620]" : "border-[#EFE6D9] bg-[#FFFDFC]"
             }`}
           >
             <button
