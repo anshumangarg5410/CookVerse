@@ -140,6 +140,28 @@ function RootNavigator() {
   );
 }
 
+function AppStartupOverlay({ onFinish }: { onFinish: () => void }) {
+  const { isLoading } = useAuth();
+  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
+
+  useEffect(() => {
+    // Brief entrance window (~900ms) to allow mascot animation to enter smoothly without flashing
+    const timer = setTimeout(() => {
+      setMinTimeElapsed(true);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const isReady = !isLoading && minTimeElapsed;
+
+  return (
+    <AnimatedSplashScreen
+      isReady={isReady}
+      onFinish={onFinish}
+    />
+  );
+}
+
 export default function RootLayout() {
   const [isSplashComplete, setIsSplashComplete] = useState(false);
 
@@ -153,10 +175,7 @@ export default function RootLayout() {
               <UpdateNotification />
               <BackendOfflineModal />
               {!isSplashComplete && (
-                <AnimatedSplashScreen
-                  onFinish={() => setIsSplashComplete(true)}
-                  durationMs={2800}
-                />
+                <AppStartupOverlay onFinish={() => setIsSplashComplete(true)} />
               )}
             </UpdateProvider>
           </AuthProvider>
