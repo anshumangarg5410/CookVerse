@@ -5,6 +5,7 @@
 
 // Core Reusable UI Primitives
 export { AppHeader } from "./AppHeader";
+export { AuthLoadingScreen } from "./AuthLoadingScreen";
 export { AuthModal } from "./AuthModal";
 export { EmptyState } from "./EmptyState";
 export { LoadingIndicator } from "./LoadingIndicator";
