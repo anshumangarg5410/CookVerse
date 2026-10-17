@@ -7,8 +7,8 @@
  * Uses expo-secure-store for secure JWT storage across app restarts.
  */
 
-import * as SecureStore from "expo-secure-store";
 import { API_ENDPOINTS, API_BASE_URL, FALLBACK_API_BASE_URL } from "../constants/api";
+import { storage } from "../utils/storage";
 
 const TOKEN_STORAGE_KEY = "cookverse_auth_jwt";
 
@@ -33,6 +33,7 @@ export interface UserData {
   avatarUrl?: string;
   role?: string;
   tier?: string;
+  onboardingCompleted?: boolean;
   dietaryPreferences?: string[];
   dietaryExclusions?: string[];
   allergies?: string[];
@@ -86,7 +87,7 @@ export const authService = {
   async getStoredToken(): Promise<string | null> {
     if (activeToken) return activeToken;
     try {
-      const stored = await SecureStore.getItemAsync(TOKEN_STORAGE_KEY);
+      const stored = await storage.getItem(TOKEN_STORAGE_KEY);
       if (stored) {
         activeToken = stored;
       }
@@ -111,9 +112,9 @@ export const authService = {
     activeToken = token;
     try {
       if (token) {
-        await SecureStore.setItemAsync(TOKEN_STORAGE_KEY, token);
+        await storage.setItem(TOKEN_STORAGE_KEY, token);
       } else {
-        await SecureStore.deleteItemAsync(TOKEN_STORAGE_KEY);
+        await storage.removeItem(TOKEN_STORAGE_KEY);
       }
     } catch (err) {
       console.warn("Error persisting token:", err);

@@ -1,21 +1,64 @@
-import React, { useState } from "react";
-import { Stack } from "expo-router";
+import React, { useState, useEffect } from "react";
+import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
-import { AuthProvider } from "../context/AuthContext";
+import { AuthProvider, useAuth } from "../context/AuthContext";
 import { UpdateProvider } from "../context/UpdateContext";
 import { AuthModal } from "../components/AuthModal";
 import { UpdateNotification } from "../components/UpdateNotification";
 import { AnimatedSplashScreen } from "../components/splash/AnimatedSplashScreen";
+import { AuthLoadingScreen } from "../components/AuthLoadingScreen";
+
+function AuthGatekeeper() {
+  const { isLoggedIn, isLoading, hasSeenOnboarding, hasCompletedPersonalization } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    const inAuthGroup = segments[0] === "(auth)";
+
+    if (!isLoggedIn) {
+      if (!inAuthGroup) {
+        if (!hasSeenOnboarding) {
+          router.replace("/(auth)/onboarding");
+        } else {
+          router.replace("/(auth)/login");
+        }
+      }
+    } else {
+      // User is logged in
+      if (!hasCompletedPersonalization) {
+        const onPersonalization =
+          segments[0] === "(auth)" && segments[1] === "personalization";
+        if (!onPersonalization) {
+          router.replace("/(auth)/personalization");
+        }
+      } else if (inAuthGroup) {
+        // Logged-in user should not remain on auth screens
+        router.replace("/(tabs)");
+      }
+    }
+  }, [isLoggedIn, isLoading, hasSeenOnboarding, hasCompletedPersonalization, segments]);
+
+  return null;
+}
 
 function RootNavigator() {
   const { colors, isDark } = useTheme();
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return <AuthLoadingScreen />;
+  }
 
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
+      <AuthGatekeeper />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -23,9 +66,18 @@ function RootNavigator() {
           animation: "slide_from_right",
         }}
       >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="recipe/[id]"
+          options={{
+            headerShown: false,
+            presentation: "card",
+          }}
+        />
+        <Stack.Screen
+          name="product/[barcode]"
           options={{
             headerShown: false,
             presentation: "card",
@@ -108,4 +160,3 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
-

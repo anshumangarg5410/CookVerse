@@ -28,7 +28,7 @@ export const SettingsLogoutButton: React.FC = () => {
           style: "destructive",
           onPress: async () => {
             await logoutUser();
-            router.replace("/(tabs)");
+            router.replace("/(auth)/login");
           },
         },
       ]

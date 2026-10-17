@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { authService, UserData } from "../services/authService";
+import { storage } from "../utils/storage";
 
 export interface UserSession extends UserData {
   name: string;
@@ -7,18 +8,25 @@ export interface UserSession extends UserData {
   tier?: string;
 }
 
+const ONBOARDING_STORAGE_KEY = "cookverse_has_seen_intro";
+const PERSONALIZATION_STORAGE_KEY = "cookverse_personalization_completed";
+
 interface AuthContextType {
   isAuthModalOpen: boolean;
   authTab: "login" | "signup";
   isLoggedIn: boolean;
   currentUser: UserSession | null;
   isLoading: boolean;
+  hasSeenOnboarding: boolean;
+  hasCompletedPersonalization: boolean;
+  setHasSeenOnboarding: (seen: boolean) => Promise<void>;
+  setHasCompletedPersonalization: (completed: boolean) => Promise<void>;
   openLogin: () => void;
   openSignUp: () => void;
   openAuth: (tab: "login" | "signup") => void;
   closeAuth: () => void;
   setAuthTab: (tab: "login" | "signup") => void;
-  loginUser: (user: UserSession) => void;
+  loginUser: (user: UserSession, isNewRegistration?: boolean) => void;
   logoutUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateUserPreferences: (data: Partial<UserData>) => Promise<boolean>;
@@ -33,15 +41,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasSeenOnboarding, setHasSeenOnboardingState] = useState(false);
+  const [hasCompletedPersonalization, setHasCompletedPersonalizationState] = useState(false);
 
-  // Auto-restore session from SecureStore on startup
+  // Auto-restore session and storage flags on startup
   useEffect(() => {
+    let isMounted = true;
+
     (async () => {
       try {
+        // 1. Read onboarding status
+        const seenIntro = await storage.getItem(ONBOARDING_STORAGE_KEY);
+        if (isMounted) {
+          setHasSeenOnboardingState(seenIntro === "true");
+        }
+
+        // 2. Read personalization status
+        const completedSetup = await storage.getItem(PERSONALIZATION_STORAGE_KEY);
+        if (isMounted) {
+          setHasCompletedPersonalizationState(completedSetup === "true");
+        }
+
+        // 3. Check for existing token and restore session
         const token = await authService.getStoredToken();
         if (token) {
           const user = await authService.getCurrentUser();
-          if (user) {
+          if (user && isMounted) {
+            const isPersonalized =
+              user.onboardingCompleted === true ||
+              completedSetup === "true" ||
+              Boolean(user.preferences?.dietaryPreference || user.dietaryPreferences?.length);
+
             setCurrentUser({
               ...user,
               name: user.name || "Chef",
@@ -49,7 +79,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               tier: user.tier || (user.role === "admin" ? "Executive Chef" : "Pro Chef Member"),
             });
             setIsLoggedIn(true);
-          } else {
+            setHasCompletedPersonalizationState(Boolean(isPersonalized));
+          } else if (isMounted) {
             // Token expired or invalid
             setIsLoggedIn(false);
             setCurrentUser(null);
@@ -58,9 +89,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (err) {
         console.warn("Session restore error:", err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const setHasSeenOnboarding = useCallback(async (seen: boolean) => {
+    setHasSeenOnboardingState(seen);
+    try {
+      if (seen) {
+        await storage.setItem(ONBOARDING_STORAGE_KEY, "true");
+      } else {
+        await storage.removeItem(ONBOARDING_STORAGE_KEY);
+      }
+    } catch (err) {
+      console.warn("Error saving onboarding state:", err);
+    }
+  }, []);
+
+  const setHasCompletedPersonalization = useCallback(async (completed: boolean) => {
+    setHasCompletedPersonalizationState(completed);
+    try {
+      if (completed) {
+        await storage.setItem(PERSONALIZATION_STORAGE_KEY, "true");
+        // Also persist onboardingCompleted flag to backend
+        await authService.updatePreferences({
+          // @ts-ignore
+          onboardingCompleted: true,
+        }).catch(() => null);
+      } else {
+        await storage.removeItem(PERSONALIZATION_STORAGE_KEY);
+      }
+    } catch (err) {
+      console.warn("Error saving personalization state:", err);
+    }
   }, []);
 
   const openLogin = useCallback(() => {
@@ -82,10 +150,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsAuthModalOpen(false);
   }, []);
 
-  const loginUser = useCallback((user: UserSession) => {
+  const loginUser = useCallback((user: UserSession, isNewRegistration = false) => {
     setCurrentUser(user);
     setIsLoggedIn(true);
     setIsAuthModalOpen(false);
+
+    if (isNewRegistration) {
+      // New user must go through personalization
+      setHasCompletedPersonalizationState(false);
+      storage.removeItem(PERSONALIZATION_STORAGE_KEY).catch(() => null);
+    } else {
+      // Existing user: mark personalization complete
+      setHasCompletedPersonalizationState(true);
+      storage.setItem(PERSONALIZATION_STORAGE_KEY, "true").catch(() => null);
+    }
   }, []);
 
   const logoutUser = useCallback(async () => {
@@ -94,6 +172,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setCurrentUser(null);
       setIsLoggedIn(false);
+      setIsAuthModalOpen(false);
     }
   }, []);
 
@@ -136,6 +215,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoggedIn,
         currentUser,
         isLoading,
+        hasSeenOnboarding,
+        hasCompletedPersonalization,
+        setHasSeenOnboarding,
+        setHasCompletedPersonalization,
         openLogin,
         openSignUp,
         openAuth,
