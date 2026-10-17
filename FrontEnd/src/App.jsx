@@ -7,6 +7,7 @@ import HeroSection from "./components/hero/HeroSection";
 import HowItWorks from "./components/howItWorks/HowItWorks";
 import CTASection from "./components/cta/CTASection";
 import Footer from "./components/layout/Footer";
+import PublicLayout from "./components/layout/PublicLayout";
 import AuthModal from "./components/auth/AuthModal";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import SpoonCursor from "./components/cursor/SpoonCursor";
@@ -141,47 +142,59 @@ export default function App() {
 
       <Suspense fallback={<PageLoadingFallback />}>
         <Routes>
-          {/* ── Public Website Routes ── */}
-          <Route
-            path="/"
-            element={
-              <PageTransition>
-                <LandingPage />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/features"
-            element={
-              <PageTransition>
-                <FeaturesPage />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/pricing"
-            element={
-              <PageTransition>
-                <PricingPage />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/about"
-            element={
-              <PageTransition>
-                <AboutPage />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/contact"
-            element={
-              <PageTransition>
-                <ContactPage />
-              </PageTransition>
-            }
-          />
+          {/* ── Public & Featured Website Routes (Persistent Navbar, No Reload on Menu Change) ── */}
+          <Route element={<PublicLayout />}>
+            <Route
+              path="/"
+              element={
+                <PageTransition>
+                  <LandingPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/features"
+              element={
+                <PageTransition>
+                  <FeaturesPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/pricing"
+              element={
+                <PageTransition>
+                  <PricingPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <PageTransition>
+                  <AboutPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/contact"
+              element={
+                <PageTransition>
+                  <ContactPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/saved-recipes"
+              element={
+                <ProtectedRoute>
+                  <PageTransition>
+                    <SavedRecipesPage />
+                  </PageTransition>
+                </ProtectedRoute>
+              }
+            />
+          </Route>
 
           {/* ── Auth Redirect Routes ── */}
           <Route path="/login" element={<AuthRedirectHandler mode="login" />} />
@@ -253,16 +266,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/saved-recipes"
-            element={
-              <ProtectedRoute>
-                <PageTransition>
-                  <SavedRecipesPage />
-                </PageTransition>
-              </ProtectedRoute>
-            }
-          />
+
           <Route
             path="/cookbook"
             element={

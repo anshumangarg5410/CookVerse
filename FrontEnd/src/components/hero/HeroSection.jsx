@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { Play } from "lucide-react";
-import Navbar from "../layout/Navbar";
 import IngredientCard from "./IngredientCard";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -80,10 +79,7 @@ export default function HeroSection() {
         </motion.div>
       </div>
 
-      {/* 2. Top Floating Navbar */}
-      <Navbar />
-
-      {/* 3. Main Hero Viewport Content (~45% Left Column) */}
+      {/* Main Hero Viewport Content (~45% Left Column) */}
       <div className="relative z-10 w-full max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-12 flex-1 flex items-center pt-28 sm:pt-32 pb-3">
         <div className="grid grid-cols-1 lg:grid-cols-12 w-full items-center gap-8">
           {/* Left Column (Occupying ~45% width, bold typography, wide prompt card) */}

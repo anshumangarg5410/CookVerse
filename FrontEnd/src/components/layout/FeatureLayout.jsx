@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
-import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 export default function FeatureLayout({
@@ -34,9 +33,6 @@ export default function FeatureLayout({
       </div>
 
       <div className="relative z-10 flex-1 flex flex-col">
-        {/* Top Dual Navbar */}
-        <Navbar />
-
         {/* Feature Container */}
         <main className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-16 flex-1 flex flex-col">
           {/* Top Bar with "Back to Dashboard / Home" button */}
