@@ -1,44 +1,54 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { checkBackendHealth } from "../services/healthService";
+import {
+  BACKEND_STATUS,
+  BackendStatus,
+  BackendHealthState,
+  subscribeBackendStatus,
+  triggerBackendRetry,
+  waitForBackendReady,
+  startBackendWarmup,
+} from "../services/healthService";
 
 interface BackendHealthContextType {
-  isHealthy: boolean | null;
-  isInitialCheckDone: boolean;
+  status: BackendStatus;
+  isHealthy: boolean;
+  isWarmingUp: boolean;
+  isUnavailable: boolean;
+  consecutiveFailures: number;
   isRetrying: boolean;
   retryError: string | null;
   retry: () => Promise<void>;
+  waitForReady: (maxWaitMs?: number) => Promise<boolean>;
 }
 
 const BackendHealthContext = createContext<BackendHealthContextType | undefined>(undefined);
 
 export const BackendHealthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // null = initial check in progress; true = healthy; false = offline/unreachable
-  const [isHealthy, setIsHealthy] = useState<boolean | null>(null);
-  const [isInitialCheckDone, setIsInitialCheckDone] = useState(false);
+  const [backendState, setBackendState] = useState<BackendHealthState>(() => ({
+    status: BACKEND_STATUS.IDLE,
+    isHealthy: false,
+    isWarmingUp: true,
+    isUnavailable: false,
+    consecutiveFailures: 0,
+    lastHealthyTimestamp: null,
+  }));
+
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
 
-  // Check health immediately on app launch
   useEffect(() => {
-    let isCancelled = false;
+    // Proactively start warm-up on mount
+    startBackendWarmup();
 
-    checkBackendHealth(5000)
-      .then((result) => {
-        if (isCancelled) return;
-        setIsHealthy(result.isHealthy);
-        if (result.isHealthy) {
-          setRetryError(null);
-        }
-        setIsInitialCheckDone(true);
-      })
-      .catch(() => {
-        if (isCancelled) return;
-        setIsHealthy(false);
-        setIsInitialCheckDone(true);
-      });
+    const unsubscribe = subscribeBackendStatus((state) => {
+      setBackendState(state);
+      if (state.isHealthy) {
+        setRetryError(null);
+      }
+    });
 
     return () => {
-      isCancelled = true;
+      unsubscribe();
     };
   }, []);
 
@@ -48,16 +58,13 @@ export const BackendHealthProvider: React.FC<{ children: React.ReactNode }> = ({
     setRetryError(null);
 
     try {
-      const result = await checkBackendHealth(5000);
+      const result = await triggerBackendRetry();
       if (result.isHealthy) {
-        setIsHealthy(true);
         setRetryError(null);
       } else {
-        setIsHealthy(false);
-        setRetryError("Still having trouble reaching our kitchen. Please try again.");
+        setRetryError(result.error || "Still having trouble reaching our kitchen. Please try again.");
       }
     } catch {
-      setIsHealthy(false);
       setRetryError("Still having trouble reaching our kitchen. Please try again.");
     } finally {
       setIsRetrying(false);
@@ -67,11 +74,15 @@ export const BackendHealthProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <BackendHealthContext.Provider
       value={{
-        isHealthy,
-        isInitialCheckDone,
+        status: backendState.status,
+        isHealthy: backendState.isHealthy,
+        isWarmingUp: backendState.isWarmingUp,
+        isUnavailable: backendState.isUnavailable,
+        consecutiveFailures: backendState.consecutiveFailures,
         isRetrying,
         retryError,
         retry,
+        waitForReady: waitForBackendReady,
       }}
     >
       {children}

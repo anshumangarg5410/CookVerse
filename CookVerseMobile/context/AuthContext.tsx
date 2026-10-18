@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { authService, UserData } from "../services/authService";
 import { storage } from "../utils/storage";
+import { waitForBackendReady } from "../services/healthService";
 
 export interface UserSession extends UserData {
   name: string;
@@ -65,6 +66,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // 3. Check for existing token and restore session
         const token = await authService.getStoredToken();
         if (token) {
+          // If a token is stored, wait up to 25s for the waking backend to respond
+          await waitForBackendReady(25000);
+          if (!isMounted) return;
+
           const user = await authService.getCurrentUser();
           if (user && isMounted) {
             const isPersonalized =
@@ -81,9 +86,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setIsLoggedIn(true);
             setHasCompletedPersonalizationState(Boolean(isPersonalized));
           } else if (isMounted) {
-            // Token expired or invalid
-            setIsLoggedIn(false);
-            setCurrentUser(null);
+            // Only clear logged in state if token was explicitly revoked/cleared (e.g. 401 response)
+            const stillHasToken = await authService.getStoredToken();
+            if (!stillHasToken) {
+              setIsLoggedIn(false);
+              setCurrentUser(null);
+            }
           }
         }
       } catch (err) {

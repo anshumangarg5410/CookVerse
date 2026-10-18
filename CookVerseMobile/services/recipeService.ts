@@ -2,6 +2,7 @@ import { Recipe, DayPlan, UserProfile } from "../types";
 import { API_ENDPOINTS, API_BASE_URL, FALLBACK_API_BASE_URL } from "../constants/api";
 import { authService } from "./authService";
 import { syncService } from "./syncService";
+import { apiFetch } from "./apiClient";
 
 let cachedCustomRecipes: Recipe[] = [];
 
@@ -28,15 +29,7 @@ async function authenticatedMobileFetch(endpoint: string, options: RequestInit =
     headers,
   };
 
-  try {
-    return await fetch(endpoint, finalOptions);
-  } catch (err) {
-    if (FALLBACK_API_BASE_URL && API_BASE_URL !== FALLBACK_API_BASE_URL && endpoint.includes(API_BASE_URL)) {
-      const fallbackUrl = endpoint.replace(API_BASE_URL, FALLBACK_API_BASE_URL);
-      return await fetch(fallbackUrl, finalOptions);
-    }
-    throw err;
-  }
+  return apiFetch(endpoint, finalOptions, { retryColdStart: true });
 }
 
 export const recipeService = {

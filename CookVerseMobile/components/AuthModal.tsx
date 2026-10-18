@@ -29,12 +29,14 @@ import {
 
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import { useBackendHealth } from "../context/BackendHealthContext";
 import { authService } from "../services/authService";
 import { Colors } from "../constants/Colors";
 import { Layout } from "../constants/Layout";
 
 export const AuthModal: React.FC = () => {
   const { isAuthModalOpen, authTab, closeAuth, setAuthTab, loginUser } = useAuth();
+  const { isHealthy, waitForReady } = useBackendHealth();
   const { isDark } = useTheme();
 
   // "auth" | "forgotPassword"
@@ -54,6 +56,7 @@ export const AuthModal: React.FC = () => {
 
   // Feedback states
   const [loading, setLoading] = useState(false);
+  const [waitingForServer, setWaitingForServer] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [socialNotice, setSocialNotice] = useState("");
@@ -140,6 +143,18 @@ export const AuthModal: React.FC = () => {
     setLoading(true);
 
     try {
+      if (!isHealthy) {
+        setWaitingForServer(true);
+        const ready = await waitForReady(45000);
+        setWaitingForServer(false);
+
+        if (!ready) {
+          setLoading(false);
+          setErrorMessage("Our server is taking a little longer to wake up. Please wait a moment and try again.");
+          return;
+        }
+      }
+
       if (viewMode === "forgotPassword") {
         const res = await authService.resetPassword(email.trim());
         if (res.success) {
@@ -495,11 +510,16 @@ export const AuthModal: React.FC = () => {
                   {/* Primary Login Button */}
                   <TouchableOpacity
                     onPress={handleSubmit}
-                    disabled={loading}
+                    disabled={loading || waitingForServer}
                     activeOpacity={0.85}
-                    style={[styles.primaryButton, loading && styles.buttonDisabled]}
+                    style={[styles.primaryButton, (loading || waitingForServer) && styles.buttonDisabled]}
                   >
-                    {loading ? (
+                    {waitingForServer ? (
+                      <View style={styles.buttonContentRow}>
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                        <Text style={styles.primaryButtonText}>Connecting to kitchen...</Text>
+                      </View>
+                    ) : loading ? (
                       <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
                       <View style={styles.buttonContentRow}>
@@ -671,11 +691,16 @@ export const AuthModal: React.FC = () => {
                   {/* Primary Button */}
                   <TouchableOpacity
                     onPress={handleSubmit}
-                    disabled={loading}
+                    disabled={loading || waitingForServer}
                     activeOpacity={0.85}
-                    style={[styles.primaryButton, loading && styles.buttonDisabled]}
+                    style={[styles.primaryButton, (loading || waitingForServer) && styles.buttonDisabled]}
                   >
-                    {loading ? (
+                    {waitingForServer ? (
+                      <View style={styles.buttonContentRow}>
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                        <Text style={styles.primaryButtonText}>Connecting to kitchen...</Text>
+                      </View>
+                    ) : loading ? (
                       <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
                       <View style={styles.buttonContentRow}>

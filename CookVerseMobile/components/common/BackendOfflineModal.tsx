@@ -24,15 +24,15 @@ import { useTheme } from "../../context/ThemeContext";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export const BackendOfflineModal: React.FC = () => {
-  const { isHealthy, isInitialCheckDone, isRetrying, retryError, retry } =
+  const { isUnavailable, isRetrying, retryError, retry } =
     useBackendHealth();
   const { isDark } = useTheme();
 
   // Non-dismissible decorative close notice
   const [showCloseNotice, setShowCloseNotice] = useState(false);
 
-  // Modal is only visible when initial check is done AND backend is unhealthy
-  const isVisible = isInitialCheckDone && isHealthy === false;
+  // Modal is strictly visible ONLY when backend has sustained a genuine, verified outage
+  const isVisible = Boolean(isUnavailable);
 
   const handleDecorativeClose = () => {
     setShowCloseNotice(true);

@@ -26,11 +26,13 @@ import {
   CheckCircle2,
 } from "lucide-react-native";
 import { useAuth } from "../../context/AuthContext";
+import { useBackendHealth } from "../../context/BackendHealthContext";
 import { authService } from "../../services/authService";
 
 export default function RegisterScreen() {
   const router = useRouter();
   const { loginUser } = useAuth();
+  const { isHealthy, waitForReady } = useBackendHealth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,6 +44,7 @@ export default function RegisterScreen() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [waitingForServer, setWaitingForServer] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -96,6 +99,18 @@ export default function RegisterScreen() {
     setLoading(true);
 
     try {
+      if (!isHealthy) {
+        setWaitingForServer(true);
+        const ready = await waitForReady(45000);
+        setWaitingForServer(false);
+
+        if (!ready) {
+          setLoading(false);
+          setErrorMessage("Our server is taking a little longer to wake up. Please wait a moment and try again.");
+          return;
+        }
+      }
+
       const res = await authService.register(name.trim(), email.trim(), password);
 
       if (res.success && res.user) {
@@ -301,11 +316,16 @@ export default function RegisterScreen() {
             {/* Create Account Button */}
             <TouchableOpacity
               onPress={handleRegister}
-              disabled={loading}
+              disabled={loading || waitingForServer}
               activeOpacity={0.88}
-              style={[styles.createButton, loading && styles.buttonDisabled]}
+              style={[styles.createButton, (loading || waitingForServer) && styles.buttonDisabled]}
             >
-              {loading ? (
+              {waitingForServer ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <Text style={styles.createButtonText}>Connecting to kitchen...</Text>
+                </View>
+              ) : loading ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <Text style={styles.createButtonText}>Create Account</Text>

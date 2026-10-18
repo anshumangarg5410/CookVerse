@@ -7,23 +7,11 @@
  * Uses expo-secure-store for secure JWT storage across app restarts.
  */
 
-import { API_ENDPOINTS, API_BASE_URL, FALLBACK_API_BASE_URL } from "../constants/api";
+import { API_ENDPOINTS } from "../constants/api";
 import { storage } from "../utils/storage";
+import { apiFetch } from "./apiClient";
 
 const TOKEN_STORAGE_KEY = "cookverse_auth_jwt";
-
-async function apiFetch(endpoint: string, options: RequestInit): Promise<Response> {
-  try {
-    return await fetch(endpoint, options);
-  } catch (err) {
-    if (FALLBACK_API_BASE_URL && API_BASE_URL !== FALLBACK_API_BASE_URL && endpoint.includes(API_BASE_URL)) {
-      const fallbackUrl = endpoint.replace(API_BASE_URL, FALLBACK_API_BASE_URL);
-      console.warn(`[Mobile API] Connection retry on fallback: ${fallbackUrl}`);
-      return await fetch(fallbackUrl, options);
-    }
-    throw err;
-  }
-}
 
 export interface UserData {
   id?: string;
@@ -247,10 +235,14 @@ export const authService = {
       const headers = await this.getAuthHeaders();
       if (!headers["Authorization"]) return null;
 
-      const response = await apiFetch(API_ENDPOINTS.ME, {
-        method: "GET",
-        headers,
-      });
+      const response = await apiFetch(
+        API_ENDPOINTS.ME,
+        {
+          method: "GET",
+          headers,
+        },
+        { waitForReady: true, retryColdStart: true }
+      );
 
       if (!response.ok) {
         if (response.status === 401) {

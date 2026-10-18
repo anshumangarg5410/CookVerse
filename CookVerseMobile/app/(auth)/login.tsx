@@ -24,17 +24,20 @@ import {
   CheckCircle2,
 } from "lucide-react-native";
 import { useAuth } from "../../context/AuthContext";
+import { useBackendHealth } from "../../context/BackendHealthContext";
 import { authService } from "../../services/authService";
 
 export default function LoginScreen() {
   const router = useRouter();
   const { loginUser } = useAuth();
+  const { isHealthy, waitForReady } = useBackendHealth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [waitingForServer, setWaitingForServer] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -74,6 +77,18 @@ export default function LoginScreen() {
     setLoading(true);
 
     try {
+      if (!isHealthy) {
+        setWaitingForServer(true);
+        const ready = await waitForReady(45000);
+        setWaitingForServer(false);
+
+        if (!ready) {
+          setLoading(false);
+          setErrorMessage("Our server is taking a little longer to wake up. Please wait a moment and try again.");
+          return;
+        }
+      }
+
       const res = await authService.login(email.trim(), password, true);
 
       if (res.success && res.user) {
@@ -225,11 +240,16 @@ export default function LoginScreen() {
             {/* Primary Log In Button */}
             <TouchableOpacity
               onPress={handleLogin}
-              disabled={loading}
+              disabled={loading || waitingForServer}
               activeOpacity={0.88}
-              style={[styles.loginButton, loading && styles.buttonDisabled]}
+              style={[styles.loginButton, (loading || waitingForServer) && styles.buttonDisabled]}
             >
-              {loading ? (
+              {waitingForServer ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <Text style={styles.loginButtonText}>Connecting to kitchen...</Text>
+                </View>
+              ) : loading ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <Text style={styles.loginButtonText}>Log In</Text>

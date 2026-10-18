@@ -1,5 +1,6 @@
-import { API_ENDPOINTS, API_BASE_URL, FALLBACK_API_BASE_URL } from "../constants/api";
+import { API_ENDPOINTS } from "../constants/api";
 import { authService } from "./authService";
+import { apiFetch } from "./apiClient";
 
 async function mobileFetch(endpoint: string, options: RequestInit): Promise<Response> {
   const token = await authService.getStoredToken();
@@ -16,15 +17,7 @@ async function mobileFetch(endpoint: string, options: RequestInit): Promise<Resp
     headers,
   };
 
-  try {
-    return await fetch(endpoint, finalOptions);
-  } catch (err) {
-    if (FALLBACK_API_BASE_URL && API_BASE_URL !== FALLBACK_API_BASE_URL && endpoint.includes(API_BASE_URL)) {
-      const fallbackUrl = endpoint.replace(API_BASE_URL, FALLBACK_API_BASE_URL);
-      return await fetch(fallbackUrl, finalOptions);
-    }
-    throw err;
-  }
+  return apiFetch(endpoint, finalOptions, { retryColdStart: true });
 }
 
 export const syncService = {
