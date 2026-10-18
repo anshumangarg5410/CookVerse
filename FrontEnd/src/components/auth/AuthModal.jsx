@@ -189,9 +189,12 @@ export default function AuthModal() {
         });
 
         if (res.success) {
-          const userObj = res.data?.data?.user || {
-            name: formData.email.split("@")[0],
-            email: formData.email,
+          const userObj = {
+            ...(res.data?.data?.user || {
+              name: formData.email.split("@")[0],
+              email: formData.email,
+            }),
+            token: res.data?.data?.token || res.data?.token || undefined,
           };
           login(userObj);
           setSuccessMessage("Login successful! Welcome back.");
@@ -227,10 +230,13 @@ export default function AuthModal() {
         });
 
         if (res.success) {
-          const userObj = res.data?.data?.user || {
-            name: formData.name.trim(),
-            email: formData.email.trim(),
-            onboardingCompleted: false,
+          const userObj = {
+            ...(res.data?.data?.user || {
+              name: formData.name.trim(),
+              email: formData.email.trim(),
+              onboardingCompleted: false,
+            }),
+            token: res.data?.data?.token || res.data?.token || undefined,
           };
           login(userObj);
           setSuccessMessage("Account created successfully! Let's personalize your experience.");

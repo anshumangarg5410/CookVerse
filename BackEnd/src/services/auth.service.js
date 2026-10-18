@@ -382,10 +382,59 @@ export class AuthService {
     if (!user) {
       throw ApiError.unauthorized("User account not found.");
     }
+
+    const safeUser = user.toSafeObject();
+    const recipeCollections = user.recipeCollections?.length
+      ? user.recipeCollections
+      : ["Breakfast", "Lunch", "Dinner", "Snacks", "High Protein", "Family Favorites"];
+    const generatedRecipes = user.generatedRecipes || [];
+
     return {
+      metadata: {
+        platform: "CookVerse",
+        version: "1.0",
+        exportDate: new Date().toISOString(),
+        exportedBy: user.email,
+        summary: {
+          savedRecipesCount: (safeUser.savedRecipes || []).length,
+          customRecipesCount: (safeUser.customRecipes || []).length,
+          generatedRecipesCount: generatedRecipes.length,
+          recipeCollectionsCount: recipeCollections.length,
+          shoppingListItemsCount: (safeUser.shoppingList || []).length,
+          scannedProductsCount: (safeUser.scanHistory || []).length,
+          savedProductsCount: (safeUser.savedProducts || []).length,
+        },
+      },
+      profile: {
+        id: safeUser.id,
+        name: safeUser.name,
+        email: safeUser.email,
+        phone: safeUser.phone,
+        avatarUrl: safeUser.avatarUrl,
+        role: safeUser.role,
+        onboardingCompleted: safeUser.onboardingCompleted,
+        memberSince: safeUser.createdAt,
+        lastUpdated: safeUser.updatedAt,
+      },
+      preferences: {
+        dietary: safeUser.preferences,
+        dietaryPreferences: safeUser.dietaryPreferences,
+        nutritionGoals: safeUser.nutritionGoals,
+        appPreferences: safeUser.appPreferences,
+        notifications: safeUser.notifications,
+      },
+      savedRecipes: safeUser.savedRecipes || [],
+      customRecipes: safeUser.customRecipes || [],
+      recipeCollections,
+      generatedRecipes,
+      shoppingList: safeUser.shoppingList || [],
+      mealPlan: safeUser.mealPlan || {},
+      scanHistory: safeUser.scanHistory || [],
+      savedProducts: safeUser.savedProducts || [],
+      // Preserved for backwards compatibility
       exportDate: new Date().toISOString(),
       platform: "CookVerse",
-      user: user.toSafeObject(),
+      user: safeUser,
     };
   }
 }

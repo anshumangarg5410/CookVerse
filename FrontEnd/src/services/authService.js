@@ -1,6 +1,23 @@
 import { API_BASE_URL } from "../config/constants.js";
 
 /**
+ * Helper to retrieve stored auth token for requests
+ */
+export function getAuthHeaders(extraHeaders = {}) {
+  const headers = { ...extraHeaders };
+  try {
+    const raw = localStorage.getItem("cookverse_user");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.token) {
+        headers["Authorization"] = `Bearer ${parsed.token}`;
+      }
+    }
+  } catch {}
+  return headers;
+}
+
+/**
  * Log in user with email and password
  */
 export async function loginUser({ email, password, rememberMe = false }) {
@@ -94,6 +111,7 @@ export async function getCurrentUser() {
     const response = await fetch(`${API_BASE_URL}/auth/me`, {
       method: "GET",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
 
     const data = await response.json();
@@ -323,15 +341,26 @@ export async function exportUserData() {
     const response = await fetch(`${API_BASE_URL}/auth/export-data`, {
       method: "GET",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
 
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.message || "Failed to export data.");
+      return {
+        success: false,
+        status: response.status,
+        message: data.message || "Failed to export data.",
+      };
     }
     return { success: true, data: data.data };
   } catch (error) {
-    return { success: false, message: error.message };
+    const isNetwork = error.name === "TypeError" && error.message.includes("fetch");
+    return {
+      success: false,
+      isNetworkError: isNetwork,
+      message: error.message || "Network error while exporting data.",
+    };
   }
 }
+
 
