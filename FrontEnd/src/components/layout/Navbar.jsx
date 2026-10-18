@@ -19,6 +19,8 @@ import {
   Info,
   Mail,
   Search,
+  CheckCheck,
+  Check,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
@@ -39,6 +41,73 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cookverse_notifications_state");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((item) => ({
+            ...item,
+            icon: item.id === "1" ? Sparkles : Calendar,
+          }));
+        }
+      }
+    } catch {}
+    return [
+      {
+        id: "1",
+        title: "New AI Recipe Suggested",
+        desc: "Creamy Tomato Basil Pasta matches your dietary preferences.",
+        time: "10m ago",
+        icon: Sparkles,
+        color: "text-[#FF922E] bg-[#FF922E]/15",
+        link: "/recipes",
+        unread: true,
+      },
+      {
+        id: "2",
+        title: "Weekly Meal Plan Ready",
+        desc: "Your healthy high-protein meal schedule has been organized.",
+        time: "2h ago",
+        icon: Calendar,
+        color: "text-[#32D583] bg-[#32D583]/15",
+        link: "/meal-planner",
+        unread: true,
+      },
+    ];
+  });
+
+  const saveNotifications = (newList) => {
+    setNotifications(newList);
+    try {
+      const serializable = newList.map(({ icon, ...rest }) => rest);
+      localStorage.setItem("cookverse_notifications_state", JSON.stringify(serializable));
+    } catch {}
+  };
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  const handleMarkAllRead = (e) => {
+    e?.stopPropagation?.();
+    const updated = notifications.map((n) => ({ ...n, unread: false }));
+    saveNotifications(updated);
+    toast.success("All notifications marked as read");
+  };
+
+  const handleNotificationClick = (n) => {
+    if (n.unread) {
+      const updated = notifications.map((item) =>
+        item.id === n.id ? { ...item, unread: false } : item
+      );
+      saveNotifications(updated);
+    }
+    setNotificationOpen(false);
+    if (n.link) {
+      navigate(n.link);
+    }
+  };
 
   const profileRef = useRef(null);
   const notifRef = useRef(null);
@@ -241,7 +310,11 @@ export default function Navbar() {
                   aria-label="View notifications"
                 >
                   <Bell className="w-4 h-4" />
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#FF9F43]" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#FF922E] text-[10px] font-bold text-black flex items-center justify-center ring-2 ring-[#100C08] animate-in zoom-in duration-150">
+                      {unreadCount}
+                    </span>
+                  )}
                 </button>
 
                 {/* Notifications Popover */}
@@ -252,26 +325,77 @@ export default function Navbar() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
                       transition={{ duration: 0.18 }}
-                      className={`absolute right-0 top-full mt-3 w-80 rounded-2xl p-4 shadow-2xl z-50 border ${
+                      className={`absolute right-0 top-full mt-3 w-80 rounded-2xl p-3.5 shadow-2xl z-50 border ${
                         isDark
-                          ? "bg-[#181C26] border-white/15 text-white"
-                          : "bg-white border-slate-200 text-slate-800"
+                          ? "bg-[#181C26] border-white/15 text-white shadow-[0_16px_40px_rgba(0,0,0,0.6)]"
+                          : "bg-white border-slate-200 text-slate-800 shadow-[0_16px_40px_rgba(40,25,10,0.12)]"
                       }`}
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2">
+                      <div className="flex items-center justify-between pb-2.5 border-b border-black/[0.06] dark:border-white/10 mb-2.5">
                         <span className="text-xs font-semibold uppercase tracking-wider text-[#FF9F43]">
-                          Notifications
+                          Notifications ({unreadCount > 0 ? unreadCount : notifications.length})
                         </span>
-                        <span className="text-[11px] text-emerald-500 font-medium">1 new</span>
+                        {unreadCount > 0 ? (
+                          <button
+                            type="button"
+                            onClick={handleMarkAllRead}
+                            className="text-[11px] font-medium text-[#FF9F43] hover:underline cursor-pointer flex items-center gap-1"
+                          >
+                            <CheckCheck className="w-3.5 h-3.5" />
+                            <span>Mark all read</span>
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-stone-400 flex items-center gap-1">
+                            <Check className="w-3 h-3 text-emerald-500" />
+                            <span>All read</span>
+                          </span>
+                        )}
                       </div>
-                      <div className="space-y-2.5">
-                        <div className="flex items-start gap-2.5 p-2 rounded-xl bg-orange-500/10 border border-orange-500/20">
-                          <Sparkles className="w-4 h-4 text-[#FF9F43] shrink-0 mt-0.5" />
-                          <div>
-                            <p className="text-xs font-medium">Welcome to CookVerse!</p>
-                            <p className="text-[11px] opacity-70 mt-0.5">Explore your personalized AI cooking tools.</p>
+                      <div className="space-y-2 max-h-80 overflow-y-auto">
+                        {notifications.length === 0 ? (
+                          <div className="py-6 text-center text-xs text-stone-400">
+                            No notifications
                           </div>
-                        </div>
+                        ) : (
+                          notifications.map((n) => {
+                            const Icon = n.icon || Bell;
+                            return (
+                              <div
+                                key={n.id}
+                                onClick={() => handleNotificationClick(n)}
+                                className={`flex items-start gap-2.5 p-2.5 rounded-xl cursor-pointer transition-colors border ${
+                                  n.unread
+                                    ? isDark
+                                      ? "bg-white/[0.08] hover:bg-white/[0.12] border-white/10 text-white"
+                                      : "bg-orange-50/70 hover:bg-orange-100/60 border-orange-200 text-stone-900"
+                                    : isDark
+                                    ? "bg-white/[0.02] hover:bg-white/[0.05] border-transparent text-stone-400"
+                                    : "bg-white hover:bg-stone-50 border-stone-100 text-stone-500"
+                                }`}
+                              >
+                                <div className={`p-2 rounded-lg shrink-0 ${n.color}`}>
+                                  <Icon className="w-4 h-4" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <p className="text-xs font-semibold leading-tight truncate">
+                                      {n.title}
+                                    </p>
+                                    {n.unread && (
+                                      <span className="w-2 h-2 rounded-full bg-[#FF9F43] shrink-0" />
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] opacity-75 mt-0.5 line-clamp-2">
+                                    {n.desc}
+                                  </p>
+                                  <span className="text-[10px] opacity-50 mt-1 block">
+                                    {n.time}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
                       </div>
                     </motion.div>
                   )}

@@ -17,7 +17,10 @@ import {
   ChevronDown,
   Leaf,
   BarChart2,
+  CheckCheck,
+  Check,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { getUserAvatar } from "../../utils/avatar";
@@ -71,7 +74,7 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
   const avatarSrc = getUserAvatar(user?.avatar, isDark);
   const userName = user?.name || "Chef";
 
-  const notifications = [
+  const DEFAULT_NOTIFICATIONS = [
     {
       id: "1",
       title: "New AI Recipe Suggested",
@@ -79,6 +82,8 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
       time: "10m ago",
       icon: Sparkles,
       color: "text-[#FF922E] bg-[#FF922E]/15",
+      link: "/recipes",
+      unread: true,
     },
     {
       id: "2",
@@ -87,8 +92,62 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
       time: "2h ago",
       icon: Calendar,
       color: "text-[#32D583] bg-[#32D583]/15",
+      link: "/meal-planner",
+      unread: true,
     },
   ];
+
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cookverse_notifications_state");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((item) => ({
+            ...item,
+            icon: item.id === "1" ? Sparkles : Calendar,
+          }));
+        }
+      }
+    } catch {}
+    return DEFAULT_NOTIFICATIONS;
+  });
+
+  const saveNotifications = (newList) => {
+    setNotifications(newList);
+    try {
+      const serializable = newList.map(({ icon, ...rest }) => rest);
+      localStorage.setItem("cookverse_notifications_state", JSON.stringify(serializable));
+    } catch {}
+  };
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  const handleMarkAllRead = (e) => {
+    e?.stopPropagation?.();
+    const updated = notifications.map((n) => ({ ...n, unread: false }));
+    saveNotifications(updated);
+    toast.success("All notifications marked as read");
+  };
+
+  const handleNotificationClick = (n) => {
+    if (n.unread) {
+      const updated = notifications.map((item) =>
+        item.id === n.id ? { ...item, unread: false } : item
+      );
+      saveNotifications(updated);
+    }
+    setNotificationsOpen(false);
+    if (n.link) {
+      navigate(n.link);
+    }
+  };
+
+  const handleClearAll = (e) => {
+    e?.stopPropagation?.();
+    saveNotifications([]);
+    toast.success("All notifications cleared");
+  };
 
   return (
     <header
@@ -350,53 +409,132 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
           >
             <Bell className="w-4 h-4" />
             {/* Unread number badge */}
-            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#FF922E] text-[10px] font-bold text-black flex items-center justify-center ring-2 ring-[#100C08]">
-              1
-            </span>
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#FF922E] text-[10px] font-bold text-black flex items-center justify-center ring-2 ring-[#100C08] animate-in zoom-in duration-150">
+                {unreadCount}
+              </span>
+            )}
           </button>
 
           {/* Notifications Dropdown Modal */}
           {notificationsOpen && (
             <div
-              className={`absolute right-0 top-full mt-2 w-80 rounded-2xl border p-3 z-50 shadow-2xl animate-in fade-in-0 duration-150 ${
+              className={`absolute right-0 top-full mt-2 w-80 sm:w-88 rounded-2xl border p-3.5 z-50 shadow-2xl animate-in fade-in-0 duration-150 ${
                 isDark
                   ? "bg-[#1E1712] border-white/10 text-[#FFF8EF] shadow-[0_16px_40px_rgba(0,0,0,0.6)]"
                   : "bg-white border-stone-200 text-slate-800 shadow-[0_16px_40px_rgba(40,25,10,0.12)]"
               }`}
             >
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#FF922E]">
-                  Notifications (2)
+              <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-black/[0.06] dark:border-white/10">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#FF922E] flex items-center gap-1.5">
+                  <span>Notifications ({unreadCount > 0 ? unreadCount : notifications.length})</span>
                 </span>
-                <span className="text-[11px] text-stone-400">Mark all read</span>
+                {unreadCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    className="text-[11px] font-semibold text-stone-400 hover:text-[#FF922E] cursor-pointer transition-colors flex items-center gap-1"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5 text-[#FF922E]" />
+                    <span>Mark all read</span>
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-stone-400/80 flex items-center gap-1">
+                    <Check className="w-3 h-3 text-emerald-500" />
+                    <span>All read</span>
+                  </span>
+                )}
               </div>
 
-              <div className="space-y-2">
-                {notifications.map((n) => {
-                  const Icon = n.icon;
-                  return (
-                    <div
-                      key={n.id}
-                      className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors cursor-pointer flex gap-3 items-start"
-                    >
-                      <div className={`p-2 rounded-lg shrink-0 ${n.color}`}>
-                        <Icon className="w-4 h-4" />
+              <div className="space-y-2 max-h-80 overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <div className="py-7 text-center">
+                    <Bell className="w-6 h-6 mx-auto text-stone-500 mb-2 opacity-40" />
+                    <p className="text-xs font-semibold text-stone-400">No notifications</p>
+                    <p className="text-[11px] text-stone-500 mt-0.5">You're all caught up!</p>
+                  </div>
+                ) : (
+                  notifications.map((n) => {
+                    const Icon = n.icon || Bell;
+                    return (
+                      <div
+                        key={n.id}
+                        onClick={() => handleNotificationClick(n)}
+                        className={`p-2.5 rounded-xl transition-all cursor-pointer flex gap-3 items-start border relative group ${
+                          n.unread
+                            ? isDark
+                              ? "bg-white/[0.07] hover:bg-white/[0.12] border-white/10 text-white"
+                              : "bg-orange-50/70 hover:bg-orange-100/60 border-orange-200/70 text-stone-900"
+                            : isDark
+                            ? "bg-white/[0.02] hover:bg-white/[0.05] border-transparent text-stone-400 hover:text-stone-200"
+                            : "bg-white hover:bg-stone-50 border-stone-100 text-stone-500 hover:text-stone-800"
+                        }`}
+                      >
+                        <div className={`p-2 rounded-lg shrink-0 ${n.color}`}>
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <p
+                              className={`text-xs font-bold leading-tight truncate ${
+                                n.unread
+                                  ? isDark
+                                    ? "text-white"
+                                    : "text-stone-900"
+                                  : isDark
+                                  ? "text-stone-300"
+                                  : "text-stone-700"
+                              }`}
+                            >
+                              {n.title}
+                            </p>
+                            {n.unread && (
+                              <span
+                                className="w-2 h-2 rounded-full bg-[#FF922E] shrink-0"
+                                title="Unread"
+                              />
+                            )}
+                          </div>
+                          <p
+                            className={`text-[11px] line-clamp-2 mt-0.5 ${
+                              n.unread
+                                ? isDark
+                                  ? "text-stone-300"
+                                  : "text-stone-600"
+                                : "text-stone-500"
+                            }`}
+                          >
+                            {n.desc}
+                          </p>
+                          <span className="text-[10px] text-stone-500 mt-1 block">
+                            {n.time}
+                          </span>
+                        </div>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold leading-tight truncate">
-                          {n.title}
-                        </p>
-                        <p className="text-[11px] text-stone-400 line-clamp-2 mt-0.5">
-                          {n.desc}
-                        </p>
-                        <span className="text-[10px] text-stone-500 mt-1 block">
-                          {n.time}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
+
+              {notifications.length > 0 && (
+                <div className="mt-2.5 pt-2 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between text-[11px]">
+                  <button
+                    type="button"
+                    onClick={handleClearAll}
+                    className="text-stone-400 hover:text-rose-400 transition-colors cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                  <Link
+                    to="/settings"
+                    onClick={() => setNotificationsOpen(false)}
+                    className="text-stone-400 hover:text-[#FF922E] transition-colors flex items-center gap-1 font-medium"
+                  >
+                    <Settings className="w-3 h-3" />
+                    <span>Notification settings</span>
+                  </Link>
+                </div>
+              )}
             </div>
           )}
         </div>
