@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { exportUserData } from "../../services/authService";
+import { generateUserDataPdf } from "../../utils/userDataPdfGenerator";
 
 export default function DataPrivacyCard({
   onDeleteAccount,
@@ -109,42 +110,16 @@ export default function DataPrivacyCard({
         return;
       }
 
-      // 3. Robust download using Blob & URL.createObjectURL (W3C standard)
-      const jsonContent = JSON.stringify(exportPayload, null, 2);
-      const blob = new Blob([jsonContent], {
-        type: "application/json;charset=utf-8",
-      });
-      const downloadUrl = URL.createObjectURL(blob);
+      // 3. Generate and download complete PDF report
+      const pdfFileName = generateUserDataPdf(
+        exportPayload,
+        user?.name || "Chef"
+      );
 
-      const username = (
-        exportPayload.profile?.name ||
-        exportPayload.user?.name ||
-        user?.name ||
-        "cookverse"
-      )
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "_");
-
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const fileName = `cookverse_data_${username}_${dateStr}.json`;
-
-      const downloadAnchor = document.createElement("a");
-      downloadAnchor.href = downloadUrl;
-      downloadAnchor.download = fileName;
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-
-      setTimeout(() => {
-        if (downloadAnchor.parentNode) {
-          downloadAnchor.parentNode.removeChild(downloadAnchor);
-        }
-        URL.revokeObjectURL(downloadUrl);
-      }, 250);
-
-      toast.success("CookVerse user data downloaded successfully!");
+      toast.success("PDF report downloaded successfully!");
     } catch (err) {
       console.warn("Export error:", err);
-      toast.error("Failed to download data. Please try again.");
+      toast.error("Failed to generate PDF report. Please try again.");
     } finally {
       setDownloading(false);
     }
@@ -154,7 +129,7 @@ export default function DataPrivacyCard({
     {
       id: "download",
       title: "Download My Data",
-      desc: "Get a copy of your data",
+      desc: "Get a PDF copy of your data",
       icon: Download,
       onClick: handleDownload,
       isAction: true,
