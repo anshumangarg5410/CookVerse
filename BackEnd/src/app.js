@@ -58,7 +58,9 @@ const isAllowedOrigin = (origin) => {
       hostname === "127.0.0.1" ||
       hostname.endsWith(".vercel.app") ||
       hostname === "cookverse5410.vercel.app" ||
-      hostname === "cookverse.app"
+      hostname === "cookverse.app" ||
+      hostname === "anshumangarg5410.tech" ||
+      hostname.endsWith(".anshumangarg5410.tech")
     ) {
       return true;
     }
@@ -105,6 +107,8 @@ app.get("/", (_req, res) => {
 });
 
 // 7. Mount Application Routes
+// Mount health and ping routes at root (/health, /ping) and API prefix (/api/health, /api/ping)
+app.use("/", healthRoutes);
 app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/user", syncRoutes);

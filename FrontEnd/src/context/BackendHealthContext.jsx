@@ -1,42 +1,46 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { checkBackendHealth } from "../services/healthService";
+import {
+  BACKEND_STATUS,
+  subscribeBackendStatus,
+  triggerBackendRetry,
+  waitForBackendReady,
+  startBackendWarmup,
+} from "../services/healthService";
 
 const BackendHealthContext = createContext(null);
 
 export function BackendHealthProvider({ children }) {
-  // null = initial check in progress; true = healthy; false = offline/degraded
-  const [isHealthy, setIsHealthy] = useState(null);
-  const [isInitialCheckDone, setIsInitialCheckDone] = useState(false);
+  const [backendState, setBackendState] = useState(() => ({
+    status: BACKEND_STATUS.IDLE,
+    isHealthy: false,
+    isWarmingUp: true,
+    isUnavailable: false,
+    consecutiveFailures: 0,
+  }));
+
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState(null);
 
-  // Initial automatic startup check
+  // Subscribe to backend status updates from the availability manager
   useEffect(() => {
-    let isCancelled = false;
+    // Proactively start warm-up as early as possible
+    startBackendWarmup();
 
-    checkBackendHealth(5000)
-      .then((result) => {
-        if (isCancelled) return;
-        setIsHealthy(result.isHealthy);
-        if (result.isHealthy) {
-          setRetryError(null);
-        }
-        setIsInitialCheckDone(true);
-      })
-      .catch(() => {
-        if (isCancelled) return;
-        setIsHealthy(false);
-        setIsInitialCheckDone(true);
-      });
+    const unsubscribe = subscribeBackendStatus((state) => {
+      setBackendState(state);
+      if (state.isHealthy) {
+        setRetryError(null);
+      }
+    });
 
     return () => {
-      isCancelled = true;
+      unsubscribe();
     };
   }, []);
 
-  // Lock body scroll and trap keyboard when offline
+  // Lock body scroll and trap keyboard ONLY when the backend is genuinely unavailable (modal open)
   useEffect(() => {
-    if (isInitialCheckDone && isHealthy === false) {
+    if (backendState.isUnavailable) {
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
 
@@ -54,41 +58,42 @@ export function BackendHealthProvider({ children }) {
         window.removeEventListener("keydown", handleKeyDown, true);
       };
     }
-  }, [isInitialCheckDone, isHealthy]);
+  }, [backendState.isUnavailable]);
 
-  // User-triggered manual retry from the blocking popup
+  // User-triggered manual retry from the "Our Kitchen is Taking a Break" modal
   const retry = useCallback(async () => {
     if (isRetrying) return;
     setIsRetrying(true);
     setRetryError(null);
 
     try {
-      const result = await checkBackendHealth(5000);
+      const result = await triggerBackendRetry();
       if (result.isHealthy) {
-        setIsHealthy(true);
         setRetryError(null);
       } else {
-        setIsHealthy(false);
-        setRetryError("Still having trouble reaching our kitchen. Please try again.");
+        setRetryError(result.error || "Still having trouble reaching our kitchen. Please try again.");
       }
     } catch {
-      setIsHealthy(false);
       setRetryError("Still having trouble reaching our kitchen. Please try again.");
     } finally {
       setIsRetrying(false);
     }
   }, [isRetrying]);
 
+  const value = {
+    status: backendState.status,
+    isHealthy: backendState.isHealthy,
+    isWarmingUp: backendState.isWarmingUp,
+    isUnavailable: backendState.isUnavailable,
+    consecutiveFailures: backendState.consecutiveFailures,
+    isRetrying,
+    retryError,
+    retry,
+    waitForReady: waitForBackendReady,
+  };
+
   return (
-    <BackendHealthContext.Provider
-      value={{
-        isHealthy,
-        isInitialCheckDone,
-        isRetrying,
-        retryError,
-        retry,
-      }}
-    >
+    <BackendHealthContext.Provider value={value}>
       {children}
     </BackendHealthContext.Provider>
   );

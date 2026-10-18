@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCurrentUser, logoutUser as apiLogoutUser } from "../services/authService";
+import { waitForBackendReady } from "../services/healthService";
 
 const AuthContext = createContext(null);
 
@@ -23,6 +24,14 @@ export function AuthProvider({ children }) {
 
     async function verifySession() {
       try {
+        const hasStoredUser = Boolean(localStorage.getItem("cookverse_user"));
+        if (hasStoredUser) {
+          // If the user has a stored session, allow the waking backend up to 25s to spin up
+          await waitForBackendReady(25000);
+        }
+
+        if (!isMounted) return;
+
         const res = await getCurrentUser();
         if (isMounted) {
           if (res?.success && res?.data?.user) {
@@ -42,12 +51,12 @@ export function AuthProvider({ children }) {
               return updated;
             });
           } else {
-            // If backend explicitly rejected the session (401/403/invalid token), purge local state
+            // Only purge local session if backend explicitly rejected the token (401/403)
+            // Never purge on network errors, cold start timeouts, or transient 5xx responses
             if (
               res?.isUnauthorized ||
               res?.status === 401 ||
-              res?.status === 403 ||
-              (res && !res.success && !res.isNetworkError)
+              res?.status === 403
             ) {
               setUser(null);
               localStorage.removeItem("cookverse_user");

@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../config/constants.js";
+import { apiFetch } from "./apiClient.js";
 
 /**
  * Helper to retrieve stored auth token for requests
@@ -108,11 +109,15 @@ export async function registerUser({
  */
 export async function getCurrentUser() {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/me`, {
-      method: "GET",
-      credentials: "include",
-      headers: getAuthHeaders(),
-    });
+    const response = await apiFetch(
+      `${API_BASE_URL}/auth/me`,
+      {
+        method: "GET",
+        credentials: "include",
+        headers: getAuthHeaders(),
+      },
+      { waitForReady: true, retryColdStart: true }
+    );
 
     const data = await response.json();
 

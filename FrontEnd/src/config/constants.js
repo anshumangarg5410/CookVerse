@@ -23,6 +23,8 @@ export const API_BASE_URL = rawUrl
   ? (rawUrl.endsWith("/api") ? rawUrl : `${rawUrl}/api`)
   : "";
 
+export const BACKEND_ROOT_URL = API_BASE_URL.replace(/\/api$/, "");
+
 export const IS_PRODUCTION_API = !API_BASE_URL.includes("localhost");
 
 // Specific API Endpoints
@@ -32,6 +34,7 @@ export const API_ENDPOINTS = {
   LOGOUT: `${API_BASE_URL}/auth/logout`,
   ME: `${API_BASE_URL}/auth/me`,
   HEALTH: `${API_BASE_URL}/health`,
+  PING: `${API_BASE_URL}/ping`,
   SYNC: `${API_BASE_URL}/user/sync`,
   SHOPPING_LIST: `${API_BASE_URL}/user/shopping-list`,
   SAVED_RECIPES: `${API_BASE_URL}/user/saved-recipes`,

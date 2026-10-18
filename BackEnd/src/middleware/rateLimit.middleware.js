@@ -101,7 +101,16 @@ export const globalApiRateLimiter = rateLimit({
       )
     );
   },
-  skip: () => process.env.NODE_ENV === "test",
+  skip: (req) => {
+    if (process.env.NODE_ENV === "test") return true;
+    const path = req.path || "";
+    return (
+      path === "/health" ||
+      path === "/api/health" ||
+      path === "/ping" ||
+      path === "/api/ping"
+    );
+  },
 });
 
 export default authRateLimiter;

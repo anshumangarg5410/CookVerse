@@ -1,14 +1,19 @@
 import { API_ENDPOINTS } from "../config/constants.js";
+import { apiFetch } from "./apiClient.js";
 
 /**
  * Fetch all synchronized user data
  */
 export async function fetchSyncData() {
   try {
-    const res = await fetch(API_ENDPOINTS.SYNC, {
-      method: "GET",
-      credentials: "include",
-    });
+    const res = await apiFetch(
+      API_ENDPOINTS.SYNC,
+      {
+        method: "GET",
+        credentials: "include",
+      },
+      { retryColdStart: true }
+    );
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Failed to load sync data");
     return { success: true, data: data.data };

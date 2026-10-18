@@ -1,4 +1,5 @@
 import { API_ENDPOINTS } from "../config/constants.js";
+import { apiFetch } from "./apiClient.js";
 
 /**
  * Product & Food Scanner Service for CookVerse Frontend
@@ -13,11 +14,15 @@ export const productService = {
     const cleanBarcode = String(barcode).trim();
 
     try {
-      const res = await fetch(`${API_ENDPOINTS.PRODUCT_BY_BARCODE}/${encodeURIComponent(cleanBarcode)}`, {
-        method: "GET",
-        credentials: "include",
-        headers: { Accept: "application/json" },
-      });
+      const res = await apiFetch(
+        `${API_ENDPOINTS.PRODUCT_BY_BARCODE}/${encodeURIComponent(cleanBarcode)}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        },
+        { retryColdStart: true }
+      );
 
       const json = await res.json();
       if (!res.ok) {
@@ -46,11 +51,15 @@ export const productService = {
    */
   async getScanHistory() {
     try {
-      const res = await fetch(API_ENDPOINTS.PRODUCT_HISTORY, {
-        method: "GET",
-        credentials: "include",
-        headers: { Accept: "application/json" },
-      });
+      const res = await apiFetch(
+        API_ENDPOINTS.PRODUCT_HISTORY,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        },
+        { retryColdStart: true }
+      );
 
       const json = await res.json();
       if (!res.ok) {

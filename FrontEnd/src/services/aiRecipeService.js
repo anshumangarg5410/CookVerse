@@ -1,14 +1,19 @@
 import { API_ENDPOINTS } from "../config/constants.js";
+import { apiFetch } from "./apiClient.js";
 
 /**
  * Fetch all AI generated recipes for the authenticated user
  */
 export async function fetchGeneratedRecipes() {
   try {
-    const res = await fetch(API_ENDPOINTS.GENERATED_RECIPES, {
-      method: "GET",
-      credentials: "include",
-    });
+    const res = await apiFetch(
+      API_ENDPOINTS.GENERATED_RECIPES,
+      {
+        method: "GET",
+        credentials: "include",
+      },
+      { retryColdStart: true }
+    );
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data.message || "Failed to load AI recipes");

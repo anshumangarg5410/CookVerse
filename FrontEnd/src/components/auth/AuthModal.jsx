@@ -19,6 +19,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
 import { useAuth } from "../../context/AuthContext";
+import { useBackendHealth } from "../../context/BackendHealthContext";
 import {
   loginUser,
   registerUser,
@@ -32,6 +33,7 @@ export default function AuthModal() {
   const { isDark } = useTheme();
   const { isOpen, activeTab, setActiveTab, closeAuth } = useAuthModal();
   const { login, isAuthenticated } = useAuth();
+  const { isHealthy, waitForReady } = useBackendHealth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -65,6 +67,7 @@ export default function AuthModal() {
 
   // States
   const [loading, setLoading] = useState(false);
+  const [waitingForServer, setWaitingForServer] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [socialNotice, setSocialNotice] = useState("");
@@ -166,6 +169,21 @@ export default function AuthModal() {
     setLoading(true);
 
     try {
+      // If backend is waking up or not yet available, wait patiently without failing
+      if (!isHealthy) {
+        setWaitingForServer(true);
+        const ready = await waitForReady(45000);
+        setWaitingForServer(false);
+
+        if (!ready) {
+          setLoading(false);
+          setErrorMessage(
+            "Our server is taking a little longer to wake up. Please wait a moment and try again."
+          );
+          return;
+        }
+      }
+
       if (viewMode === "forgotPassword") {
         const res = await requestPasswordReset(formData.email.trim());
         if (res.success) {
@@ -279,6 +297,20 @@ export default function AuthModal() {
 
     setLoading(true);
     try {
+      if (!isHealthy) {
+        setWaitingForServer(true);
+        const ready = await waitForReady(45000);
+        setWaitingForServer(false);
+
+        if (!ready) {
+          setLoading(false);
+          setErrorMessage(
+            "Our server is taking a little longer to wake up. Please wait a moment and try again."
+          );
+          return;
+        }
+      }
+
       const res = await resetPasswordWithToken({
         token: resetToken.trim(),
         password: newPassword,
@@ -742,7 +774,12 @@ export default function AuthModal() {
                         disabled={loading}
                         className="w-full py-2.5 sm:py-3 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#FF9F43] to-[#FF7500] hover:from-[#FFA955] hover:to-[#FF8008] shadow-[0_4px_22px_rgba(255,159,67,0.38)] hover:shadow-[0_6px_28px_rgba(255,159,67,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                       >
-                        {loading ? (
+                        {waitingForServer ? (
+                          <>
+                            <Loader2 size={17} className="animate-spin" />
+                            <span>Connecting to kitchen...</span>
+                          </>
+                        ) : loading ? (
                           <>
                             <Loader2 size={17} className="animate-spin" />
                             <span>Signing in...</span>
@@ -934,7 +971,12 @@ export default function AuthModal() {
                         disabled={loading}
                         className="w-full py-2.5 sm:py-3 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#FF9F43] to-[#FF7500] hover:from-[#FFA955] hover:to-[#FF8008] shadow-[0_4px_22px_rgba(255,159,67,0.38)] hover:shadow-[0_6px_28px_rgba(255,159,67,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                       >
-                        {loading ? (
+                        {waitingForServer ? (
+                          <>
+                            <Loader2 size={17} className="animate-spin" />
+                            <span>Connecting to kitchen...</span>
+                          </>
+                        ) : loading ? (
                           <>
                             <Loader2 size={17} className="animate-spin" />
                             <span>Creating account...</span>

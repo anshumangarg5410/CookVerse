@@ -5,15 +5,15 @@ import { useBackendHealth } from "../../context/BackendHealthContext";
 import { useTheme } from "../../context/ThemeContext";
 
 export default function BackendOfflineModal() {
-  const { isHealthy, isInitialCheckDone, isRetrying, retryError, retry } =
+  const { isUnavailable, isRetrying, retryError, retry } =
     useBackendHealth();
   const { isDark } = useTheme();
 
   // Non-dismissible decorative close button feedback tooltip
   const [showCloseNotice, setShowCloseNotice] = useState(false);
 
-  // Modal is only shown when initial check is done AND backend is unhealthy
-  const isVisible = isInitialCheckDone && isHealthy === false;
+  // Modal is only shown when backend has sustained a genuine, verified outage
+  const isVisible = Boolean(isUnavailable);
 
   const handleDecorativeClose = () => {
     setShowCloseNotice(true);
