@@ -25,6 +25,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { getUserAvatar } from "../../utils/avatar";
 import ProfileMenu from "./ProfileMenu";
+import NotificationSettingsModal from "./NotificationSettingsModal";
 
 export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch }) {
   const { user } = useAuth();
@@ -33,6 +34,7 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
   const location = useLocation();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [isNotifSettingsOpen, setIsNotifSettingsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [searchVal, setSearchVal] = useState("");
@@ -429,21 +431,35 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
                 <span className="text-xs font-bold uppercase tracking-wider text-[#FF922E] flex items-center gap-1.5">
                   <span>Notifications ({unreadCount > 0 ? unreadCount : notifications.length})</span>
                 </span>
-                {unreadCount > 0 ? (
+                <div className="flex items-center gap-2">
+                  {unreadCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={handleMarkAllRead}
+                      className="text-[11px] font-semibold text-stone-400 hover:text-[#FF922E] cursor-pointer transition-colors flex items-center gap-1"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5 text-[#FF922E]" />
+                      <span>Mark all read</span>
+                    </button>
+                  ) : (
+                    <span className="text-[11px] text-stone-400/80 flex items-center gap-1">
+                      <Check className="w-3 h-3 text-emerald-500" />
+                      <span>All read</span>
+                    </span>
+                  )}
                   <button
                     type="button"
-                    onClick={handleMarkAllRead}
-                    className="text-[11px] font-semibold text-stone-400 hover:text-[#FF922E] cursor-pointer transition-colors flex items-center gap-1"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setNotificationsOpen(false);
+                      setIsNotifSettingsOpen(true);
+                    }}
+                    title="Notification settings"
+                    className="p-1 rounded-md text-stone-400 hover:text-[#FF922E] hover:bg-stone-500/10 transition-colors cursor-pointer"
                   >
-                    <CheckCheck className="w-3.5 h-3.5 text-[#FF922E]" />
-                    <span>Mark all read</span>
+                    <Settings className="w-3.5 h-3.5" />
                   </button>
-                ) : (
-                  <span className="text-[11px] text-stone-400/80 flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-500" />
-                    <span>All read</span>
-                  </span>
-                )}
+                </div>
               </div>
 
               <div className="space-y-2 max-h-80 overflow-y-auto">
@@ -498,7 +514,7 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
                           <p
                             className={`text-[11px] line-clamp-2 mt-0.5 ${
                               n.unread
-                                ? isDark
+                                  ? isDark
                                   ? "text-stone-300"
                                   : "text-stone-600"
                                 : "text-stone-500"
@@ -516,8 +532,8 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
                 )}
               </div>
 
-              {notifications.length > 0 && (
-                <div className="mt-2.5 pt-2 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between text-[11px]">
+              <div className="mt-2.5 pt-2 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between text-[11px]">
+                {notifications.length > 0 ? (
                   <button
                     type="button"
                     onClick={handleClearAll}
@@ -525,16 +541,23 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
                   >
                     Clear all
                   </button>
-                  <Link
-                    to="/settings"
-                    onClick={() => setNotificationsOpen(false)}
-                    className="text-stone-400 hover:text-[#FF922E] transition-colors flex items-center gap-1 font-medium"
-                  >
-                    <Settings className="w-3 h-3" />
-                    <span>Notification settings</span>
-                  </Link>
-                </div>
-              )}
+                ) : (
+                  <span className="text-[10px] text-stone-400">All caught up</span>
+                )}
+                <button
+                  type="button"
+                  id="notification-settings-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setNotificationsOpen(false);
+                    setIsNotifSettingsOpen(true);
+                  }}
+                  className="text-stone-400 hover:text-[#FF922E] transition-colors flex items-center gap-1 font-medium cursor-pointer"
+                >
+                  <Settings className="w-3 h-3" />
+                  <span>Notification settings</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -589,6 +612,11 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
           />
         </div>
       </div>
+
+      <NotificationSettingsModal
+        isOpen={isNotifSettingsOpen}
+        onClose={() => setIsNotifSettingsOpen(false)}
+      />
     </header>
   );
 }

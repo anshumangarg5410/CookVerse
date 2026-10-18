@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { HelpCircle, Mail, MessageSquare } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
@@ -20,6 +21,23 @@ import {
 
 export default function SettingsPage() {
   const { isDark } = useTheme();
+  const location = useLocation();
+  const [highlightNotifs, setHighlightNotifs] = useState(false);
+
+  useEffect(() => {
+    if (location.hash === "#notifications") {
+      const scrollTimer = setTimeout(() => {
+        const el = document.getElementById("notifications");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setHighlightNotifs(true);
+          const clearTimer = setTimeout(() => setHighlightNotifs(false), 3000);
+          return () => clearTimeout(clearTimer);
+        }
+      }, 200);
+      return () => clearTimeout(scrollTimer);
+    }
+  }, [location.hash]);
 
   // Modal Dialog States
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
@@ -183,7 +201,7 @@ export default function SettingsPage() {
         {/* ── Row 3: Notifications, Connected Accounts, Data & Privacy (3 cols) ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           <div className="flex">
-            <NotificationsCard />
+            <NotificationsCard highlight={highlightNotifs} />
           </div>
           <div className="flex">
             <ConnectedAccountsCard />

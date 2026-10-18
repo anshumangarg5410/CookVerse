@@ -13,7 +13,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { updateUserPreferences } from "../../services/authService";
 
-export default function NotificationsCard() {
+export default function NotificationsCard({ highlight = false }) {
   const { isDark } = useTheme();
   const { user, updateUser } = useAuth();
 
@@ -107,7 +107,11 @@ export default function NotificationsCard() {
   return (
     <div
       id="notifications"
-      className={`relative w-full rounded-[26px] p-6 sm:p-7 border transition-all duration-300 shadow-sm flex flex-col justify-between overflow-hidden ${
+      className={`relative w-full rounded-[26px] p-6 sm:p-7 border transition-all duration-500 shadow-sm flex flex-col justify-between overflow-hidden ${
+        highlight
+          ? "ring-4 ring-[#FF922E] ring-offset-2 ring-offset-transparent shadow-xl shadow-orange-500/25 scale-[1.01]"
+          : ""
+      } ${
         isDark
           ? "bg-[#181512] border-white/[0.08] text-[#FFF8EF]"
           : "bg-white border-stone-200 text-stone-900 shadow-sm"
