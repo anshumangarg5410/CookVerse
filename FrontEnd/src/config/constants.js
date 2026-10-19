@@ -11,12 +11,14 @@
 // - On Vercel / Production: loaded from Vercel project environment variables
 const metaEnv = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env : {};
 const nodeEnv = typeof globalThis !== "undefined" && globalThis.process && globalThis.process.env ? globalThis.process.env : {};
+const devDefault = (metaEnv.DEV || nodeEnv.NODE_ENV === "development") ? "http://localhost:8000/api" : "";
+
 const rawUrl = (
   metaEnv.VITE_API_URL ||
   metaEnv.VITE_BACKEND_URL ||
   nodeEnv.VITE_API_URL ||
   nodeEnv.VITE_BACKEND_URL ||
-  ""
+  devDefault
 ).trim().replace(/\/+$/, "");
 
 export const API_BASE_URL = rawUrl
