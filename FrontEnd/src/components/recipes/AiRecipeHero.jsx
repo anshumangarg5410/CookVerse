@@ -1,8 +1,8 @@
 import React from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, ArrowDown } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
-export default function AiRecipeHero() {
+export default function AiRecipeHero({ onScrollToGenerator }) {
   const { isDark } = useTheme();
 
   return (
@@ -41,7 +41,7 @@ export default function AiRecipeHero() {
 
           {/* Supporting Text */}
           <p
-            className={`text-sm sm:text-base leading-relaxed ${
+            className={`text-sm sm:text-base leading-relaxed mb-5 ${
               isDark ? "text-stone-300" : "text-stone-600"
             }`}
           >
@@ -49,6 +49,19 @@ export default function AiRecipeHero() {
             personalized recipes just for you. Reduce food waste and discover new
             favorites!
           </p>
+
+          {/* Explicit Entry Point: "Generate with AI" button */}
+          <div className="flex items-center justify-center lg:justify-start gap-3">
+            <button
+              type="button"
+              onClick={onScrollToGenerator}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FF922E] hover:bg-[#E67E22] text-white font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer shadow-md hover:shadow-[0_4px_16px_rgba(255,146,46,0.35)] active:scale-[0.98]"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Generate with AI</span>
+              <ArrowDown className="w-3.5 h-3.5 ml-0.5" />
+            </button>
+          </div>
         </div>
 
         {/* Right Column: Decorative Illustrations from Clipart Pack */}

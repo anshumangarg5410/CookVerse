@@ -228,6 +228,54 @@ export const recipeService = {
   },
 
   /**
+   * Generate a personalized recipe using backend Gemini AI service (preview only)
+   */
+  async generateAiRecipe(options: {
+    ingredients?: string[];
+    dietaryPreference?: string;
+    mealType?: string;
+    cookingTime?: number;
+    servings?: number;
+    customInstructions?: string;
+    prompt?: string;
+  }): Promise<Recipe> {
+    const endpoint = API_ENDPOINTS.AI_GENERATE_RECIPE || API_ENDPOINTS.RECIPE_GENERATE;
+    const res = await authenticatedMobileFetch(endpoint, {
+      method: "POST",
+      body: JSON.stringify(options),
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const recipe = json.data?.recipe || (json.data?.recipes && json.data.recipes[0]);
+      if (recipe) {
+        return { ...recipe, isSaved: false };
+      }
+    }
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.message || `Recipe generation failed with status ${res.status}`);
+  },
+
+  /**
+   * Save an AI-generated recipe into MongoDB collection
+   */
+  async saveGeneratedRecipe(recipe: Recipe): Promise<Recipe> {
+    const endpoint = API_ENDPOINTS.AI_SAVE_RECIPE;
+    const res = await authenticatedMobileFetch(endpoint, {
+      method: "POST",
+      body: JSON.stringify({ recipe }),
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const saved = json.data?.recipe || { ...recipe, isSaved: true };
+      return saved;
+    }
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.message || `Failed to save recipe: status ${res.status}`);
+  },
+
+  /**
    * AI Recipe Generation from ingredients input using backend AI service
    */
   async generateRecipeFromIngredients(ingredientsInput: string, mealType = "Any"): Promise<Recipe> {
@@ -239,17 +287,7 @@ export const recipeService = {
     const ingredients = rawList.length > 0 ? rawList : [ingredientsInput.trim()];
 
     try {
-      const res = await authenticatedMobileFetch(API_ENDPOINTS.RECIPE_GENERATE, {
-        method: "POST",
-        body: JSON.stringify({ ingredients, mealType }),
-      });
-
-      if (res.ok) {
-        const json = await res.json();
-        if (json.data && Array.isArray(json.data.recipes) && json.data.recipes.length > 0) {
-          return json.data.recipes[0];
-        }
-      }
+      return await this.generateAiRecipe({ ingredients, mealType });
     } catch (err) {
       console.warn("[recipeService] Live AI recipe generation failed, trying search fallback:", err);
     }

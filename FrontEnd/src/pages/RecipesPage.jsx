@@ -22,7 +22,8 @@ import AiRecipeCard from "../components/recipes/AiRecipeCard";
 import RecipeDetailModal from "../components/recipes/RecipeDetailModal";
 import {
   fetchGeneratedRecipes,
-  generateAiRecipes,
+  generateAiRecipe,
+  saveGeneratedRecipe,
 } from "../services/aiRecipeService";
 import { fetchSyncData, toggleSavedRecipe } from "../services/syncService";
 
@@ -46,6 +47,9 @@ export default function RecipesPage() {
   const [recipes, setRecipes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isSavingRecipe, setIsSavingRecipe] = useState(false);
+  const [previewRecipe, setPreviewRecipe] = useState(null);
+  const [lastGeneratedOptions, setLastGeneratedOptions] = useState(null);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const [userInventory, setUserInventory] = useState([]);
 
@@ -156,37 +160,50 @@ export default function RecipesPage() {
     );
   };
 
-  // ── 4. Recipe Generation ──
-  const handleGenerate = async () => {
-    if (selectedIngredients.length === 0) {
-      toast.warning("Please select or add at least one ingredient to generate recipes.");
+  // ── 4. Recipe Generation (User Triggered) ──
+  const handleGenerate = async (options = {}) => {
+    const payload = {
+      ingredients: options.ingredients ?? selectedIngredients,
+      dietaryPreference: options.dietaryPreference,
+      mealType: options.mealType,
+      cookingTime: options.cookingTime,
+      servings: options.servings,
+      customInstructions: options.customInstructions,
+    };
+
+    if (
+      (!payload.ingredients || payload.ingredients.length === 0) &&
+      (!payload.customInstructions || !payload.customInstructions.trim())
+    ) {
+      toast.warning("Please select at least one ingredient or specify instructions to generate a recipe.");
       return;
     }
 
     setIsGenerating(true);
-    toast.loading("Crafting personalized recipes with your ingredients...", {
+    setLastGeneratedOptions(payload);
+    toast.loading("Chef AI is formulating your recipe with Gemini...", {
       id: "gen-toast",
     });
 
     try {
-      const res = await generateAiRecipes({
-        ingredients: selectedIngredients,
-      });
+      const res = await generateAiRecipe(payload);
 
-      if (res.success && res.allRecipes) {
-        setRecipes(res.allRecipes);
+      if (res.success && res.recipe) {
+        setPreviewRecipe(res.recipe);
         toast.success(
-          `Generated ${res.recipes.length} new delicious recipes!`,
+          `Crafted "${res.recipe.title}"! Review preview below.`,
           { id: "gen-toast" }
         );
 
-        // Smoothly scroll to the AI Generated Recipes section
-        const section = document.getElementById("ai-recipes-collection");
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        // Smoothly scroll to the generated preview card
+        setTimeout(() => {
+          const section = document.getElementById("ai-recipe-preview-card");
+          if (section) {
+            section.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 120);
       } else {
-        toast.error(res.message || "Failed to generate recipes. Please try again.", {
+        toast.error(res.message || "Failed to generate recipe. Please try again.", {
           id: "gen-toast",
         });
       }
@@ -196,6 +213,35 @@ export default function RecipesPage() {
       });
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  // ── 4b. Explicit Recipe Saving from Preview ──
+  const handleSavePreviewRecipe = async (recipe) => {
+    if (!recipe) return;
+    setIsSavingRecipe(true);
+
+    try {
+      const res = await saveGeneratedRecipe(recipe);
+      if (res.success) {
+        const savedItem = { ...recipe, isSaved: true };
+        setPreviewRecipe(savedItem);
+        setSavedMap((prev) => ({
+          ...prev,
+          [String(recipe.id)]: true,
+        }));
+        setRecipes((prev) => [
+          savedItem,
+          ...prev.filter((r) => String(r.id) !== String(recipe.id)),
+        ]);
+        toast.success(`"${recipe.title}" saved to your cookbook!`);
+      } else {
+        toast.error(res.message || "Could not save recipe to server.");
+      }
+    } catch (err) {
+      toast.error("Failed to save recipe. Please try again.");
+    } finally {
+      setIsSavingRecipe(false);
     }
   };
 
@@ -359,7 +405,7 @@ export default function RecipesPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          <AiRecipeHero />
+          <AiRecipeHero onScrollToGenerator={scrollToGenerator} />
         </motion.div>
 
         {/* ── 2. Ingredient-Based Recipe Generator Card ── */}
@@ -376,6 +422,21 @@ export default function RecipesPage() {
             onGenerate={handleGenerate}
             isGenerating={isGenerating}
             userInventory={userInventory}
+            userDefaultDiet={
+              user?.preferences?.dietaryPreference ||
+              user?.dietaryPreferences?.[0] ||
+              ""
+            }
+            generatedRecipe={previewRecipe}
+            onSaveRecipe={handleSavePreviewRecipe}
+            onRegenerate={() =>
+              lastGeneratedOptions && handleGenerate(lastGeneratedOptions)
+            }
+            isSaving={isSavingRecipe}
+            isRecipeSaved={Boolean(
+              previewRecipe &&
+                (savedMap[String(previewRecipe.id)] || previewRecipe.isSaved)
+            )}
           />
         </motion.div>
 

@@ -52,6 +52,8 @@ export const API_ENDPOINTS = {
   SUPPORT: `${API_BASE_URL}/support/contact`,
   RECIPE_GENERATE: `${API_BASE_URL}/recipes/generate`,
   RECIPES_GENERATED: `${API_BASE_URL}/recipes/generated`,
+  AI_GENERATE_RECIPE: `${API_BASE_URL}/ai/generate-recipe`,
+  AI_SAVE_RECIPE: `${API_BASE_URL}/ai/save-recipe`,
 };
 
 export default {

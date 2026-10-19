@@ -4,6 +4,8 @@ export interface Ingredient {
   id: string;
   name: string;
   amount: string;
+  quantity?: number | null;
+  unit?: string;
 }
 
 export interface InstructionStep {
@@ -22,14 +24,28 @@ export interface Recipe {
   thumbnail?: string;
   image?: string;
   cookTimeMinutes: number;
+  cookingTimeMinutes?: number;
   prepTimeMinutes: number;
+  preparationTimeMinutes?: number;
   calories: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+  nutritionPerServing?: {
+    calories?: number | null;
+    proteinGrams?: number | null;
+    carbohydratesGrams?: number | null;
+    fatGrams?: number | null;
+    isEstimated?: boolean;
+    estimatedNote?: string;
+  };
   servings: number;
   difficulty: Difficulty;
   category: string;
   cuisine?: string;
   area?: string;
   tags: string[];
+  dietaryTags?: string[];
   ingredients: Ingredient[];
   instructions: InstructionStep[];
   rawInstructions?: string;
@@ -50,6 +66,7 @@ export interface Recipe {
   aiChefTip?: string;
   isSaved?: boolean;
   isUserCreated?: boolean;
+  isAiGenerated?: boolean;
   time?: string;
   localAsset?: any;
   createdBy?: string;

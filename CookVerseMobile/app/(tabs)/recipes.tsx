@@ -7,7 +7,9 @@ import {
   RefreshControl,
   ActivityIndicator,
   Alert,
+  TouchableOpacity,
 } from "react-native";
+import { Sparkles } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
@@ -488,6 +490,39 @@ export default function RecipesScreen() {
           onAddPress={handleOpenAddModal}
         />
 
+        {/* ── 3b. AI Recipe Generator Entry Point ── */}
+        <TouchableOpacity
+          activeOpacity={0.88}
+          onPress={() => router.push("/(tabs)/create" as any)}
+          style={[
+            styles.aiBanner,
+            {
+              backgroundColor: isDark ? "#241C14" : "#FFF7ED",
+              borderColor: isDark ? "rgba(255, 146, 46, 0.35)" : "#FED7AA",
+            },
+          ]}
+        >
+          <View style={[styles.aiBannerIcon, { backgroundColor: `${colors.primary}25` }]}>
+            <Sparkles size={18} color={colors.primary} strokeWidth={2.4} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={[styles.aiBannerTitle, { color: isDark ? "#FFF4E6" : "#2D2119" }]}>
+                Generate with AI
+              </Text>
+              <View style={[styles.aiPill, { backgroundColor: colors.primary }]}>
+                <Text style={styles.aiPillText}>Gemini</Text>
+              </View>
+            </View>
+            <Text style={[styles.aiBannerSubtitle, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
+              Craft custom recipes from your available ingredients
+            </Text>
+          </View>
+          <View style={[styles.aiBannerBtn, { backgroundColor: colors.primary }]}>
+            <Text style={styles.aiBannerBtnText}>Open</Text>
+          </View>
+        </TouchableOpacity>
+
         {/* ══════════════════════════════════════════════════════════════
             TAB 1: EXPLORE RECIPES (Recipe Discovery)
            ══════════════════════════════════════════════════════════════ */}
@@ -795,5 +830,57 @@ const styles = StyleSheet.create({
   },
   column: {
     flex: 1,
+  },
+  aiBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 18,
+    marginBottom: 14,
+    padding: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    gap: 10,
+    shadowColor: "#FF7A00",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  aiBannerIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  aiBannerTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  aiPill: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 8,
+  },
+  aiPillText: {
+    color: "#FFFFFF",
+    fontSize: 9,
+    fontWeight: "800",
+    textTransform: "uppercase",
+  },
+  aiBannerSubtitle: {
+    fontSize: 11,
+    marginTop: 1,
+    fontWeight: "500",
+  },
+  aiBannerBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  aiBannerBtnText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "700",
   },
 });
