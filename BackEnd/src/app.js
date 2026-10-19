@@ -91,9 +91,9 @@ if (!isTest) {
   app.use(morgan(isProduction ? "combined" : "dev"));
 }
 
-// 4. Body & Cookie Parsing (Payload size strictly limited to mitigate DoS)
-app.use(express.json({ limit: "64kb" }));
-app.use(express.urlencoded({ extended: true, limit: "64kb" }));
+// 4. Body & Cookie Parsing (10MB limit to support packaging label photos)
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
 
 // 5. Global API Rate Limiter

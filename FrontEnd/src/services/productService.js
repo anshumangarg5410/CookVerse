@@ -206,6 +206,199 @@ export const productService = {
       };
     }
   },
+
+  /**
+   * Evaluates product deterministically against user's active nutrition profile
+   */
+  async assessProduct(product, customServingGrams = null, nutritionProfile = null) {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.PRODUCT_ASSESS, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ product, customServingGrams, nutritionProfile }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to evaluate product nutrition");
+      }
+
+      return {
+        success: true,
+        assessment: json.data?.assessment,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
+
+  /**
+   * Extracts packaging label nutrition & ingredients from image via Gemini Vision
+   */
+  async extractPackagingLabel({ imageBase64, mimeType = "image/jpeg" }) {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.PRODUCT_EXTRACT_LABEL, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ imageBase64, mimeType }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to extract packaging label");
+      }
+
+      return {
+        success: json.success,
+        data: json.data,
+        product: json.data?.product,
+        message: json.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
+
+  /**
+   * Ask plain-language nutrition follow-up question via Gemini
+   */
+  async askProductNutrition({ product, userQuestion, healthGoals = [] }) {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.PRODUCT_ASK_NUTRITION, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ product, userQuestion, healthGoals }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to generate nutrition answer");
+      }
+
+      return {
+        success: true,
+        answer: json.data?.answer,
+        data: json.data,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
+
+  /**
+   * Retrieve user's nutrition profile, configured thresholds, and BMI assessment
+   */
+  async getNutritionProfile() {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.NUTRITION_PROFILE, {
+        method: "GET",
+        credentials: "include",
+        headers: { Accept: "application/json" },
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to load nutrition profile");
+      }
+
+      return {
+        success: true,
+        data: json.data,
+        profile: json.data?.nutritionProfile,
+        bmiAssessment: json.data?.bmiAssessment,
+        authoritativeStandards: json.data?.authoritativeStandards,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
+
+  /**
+   * Update user's nutrition profile and thresholds
+   */
+  async updateNutritionProfile(data) {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.NUTRITION_PROFILE, {
+        method: "PUT",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to update nutrition profile");
+      }
+
+      return {
+        success: true,
+        data: json.data,
+        profile: json.data?.nutritionProfile,
+        bmiAssessment: json.data?.bmiAssessment,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
+
+  /**
+   * Reset user's screening thresholds to authoritative public-health defaults
+   */
+  async resetNutritionThresholds() {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.NUTRITION_PROFILE_RESET, {
+        method: "POST",
+        credentials: "include",
+        headers: { Accept: "application/json" },
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to reset thresholds");
+      }
+
+      return {
+        success: true,
+        data: json.data,
+        configuredThresholds: json.data?.configuredThresholds,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
 };
 
 export default productService;

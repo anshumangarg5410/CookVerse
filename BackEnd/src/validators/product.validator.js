@@ -43,14 +43,58 @@ export const productFavoriteSchema = z.object({
     .passthrough(),
 });
 
-/**
- * Validation schema for ingredient label analysis
- */
 export const labelAnalysisSchema = z
   .object({
     text: z.string().max(10000, "Text exceeds maximum allowed length of 10,000 characters").optional(),
-    imageBase64: z.string().max(2000000, "Image payload exceeds maximum allowed size").optional(),
+    imageBase64: z.string().max(10000000, "Image payload exceeds maximum allowed size of 10MB").optional(),
   })
   .refine((data) => (data.text && data.text.trim()) || data.imageBase64, {
     message: "Either ingredient label text or image is required",
   });
+
+/**
+ * Validation schema for personalized product nutrition assessment
+ */
+export const productAssessmentSchema = z.object({
+  product: z
+    .object({
+      barcode: z.union([z.string(), z.number()]).transform(String).optional(),
+      name: z.string().optional(),
+      brand: z.string().optional(),
+      servingSize: z.string().nullable().optional(),
+      nutritionPer100g: z.record(z.any()).optional(),
+      nutriments: z.record(z.any()).optional(),
+      ingredientsText: z.string().nullable().optional(),
+      ingredients: z.string().nullable().optional(),
+      allergens: z.array(z.string()).optional(),
+    })
+    .passthrough(),
+  customServingGrams: z.number().positive().max(5000).nullable().optional(),
+  nutritionProfile: z.record(z.any()).optional(),
+});
+
+/**
+ * Validation schema for AI packaging label extraction via Gemini Vision
+ */
+export const packagingLabelExtractionSchema = z.object({
+  imageBase64: z.string({ required_error: "Base64 packaging image is required" }).min(20),
+  mimeType: z.string().optional(),
+});
+
+/**
+ * Validation schema for asking food nutrition questions via Gemini
+ */
+export const nutritionQuestionSchema = z.object({
+  product: z
+    .object({
+      name: z.string().optional(),
+      brand: z.string().optional(),
+      servingSize: z.string().nullable().optional(),
+      nutritionPer100g: z.record(z.any()).optional(),
+      ingredientsText: z.string().nullable().optional(),
+      allergens: z.array(z.string()).optional(),
+    })
+    .passthrough(),
+  userQuestion: z.string({ required_error: "Question is required" }).trim().min(2).max(1000),
+  healthGoals: z.array(z.string()).optional(),
+});

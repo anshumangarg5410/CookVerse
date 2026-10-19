@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
+import { getDefaultThresholds } from "../services/nutritionIntelligenceService.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -46,6 +47,69 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
       index: true,
+    },
+    nutritionProfile: {
+      onboardingCompleted: {
+        type: Boolean,
+        default: false,
+        index: true,
+      },
+      age: {
+        type: Number,
+        default: null,
+      },
+      sex: {
+        type: String,
+        default: null,
+      },
+      heightCm: {
+        type: Number,
+        default: null,
+      },
+      currentWeightKg: {
+        type: Number,
+        default: null,
+      },
+      targetWeightKg: {
+        type: Number,
+        default: null,
+      },
+      weightLastUpdated: {
+        type: Date,
+        default: null,
+      },
+      activityLevel: {
+        type: String,
+        default: "Moderately Active",
+      },
+      healthGoals: {
+        type: [String],
+        default: ["General healthy eating"],
+      },
+      healthGoalsOther: {
+        type: String,
+        default: "",
+      },
+      dietaryPreferences: {
+        type: [String],
+        default: [],
+      },
+      allergies: {
+        type: [String],
+        default: [],
+      },
+      configuredThresholds: {
+        type: Object,
+        default: () => ({ ...getDefaultThresholds() }),
+      },
+      thresholdVersion: {
+        type: Number,
+        default: 1,
+      },
+      lastUpdated: {
+        type: Date,
+        default: Date.now,
+      },
     },
     preferences: {
       dietaryPreference: {
@@ -215,6 +279,25 @@ userSchema.methods.toSafeObject = function () {
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
     role: this.role,
     onboardingCompleted: this.onboardingCompleted ?? false,
+    nutritionProfile: {
+      onboardingCompleted: this.nutritionProfile?.onboardingCompleted ?? false,
+      age: this.nutritionProfile?.age ?? null,
+      sex: this.nutritionProfile?.sex ?? null,
+      heightCm: this.nutritionProfile?.heightCm ?? null,
+      currentWeightKg: this.nutritionProfile?.currentWeightKg ?? null,
+      targetWeightKg: this.nutritionProfile?.targetWeightKg ?? null,
+      weightLastUpdated: this.nutritionProfile?.weightLastUpdated ?? null,
+      activityLevel: this.nutritionProfile?.activityLevel ?? "Moderately Active",
+      healthGoals: this.nutritionProfile?.healthGoals?.length
+        ? this.nutritionProfile.healthGoals
+        : ["General healthy eating"],
+      healthGoalsOther: this.nutritionProfile?.healthGoalsOther ?? "",
+      dietaryPreferences: this.nutritionProfile?.dietaryPreferences ?? [],
+      allergies: this.nutritionProfile?.allergies ?? [],
+      configuredThresholds: this.nutritionProfile?.configuredThresholds ?? getDefaultThresholds(),
+      thresholdVersion: this.nutritionProfile?.thresholdVersion ?? 1,
+      lastUpdated: this.nutritionProfile?.lastUpdated ?? this.updatedAt ?? new Date(),
+    },
     preferences: {
       dietaryPreference: this.preferences?.dietaryPreference || this.dietaryPreferences?.[0] || null,
       dietaryExclusions: this.preferences?.dietaryExclusions || [],

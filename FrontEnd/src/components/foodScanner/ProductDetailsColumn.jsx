@@ -24,10 +24,16 @@ import {
   ShieldAlert,
   Info,
   RefreshCw,
+  Sliders,
+  Scale,
+  Bot,
+  MessageSquare,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import IngredientDecoder from "./IngredientDecoder";
+import NutritionAiAssistantModal from "./NutritionAiAssistantModal";
+import productService from "../../services/productService";
 
 /**
  * Retrieve suggested recipes for scanned product (dynamic generation via AI Kitchen)
@@ -47,15 +53,61 @@ export default function ProductDetailsColumn({
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // 5 Active Tabs matching specifications: Overview, Ingredients, Nutrition, Health Insights, Recipes
+  // 5 Active Tabs: Overview, Nutrition, Ingredients, Health Insights, Recipes
   const [activeTab, setActiveTab] = useState("overview");
   const [copiedBarcode, setCopiedBarcode] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
 
+  // Parse default manufacturer serving in grams from product.servingSize or quantity
+  const defaultServingGrams = (() => {
+    const raw = product?.servingSize || product?.quantity || "";
+    const m = String(raw).match(/(\d+(?:\.\d+)?)\s*(?:g|ml|grams)/i);
+    return m ? parseFloat(m[1]) : 100;
+  })();
+
+  const [servingMode, setServingMode] = useState("serving"); // "serving" | "100g" | "custom"
+  const [activeServingGrams, setActiveServingGrams] = useState(defaultServingGrams);
+  const [customInputGrams, setCustomInputGrams] = useState(String(defaultServingGrams));
+  const [isEditingCustomGrams, setIsEditingCustomGrams] = useState(false);
+  const [assessment, setAssessment] = useState(product?.personalizedAssessment || null);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+
   useEffect(() => {
     setImageFailed(false);
   }, [product?.barcode, product?.imageUrl]);
+
+  useEffect(() => {
+    setActiveServingGrams(defaultServingGrams);
+    setCustomInputGrams(String(defaultServingGrams));
+    if (product?.personalizedAssessment) {
+      setAssessment(product.personalizedAssessment);
+    } else if (product) {
+      productService.assessProduct(product, defaultServingGrams).then((res) => {
+        if (res.success && res.assessment) {
+          setAssessment(res.assessment);
+        }
+      });
+    }
+  }, [product?.barcode, defaultServingGrams]);
+
+  const handleServingModeChange = async (mode, grams) => {
+    setServingMode(mode);
+    const targetGrams = mode === "100g" ? 100 : grams;
+    setActiveServingGrams(targetGrams);
+    const res = await productService.assessProduct(product, targetGrams);
+    if (res.success && res.assessment) {
+      setAssessment(res.assessment);
+    }
+  };
+
+  const handleApplyCustomGrams = () => {
+    const num = parseFloat(customInputGrams);
+    if (!isNaN(num) && num > 0) {
+      handleServingModeChange("custom", num);
+      setIsEditingCustomGrams(false);
+    }
+  };
 
   // User profile saved allergens
   const userAllergies = Array.isArray(user?.preferences?.allergies)
@@ -421,8 +473,18 @@ export default function ProductDetailsColumn({
 
           {/* Right Header Badges: Scan Another + Save + More Menu + Assessment Pill */}
           <div className="flex sm:flex-col items-end justify-between w-full sm:w-auto gap-2.5 shrink-0">
-            {/* Top Row: Scan Another + Save Button & More Options */}
+            {/* Top Row: Scan Another + Ask AI + Save Button & More Options */}
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsAiModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs text-purple-700 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30"
+                title="Ask AI Nutritionist about this food"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+                <span>Ask AI</span>
+              </button>
+
               {(onScanAnother || onStartScanning) && (
                 <button
                   type="button"
@@ -518,136 +580,332 @@ export default function ProductDetailsColumn({
               <Leaf className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <div>
                 <p className="text-[11px] font-bold leading-tight">
-                  {overallAssessment?.title || "Good Choice"}
+                  {overallAssessment?.title || "Product Analyzed"}
                 </p>
                 <p className="text-[10px] opacity-75 leading-tight truncate max-w-[160px]">
-                  {overallAssessment?.description || "Good source of protein and calcium"}
+                  {overallAssessment?.description || "Evaluated by CookVerse"}
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ── 2. NUTRITION OVERVIEW (5 PROMINENT CARDS PER 100 G) ── */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-3">
+        {/* ── PERSONALIZED NUTRITION INTELLIGENCE SUMMARY BANNER ── */}
+        <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-orange-500/5 border border-orange-500/20 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Nutrition Overview
+              <span className="w-6 h-6 rounded-lg bg-[#FF922E] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5" />
               </span>
-              <span className="text-[11px] font-medium text-stone-400 dark:text-stone-500">
-                ({servingSizeLabel.includes("ml") ? "per 100 ml" : "per 100 g"})
+              <span className="text-xs font-bold tracking-tight text-stone-900 dark:text-white">
+                Personalized Nutrition Intelligence
               </span>
             </div>
+
+            {/* Verification status badge */}
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${
+                source?.includes("Verified")
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                  : source?.includes("AI")
+                  ? "bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30"
+                  : "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30"
+              }`}
+            >
+              {source?.includes("Verified") && <ShieldCheck className="w-3 h-3" />}
+              {source?.includes("AI") && <Sparkles className="w-3 h-3" />}
+              <span>{assessment?.verificationStatus || source}</span>
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-            {/* 1. Calories (Red/Rose accent) */}
-            <div
-              className={`p-3.5 rounded-2xl border text-center transition-all ${
-                isDark
-                  ? "bg-[#181C26] border-white/10 hover:border-rose-500/30"
-                  : "bg-white border-[#EDE4D8] hover:border-rose-300 shadow-2xs"
-              }`}
-            >
-              <div className="flex items-center justify-center gap-1.5 text-rose-500 dark:text-rose-400 mb-1">
-                <Flame className="w-4 h-4 shrink-0" />
-                <span className="text-base sm:text-lg font-black font-sans">
-                  {caloriesVal !== null ? (
-                    `${caloriesVal} kcal`
-                  ) : (
-                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
-                  )}
-                </span>
-              </div>
-              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Calories</p>
-            </div>
+          {/* Goal-aligned nuanced summary */}
+          <p className="text-xs sm:text-sm text-stone-800 dark:text-stone-200 font-medium leading-relaxed">
+            {assessment?.summary || "Nutritional evaluation aligned with verified public-health benchmarks."}
+          </p>
 
-            {/* 2. Protein (Green/Emerald accent) */}
-            <div
-              className={`p-3.5 rounded-2xl border text-center transition-all ${
-                isDark
-                  ? "bg-[#181C26] border-white/10 hover:border-emerald-500/30"
-                  : "bg-white border-[#EDE4D8] hover:border-emerald-300 shadow-2xs"
-              }`}
-            >
-              <div className="flex items-center justify-center gap-1.5 text-emerald-500 dark:text-emerald-400 mb-1">
-                <Leaf className="w-4 h-4 shrink-0" />
-                <span className="text-base sm:text-lg font-black font-sans">
-                  {proteinVal !== null ? (
-                    `${proteinVal} g`
-                  ) : (
-                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
-                  )}
-                </span>
-              </div>
-              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Protein</p>
-            </div>
-
-            {/* 3. Carbohydrates (Amber/Yellow accent) */}
-            <div
-              className={`p-3.5 rounded-2xl border text-center transition-all ${
-                isDark
-                  ? "bg-[#181C26] border-white/10 hover:border-amber-500/30"
-                  : "bg-white border-[#EDE4D8] hover:border-amber-300 shadow-2xs"
-              }`}
-            >
-              <div className="flex items-center justify-center gap-1.5 text-amber-500 dark:text-amber-400 mb-1">
-                <Wheat className="w-4 h-4 shrink-0" />
-                <span className="text-base sm:text-lg font-black font-sans">
-                  {carbsVal !== null ? (
-                    `${carbsVal} g`
-                  ) : (
-                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
-                  )}
-                </span>
-              </div>
-              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Carbs</p>
-            </div>
-
-            {/* 4. Sugar (Pink/Magenta accent) */}
-            <div
-              className={`p-3.5 rounded-2xl border text-center transition-all ${
-                isDark
-                  ? "bg-[#181C26] border-white/10 hover:border-pink-500/30"
-                  : "bg-white border-[#EDE4D8] hover:border-pink-300 shadow-2xs"
-              }`}
-            >
-              <div className="flex items-center justify-center gap-1.5 text-pink-500 dark:text-pink-400 mb-1">
-                <Sparkles className="w-4 h-4 shrink-0" />
-                <span className="text-base sm:text-lg font-black font-sans">
-                  {sugarVal !== null ? (
-                    `${sugarVal} g`
-                  ) : (
-                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
-                  )}
-                </span>
-              </div>
-              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Sugar</p>
-            </div>
-
-            {/* 5. Total Fat (Blue/Sky accent) */}
-            <div
-              className={`p-3.5 rounded-2xl border text-center transition-all ${
-                isDark
-                  ? "bg-[#181C26] border-white/10 hover:border-sky-500/30"
-                  : "bg-white border-[#EDE4D8] hover:border-sky-300 shadow-2xs"
-              }`}
-            >
-              <div className="flex items-center justify-center gap-1.5 text-sky-500 dark:text-sky-400 mb-1">
-                <Droplets className="w-4 h-4 shrink-0" />
-                <span className="text-base sm:text-lg font-black font-sans">
-                  {fatVal !== null ? (
-                    `${fatVal} g`
-                  ) : (
-                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
-                  )}
-                </span>
-              </div>
-              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Total Fat</p>
-            </div>
+          {/* User's active goals chips */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <span className="text-[11px] font-semibold text-stone-400">Target Goals:</span>
+            {(assessment?.userGoals || ["General healthy eating"]).map((goal) => (
+              <span
+                key={goal}
+                className="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-white/70 dark:bg-white/10 text-stone-700 dark:text-stone-300 border border-black/5 dark:border-white/10"
+              >
+                {goal}
+              </span>
+            ))}
           </div>
         </div>
+
+        {/* ── DYNAMIC SERVING SIZE RECALCULATOR BAR ── */}
+        <div className="mb-4 p-3 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Scale className="w-4 h-4 text-[#FF922E]" />
+            <span className="text-xs font-bold text-stone-700 dark:text-stone-300">
+              Evaluation Basis:
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {/* Standard 100g */}
+            <button
+              type="button"
+              onClick={() => handleServingModeChange("100g", 100)}
+              className={`px-3 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                servingMode === "100g"
+                  ? "bg-[#FF922E] text-white shadow-2xs"
+                  : "bg-white dark:bg-white/5 border border-stone-200 dark:border-white/10 text-stone-600 dark:text-stone-300 hover:border-stone-400"
+              }`}
+            >
+              per 100 g / ml
+            </button>
+
+            {/* Manufacturer Serving */}
+            <button
+              type="button"
+              onClick={() => handleServingModeChange("serving", defaultServingGrams)}
+              className={`px-3 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                servingMode === "serving"
+                  ? "bg-[#FF922E] text-white shadow-2xs"
+                  : "bg-white dark:bg-white/5 border border-stone-200 dark:border-white/10 text-stone-600 dark:text-stone-300 hover:border-stone-400"
+              }`}
+            >
+              Serving: {product?.servingSize || `${defaultServingGrams} g`}
+            </button>
+
+            {/* Custom Serving Size */}
+            {isEditingCustomGrams ? (
+              <div className="flex items-center gap-1">
+                <input
+                  type="number"
+                  min="1"
+                  max="2000"
+                  value={customInputGrams}
+                  onChange={(e) => setCustomInputGrams(e.target.value)}
+                  className="w-16 px-2 py-1 rounded-lg border border-[#FF922E] bg-white dark:bg-black/30 text-xs font-bold text-center"
+                />
+                <span className="text-xs text-stone-400">g</span>
+                <button
+                  type="button"
+                  onClick={handleApplyCustomGrams}
+                  className="px-2 py-1 rounded-lg bg-[#FF922E] text-white text-xs font-bold cursor-pointer"
+                >
+                  Apply
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsEditingCustomGrams(true)}
+                className={`px-3 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                  servingMode === "custom"
+                    ? "bg-[#FF922E] text-white shadow-2xs"
+                    : "bg-white dark:bg-white/5 border border-stone-200 dark:border-white/10 text-stone-600 dark:text-stone-300 hover:border-stone-400"
+                }`}
+              >
+                {servingMode === "custom" ? `Custom (${activeServingGrams} g)` : "Custom size..."}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Dynamic macro calculations based on active serving mode */}
+        {(() => {
+          const displayCalories =
+            servingMode === "100g"
+              ? caloriesVal
+              : assessment?.servingInfo?.perServing?.calories ?? (caloriesVal ? Math.round((caloriesVal * activeServingGrams) / 100) : null);
+          const displayProtein =
+            servingMode === "100g"
+              ? proteinVal
+              : assessment?.servingInfo?.perServing?.protein ?? (proteinVal ? Math.round(((proteinVal * activeServingGrams) / 100) * 10) / 10 : null);
+          const displayCarbs =
+            servingMode === "100g"
+              ? carbsVal
+              : assessment?.servingInfo?.perServing?.carbohydrates ?? (carbsVal ? Math.round(((carbsVal * activeServingGrams) / 100) * 10) / 10 : null);
+          const displaySugar =
+            servingMode === "100g"
+              ? sugarVal
+              : assessment?.servingInfo?.perServing?.sugar ?? (sugarVal ? Math.round(((sugarVal * activeServingGrams) / 100) * 10) / 10 : null);
+          const displayFat =
+            servingMode === "100g"
+              ? fatVal
+              : assessment?.servingInfo?.perServing?.totalFat ?? (fatVal ? Math.round(((fatVal * activeServingGrams) / 100) * 10) / 10 : null);
+
+          return (
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                    Nutrition Overview
+                  </span>
+                  <span className="text-[11px] font-medium text-stone-400 dark:text-stone-500">
+                    ({servingMode === "100g" ? "per 100 g/ml" : `per ${activeServingGrams} g serving`})
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                {/* 1. Calories */}
+                <div
+                  className={`p-3.5 rounded-2xl border text-center transition-all ${
+                    isDark
+                      ? "bg-[#181C26] border-white/10 hover:border-rose-500/30"
+                      : "bg-white border-[#EDE4D8] hover:border-rose-300 shadow-2xs"
+                  }`}
+                >
+                  <div className="flex items-center justify-center gap-1.5 text-rose-500 dark:text-rose-400 mb-1">
+                    <Flame className="w-4 h-4 shrink-0" />
+                    <span className="text-base sm:text-lg font-black font-sans">
+                      {displayCalories !== null ? (
+                        `${displayCalories} kcal`
+                      ) : (
+                        <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Calories</p>
+                  {assessment?.classifications?.calories && (
+                    <span
+                      className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider ${
+                        assessment.classifications.calories.status === "Low"
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : assessment.classifications.calories.status === "Moderate"
+                          ? "bg-amber-500/10 text-amber-500"
+                          : "bg-rose-500/10 text-rose-500"
+                      }`}
+                    >
+                      {assessment.classifications.calories.status}
+                    </span>
+                  )}
+                </div>
+
+                {/* 2. Protein */}
+                <div
+                  className={`p-3.5 rounded-2xl border text-center transition-all ${
+                    isDark
+                      ? "bg-[#181C26] border-white/10 hover:border-emerald-500/30"
+                      : "bg-white border-[#EDE4D8] hover:border-emerald-300 shadow-2xs"
+                  }`}
+                >
+                  <div className="flex items-center justify-center gap-1.5 text-emerald-500 dark:text-emerald-400 mb-1">
+                    <Leaf className="w-4 h-4 shrink-0" />
+                    <span className="text-base sm:text-lg font-black font-sans">
+                      {displayProtein !== null ? (
+                        `${displayProtein} g`
+                      ) : (
+                        <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Protein</p>
+                  {assessment?.classifications?.protein && (
+                    <span
+                      className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider ${
+                        assessment.classifications.protein.status === "High"
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : assessment.classifications.protein.status === "Moderate"
+                          ? "bg-amber-500/10 text-amber-500"
+                          : "bg-stone-500/10 text-stone-400"
+                      }`}
+                    >
+                      {assessment.classifications.protein.status}
+                    </span>
+                  )}
+                </div>
+
+                {/* 3. Carbohydrates */}
+                <div
+                  className={`p-3.5 rounded-2xl border text-center transition-all ${
+                    isDark
+                      ? "bg-[#181C26] border-white/10 hover:border-amber-500/30"
+                      : "bg-white border-[#EDE4D8] hover:border-amber-300 shadow-2xs"
+                  }`}
+                >
+                  <div className="flex items-center justify-center gap-1.5 text-amber-500 dark:text-amber-400 mb-1">
+                    <Wheat className="w-4 h-4 shrink-0" />
+                    <span className="text-base sm:text-lg font-black font-sans">
+                      {displayCarbs !== null ? (
+                        `${displayCarbs} g`
+                      ) : (
+                        <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Carbs</p>
+                </div>
+
+                {/* 4. Sugar */}
+                <div
+                  className={`p-3.5 rounded-2xl border text-center transition-all ${
+                    isDark
+                      ? "bg-[#181C26] border-white/10 hover:border-pink-500/30"
+                      : "bg-white border-[#EDE4D8] hover:border-pink-300 shadow-2xs"
+                  }`}
+                >
+                  <div className="flex items-center justify-center gap-1.5 text-pink-500 dark:text-pink-400 mb-1">
+                    <Sparkles className="w-4 h-4 shrink-0" />
+                    <span className="text-base sm:text-lg font-black font-sans">
+                      {displaySugar !== null ? (
+                        `${displaySugar} g`
+                      ) : (
+                        <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Sugar</p>
+                  {assessment?.classifications?.sugar && (
+                    <span
+                      className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider ${
+                        assessment.classifications.sugar.status === "Low"
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : assessment.classifications.sugar.status === "Moderate"
+                          ? "bg-amber-500/10 text-amber-500"
+                          : "bg-rose-500/10 text-rose-500"
+                      }`}
+                    >
+                      {assessment.classifications.sugar.status}
+                    </span>
+                  )}
+                </div>
+
+                {/* 5. Total Fat */}
+                <div
+                  className={`p-3.5 rounded-2xl border text-center transition-all ${
+                    isDark
+                      ? "bg-[#181C26] border-white/10 hover:border-sky-500/30"
+                      : "bg-white border-[#EDE4D8] hover:border-sky-300 shadow-2xs"
+                  }`}
+                >
+                  <div className="flex items-center justify-center gap-1.5 text-sky-500 dark:text-sky-400 mb-1">
+                    <Droplets className="w-4 h-4 shrink-0" />
+                    <span className="text-base sm:text-lg font-black font-sans">
+                      {displayFat !== null ? (
+                        `${displayFat} g`
+                      ) : (
+                        <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Total Fat</p>
+                  {assessment?.classifications?.saturatedFat && (
+                    <span
+                      className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider ${
+                        assessment.classifications.saturatedFat.status === "Low"
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : assessment.classifications.saturatedFat.status === "Moderate"
+                          ? "bg-amber-500/10 text-amber-500"
+                          : "bg-rose-500/10 text-rose-500"
+                      }`}
+                    >
+                      Sat: {assessment.classifications.saturatedFat.status}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ── 3. PRODUCT INFORMATION TABS (5 TABS) ── */}
         <div className="flex items-center gap-1 sm:gap-2 border-b border-black/[0.06] dark:border-white/[0.08] mb-5 overflow-x-auto no-scrollbar">
@@ -798,94 +1056,200 @@ export default function ProductDetailsColumn({
           </div>
         )}
 
-        {/* ────── TAB 2: DETAILED NUTRITION (PER 100 G) ────── */}
+        {/* ────── TAB 2: DETAILED NUTRITION & THRESHOLDS ────── */}
         {activeTab === "nutrition" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider opacity-70 block">
-                  Nutritional Values
+                  Nutritional Breakdown & Personal Thresholds
                 </span>
                 <span className="text-[10.5px] text-stone-500 dark:text-stone-400">
-                  Standardized per 100 grams / 100 ml
+                  Compared against WHO & public health guidelines and your configured preferences
                 </span>
               </div>
-              <span className="text-[11px] font-mono font-medium px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-                100 g basis
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono font-medium px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+                  Serving: {activeServingGrams} g
+                </span>
+              </div>
             </div>
 
-            {/* Structured 10-Row Table */}
-            <div className="space-y-1.5 text-xs">
-              {[
-                {
-                  label: "Energy",
-                  val: caloriesVal !== null ? `${caloriesVal} kcal` : null,
-                },
-                {
-                  label: "Protein",
-                  val: proteinVal !== null ? `${proteinVal} g` : null,
-                },
-                {
-                  label: "Carbohydrates",
-                  val: carbsVal !== null ? `${carbsVal} g` : null,
-                },
-                {
-                  label: "Total sugars",
-                  val: sugarVal !== null ? `${sugarVal} g` : null,
-                },
-                {
-                  label: "Dietary fibre",
-                  val: fibreVal !== null ? `${fibreVal} g` : null,
-                },
-                {
-                  label: "Total fat",
-                  val: fatVal !== null ? `${fatVal} g` : null,
-                },
-                {
-                  label: "Saturated fat",
-                  val: saturatedFatVal !== null ? `${saturatedFatVal} g` : null,
-                },
-                {
-                  label: "Trans fat",
-                  val: transFatVal !== null ? `${transFatVal} g` : null,
-                },
-                {
-                  label: "Sodium",
-                  val: sodiumVal !== null ? sodiumVal : null,
-                },
-                {
-                  label: "Salt",
-                  val: saltVal !== null ? `${saltVal} g` : null,
-                },
-              ].map((row, idx) => (
-                <div
-                  key={idx}
-                  className={`flex items-center justify-between p-2.5 rounded-xl transition-colors ${
-                    idx % 2 === 0
-                      ? isDark
-                        ? "bg-white/[0.03]"
-                        : "bg-black/[0.02]"
-                      : "bg-transparent"
-                  }`}
-                >
-                  <span className="font-medium text-stone-700 dark:text-stone-300">{row.label}</span>
-                  <span className="font-mono font-bold text-stone-900 dark:text-white">
-                    {row.val !== null ? (
-                      row.val
-                    ) : (
-                      <span className="opacity-50 italic text-[11px] font-sans font-normal text-stone-400">
-                        Information unavailable
-                      </span>
-                    )}
-                  </span>
-                </div>
-              ))}
+            {/* Threshold Evaluation Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-black/[0.08] dark:border-white/[0.08] text-[10.5px] uppercase font-bold text-stone-400">
+                    <th className="py-2 px-2.5">Nutrient</th>
+                    <th className="py-2 px-2.5">Per 100g / ml</th>
+                    <th className="py-2 px-2.5">Per Serving ({activeServingGrams}g)</th>
+                    <th className="py-2 px-2.5">Your Threshold</th>
+                    <th className="py-2 px-2.5">Classification</th>
+                    <th className="py-2 px-2.5">Guidance Basis</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.04]">
+                  {[
+                    {
+                      key: "calories",
+                      label: "Calories / Energy",
+                      val100: caloriesVal !== null ? `${caloriesVal} kcal` : null,
+                      valServing: assessment?.servingInfo?.perServing?.calories !== null && assessment?.servingInfo?.perServing?.calories !== undefined ? `${assessment.servingInfo.perServing.calories} kcal` : null,
+                      classItem: assessment?.classifications?.calories,
+                      basis: "WHO Daily Energy Intake Reference (2,000 kcal benchmark)",
+                    },
+                    {
+                      key: "sugar",
+                      label: "Total Sugars",
+                      val100: sugarVal !== null ? `${sugarVal} g` : null,
+                      valServing: assessment?.servingInfo?.perServing?.sugar !== null && assessment?.servingInfo?.perServing?.sugar !== undefined ? `${assessment.servingInfo.perServing.sugar} g` : null,
+                      classItem: assessment?.classifications?.sugar,
+                      basis: "WHO Guideline (2015): Free sugars <10% (ideally <5%) daily calories",
+                    },
+                    {
+                      key: "saturatedFat",
+                      label: "Saturated Fat",
+                      val100: saturatedFatVal !== null ? `${saturatedFatVal} g` : null,
+                      valServing: assessment?.servingInfo?.perServing?.saturatedFat !== null && assessment?.servingInfo?.perServing?.saturatedFat !== undefined ? `${assessment.servingInfo.perServing.saturatedFat} g` : null,
+                      classItem: assessment?.classifications?.saturatedFat,
+                      basis: "WHO Guidance: Saturated fats <10% total energy intake",
+                    },
+                    {
+                      key: "totalFat",
+                      label: "Total Fat",
+                      val100: fatVal !== null ? `${fatVal} g` : null,
+                      valServing: assessment?.servingInfo?.perServing?.totalFat !== null && assessment?.servingInfo?.perServing?.totalFat !== undefined ? `${assessment.servingInfo.perServing.totalFat} g` : null,
+                      classItem: null,
+                      basis: "General dietary reference",
+                    },
+                    {
+                      key: "sodium",
+                      label: "Sodium",
+                      val100: sodiumVal,
+                      valServing: assessment?.servingInfo?.perServing?.sodium !== null && assessment?.servingInfo?.perServing?.sodium !== undefined ? `${assessment.servingInfo.perServing.sodium} mg` : null,
+                      classItem: assessment?.classifications?.sodium,
+                      basis: "WHO Guideline (2012): <2,000 mg sodium/day (5 g salt)",
+                    },
+                    {
+                      key: "salt",
+                      label: "Salt",
+                      val100: saltVal !== null ? `${saltVal} g` : null,
+                      valServing: saltVal !== null ? `${Math.round(((saltVal * activeServingGrams) / 100) * 100) / 100} g` : null,
+                      classItem: null,
+                      basis: "1 g Salt ≈ 400 mg Sodium",
+                    },
+                    {
+                      key: "protein",
+                      label: "Protein",
+                      val100: proteinVal !== null ? `${proteinVal} g` : null,
+                      valServing: assessment?.servingInfo?.perServing?.protein !== null && assessment?.servingInfo?.perServing?.protein !== undefined ? `${assessment.servingInfo.perServing.protein} g` : null,
+                      classItem: assessment?.classifications?.protein,
+                      basis: "WHO/EFSA standard reference",
+                    },
+                    {
+                      key: "carbohydrates",
+                      label: "Carbohydrates",
+                      val100: carbsVal !== null ? `${carbsVal} g` : null,
+                      valServing: assessment?.servingInfo?.perServing?.carbohydrates !== null && assessment?.servingInfo?.perServing?.carbohydrates !== undefined ? `${assessment.servingInfo.perServing.carbohydrates} g` : null,
+                      classItem: null,
+                      basis: "General dietary reference",
+                    },
+                    {
+                      key: "fiber",
+                      label: "Dietary Fibre",
+                      val100: fibreVal !== null ? `${fibreVal} g` : null,
+                      valServing: assessment?.servingInfo?.perServing?.fiber !== null && assessment?.servingInfo?.perServing?.fiber !== undefined ? `${assessment.servingInfo.perServing.fiber} g` : null,
+                      classItem: assessment?.classifications?.fiber,
+                      basis: "WHO Daily intake benchmark: ≥25 g per day",
+                    },
+                  ].map((row, idx) => {
+                    const status = row.classItem?.status || "Unknown";
+                    const statusBg =
+                      status === "Low"
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                        : status === "Moderate"
+                        ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                        : status === "High"
+                        ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                        : "bg-stone-500/10 text-stone-400 border-stone-500/20";
+
+                    return (
+                      <tr
+                        key={idx}
+                        className={`transition-colors ${
+                          idx % 2 === 0
+                            ? isDark
+                              ? "bg-white/[0.02]"
+                              : "bg-black/[0.01]"
+                            : ""
+                        }`}
+                      >
+                        <td className="py-2.5 px-2.5 font-bold text-stone-800 dark:text-stone-200">
+                          {row.label}
+                        </td>
+                        <td className="py-2.5 px-2.5 font-mono font-bold text-stone-900 dark:text-white">
+                          {row.val100 || (
+                            <span className="text-[10px] font-sans font-normal opacity-40 italic">
+                              Not available
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2.5 font-mono font-bold text-stone-900 dark:text-white">
+                          {row.valServing || (
+                            <span className="text-[10px] font-sans font-normal opacity-40 italic">
+                              Not available
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-stone-600 dark:text-stone-300">
+                          {row.classItem ? (
+                            <span>
+                              {row.classItem.configuredThreshold} {row.classItem.unit}
+                              <span className="text-[9.5px] ml-1 opacity-60">
+                                ({row.classItem.isCustomized ? "Custom" : "Default"})
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-[10px] opacity-40">—</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2.5">
+                          {row.classItem ? (
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold border ${statusBg}`}
+                            >
+                              {status}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-stone-400 opacity-60">Standard</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-[10.5px] text-stone-500 dark:text-stone-400 max-w-[200px]">
+                          {row.basis}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Authoritative Footnote & Sugar Notice */}
+            <div className="p-3.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.05] dark:border-white/[0.06] space-y-1.5 text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
+              <div className="flex items-start gap-2">
+                <Info className="w-3.5 h-3.5 text-[#FF922E] shrink-0 mt-0.5" />
+                <p>
+                  <strong>Sugar Guidance Note:</strong> Packaged food nutrition labels report <em>Total Sugars</em> without distinguishing free or added sugars. CookVerse never claims that a product's total-sugar value is solely free sugar. Public-health guidelines (e.g. WHO 2015) recommend free sugars &lt;10% (&lt;50g for 2,000 kcal) and ideally &lt;5% (&lt;25g) of total energy intake.
+                </p>
+              </div>
+              <p className="text-[10px] opacity-75 pl-5">
+                CookVerse screening thresholds are personal decision aids and do not constitute medical or dietitian prescriptions.
+              </p>
             </div>
           </div>
         )}
 
-        {/* ────── TAB 3: INGREDIENTS ────── */}
+        {/* ────── TAB 3: INGREDIENTS & GOAL ANALYSIS ────── */}
         {activeTab === "ingredients" && (
           <div className="space-y-4">
             {/* Allergen Warning Banner if matching user allergies */}
@@ -902,12 +1266,41 @@ export default function ProductDetailsColumn({
               </div>
             )}
 
+            {/* Goal-Aligned Ingredient Highlights */}
+            {assessment?.ingredientsAnalysis?.highlights?.length > 0 && (
+              <div className="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/20 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#FF922E]">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Goal-Aligned Ingredient Observations</span>
+                </div>
+                <div className="space-y-2">
+                  {assessment.ingredientsAnalysis.highlights.map((h, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-black/5 dark:border-white/10 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-stone-900 dark:text-white capitalize">
+                          {h.type.replace("_", " ")}
+                        </span>
+                        <span className="text-[10.5px] font-semibold text-[#FF922E]">
+                          Goal: {h.relatedGoal}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-600 dark:text-stone-300 mt-1">
+                        {h.explanation}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Ingredient Decoder */}
             <IngredientDecoder
               ingredientsText={resolvedIngredients}
               isDark={isDark}
             />
-
 
             {/* Declared Allergens List */}
             <div>
@@ -1105,6 +1498,14 @@ export default function ProductDetailsColumn({
           </div>
         )}
       </div>
+
+      {/* AI Nutritionist Assistant Modal */}
+      <NutritionAiAssistantModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        product={product}
+        assessment={assessment}
+      />
     </div>
   );
 }

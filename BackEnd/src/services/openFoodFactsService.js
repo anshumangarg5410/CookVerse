@@ -16,7 +16,7 @@ const CACHE_TTL_MS = 60 * 60 * 1000;
  * Curated catalog of verified staple products to enrich incomplete or missing
  * records in Open Food Facts (e.g. products registered with photos but empty data fields).
  */
-const KNOWN_PRODUCTS_CATALOG = {
+export const KNOWN_PRODUCTS_CATALOG = {
   // Britannia Marie Gold Biscuits (EAN: 8901063371255)
   "8901063371255": {
     barcode: "8901063371255",

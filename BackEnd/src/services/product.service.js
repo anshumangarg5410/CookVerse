@@ -318,77 +318,34 @@ function normalizeProduct(raw) {
   };
 }
 
+import openFoodFactsService from "./openFoodFactsService.js";
+
 export const productService = {
   /**
-   * Look up a product by barcode from Open Food Facts API
+   * Look up a product by barcode.
+   * Prioritizes:
+   * 1. Curated verified CookVerse dataset (KNOWN_PRODUCTS_CATALOG)
+   * 2. Open Food Facts API v3
    */
   async getProductByBarcode(barcode) {
     if (!barcode) return null;
     const cleanBarcode = String(barcode).trim();
 
-    // Check cache
+    // Check in-memory cache first
     const cached = productCache.get(cleanBarcode);
     if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
       return cached.data;
     }
 
-
-
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-      const fields = [
-        "code",
-        "product_name",
-        "product_name_en",
-        "brands",
-        "quantity",
-        "image_url",
-        "image_front_url",
-        "categories",
-        "nutriments",
-        "ingredients_text",
-        "ingredients_text_en",
-        "allergens",
-        "allergens_tags",
-        "serving_size",
-      ].join(",");
-
-      const url = `${OFF_API_BASE}/${encodeURIComponent(cleanBarcode)}?fields=${fields}`;
-
-      const res = await fetch(url, {
-        headers: {
-          "User-Agent": USER_AGENT,
-          Accept: "application/json",
-        },
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (!res.ok) {
-        if (res.status === 404) return null;
-        throw new Error(`Open Food Facts API error: ${res.status}`);
+      const product = await openFoodFactsService.getProductByBarcode(cleanBarcode);
+      if (product) {
+        productCache.set(cleanBarcode, { data: product, timestamp: Date.now() });
+        return product;
       }
-
-      const json = await res.json();
-      if (!json || json.status === 0 || !json.product) {
-        return null;
-      }
-
-      const normalized = normalizeProduct(json.product);
-
-      // Store in memory cache
-      productCache.set(cleanBarcode, { data: normalized, timestamp: Date.now() });
-
-      return normalized;
+      return null;
     } catch (err) {
-      if (err.name === "AbortError") {
-        console.warn(`[productService] Open Food Facts timeout for barcode: ${cleanBarcode}`);
-      } else {
-        console.warn(`[productService] Error querying Open Food Facts:`, err.message);
-      }
+      console.warn(`[productService] Error retrieving product for ${cleanBarcode}:`, err.message);
       throw err;
     }
   },

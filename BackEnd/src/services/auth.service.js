@@ -318,6 +318,33 @@ export class AuthService {
     if (safeData.appPreferences) user.appPreferences = { ...user.appPreferences, ...safeData.appPreferences };
     if (safeData.notifications) user.notifications = { ...user.notifications, ...safeData.notifications };
 
+    if (safeData.nutritionProfile) {
+      const existing = user.nutritionProfile || {};
+      const incoming = safeData.nutritionProfile;
+
+      let weightLastUpdated = existing.weightLastUpdated;
+      if (
+        incoming.currentWeightKg !== undefined &&
+        incoming.currentWeightKg !== existing.currentWeightKg
+      ) {
+        weightLastUpdated = new Date();
+      }
+
+      user.nutritionProfile = {
+        ...existing,
+        ...incoming,
+        weightLastUpdated: incoming.weightLastUpdated || weightLastUpdated || existing.weightLastUpdated,
+        lastUpdated: new Date(),
+      };
+
+      if (incoming.onboardingCompleted !== undefined) {
+        user.nutritionProfile.onboardingCompleted = Boolean(incoming.onboardingCompleted);
+        user.onboardingCompleted = Boolean(incoming.onboardingCompleted);
+      }
+
+      user.markModified("nutritionProfile");
+    }
+
     user.markModified("nutritionGoals");
     user.markModified("appPreferences");
     user.markModified("notifications");

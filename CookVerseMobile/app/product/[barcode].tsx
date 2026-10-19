@@ -56,6 +56,9 @@ export default function ProductDetailsScreen() {
   const [isSaved, setIsSaved] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [servingMode, setServingMode] = useState<"serving" | "100g">("serving");
+  const [activeServingGrams, setActiveServingGrams] = useState<number>(100);
+  const [assessment, setAssessment] = useState<any>(null);
 
   // Animated transition
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -73,6 +76,21 @@ export default function ProductDetailsScreen() {
       if (data) {
         setProduct(data);
         setIsSaved(!!data.isSaved);
+        const sGrams = (() => {
+          const raw = data.servingSize || data.quantity || "";
+          const m = String(raw).match(/(\d+(?:\.\d+)?)\s*(?:g|ml|grams)/i);
+          return m ? parseFloat(m[1]) : 100;
+        })();
+        setActiveServingGrams(sGrams);
+        if (data.personalizedAssessment) {
+          setAssessment(data.personalizedAssessment);
+        } else {
+          productService.assessProduct(data, sGrams).then((res) => {
+            if (res?.success && res.assessment) {
+              setAssessment(res.assessment);
+            }
+          });
+        }
         // Automatically ensure it is in history
         productService.saveProductToHistory(data);
       }
@@ -83,6 +101,22 @@ export default function ProductDetailsScreen() {
         duration: 350,
         useNativeDriver: true,
       }).start();
+    }
+  };
+
+  const handleServingChange = async (mode: "serving" | "100g") => {
+    setServingMode(mode);
+    const targetGrams = mode === "100g" ? 100 : (() => {
+      const raw = product?.servingSize || product?.quantity || "";
+      const m = String(raw).match(/(\d+(?:\.\d+)?)\s*(?:g|ml|grams)/i);
+      return m ? parseFloat(m[1]) : 100;
+    })();
+    setActiveServingGrams(targetGrams);
+    if (product) {
+      const res = await productService.assessProduct(product, targetGrams);
+      if (res?.success && res.assessment) {
+        setAssessment(res.assessment);
+      }
     }
   };
 
@@ -207,6 +241,28 @@ export default function ProductDetailsScreen() {
   const fibre = nut?.fibre ?? product.nutriments?.fiber ?? null;
   const sodium = nut?.sodium ?? product.nutriments?.sodium ?? null;
   const salt = nut?.salt ?? product.nutriments?.salt ?? null;
+
+  // Dynamic values depending on active servingMode
+  const displayCalories =
+    servingMode === "100g"
+      ? calories
+      : assessment?.servingInfo?.perServing?.calories ?? (calories ? Math.round((calories * activeServingGrams) / 100) : null);
+  const displayProtein =
+    servingMode === "100g"
+      ? protein
+      : assessment?.servingInfo?.perServing?.protein ?? (protein ? Math.round(((protein * activeServingGrams) / 100) * 10) / 10 : null);
+  const displayCarbs =
+    servingMode === "100g"
+      ? carbs
+      : assessment?.servingInfo?.perServing?.carbohydrates ?? (carbs ? Math.round(((carbs * activeServingGrams) / 100) * 10) / 10 : null);
+  const displaySugar =
+    servingMode === "100g"
+      ? sugar
+      : assessment?.servingInfo?.perServing?.sugar ?? (sugar ? Math.round(((sugar * activeServingGrams) / 100) * 10) / 10 : null);
+  const displayFat =
+    servingMode === "100g"
+      ? totalFat
+      : assessment?.servingInfo?.perServing?.totalFat ?? (totalFat ? Math.round(((totalFat * activeServingGrams) / 100) * 10) / 10 : null);
 
   // Sodium display: convert grams to mg if < 1g
   const formatSodium = (val: number | null) => {
@@ -387,6 +443,137 @@ export default function ProductDetailsScreen() {
             </View>
           </TouchableOpacity>
 
+          {/* ── PERSONALIZED NUTRITION INTELLIGENCE SUMMARY BANNER ── */}
+          <View
+            style={[
+              styles.personalizedBanner,
+              {
+                backgroundColor: isDark ? "rgba(255, 114, 0, 0.08)" : "#FFF8F2",
+                borderColor: isDark ? "rgba(255, 114, 0, 0.22)" : "#FED7AA",
+              },
+            ]}
+          >
+            <View style={styles.personalizedBannerTop}>
+              <View style={styles.personalizedBannerTitleRow}>
+                <View style={styles.personalizedIconBox}>
+                  <Sparkles size={13} color="#FFFFFF" />
+                </View>
+                <Text style={[styles.personalizedBannerTitle, { color: colors.textPrimary }]}>
+                  Personalized Nutrition Intelligence
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.verificationBadge,
+                  {
+                    backgroundColor: product.source?.includes("Verified")
+                      ? isDark
+                        ? "rgba(16, 185, 129, 0.15)"
+                        : "#DCFCE7"
+                      : isDark
+                      ? "rgba(59, 130, 246, 0.15)"
+                      : "#DBEAFE",
+                    borderColor: product.source?.includes("Verified")
+                      ? "rgba(16, 185, 129, 0.3)"
+                      : "rgba(59, 130, 246, 0.3)",
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.verificationBadgeText,
+                    {
+                      color: product.source?.includes("Verified") ? "#10B981" : "#3B82F6",
+                    },
+                  ]}
+                >
+                  {assessment?.verificationStatus || product.source || "Product Catalog"}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={[styles.personalizedBannerSummary, { color: colors.textPrimary }]}>
+              {assessment?.summary || "Evaluated against WHO & public health standards and your health profile."}
+            </Text>
+
+            {assessment?.userGoals && assessment.userGoals.length > 0 && (
+              <View style={styles.personalizedGoalsRow}>
+                <Text style={[styles.goalsLabel, { color: colors.textSecondary }]}>Goals:</Text>
+                {assessment.userGoals.map((g: string, i: number) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.goalChip,
+                      {
+                        backgroundColor: isDark ? "rgba(255, 255, 255, 0.06)" : "#FFFFFF",
+                        borderColor: isDark ? "rgba(255, 255, 255, 0.1)" : "#E5DACB",
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.goalChipText, { color: colors.textSecondary }]}>{g}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* ── SERVING SIZE SELECTOR BAR ── */}
+          <View
+            style={[
+              styles.servingSwitchBar,
+              {
+                backgroundColor: isDark ? "#1A1714" : "#F7F2EB",
+                borderColor: isDark ? "#28231E" : "#EFE6D9",
+              },
+            ]}
+          >
+            <View style={styles.servingSwitchLabelRow}>
+              <Flame size={14} color={colors.primary} />
+              <Text style={[styles.servingSwitchLabel, { color: colors.textSecondary }]}>
+                Basis:
+              </Text>
+            </View>
+
+            <View style={styles.servingButtonsRow}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => handleServingChange("100g")}
+                style={[
+                  styles.servingBtn,
+                  servingMode === "100g" && [styles.servingBtnActive, { backgroundColor: colors.primary }],
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.servingBtnText,
+                    servingMode === "100g" ? styles.servingBtnTextActive : { color: colors.textSecondary },
+                  ]}
+                >
+                  per 100 g / ml
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => handleServingChange("serving")}
+                style={[
+                  styles.servingBtn,
+                  servingMode === "serving" && [styles.servingBtnActive, { backgroundColor: colors.primary }],
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.servingBtnText,
+                    servingMode === "serving" ? styles.servingBtnTextActive : { color: colors.textSecondary },
+                  ]}
+                >
+                  Serving: {product.servingSize || `${activeServingGrams} g`}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
           {/* ── 4 SEGMENTED TABS (Screens 5-8) ── */}
           <View
             style={[
@@ -439,7 +626,7 @@ export default function ProductDetailsScreen() {
                   Nutrition Overview
                 </Text>
                 <Text style={[styles.sectionSubtitleBasis, { color: colors.textSecondary }]}>
-                  ({product.servingSize || "per 100 g"})
+                  ({servingMode === "100g" ? "per 100 g/ml" : `per ${activeServingGrams} g serving`})
                 </Text>
               </View>
 
@@ -459,7 +646,7 @@ export default function ProductDetailsScreen() {
                   >
                     <Flame size={18} color="#EF4444" />
                     <Text style={[styles.metricCardValue, { color: colors.textPrimary }]}>
-                      {calories !== null ? `${calories}` : "—"}
+                      {displayCalories !== null ? `${displayCalories}` : "—"}
                     </Text>
                     <Text style={[styles.metricCardUnit, { color: colors.textSecondary }]}>
                       kcal
@@ -467,6 +654,22 @@ export default function ProductDetailsScreen() {
                     <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
                       Calories
                     </Text>
+                    {assessment?.classifications?.calories && (
+                      <View
+                        style={[
+                          styles.miniStatusBadge,
+                          assessment.classifications.calories.status === "High"
+                            ? styles.badgeHigh
+                            : assessment.classifications.calories.status === "Low"
+                            ? styles.badgeLow
+                            : styles.badgeMod,
+                        ]}
+                      >
+                        <Text style={styles.miniStatusText}>
+                          {assessment.classifications.calories.status}
+                        </Text>
+                      </View>
+                    )}
                   </View>
 
                   {/* Card 2: Protein (Green) */}
@@ -481,11 +684,27 @@ export default function ProductDetailsScreen() {
                   >
                     <Leaf size={18} color="#10B981" />
                     <Text style={[styles.metricCardValue, { color: colors.textPrimary }]}>
-                      {protein !== null ? `${protein} g` : "—"}
+                      {displayProtein !== null ? `${displayProtein} g` : "—"}
                     </Text>
                     <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
                       Protein
                     </Text>
+                    {assessment?.classifications?.protein && (
+                      <View
+                        style={[
+                          styles.miniStatusBadge,
+                          assessment.classifications.protein.status === "High"
+                            ? styles.badgeLow
+                            : assessment.classifications.protein.status === "Moderate"
+                            ? styles.badgeMod
+                            : styles.badgeDefault,
+                        ]}
+                      >
+                        <Text style={styles.miniStatusText}>
+                          {assessment.classifications.protein.status}
+                        </Text>
+                      </View>
+                    )}
                   </View>
 
                   {/* Card 3: Carbs (Amber) */}
@@ -500,7 +719,7 @@ export default function ProductDetailsScreen() {
                   >
                     <Wheat size={18} color="#F59E0B" />
                     <Text style={[styles.metricCardValue, { color: colors.textPrimary }]}>
-                      {carbs !== null ? `${carbs} g` : "—"}
+                      {displayCarbs !== null ? `${displayCarbs} g` : "—"}
                     </Text>
                     <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
                       Carbs
@@ -523,11 +742,27 @@ export default function ProductDetailsScreen() {
                     <Sparkles size={18} color="#EC4899" />
                     <View style={styles.metricTextWrap}>
                       <Text style={[styles.metricCardValueWide, { color: colors.textPrimary }]}>
-                        {sugar !== null ? `${sugar} g` : "—"}
+                        {displaySugar !== null ? `${displaySugar} g` : "—"}
                       </Text>
                       <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
                         Sugar
                       </Text>
+                      {assessment?.classifications?.sugar && (
+                        <View
+                          style={[
+                            styles.miniStatusBadge,
+                            assessment.classifications.sugar.status === "High"
+                              ? styles.badgeHigh
+                              : assessment.classifications.sugar.status === "Low"
+                              ? styles.badgeLow
+                              : styles.badgeMod,
+                          ]}
+                        >
+                          <Text style={styles.miniStatusText}>
+                            {assessment.classifications.sugar.status}
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </View>
 
@@ -544,11 +779,27 @@ export default function ProductDetailsScreen() {
                     <Droplet size={18} color="#3B82F6" />
                     <View style={styles.metricTextWrap}>
                       <Text style={[styles.metricCardValueWide, { color: colors.textPrimary }]}>
-                        {totalFat !== null ? `${totalFat} g` : "—"}
+                        {displayFat !== null ? `${displayFat} g` : "—"}
                       </Text>
                       <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
                         Total Fat
                       </Text>
+                      {assessment?.classifications?.saturatedFat && (
+                        <View
+                          style={[
+                            styles.miniStatusBadge,
+                            assessment.classifications.saturatedFat.status === "High"
+                              ? styles.badgeHigh
+                              : assessment.classifications.saturatedFat.status === "Low"
+                              ? styles.badgeLow
+                              : styles.badgeMod,
+                          ]}
+                        >
+                          <Text style={styles.miniStatusText}>
+                            Sat: {assessment.classifications.saturatedFat.status}
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </View>
                 </View>
@@ -684,10 +935,10 @@ export default function ProductDetailsScreen() {
               <View style={styles.sectionTitleRow}>
                 <Flame size={18} color={colors.primary} />
                 <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                  Nutrition Information
+                  Nutrition & Personal Thresholds
                 </Text>
                 <Text style={[styles.sectionSubtitleBasis, { color: colors.textSecondary }]}>
-                  ({product.servingSize || "per 100 g"})
+                  ({servingMode === "100g" ? "per 100 g/ml" : `per ${activeServingGrams} g serving`})
                 </Text>
               </View>
 
@@ -701,16 +952,69 @@ export default function ProductDetailsScreen() {
                 ]}
               >
                 {[
-                  { label: "Energy", value: calories !== null ? `${calories} kcal` : "Unavailable" },
-                  { label: "Protein", value: formatNutrient(protein) },
-                  { label: "Carbohydrates", value: formatNutrient(carbs) },
-                  { label: "Total Sugars", value: formatNutrient(sugar) },
-                  { label: "Dietary Fibre", value: formatNutrient(fibre) },
-                  { label: "Total Fat", value: formatNutrient(totalFat) },
-                  { label: "Saturated Fat", value: formatNutrient(satFat) },
-                  { label: "Trans Fat", value: formatNutrient(transFat) },
-                  { label: "Sodium", value: formatSodium(sodium) },
-                  { label: "Salt", value: formatNutrient(salt) },
+                  {
+                    label: "Calories / Energy",
+                    val100: calories !== null ? `${calories} kcal` : "Unavailable",
+                    valServing: displayCalories !== null ? `${displayCalories} kcal` : "Unavailable",
+                    classItem: assessment?.classifications?.calories,
+                    basis: "WHO 2,000 kcal benchmark",
+                  },
+                  {
+                    label: "Total Sugars",
+                    val100: formatNutrient(sugar),
+                    valServing: formatNutrient(displaySugar),
+                    classItem: assessment?.classifications?.sugar,
+                    basis: "WHO 2015: <10% (ideally <5%) daily energy",
+                  },
+                  {
+                    label: "Saturated Fat",
+                    val100: formatNutrient(satFat),
+                    valServing: assessment?.servingInfo?.perServing?.saturatedFat ? `${assessment.servingInfo.perServing.saturatedFat} g` : formatNutrient(satFat),
+                    classItem: assessment?.classifications?.saturatedFat,
+                    basis: "WHO Guidance: <10% total calories",
+                  },
+                  {
+                    label: "Total Fat",
+                    val100: formatNutrient(totalFat),
+                    valServing: formatNutrient(displayFat),
+                    classItem: null,
+                    basis: "General dietary reference",
+                  },
+                  {
+                    label: "Sodium",
+                    val100: formatSodium(sodium),
+                    valServing: assessment?.servingInfo?.perServing?.sodium ? `${assessment.servingInfo.perServing.sodium} mg` : formatSodium(sodium),
+                    classItem: assessment?.classifications?.sodium,
+                    basis: "WHO 2012: <2,000 mg/day (5g salt)",
+                  },
+                  {
+                    label: "Salt",
+                    val100: formatNutrient(salt),
+                    valServing: salt !== null ? `${Math.round(((salt * activeServingGrams) / 100) * 100) / 100} g` : "Unavailable",
+                    classItem: null,
+                    basis: "1 g Salt ≈ 400 mg Sodium",
+                  },
+                  {
+                    label: "Protein",
+                    val100: formatNutrient(protein),
+                    valServing: formatNutrient(displayProtein),
+                    classItem: assessment?.classifications?.protein,
+                    basis: "WHO/EFSA standard benchmark",
+                  },
+                  {
+                    label: "Carbohydrates",
+                    val100: formatNutrient(carbs),
+                    valServing: formatNutrient(displayCarbs),
+                    classItem: null,
+                    basis: "General dietary reference",
+                  },
+                  {
+                    label: "Dietary Fibre",
+                    val100: formatNutrient(fibre),
+                    valServing: assessment?.servingInfo?.perServing?.fiber ? `${assessment.servingInfo.perServing.fiber} g` : formatNutrient(fibre),
+                    classItem: assessment?.classifications?.fiber,
+                    basis: "WHO Daily benchmark: ≥25 g/day",
+                  },
                 ].map((row, idx, arr) => (
                   <View
                     key={row.label}
@@ -722,30 +1026,122 @@ export default function ProductDetailsScreen() {
                       ],
                     ]}
                   >
-                    <Text style={[styles.tableRowLabel, { color: colors.textSecondary }]}>
-                      {row.label}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tableRowValue,
-                        { color: row.value === "Unavailable" ? colors.textSecondary : colors.textPrimary },
-                      ]}
-                    >
-                      {row.value}
-                    </Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.tableRowLabel, { color: colors.textPrimary, fontWeight: "700" }]}>
+                        {row.label}
+                      </Text>
+                      <Text style={{ fontSize: 9.5, color: colors.textSecondary, marginTop: 1 }}>
+                        {row.basis}
+                      </Text>
+                    </View>
+
+                    <View style={{ alignItems: "flex-end" }}>
+                      <Text
+                        style={[
+                          styles.tableRowValue,
+                          { color: colors.textPrimary, fontWeight: "800" },
+                        ]}
+                      >
+                        {servingMode === "100g" ? row.val100 : row.valServing}
+                      </Text>
+                      {row.classItem && (
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 }}>
+                          <Text style={{ fontSize: 9, color: colors.textSecondary }}>
+                            Limit: {row.classItem.configuredThreshold}{row.classItem.unit}
+                          </Text>
+                          <View
+                            style={[
+                              styles.miniStatusBadge,
+                              { marginTop: 0 },
+                              row.classItem.status === "High"
+                                ? styles.badgeHigh
+                                : row.classItem.status === "Low"
+                                ? styles.badgeLow
+                                : styles.badgeMod,
+                            ]}
+                          >
+                            <Text style={styles.miniStatusText}>{row.classItem.status}</Text>
+                          </View>
+                        </View>
+                      )}
+                    </View>
                   </View>
                 ))}
               </View>
 
-              <Text style={[styles.nutritionNote, { color: colors.textSecondary }]}>
-                * Daily values may vary depending on individual caloric requirements. Sourced from Open Food Facts database.
-              </Text>
+              {/* WHO Sugar & Sodium Educational Box */}
+              <View
+                style={[
+                  styles.sugarGuidanceBox,
+                  {
+                    backgroundColor: isDark ? "#231B15" : "#FFF7EB",
+                    borderColor: isDark ? "#38291F" : "#FED7AA",
+                  },
+                ]}
+              >
+                <View style={styles.sugarGuidanceTitleRow}>
+                  <Info size={14} color={colors.primary} />
+                  <Text style={[styles.sugarGuidanceTitle, { color: colors.textPrimary }]}>
+                    Sugar & Public Health Guidance
+                  </Text>
+                </View>
+                <Text style={[styles.sugarGuidanceText, { color: colors.textSecondary }]}>
+                  Packaged food labels report Total Sugars without distinguishing free or added sugars. CookVerse never claims that total sugar is identical to free sugar. Public-health guidance (WHO 2015) recommends reducing free sugars to &lt;10% (&lt;50g for 2,000 kcal diet) and ideally &lt;5% of daily energy.
+                </Text>
+                <Text style={[styles.sugarGuidanceDisclaimer, { color: colors.textSecondary }]}>
+                  * CookVerse thresholds are personalized screening aids and do not constitute clinical or medical prescriptions.
+                </Text>
+              </View>
             </View>
           )}
 
           {/* ── TAB 3: INGREDIENTS & ALLERGENS (Screen 7) ── */}
           {activeTab === "ingredients" && (
             <View style={styles.tabContentContainer}>
+              {/* Goal-Aligned Ingredient Observations */}
+              {assessment?.ingredientsAnalysis?.highlights && assessment.ingredientsAnalysis.highlights.length > 0 && (
+                <View
+                  style={[
+                    styles.goalHighlightsWrap,
+                    {
+                      backgroundColor: isDark ? "rgba(255, 114, 0, 0.08)" : "#FFF8F2",
+                      borderColor: isDark ? "rgba(255, 114, 0, 0.22)" : "#FED7AA",
+                    },
+                  ]}
+                >
+                  <View style={styles.goalHighlightsHeader}>
+                    <Sparkles size={14} color={colors.primary} />
+                    <Text style={[styles.goalHighlightsTitle, { color: colors.textPrimary }]}>
+                      Goal-Aligned Ingredient Observations
+                    </Text>
+                  </View>
+                  {assessment.ingredientsAnalysis.highlights.map((h: any, idx: number) => (
+                    <View
+                      key={idx}
+                      style={[
+                        styles.goalHighlightItem,
+                        {
+                          backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
+                          borderColor: isDark ? "#28231E" : "#EFE6D9",
+                        },
+                      ]}
+                    >
+                      <View style={styles.goalHighlightTop}>
+                        <Text style={[styles.goalHighlightName, { color: colors.textPrimary }]}>
+                          {h.type.replace("_", " ").toUpperCase()}
+                        </Text>
+                        <Text style={[styles.goalHighlightGoal, { color: colors.primary }]}>
+                          Goal: {h.relatedGoal}
+                        </Text>
+                      </View>
+                      <Text style={[styles.goalHighlightDesc, { color: colors.textSecondary }]}>
+                        {h.explanation}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+
               {/* Ingredient Decoder Mobile */}
               <IngredientDecoderMobile
                 ingredientsText={product.ingredients || product.ingredientsText || ""}
@@ -1514,5 +1910,204 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "800",
+  },
+
+  // Personalized Nutrition Intelligence Styles
+  personalizedBanner: {
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    marginBottom: 12,
+  },
+  personalizedBannerTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  personalizedBannerTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  personalizedIconBox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    backgroundColor: "#FF7200",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  personalizedBannerTitle: {
+    fontSize: 12.5,
+    fontWeight: "800",
+  },
+  verificationBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  verificationBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  personalizedBannerSummary: {
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: "500",
+    marginBottom: 8,
+  },
+  personalizedGoalsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 5,
+  },
+  goalsLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  goalChip: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  goalChipText: {
+    fontSize: 10.5,
+    fontWeight: "600",
+  },
+  servingSwitchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginBottom: 12,
+  },
+  servingSwitchLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  servingSwitchLabel: {
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  servingButtonsRow: {
+    flexDirection: "row",
+    gap: 6,
+  },
+  servingBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+  servingBtnActive: {
+    shadowColor: "#FF7200",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  servingBtnText: {
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  servingBtnTextActive: {
+    color: "#FFFFFF",
+    fontWeight: "800",
+  },
+  miniStatusBadge: {
+    marginTop: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 6,
+    alignSelf: "center",
+  },
+  badgeLow: {
+    backgroundColor: "rgba(16, 185, 129, 0.15)",
+  },
+  badgeMod: {
+    backgroundColor: "rgba(245, 158, 11, 0.15)",
+  },
+  badgeHigh: {
+    backgroundColor: "rgba(239, 68, 68, 0.15)",
+  },
+  badgeDefault: {
+    backgroundColor: "rgba(150, 150, 150, 0.15)",
+  },
+  miniStatusText: {
+    fontSize: 9.5,
+    fontWeight: "800",
+  },
+  sugarGuidanceBox: {
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    marginTop: 12,
+  },
+  sugarGuidanceTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 4,
+  },
+  sugarGuidanceTitle: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  sugarGuidanceText: {
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  sugarGuidanceDisclaimer: {
+    fontSize: 9.5,
+    fontStyle: "italic",
+    marginTop: 4,
+    opacity: 0.75,
+  },
+  goalHighlightsWrap: {
+    borderRadius: 16,
+    padding: 12,
+    borderWidth: 1,
+    marginBottom: 14,
+  },
+  goalHighlightsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 8,
+  },
+  goalHighlightsTitle: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  goalHighlightItem: {
+    borderRadius: 12,
+    padding: 10,
+    borderWidth: 1,
+    marginBottom: 6,
+  },
+  goalHighlightTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  goalHighlightName: {
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  goalHighlightGoal: {
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  goalHighlightDesc: {
+    fontSize: 10.5,
+    marginTop: 3,
+    lineHeight: 14,
   },
 });

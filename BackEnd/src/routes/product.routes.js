@@ -8,6 +8,9 @@ import {
   toggleProductFavorite,
   getSavedProducts,
   analyzeIngredientLabel,
+  assessProduct,
+  extractPackagingLabel,
+  askProductNutrition,
 } from "../controllers/product.controller.js";
 import { optionalAuth, requireAuth } from "../middleware/auth.middleware.js";
 import { scannerRateLimiter } from "../middleware/rateLimit.middleware.js";
@@ -17,6 +20,9 @@ import {
   productHistorySchema,
   productFavoriteSchema,
   labelAnalysisSchema,
+  productAssessmentSchema,
+  packagingLabelExtractionSchema,
+  nutritionQuestionSchema,
 } from "../validators/product.validator.js";
 
 const router = Router();
@@ -65,4 +71,32 @@ router.post(
   analyzeIngredientLabel
 );
 
+// Personalized Product Nutrition Intelligence Assessment
+router.post(
+  "/assess",
+  scannerRateLimiter,
+  validate(productAssessmentSchema),
+  optionalAuth,
+  assessProduct
+);
+
+// AI-assisted packaging label OCR & nutrient extraction via Gemini Vision
+router.post(
+  "/extract-label",
+  scannerRateLimiter,
+  validate(packagingLabelExtractionSchema),
+  optionalAuth,
+  extractPackagingLabel
+);
+
+// Plain-language AI nutrition explanation & food Q&A via Gemini
+router.post(
+  "/ask-nutrition",
+  scannerRateLimiter,
+  validate(nutritionQuestionSchema),
+  optionalAuth,
+  askProductNutrition
+);
+
 export default router;
+

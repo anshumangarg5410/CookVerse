@@ -72,6 +72,52 @@ export interface ProductHistoryItem {
   scannedAt?: string | Date;
 }
 
+export interface NutrientClassification {
+  name: string;
+  status: "Low" | "Moderate" | "High" | "Unknown";
+  unit: string;
+  per100g: number | null;
+  perServing: number | null;
+  servingGrams: number;
+  basis: string;
+  configuredThreshold: number;
+  isCustomized: boolean;
+  authorityReference: string;
+  explanation: string;
+  authoritativeNote?: string;
+}
+
+export interface PersonalizedAssessment {
+  userGoals: string[];
+  dietaryPreferences: string[];
+  allergensAvoided: string[];
+  verificationStatus: string;
+  isVerified: boolean;
+  servingInfo: {
+    servingGrams: number;
+    manufacturerServing: string;
+    isCustomServing: boolean;
+    perServing: any;
+  };
+  summary: string;
+  classifications: Record<string, NutrientClassification>;
+  ingredientsAnalysis: {
+    ingredientsCount: number;
+    highlights: Array<{
+      type: string;
+      ingredient: string;
+      relatedGoal: string;
+      explanation: string;
+    }>;
+  };
+  sugarGuidance: {
+    rule: string;
+    targetGrams: number;
+    explanation: string;
+  };
+  disclaimer: string;
+}
+
 export interface ScannedProduct {
   barcode: string;
   name: string;
@@ -81,6 +127,8 @@ export interface ScannedProduct {
   servingSize?: string | null;
   imageUrl?: string | null;
   source?: string;
+  isVerified?: boolean;
+  confidence?: string;
   nutritionPer100g?: NutritionPer100g;
   nutriments?: ProductNutriments;
   ingredients?: string | null;
@@ -91,8 +139,10 @@ export interface ScannedProduct {
   analysis?: ProductAnalysis;
   dietary?: ProductDietary;
   overallAssessment?: ProductAssessment;
+  personalizedAssessment?: PersonalizedAssessment | null;
   isSaved?: boolean;
   scannedAt?: string | Date;
   novaGroup?: number | null;
 }
+
 

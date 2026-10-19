@@ -8,6 +8,11 @@ import {
   evaluateDietary,
   determineOverallAssessment,
 } from "../services/product.service.js";
+import { assessProductWithProfile } from "../services/nutritionIntelligenceService.js";
+import {
+  extractPackagingLabel as geminiExtractLabel,
+  askProductNutritionQuestion,
+} from "../services/geminiNutritionService.js";
 import User from "../models/user.model.js";
 
 /**
@@ -39,23 +44,34 @@ export const getProductByBarcode = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check if current user has saved this product (if authenticated)
+  // Check if current user has saved this product and get personalized profile
   let isSaved = false;
+  let userNutritionProfile = null;
   if (req.user && req.user.id) {
     try {
       const user = await User.findById(req.user.id);
-      if (user && Array.isArray(user.savedProducts)) {
-        isSaved = user.savedProducts.some(
-          (p) => String(p.barcode) === cleanBarcode || String(p.id) === cleanBarcode
-        );
+      if (user) {
+        if (Array.isArray(user.savedProducts)) {
+          isSaved = user.savedProducts.some(
+            (p) => String(p.barcode) === cleanBarcode || String(p.id) === cleanBarcode
+          );
+        }
+        userNutritionProfile = user.nutritionProfile;
       }
     } catch {}
   }
+
+  // Generate deterministic personalized nutrition intelligence assessment
+  const personalizedAssessment = assessProductWithProfile({
+    product,
+    nutritionProfile: userNutritionProfile,
+  });
 
   return ApiResponse.success(res, 200, "Product details retrieved successfully", {
     product: {
       ...product,
       isSaved,
+      personalizedAssessment,
     },
   });
 });
@@ -248,10 +264,11 @@ export const getSavedProducts = asyncHandler(async (req, res) => {
 
 /**
  * POST /api/products/label-analysis
- * Analyzes ingredient text extracted from physical product labels or submitted by user
+ * Analyzes ingredient text extracted from physical product labels or submitted by user.
+ * Automatically utilizes Gemini Vision OCR when an image is uploaded.
  */
 export const analyzeIngredientLabel = asyncHandler(async (req, res) => {
-  const { text, imageBase64 } = req.body;
+  const { text, imageBase64, mimeType } = req.body;
 
   if (!text && !imageBase64) {
     throw ApiError.badRequest("Either ingredient label text or image is required");
@@ -275,7 +292,42 @@ export const analyzeIngredientLabel = asyncHandler(async (req, res) => {
     });
   }
 
-  // If only image was submitted without vision provider configured
+  // If image was submitted, invoke Gemini Vision OCR extraction
+  if (imageBase64) {
+    try {
+      const extracted = await geminiExtractLabel({ imageBase64, mimeType });
+      const ingredientsText = extracted.ingredientsText || "";
+      const allergens = extracted.allergens?.length ? extracted.allergens : parseAllergens([], "", ingredientsText);
+      const analysis = analyzeIngredients(ingredientsText, extracted.nutritionPer100g);
+      const dietary = evaluateDietary(ingredientsText, allergens, extracted.nutritionPer100g);
+      const overallAssessment = determineOverallAssessment(extracted.nutritionPer100g, ingredientsText, analysis);
+
+      return ApiResponse.success(res, 200, "Image analyzed with Gemini Vision", {
+        ingredientsText,
+        allergens,
+        analysis,
+        dietary,
+        overallAssessment,
+        extractedNutrition: extracted.nutritionPer100g,
+        source: extracted.source || "AI-assisted packaging extraction (Gemini Vision)",
+        confidence: extracted.confidence,
+        imageReadability: extracted.imageReadability,
+      });
+    } catch (err) {
+      // Graceful fallback if AI vision is unavailable or rate limited
+      return res.status(200).json({
+        statusCode: 200,
+        success: true,
+        message: "Image received. Please confirm or edit the ingredients text for precise analysis.",
+        data: {
+          ocrStatus: "manual_review_recommended",
+          ingredientsText: "",
+          note: "For best accuracy with curved packages, please verify or type the key ingredient list.",
+        },
+      });
+    }
+  }
+
   return res.status(200).json({
     statusCode: 200,
     success: true,
@@ -283,8 +335,138 @@ export const analyzeIngredientLabel = asyncHandler(async (req, res) => {
     data: {
       ocrStatus: "manual_review_recommended",
       ingredientsText: "",
-      note: "For best accuracy with curved packages, please verify or type the key ingredient list.",
     },
   });
 });
+
+/**
+ * POST /api/products/assess
+ * Evaluates a product deterministically against the user's active nutrition profile
+ */
+export const assessProduct = asyncHandler(async (req, res) => {
+  const { product, customServingGrams, nutritionProfile } = req.body;
+
+  if (!product) {
+    throw ApiError.badRequest("Product data is required for evaluation");
+  }
+
+  let activeProfile = nutritionProfile;
+  if (!activeProfile && req.user && req.user.id) {
+    try {
+      const user = await User.findById(req.user.id);
+      if (user && user.nutritionProfile) {
+        activeProfile = user.nutritionProfile;
+      }
+    } catch {}
+  }
+
+  const assessment = assessProductWithProfile({
+    product,
+    nutritionProfile: activeProfile,
+    customServingGrams,
+  });
+
+  return ApiResponse.success(res, 200, "Nutritional assessment generated successfully", {
+    assessment,
+  });
+});
+
+/**
+ * POST /api/products/extract-label
+ * Uses Gemini Vision on packaging images to extract label text, ingredients, and nutrition facts.
+ * Marked as unverified AI data; missing fields remain null.
+ */
+export const extractPackagingLabel = asyncHandler(async (req, res) => {
+  const { imageBase64, mimeType } = req.body;
+
+  if (!imageBase64) {
+    throw ApiError.badRequest("Base64 packaging image is required for label extraction.");
+  }
+
+  try {
+    const extractedData = await geminiExtractLabel({ imageBase64, mimeType });
+
+    // Synthesize structured product
+    const synthesizedProduct = {
+      barcode: "AI-LABEL-" + Math.floor(100000 + Math.random() * 900000),
+      name: extractedData.productName || "Extracted Packaging Label",
+      brand: extractedData.brand || "AI Vision Extraction",
+      imageUrl: imageBase64.startsWith("data:") ? imageBase64 : `data:${mimeType || "image/jpeg"};base64,${imageBase64}`,
+      servingSize: extractedData.servingSize || "per 100 g",
+      source: "AI-assisted packaging extraction (Gemini Vision)",
+      isVerified: false,
+      ingredientsText: extractedData.ingredientsText,
+      ingredients: extractedData.ingredientsText,
+      allergens: extractedData.allergens || [],
+      labels: extractedData.labels || [],
+      nutritionPer100g: extractedData.nutritionPer100g || {},
+      confidence: extractedData.confidence,
+      imageReadability: extractedData.imageReadability,
+      extractionNotes: extractedData.extractionNotes,
+    };
+
+    // Evaluate against user profile if authenticated
+    let userProfile = null;
+    if (req.user && req.user.id) {
+      try {
+        const user = await User.findById(req.user.id);
+        userProfile = user?.nutritionProfile;
+      } catch {}
+    }
+
+    const assessment = assessProductWithProfile({
+      product: synthesizedProduct,
+      nutritionProfile: userProfile,
+    });
+
+    return ApiResponse.success(res, 200, "Packaging label extracted successfully via AI Vision", {
+      product: {
+        ...synthesizedProduct,
+        personalizedAssessment: assessment,
+      },
+      extraction: extractedData,
+    });
+  } catch (err) {
+    return res.status(200).json({
+      statusCode: 200,
+      success: false,
+      message: err.message || "Could not read nutritional panel from image. Please ensure photo is clear and well-lit.",
+      data: {
+        ocrStatus: "unreadable_or_failed",
+        errorDetails: err.message,
+      },
+    });
+  }
+});
+
+/**
+ * POST /api/products/ask-nutrition
+ * Answers food and nutrition questions about a scanned product using Gemini
+ */
+export const askProductNutrition = asyncHandler(async (req, res) => {
+  const { product, userQuestion, healthGoals } = req.body;
+
+  if (!product || !userQuestion) {
+    throw ApiError.badRequest("Product details and question are required.");
+  }
+
+  let activeGoals = Array.isArray(healthGoals) ? healthGoals : [];
+  if (activeGoals.length === 0 && req.user && req.user.id) {
+    try {
+      const user = await User.findById(req.user.id);
+      if (user?.nutritionProfile?.healthGoals) {
+        activeGoals = user.nutritionProfile.healthGoals;
+      }
+    } catch {}
+  }
+
+  const result = await askProductNutritionQuestion({
+    product,
+    userQuestion,
+    healthGoals: activeGoals,
+  });
+
+  return ApiResponse.success(res, 200, "Nutrition answer generated", result);
+});
+
 

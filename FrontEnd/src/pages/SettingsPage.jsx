@@ -11,6 +11,7 @@ import AppPreferencesCard from "../components/settings/AppPreferencesCard";
 import NotificationsCard from "../components/settings/NotificationsCard";
 import ConnectedAccountsCard from "../components/settings/ConnectedAccountsCard";
 import DataPrivacyCard from "../components/settings/DataPrivacyCard";
+import NutritionThresholdsCard from "../components/settings/NutritionThresholdsCard";
 import {
   ChangePasswordModal,
   ManageEmailModal,
@@ -183,6 +184,11 @@ export default function SettingsPage() {
               onTwoFactor={() => setTwoFactorModalOpen(true)}
             />
           </div>
+        </div>
+
+        {/* ── Dedicated Nutrition Preferences & Thresholds Card (Full Width) ── */}
+        <div className="w-full">
+          <NutritionThresholdsCard />
         </div>
 
         {/* ── Row 2: Dietary Preferences, Nutrition Goals, App Preferences (3 cols) ── */}

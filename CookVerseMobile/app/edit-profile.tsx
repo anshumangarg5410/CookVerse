@@ -46,6 +46,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import { getUserAvatarSource } from "../utils/avatar";
+import { productService } from "../services/productService";
 
 const IMG_BANNER_CHEF = require("../assets/images/settings/edit-profile-banner-chef.png");
 
@@ -364,6 +365,27 @@ export default function EditProfileScreen() {
           weight,
         } as any,
       });
+
+      // 3. Synchronize with personalized nutrition profile API
+      const parsedHeight = (() => {
+        const m = String(height).match(/(\d+(?:\.\d+)?)\s*cm/i);
+        return m ? parseFloat(m[1]) : undefined;
+      })();
+      const parsedWeight = (() => {
+        const m = String(weight).match(/(\d+(?:\.\d+)?)\s*kg/i);
+        return m ? parseFloat(m[1]) : undefined;
+      })();
+
+      productService
+        .updateNutritionProfile({
+          height: parsedHeight,
+          currentWeight: parsedWeight,
+          activityLevel,
+          healthGoals: [selectedGoal],
+          dietaryPreferences: [selectedDiet],
+          allergies: selectedRestrictions,
+        })
+        .catch((err) => console.warn("Nutrition profile sync error:", err));
 
       setIsSaving(false);
 

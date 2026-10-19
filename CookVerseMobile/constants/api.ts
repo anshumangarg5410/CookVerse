@@ -54,6 +54,11 @@ export const API_ENDPOINTS = {
   RECIPES_GENERATED: `${API_BASE_URL}/recipes/generated`,
   AI_GENERATE_RECIPE: `${API_BASE_URL}/ai/generate-recipe`,
   AI_SAVE_RECIPE: `${API_BASE_URL}/ai/save-recipe`,
+  NUTRITION_PROFILE: `${API_BASE_URL}/user/nutrition-profile`,
+  NUTRITION_PROFILE_RESET: `${API_BASE_URL}/user/nutrition-profile/reset-defaults`,
+  PRODUCT_ASSESS: `${API_BASE_URL}/products/assess`,
+  PRODUCT_EXTRACT_LABEL: `${API_BASE_URL}/products/extract-label`,
+  PRODUCT_ASK_NUTRITION: `${API_BASE_URL}/products/ask-nutrition`,
 };
 
 export default {

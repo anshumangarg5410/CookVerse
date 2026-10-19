@@ -2,6 +2,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
 import openFoodFactsService from "../services/openFoodFactsService.js";
+import { assessProductWithProfile } from "../services/nutritionIntelligenceService.js";
 import User from "../models/user.model.js";
 
 /**
@@ -61,24 +62,35 @@ export const getProductByBarcode = asyncHandler(async (req, res) => {
     });
   }
 
-  // Check if current user has bookmarked this product (if authenticated)
+  // Check if current user has bookmarked this product (if authenticated) and fetch profile
   let isSaved = false;
+  let userNutritionProfile = null;
   if (req.user && req.user.id) {
     try {
       const user = await User.findById(req.user.id);
-      if (user && Array.isArray(user.savedProducts)) {
-        isSaved = user.savedProducts.some(
-          (p) => String(p.barcode) === cleanBarcode || String(p.id) === cleanBarcode
-        );
+      if (user) {
+        if (Array.isArray(user.savedProducts)) {
+          isSaved = user.savedProducts.some(
+            (p) => String(p.barcode) === cleanBarcode || String(p.id) === cleanBarcode
+          );
+        }
+        userNutritionProfile = user.nutritionProfile;
       }
     } catch {
       // Non-critical check; continue without failing
     }
   }
 
+  // Calculate personalized nutrition assessment
+  const personalizedAssessment = assessProductWithProfile({
+    product,
+    nutritionProfile: userNutritionProfile,
+  });
+
   const enrichedProduct = {
     ...product,
     isSaved,
+    personalizedAssessment,
   };
 
   return ApiResponse.success(res, 200, "Product details retrieved successfully", {

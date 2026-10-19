@@ -32,6 +32,12 @@ import {
   deleteCollection,
   importRecipeFromUrl,
 } from "../controllers/sync.controller.js";
+import {
+  getNutritionProfile,
+  updateNutritionProfile,
+  resetThresholdDefaults,
+} from "../controllers/nutritionProfile.controller.js";
+import { updateNutritionProfileSchema } from "../validators/nutritionProfile.validator.js";
 
 const router = Router();
 
@@ -78,6 +84,13 @@ router.post("/recipes/import", validate(importRecipeSchema), importRecipeFromUrl
 
 // Meal planner operations
 router.put("/meal-plan", validate(updateMealPlanSchema), updateMealPlan);
+
+// Personalized Nutrition Profile & Thresholds operations
+router.route("/nutrition-profile")
+  .get(getNutritionProfile)
+  .put(validate(updateNutritionProfileSchema), updateNutritionProfile);
+
+router.post("/nutrition-profile/reset-defaults", resetThresholdDefaults);
 
 export default router;
 

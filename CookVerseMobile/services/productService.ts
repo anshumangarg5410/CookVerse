@@ -117,6 +117,9 @@ function normalizeProduct(raw: any, barcode: string): ScannedProduct {
       title: "Product details ready",
       description: "Information sourced from Open Food Facts database.",
     },
+    personalizedAssessment: raw.personalizedAssessment || null,
+    isVerified: !!raw.isVerified,
+    confidence: raw.confidence,
     isSaved: !!raw.isSaved,
   };
 }
@@ -137,7 +140,11 @@ export const productService = {
       if (res.ok) {
         const json = await res.json();
         if (json.data && json.data.product) {
-          return normalizeProduct(json.data.product, cleanBarcode);
+          const prod = normalizeProduct(json.data.product, cleanBarcode);
+          if (json.data.assessment) {
+            prod.personalizedAssessment = json.data.assessment;
+          }
+          return prod;
         }
       }
 
@@ -148,7 +155,11 @@ export const productService = {
       if (scannerRes.ok) {
         const json = await scannerRes.json();
         if (json.data && json.data.product) {
-          return normalizeProduct(json.data.product, cleanBarcode);
+          const prod = normalizeProduct(json.data.product, cleanBarcode);
+          if (json.data.assessment) {
+            prod.personalizedAssessment = json.data.assessment;
+          }
+          return prod;
         }
       }
     } catch (err) {
@@ -156,6 +167,123 @@ export const productService = {
     }
 
     return null;
+  },
+
+  /**
+   * Evaluate a product deterministically against the user's nutritional profile
+   */
+  async assessProduct(product: any, servingGrams: number = 100): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.PRODUCT_ASSESS, {
+        method: "POST",
+        body: JSON.stringify({ product, servingGrams }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        return json;
+      }
+    } catch (err) {
+      console.warn("[productService] assessProduct failed:", err);
+    }
+    return { success: false };
+  },
+
+  /**
+   * Extract packaging nutrition panel with Gemini Vision (Unverified)
+   */
+  async extractPackagingLabel(params: { imageBase64: string; userNotes?: string }): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.PRODUCT_EXTRACT_LABEL, {
+        method: "POST",
+        body: JSON.stringify(params),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      const err = await res.json().catch(() => null);
+      throw new Error(err?.message || "Failed to extract label");
+    } catch (err) {
+      console.warn("[productService] extractPackagingLabel failed:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Ask AI nutrition question regarding a scanned product
+   */
+  async askProductNutrition(params: {
+    barcode?: string;
+    productName: string;
+    question: string;
+    productSummary?: any;
+    assessment?: any;
+  }): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.PRODUCT_ASK_NUTRITION, {
+        method: "POST",
+        body: JSON.stringify(params),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      const err = await res.json().catch(() => null);
+      throw new Error(err?.message || "Failed to get AI answer");
+    } catch (err) {
+      console.warn("[productService] askProductNutrition failed:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Fetch current user's nutrition profile
+   */
+  async getNutritionProfile(): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.NUTRITION_PROFILE, {
+        method: "GET",
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (err) {
+      console.warn("[productService] getNutritionProfile failed:", err);
+    }
+    return { success: false };
+  },
+
+  /**
+   * Update user's nutrition profile
+   */
+  async updateNutritionProfile(profileData: any): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.NUTRITION_PROFILE, {
+        method: "PUT",
+        body: JSON.stringify(profileData),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (err) {
+      console.warn("[productService] updateNutritionProfile failed:", err);
+    }
+    return { success: false };
+  },
+
+  /**
+   * Reset nutrition thresholds to WHO/authoritative defaults
+   */
+  async resetNutritionThresholds(): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.NUTRITION_PROFILE_RESET, {
+        method: "POST",
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (err) {
+      console.warn("[productService] resetNutritionThresholds failed:", err);
+    }
+    return { success: false };
   },
 
   /**
@@ -271,3 +399,4 @@ export const productService = {
     }
   },
 };
+

@@ -168,11 +168,34 @@ export default function IngredientScannerPage() {
   };
 
   /**
-   * Handle ingredient label analysis
+   * Handle ingredient label analysis (Gemini Vision packaging OCR or text analysis)
    */
   const handleAnalyzeLabel = async ({ text, imageBase64 }) => {
     setLoadingProduct(true);
     try {
+      // If a readable packaging image is provided, try Gemini Vision Packaging Label Extraction
+      if (imageBase64) {
+        try {
+          const visionRes = await productService.extractPackagingLabel({
+            imageBase64,
+            userNotes: text || "",
+          });
+          if (visionRes.success && visionRes.data?.product) {
+            const extractedProd = {
+              ...visionRes.data.product,
+              imageUrl: imageBase64,
+              personalizedAssessment: visionRes.data.assessment,
+            };
+            setCurrentProduct(extractedProd);
+            toast.success("Packaging label extracted with Gemini Vision (Unverified)");
+            return;
+          }
+        } catch (visionErr) {
+          console.warn("Vision extraction fallback:", visionErr);
+        }
+      }
+
+      // Fallback to text ingredient label analyzer
       const res = await productService.analyzeIngredientLabel({ text, imageBase64 });
       if (res.success && res.data) {
         const synthesizedProduct = {
@@ -180,7 +203,7 @@ export default function IngredientScannerPage() {
           name: "Scanned Ingredient Label",
           brand: "Label Vision Analysis",
           imageUrl: imageBase64 || "/assets/ingredient-scanner/product_milk.png",
-          source: res.data.source || "CookVerse Food Label Intelligence",
+          source: res.data.source || "CookVerse Food Label Intelligence (Unverified)",
           ingredientsText: res.data.ingredientsText,
           allergens: res.data.allergens || [],
           analysis: res.data.analysis || {},
