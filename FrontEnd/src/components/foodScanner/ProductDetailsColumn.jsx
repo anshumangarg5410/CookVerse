@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CheckCircle2,
@@ -23,6 +23,7 @@ import {
   Clock,
   ShieldAlert,
   Info,
+  RefreshCw,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
@@ -134,6 +135,7 @@ export default function ProductDetailsColumn({
   loading = false,
   onToggleSave,
   onStartScanning,
+  onScanAnother,
 }) {
   const { isDark } = useTheme();
   const { user } = useAuth();
@@ -143,6 +145,11 @@ export default function ProductDetailsColumn({
   const [activeTab, setActiveTab] = useState("overview");
   const [copiedBarcode, setCopiedBarcode] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [product?.barcode, product?.imageUrl]);
 
   // User profile saved allergens
   const userAllergies = Array.isArray(user?.preferences?.allergies)
@@ -275,8 +282,11 @@ export default function ProductDetailsColumn({
     barcode = "",
     imageUrl = "",
     categories = "",
+    labels = [],
+    nutritionPer100g = {},
     nutriments = {},
     ingredientsText = "",
+    ingredients = "",
     allergens = [],
     analysis = {},
     dietary = {},
@@ -287,6 +297,8 @@ export default function ProductDetailsColumn({
     isSaved = false,
     isVegetarian = true,
   } = product || {};
+
+  const resolvedIngredients = ingredientsText || ingredients || "";
 
   // Parse categories to tags
   const categoryTags =
@@ -300,8 +312,16 @@ export default function ProductDetailsColumn({
       ? categories.slice(0, 4)
       : [];
 
+  // Parse labels to array
+  const labelTags =
+    Array.isArray(labels)
+      ? labels
+      : typeof labels === "string"
+      ? labels.split(/[,;]/).map((l) => l.trim()).filter(Boolean)
+      : [];
+
   // Serving size reference
-  const servingSizeLabel = product?.quantity || "per 100 ml";
+  const servingSizeLabel = product?.servingSize || product?.quantity || "per 100 g";
 
   // Check matching user allergens
   const matchingAllergens = allergens.filter((alg) =>
@@ -342,6 +362,70 @@ export default function ProductDetailsColumn({
           },
         ];
 
+  // Standardized nutritional values
+  const caloriesVal =
+    (nutritionPer100g?.calories ?? nutriments?.energy) !== null &&
+    (nutritionPer100g?.calories ?? nutriments?.energy) !== undefined
+      ? nutritionPer100g?.calories ?? nutriments?.energy
+      : null;
+
+  const proteinVal =
+    (nutritionPer100g?.protein ?? nutriments?.protein) !== null &&
+    (nutritionPer100g?.protein ?? nutriments?.protein) !== undefined
+      ? nutritionPer100g?.protein ?? nutriments?.protein
+      : null;
+
+  const carbsVal =
+    (nutritionPer100g?.carbohydrates ?? nutriments?.carbohydrates) !== null &&
+    (nutritionPer100g?.carbohydrates ?? nutriments?.carbohydrates) !== undefined
+      ? nutritionPer100g?.carbohydrates ?? nutriments?.carbohydrates
+      : null;
+
+  const sugarVal =
+    (nutritionPer100g?.sugar ?? nutriments?.sugars) !== null &&
+    (nutritionPer100g?.sugar ?? nutriments?.sugars) !== undefined
+      ? nutritionPer100g?.sugar ?? nutriments?.sugars
+      : null;
+
+  const fatVal =
+    (nutritionPer100g?.totalFat ?? nutriments?.fat) !== null &&
+    (nutritionPer100g?.totalFat ?? nutriments?.fat) !== undefined
+      ? nutritionPer100g?.totalFat ?? nutriments?.fat
+      : null;
+
+  const saturatedFatVal =
+    (nutritionPer100g?.saturatedFat ?? nutriments?.saturatedFat) !== null &&
+    (nutritionPer100g?.saturatedFat ?? nutriments?.saturatedFat) !== undefined
+      ? nutritionPer100g?.saturatedFat ?? nutriments?.saturatedFat
+      : null;
+
+  const transFatVal =
+    (nutritionPer100g?.transFat ?? nutriments?.transFat) !== null &&
+    (nutritionPer100g?.transFat ?? nutriments?.transFat) !== undefined
+      ? nutritionPer100g?.transFat ?? nutriments?.transFat
+      : null;
+
+  const fibreVal =
+    (nutritionPer100g?.fibre ?? nutriments?.fiber) !== null &&
+    (nutritionPer100g?.fibre ?? nutriments?.fiber) !== undefined
+      ? nutritionPer100g?.fibre ?? nutriments?.fiber
+      : null;
+
+  const sodiumVal = (() => {
+    const raw = nutritionPer100g?.sodium ?? nutriments?.sodium;
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw === "number" && raw < 1) {
+      return `${Math.round(raw * 1000)} mg`;
+    }
+    return `${raw} mg`;
+  })();
+
+  const saltVal =
+    (nutritionPer100g?.salt ?? nutriments?.salt) !== null &&
+    (nutritionPer100g?.salt ?? nutriments?.salt) !== undefined
+      ? nutritionPer100g?.salt ?? nutriments?.salt
+      : null;
+
   return (
     <div
       className={`w-full rounded-3xl p-5 sm:p-6 border transition-all duration-300 flex flex-col justify-between ${
@@ -360,30 +444,37 @@ export default function ProductDetailsColumn({
                 isDark ? "bg-[#1C212E] border-white/10" : "bg-white border-[#EDE4D8] shadow-2xs"
               }`}
             >
-              {imageUrl ? (
+              {imageUrl && !imageFailed ? (
                 <img
                   src={imageUrl}
                   alt={name}
                   className="w-full h-full object-contain select-none"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
+                  onError={() => setImageFailed(true)}
                 />
               ) : (
-                <Package
-                  className={`w-8 h-8 ${isDark ? "text-stone-500" : "text-stone-400"}`}
-                />
+                <div className="flex flex-col items-center justify-center text-center p-1">
+                  <Package
+                    className={`w-8 h-8 mb-1 ${isDark ? "text-stone-500" : "text-stone-400"}`}
+                  />
+                  <span className="text-[9px] font-medium opacity-60">No Photo</span>
+                </div>
               )}
             </div>
 
-            {/* Product Title, Brand, Veg Icon & Tags */}
+            {/* Product Title, Brand, Barcode & Tags */}
             <div className="min-w-0">
-              {/* Product Found Indicator */}
-              <div className="flex items-center gap-1.5 mb-1">
+              {/* Product Found Indicator & Barcode */}
+              <div className="flex flex-wrap items-center gap-1.5 mb-1">
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
                   <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                   Product Found
                 </span>
+                {barcode && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono font-medium bg-black/[0.05] dark:bg-white/[0.08] text-stone-600 dark:text-stone-300 border border-black/[0.05] dark:border-white/[0.08]">
+                    <Barcode className="w-3 h-3 opacity-70" />
+                    <span>{barcode}</span>
+                  </span>
+                )}
               </div>
 
               {/* Title */}
@@ -422,10 +513,22 @@ export default function ProductDetailsColumn({
             </div>
           </div>
 
-          {/* Right Header Badges: Save + More Menu + Assessment Pill */}
+          {/* Right Header Badges: Scan Another + Save + More Menu + Assessment Pill */}
           <div className="flex sm:flex-col items-end justify-between w-full sm:w-auto gap-2.5 shrink-0">
-            {/* Top Row: Save Button & More Options */}
+            {/* Top Row: Scan Another + Save Button & More Options */}
             <div className="flex items-center gap-2">
+              {(onScanAnother || onStartScanning) && (
+                <button
+                  type="button"
+                  onClick={onScanAnother || onStartScanning}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs text-white bg-gradient-to-r from-[#FF7A00] to-[#FF922E] hover:opacity-95"
+                  title="Scan another food barcode"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Scan Another</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => onToggleSave && onToggleSave(product)}
@@ -519,13 +622,134 @@ export default function ProductDetailsColumn({
           </div>
         </div>
 
-        {/* ── 2. PRODUCT INFORMATION TABS (5 TABS) ── */}
+        {/* ── 2. NUTRITION OVERVIEW (5 PROMINENT CARDS PER 100 G) ── */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                Nutrition Overview
+              </span>
+              <span className="text-[11px] font-medium text-stone-400 dark:text-stone-500">
+                ({servingSizeLabel.includes("ml") ? "per 100 ml" : "per 100 g"})
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            {/* 1. Calories (Red/Rose accent) */}
+            <div
+              className={`p-3.5 rounded-2xl border text-center transition-all ${
+                isDark
+                  ? "bg-[#181C26] border-white/10 hover:border-rose-500/30"
+                  : "bg-white border-[#EDE4D8] hover:border-rose-300 shadow-2xs"
+              }`}
+            >
+              <div className="flex items-center justify-center gap-1.5 text-rose-500 dark:text-rose-400 mb-1">
+                <Flame className="w-4 h-4 shrink-0" />
+                <span className="text-base sm:text-lg font-black font-sans">
+                  {caloriesVal !== null ? (
+                    `${caloriesVal} kcal`
+                  ) : (
+                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                  )}
+                </span>
+              </div>
+              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Calories</p>
+            </div>
+
+            {/* 2. Protein (Green/Emerald accent) */}
+            <div
+              className={`p-3.5 rounded-2xl border text-center transition-all ${
+                isDark
+                  ? "bg-[#181C26] border-white/10 hover:border-emerald-500/30"
+                  : "bg-white border-[#EDE4D8] hover:border-emerald-300 shadow-2xs"
+              }`}
+            >
+              <div className="flex items-center justify-center gap-1.5 text-emerald-500 dark:text-emerald-400 mb-1">
+                <Leaf className="w-4 h-4 shrink-0" />
+                <span className="text-base sm:text-lg font-black font-sans">
+                  {proteinVal !== null ? (
+                    `${proteinVal} g`
+                  ) : (
+                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                  )}
+                </span>
+              </div>
+              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Protein</p>
+            </div>
+
+            {/* 3. Carbohydrates (Amber/Yellow accent) */}
+            <div
+              className={`p-3.5 rounded-2xl border text-center transition-all ${
+                isDark
+                  ? "bg-[#181C26] border-white/10 hover:border-amber-500/30"
+                  : "bg-white border-[#EDE4D8] hover:border-amber-300 shadow-2xs"
+              }`}
+            >
+              <div className="flex items-center justify-center gap-1.5 text-amber-500 dark:text-amber-400 mb-1">
+                <Wheat className="w-4 h-4 shrink-0" />
+                <span className="text-base sm:text-lg font-black font-sans">
+                  {carbsVal !== null ? (
+                    `${carbsVal} g`
+                  ) : (
+                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                  )}
+                </span>
+              </div>
+              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Carbs</p>
+            </div>
+
+            {/* 4. Sugar (Pink/Magenta accent) */}
+            <div
+              className={`p-3.5 rounded-2xl border text-center transition-all ${
+                isDark
+                  ? "bg-[#181C26] border-white/10 hover:border-pink-500/30"
+                  : "bg-white border-[#EDE4D8] hover:border-pink-300 shadow-2xs"
+              }`}
+            >
+              <div className="flex items-center justify-center gap-1.5 text-pink-500 dark:text-pink-400 mb-1">
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span className="text-base sm:text-lg font-black font-sans">
+                  {sugarVal !== null ? (
+                    `${sugarVal} g`
+                  ) : (
+                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                  )}
+                </span>
+              </div>
+              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Sugar</p>
+            </div>
+
+            {/* 5. Total Fat (Blue/Sky accent) */}
+            <div
+              className={`p-3.5 rounded-2xl border text-center transition-all ${
+                isDark
+                  ? "bg-[#181C26] border-white/10 hover:border-sky-500/30"
+                  : "bg-white border-[#EDE4D8] hover:border-sky-300 shadow-2xs"
+              }`}
+            >
+              <div className="flex items-center justify-center gap-1.5 text-sky-500 dark:text-sky-400 mb-1">
+                <Droplets className="w-4 h-4 shrink-0" />
+                <span className="text-base sm:text-lg font-black font-sans">
+                  {fatVal !== null ? (
+                    `${fatVal} g`
+                  ) : (
+                    <span className="text-xs font-normal opacity-50 italic">Unavailable</span>
+                  )}
+                </span>
+              </div>
+              <p className="text-[10.5px] font-bold text-stone-500 dark:text-stone-400">Total Fat</p>
+            </div>
+          </div>
+        </div>
+
+        {/* ── 3. PRODUCT INFORMATION TABS (5 TABS) ── */}
         <div className="flex items-center gap-1 sm:gap-2 border-b border-black/[0.06] dark:border-white/[0.08] mb-5 overflow-x-auto no-scrollbar">
           {[
             { id: "overview", label: "Overview" },
-            { id: "ingredients", label: "Ingredients" },
             { id: "nutrition", label: "Nutrition" },
-            { id: "health", label: "Health Insights" },
+            { id: "ingredients", label: "Ingredients" },
+            { id: "labels", label: "Labels & Categories" },
             { id: "recipes", label: "Recipes" },
           ].map((tab) => {
             const isActive = activeTab === tab.id;
@@ -534,7 +758,7 @@ export default function ProductDetailsColumn({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative px-3.5 sm:px-4 py-2 text-xs sm:text-[13px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative px-3.5 sm:px-4 py-2.5 text-xs sm:text-[13px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
                     ? isDark
                       ? "text-[#FFA654]"
@@ -553,88 +777,15 @@ export default function ProductDetailsColumn({
           })}
         </div>
 
-        {/* ── 3. TAB CONTENT VIEWS ── */}
+        {/* ── 4. TAB CONTENT VIEWS ── */}
 
         {/* ────── TAB 1: OVERVIEW ────── */}
         {activeTab === "overview" && (
-          <div className="space-y-4">
-            {/* 4 Stat Cards (Calories, Protein, Fat, Carbs) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {/* Calories */}
-              <div
-                className={`p-3 rounded-2xl border text-center transition-all ${
-                  isDark ? "bg-[#181C26] border-white/10" : "bg-white border-[#EDE4D8] shadow-2xs"
-                }`}
-              >
-                <div className="flex items-center justify-center gap-1 text-[#FF922E] mb-1">
-                  <Flame className="w-4 h-4" />
-                  <span className="text-base sm:text-lg font-black font-sans">
-                    {nutriments.energy !== null && nutriments.energy !== undefined
-                      ? `${nutriments.energy} kcal`
-                      : "Not available"}
-                  </span>
-                </div>
-                <p className="text-[10px] text-stone-500 dark:text-stone-400">
-                  {servingSizeLabel.includes("ml") ? "per 100 ml" : "per 100 g"}
-                </p>
-              </div>
-
-              {/* Protein */}
-              <div
-                className={`p-3 rounded-2xl border text-center transition-all ${
-                  isDark ? "bg-[#181C26] border-white/10" : "bg-white border-[#EDE4D8] shadow-2xs"
-                }`}
-              >
-                <div className="flex items-center justify-center gap-1 text-blue-500 mb-1">
-                  <Dumbbell className="w-4 h-4" />
-                  <span className="text-base sm:text-lg font-black font-sans">
-                    {nutriments.protein !== null && nutriments.protein !== undefined
-                      ? `${nutriments.protein} g`
-                      : "Not available"}
-                  </span>
-                </div>
-                <p className="text-[10px] text-stone-500 dark:text-stone-400">Protein</p>
-              </div>
-
-              {/* Fat */}
-              <div
-                className={`p-3 rounded-2xl border text-center transition-all ${
-                  isDark ? "bg-[#181C26] border-white/10" : "bg-white border-[#EDE4D8] shadow-2xs"
-                }`}
-              >
-                <div className="flex items-center justify-center gap-1 text-amber-500 mb-1">
-                  <Droplets className="w-4 h-4" />
-                  <span className="text-base sm:text-lg font-black font-sans">
-                    {nutriments.fat !== null && nutriments.fat !== undefined
-                      ? `${nutriments.fat} g`
-                      : "Not available"}
-                  </span>
-                </div>
-                <p className="text-[10px] text-stone-500 dark:text-stone-400">Fat</p>
-              </div>
-
-              {/* Carbs */}
-              <div
-                className={`p-3 rounded-2xl border text-center transition-all ${
-                  isDark ? "bg-[#181C26] border-white/10" : "bg-white border-[#EDE4D8] shadow-2xs"
-                }`}
-              >
-                <div className="flex items-center justify-center gap-1 text-purple-500 mb-1">
-                  <Wheat className="w-4 h-4" />
-                  <span className="text-base sm:text-lg font-black font-sans">
-                    {nutriments.carbohydrates !== null && nutriments.carbohydrates !== undefined
-                      ? `${nutriments.carbohydrates} g`
-                      : "Not available"}
-                  </span>
-                </div>
-                <p className="text-[10px] text-stone-500 dark:text-stone-400">Carbs</p>
-              </div>
-            </div>
-
+          <div className="space-y-5">
             {/* About this product */}
             <div>
               <h4
-                className={`text-[11px] font-bold uppercase tracking-wider mb-1 ${
+                className={`text-[11px] font-bold uppercase tracking-wider mb-1.5 ${
                   isDark ? "text-stone-400" : "text-stone-500"
                 }`}
               >
@@ -646,14 +797,14 @@ export default function ProductDetailsColumn({
                 }`}
               >
                 {description ||
-                  `${name} is a standard product with consistent quality and nutritional value. It is a popular choice for daily nutrition.`}
+                  `${name} is a verified packaged food product. Its nutritional metrics, declared ingredients, and allergens are retrieved from official product packaging.`}
               </p>
             </div>
 
-            {/* Key Insights (2x2 Grid matching reference design) */}
+            {/* Key Insights (2x2 Grid) */}
             <div>
               <h4
-                className={`text-[11px] font-bold uppercase tracking-wider mb-2 ${
+                className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${
                   isDark ? "text-stone-400" : "text-stone-500"
                 }`}
               >
@@ -710,10 +861,125 @@ export default function ProductDetailsColumn({
                 ))}
               </div>
             </div>
+
+            {/* Dietary Compatibility */}
+            {dietary && Object.keys(dietary).length > 0 && (
+              <div>
+                <h4
+                  className={`text-[11px] font-bold uppercase tracking-wider mb-2 ${
+                    isDark ? "text-stone-400" : "text-stone-500"
+                  }`}
+                >
+                  Dietary Suitability
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                  {Object.entries(dietary).map(([key, val]) => (
+                    <div
+                      key={key}
+                      className={`p-2.5 rounded-xl border ${
+                        val.status === "suitable" || val.status === "likely_suitable"
+                          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                          : "bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300"
+                      }`}
+                    >
+                      <p className="font-bold capitalize">{key}</p>
+                      <p className="text-[10.5px] opacity-80 mt-0.5 truncate">{val.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {/* ────── TAB 2: INGREDIENTS ────── */}
+        {/* ────── TAB 2: DETAILED NUTRITION (PER 100 G) ────── */}
+        {activeTab === "nutrition" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider opacity-70 block">
+                  Nutritional Values
+                </span>
+                <span className="text-[10.5px] text-stone-500 dark:text-stone-400">
+                  Standardized per 100 grams / 100 ml
+                </span>
+              </div>
+              <span className="text-[11px] font-mono font-medium px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+                100 g basis
+              </span>
+            </div>
+
+            {/* Structured 10-Row Table */}
+            <div className="space-y-1.5 text-xs">
+              {[
+                {
+                  label: "Energy",
+                  val: caloriesVal !== null ? `${caloriesVal} kcal` : null,
+                },
+                {
+                  label: "Protein",
+                  val: proteinVal !== null ? `${proteinVal} g` : null,
+                },
+                {
+                  label: "Carbohydrates",
+                  val: carbsVal !== null ? `${carbsVal} g` : null,
+                },
+                {
+                  label: "Total sugars",
+                  val: sugarVal !== null ? `${sugarVal} g` : null,
+                },
+                {
+                  label: "Dietary fibre",
+                  val: fibreVal !== null ? `${fibreVal} g` : null,
+                },
+                {
+                  label: "Total fat",
+                  val: fatVal !== null ? `${fatVal} g` : null,
+                },
+                {
+                  label: "Saturated fat",
+                  val: saturatedFatVal !== null ? `${saturatedFatVal} g` : null,
+                },
+                {
+                  label: "Trans fat",
+                  val: transFatVal !== null ? `${transFatVal} g` : null,
+                },
+                {
+                  label: "Sodium",
+                  val: sodiumVal !== null ? sodiumVal : null,
+                },
+                {
+                  label: "Salt",
+                  val: saltVal !== null ? `${saltVal} g` : null,
+                },
+              ].map((row, idx) => (
+                <div
+                  key={idx}
+                  className={`flex items-center justify-between p-2.5 rounded-xl transition-colors ${
+                    idx % 2 === 0
+                      ? isDark
+                        ? "bg-white/[0.03]"
+                        : "bg-black/[0.02]"
+                      : "bg-transparent"
+                  }`}
+                >
+                  <span className="font-medium text-stone-700 dark:text-stone-300">{row.label}</span>
+                  <span className="font-mono font-bold text-stone-900 dark:text-white">
+                    {row.val !== null ? (
+                      row.val
+                    ) : (
+                      <span className="opacity-50 italic text-[11px] font-sans font-normal text-stone-400">
+                        Information unavailable
+                      </span>
+                    )}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ────── TAB 3: INGREDIENTS ────── */}
         {activeTab === "ingredients" && (
           <div className="space-y-4">
             {/* Allergen Warning Banner if matching user allergies */}
@@ -736,13 +1002,17 @@ export default function ProductDetailsColumn({
                 Ingredients List
               </h4>
               <p
-                className={`p-3.5 rounded-2xl border text-xs sm:text-[13px] leading-relaxed ${
+                className={`p-3.5 rounded-2xl border text-xs sm:text-[13px] leading-relaxed whitespace-normal break-words ${
                   isDark
                     ? "bg-[#181C26] border-white/10 text-stone-200"
                     : "bg-white border-[#EDE4D8] text-stone-800"
                 }`}
               >
-                {ingredientsText || "Ingredients not reported for this product in database. Please check physical packaging."}
+                {resolvedIngredients || (
+                  <span className="italic opacity-60">
+                    Ingredients not reported for this product in database. Please check physical packaging.
+                  </span>
+                )}
               </p>
             </div>
 
@@ -784,142 +1054,81 @@ export default function ProductDetailsColumn({
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] text-[10.5px] opacity-75">
               <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-stone-400" />
               <span>
-                Missing ingredient information must not be interpreted as proof that a product is allergen-free. Packaged food formulations may change.
+                Missing ingredient information must not be interpreted as proof that a product is allergen-free. Packaged food formulations may change. Always inspect the physical packaging.
               </span>
             </div>
           </div>
         )}
 
-        {/* ────── TAB 3: NUTRITION ────── */}
-        {activeTab === "nutrition" && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
-              <span className="text-xs font-bold uppercase tracking-wider opacity-60">
-                Nutrient
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider opacity-60">
-                Value ({servingSizeLabel})
-              </span>
-            </div>
-
-            <div className="space-y-2 text-xs">
-              {[
-                { label: "Calories", val: nutriments.energy ? `${nutriments.energy} kcal` : null },
-                { label: "Protein", val: nutriments.protein !== null && nutriments.protein !== undefined ? `${nutriments.protein} g` : null },
-                { label: "Total Fat", val: nutriments.fat !== null && nutriments.fat !== undefined ? `${nutriments.fat} g` : null },
-                {
-                  label: "Saturated Fat",
-                  val: nutriments.saturatedFat !== null && nutriments.saturatedFat !== undefined ? `${nutriments.saturatedFat} g` : null,
-                },
-                {
-                  label: "Carbohydrates",
-                  val: nutriments.carbohydrates !== null && nutriments.carbohydrates !== undefined ? `${nutriments.carbohydrates} g` : null,
-                },
-                { label: "Total Sugars", val: nutriments.sugars !== null && nutriments.sugars !== undefined ? `${nutriments.sugars} g` : null },
-                { label: "Dietary Fiber", val: nutriments.fiber !== null && nutriments.fiber !== undefined ? `${nutriments.fiber} g` : null },
-                { label: "Salt", val: nutriments.salt !== null && nutriments.salt !== undefined ? `${nutriments.salt} g` : null },
-                { label: "Sodium", val: nutriments.sodium !== null && nutriments.sodium !== undefined ? `${nutriments.sodium} g` : null },
-              ].map((row, idx) => (
-                <div
-                  key={idx}
-                  className={`flex items-center justify-between p-2 rounded-xl ${
-                    idx % 2 === 0
-                      ? isDark
-                        ? "bg-white/[0.03]"
-                        : "bg-black/[0.02]"
-                      : "bg-transparent"
-                  }`}
-                >
-                  <span className="font-medium text-stone-700 dark:text-stone-300">{row.label}</span>
-                  <span className="font-mono font-bold">
-                    {row.val !== null ? row.val : <span className="opacity-40 italic">Not available</span>}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ────── TAB 4: HEALTH INSIGHTS ────── */}
-        {activeTab === "health" && (
+        {/* ────── TAB 4: LABELS & CATEGORIES ────── */}
+        {activeTab === "labels" && (
           <div className="space-y-4">
-            {/* Qualified Evidence-based Observations */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider opacity-70">
-                Nutritional Observations
+            {/* Product Labels & Certifications */}
+            <div>
+              <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2 opacity-70">
+                Product Labels & Certifications
               </h4>
-              <div className="space-y-2">
-                {nutriments.protein !== null && nutriments.protein >= 3 && (
-                  <div className="p-3 rounded-2xl border text-xs bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-bold">Higher in Protein</p>
-                      <p className="text-[11px] opacity-80 mt-0.5">
-                        Contains {nutriments.protein}g protein per {servingSizeLabel}. Supports everyday muscle and body maintenance.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {nutriments.sugars !== null && nutriments.sugars > 10 ? (
-                  <div className="p-3 rounded-2xl border text-xs bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300 flex items-start gap-2.5">
-                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-bold">Contains Added Sugar</p>
-                      <p className="text-[11px] opacity-80 mt-0.5">
-                        Contains {nutriments.sugars}g sugar per {servingSizeLabel}. Moderate intake recommended if monitoring daily sugar intake.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-3 rounded-2xl border text-xs bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-bold">Moderate or Low Sugar</p>
-                      <p className="text-[11px] opacity-80 mt-0.5">
-                        Contains {nutriments.sugars !== null ? `${nutriments.sugars}g` : "minimal"} sugars per {servingSizeLabel}.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {allergens.length > 0 && (
-                  <div className="p-3 rounded-2xl border text-xs bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300 flex items-start gap-2.5">
-                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-bold">Declared Allergen Present</p>
-                      <p className="text-[11px] opacity-80 mt-0.5">
-                        Contains: {allergens.join(", ")}. Review ingredient breakdown if sensitive.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Dietary Suitability Breakdown */}
-            {dietary && Object.keys(dietary).length > 0 && (
-              <div className="space-y-2 pt-1">
-                <h4 className="text-xs font-bold uppercase tracking-wider opacity-70">
-                  Dietary Compatibility
-                </h4>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {Object.entries(dietary).map(([key, val]) => (
-                    <div
-                      key={key}
-                      className={`p-2.5 rounded-xl border ${
-                        val.status === "suitable" || val.status === "likely_suitable"
-                          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                          : "bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300"
+              {labelTags && labelTags.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {labelTags.map((lbl) => (
+                    <span
+                      key={lbl}
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border ${
+                        isDark
+                          ? "bg-emerald-950/40 text-emerald-300 border-emerald-800/40"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200"
                       }`}
                     >
-                      <p className="font-bold capitalize">{key}</p>
-                      <p className="text-[10.5px] opacity-80 mt-0.5 truncate">{val.label}</p>
-                    </div>
+                      <Sparkles className="w-3 h-3 text-emerald-500" />
+                      <span>{lbl}</span>
+                    </span>
                   ))}
                 </div>
+              ) : (
+                <p className="text-xs text-stone-500 dark:text-stone-400 italic">
+                  Information unavailable. No specific certification labels listed.
+                </p>
+              )}
+            </div>
+
+            {/* Product Categories */}
+            <div>
+              <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2 opacity-70">
+                Product Categories
+              </h4>
+              {categoryTags && categoryTags.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {categoryTags.map((cat) => (
+                    <span
+                      key={cat}
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border ${
+                        isDark
+                          ? "bg-white/[0.05] border-white/10 text-stone-300"
+                          : "bg-[#F7F3EA] border-[#E8DEC0] text-stone-700"
+                      }`}
+                    >
+                      <Layers className="w-3 h-3 opacity-60" />
+                      <span>{cat}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-stone-500 dark:text-stone-400 italic">
+                  No specific categories listed.
+                </p>
+              )}
+            </div>
+
+            {/* Open Food Facts Disclaimer Card matching reference */}
+            <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] text-xs leading-relaxed opacity-85">
+              <Info className="w-4 h-4 shrink-0 mt-0.5 text-stone-400" />
+              <div>
+                <p className="font-bold text-stone-800 dark:text-stone-200">Database Attribution & Verification</p>
+                <p className="text-[11.5px] text-stone-600 dark:text-stone-400 mt-0.5">
+                  This information is provided by Open Food Facts and may be incomplete. Always check the physical product packaging for the most accurate and up-to-date information.
+                </p>
               </div>
-            )}
+            </div>
           </div>
         )}
 

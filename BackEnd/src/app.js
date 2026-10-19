@@ -9,6 +9,7 @@ import healthRoutes from "./routes/health.routes.js";
 import syncRoutes from "./routes/sync.routes.js";
 import recipeRoutes from "./routes/recipe.routes.js";
 import productRoutes from "./routes/product.routes.js";
+import scannerRoutes from "./routes/scannerRoutes.js";
 import newsletterRoutes from "./routes/newsletter.routes.js";
 import supportRoutes from "./routes/support.routes.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.middleware.js";
@@ -114,6 +115,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/user", syncRoutes);
 app.use("/api/recipes", recipeRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/scanner", scannerRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/support", supportRoutes);
 

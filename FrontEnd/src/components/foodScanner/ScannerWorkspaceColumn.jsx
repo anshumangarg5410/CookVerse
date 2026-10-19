@@ -141,6 +141,7 @@ export default function ScannerWorkspaceColumn({
   const startCamera = async () => {
     setCameraError(null);
     setCameraStarting(true);
+    lastScannedBarcodeRef.current = "";
 
     try {
       const qrCodeId = "cookverse-camera-viewport";
@@ -321,8 +322,8 @@ export default function ScannerWorkspaceColumn({
       setQuickBarcodeError("Please enter a barcode number");
       return;
     }
-    if (!/^\d{8,14}$/.test(clean)) {
-      setQuickBarcodeError("Barcode must contain between 8 and 14 digits");
+    if (!/^\d{6,14}$/.test(clean)) {
+      setQuickBarcodeError("Barcode must contain between 6 and 14 numeric digits");
       return;
     }
     setQuickBarcodeError("");
@@ -577,9 +578,20 @@ export default function ScannerWorkspaceColumn({
 
             {/* Error Message if Camera / Upload Fails */}
             {cameraError && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-600 dark:text-amber-400">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <p className="leading-tight">{cameraError}</p>
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-600 dark:text-amber-400 space-y-1.5">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <p className="leading-tight">{cameraError}</p>
+                </div>
+                <div className="pl-6">
+                  <button
+                    type="button"
+                    onClick={() => setActiveMode("manual")}
+                    className="font-bold underline hover:opacity-80 cursor-pointer"
+                  >
+                    Enter barcode manually instead →
+                  </button>
+                </div>
               </div>
             )}
 

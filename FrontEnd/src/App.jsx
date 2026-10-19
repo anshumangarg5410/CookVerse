@@ -301,6 +301,16 @@ export default function App() {
             }
           />
           <Route
+            path="/scanner"
+            element={
+              <ProtectedRoute>
+                <PageTransition>
+                  <IngredientScannerPage />
+                </PageTransition>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/nutrition"
             element={
               <ProtectedRoute>

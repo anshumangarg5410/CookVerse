@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
+import { Leaf } from "lucide-react";
 import { toast } from "sonner";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
-import ScannerHero from "../components/foodScanner/ScannerHero";
 import RecentScansColumn from "../components/foodScanner/RecentScansColumn";
 import ScannerWorkspaceColumn from "../components/foodScanner/ScannerWorkspaceColumn";
 import ProductDetailsColumn from "../components/foodScanner/ProductDetailsColumn";
@@ -12,11 +12,10 @@ import productService from "../services/productService";
  * Integrates inside the authenticated DashboardLayout:
  * - Persistent hover-expandable Sidebar with Ingredient Scanner active
  * - Top Utility Bar with Breadcrumb: Dashboard | Ingredient Scanner
- * - Scanner Hero with warm cream gradient, 4 indicators, 3D mascot scanner
- * - 3-Column Responsive Layout:
- *   - Left (~25%): Recent Scans History (persisted in MongoDB backend)
- *   - Center (~33%): Barcode Camera Scanner, Label OCR, Manual Entry, 5 Reference Examples
- *   - Right (~42%): Product Details, 5 Tabs (Overview, Ingredients, Nutrition, Health Insights, Recipes)
+ * - Compact top header: "Ingredient Scanner" with leaf icon, subtitle, and compact info banner
+ * - Responsive 2-Column Food Tech Dashboard:
+ *   - Left (~28-30% on desktop): Scanner Workspace (Barcode, Label OCR, Manual) + Recent Scans
+ *   - Right (~70-72% on desktop): Expansive Product Analysis Dashboard (Identity, 5 Nutrition Cards, Ingredients, Allergens, Detailed Table)
  */
 export default function IngredientScannerPage() {
   const [history, setHistory] = useState([]);
@@ -53,6 +52,15 @@ export default function IngredientScannerPage() {
       if (!barcode) return;
       const cleanBarcode = String(barcode).trim();
       setSelectedBarcode(cleanBarcode);
+
+      // Validate barcode format before dispatching request
+      if (!/^\d{6,14}$/.test(cleanBarcode)) {
+        const errorMsg = "Invalid barcode. Barcode must contain 6 to 14 numeric digits.";
+        setLookupError(errorMsg);
+        toast.error(errorMsg);
+        return;
+      }
+
       setLoadingProduct(true);
       setLookupError("");
 
@@ -70,12 +78,17 @@ export default function IngredientScannerPage() {
             });
           }
         } else {
-          const errorMsg = res.message || `No product found for barcode ${cleanBarcode}`;
+          let errorMsg = res.message;
+          if (res.statusCode === 404 || !errorMsg) {
+            errorMsg = `Product not found for barcode ${cleanBarcode}. Check the number or try another product.`;
+          } else if (res.statusCode === 502) {
+            errorMsg = "External product database (Open Food Facts) is temporarily unavailable. Please try again in a few moments.";
+          }
           setLookupError(errorMsg);
           toast.error(errorMsg);
         }
       } catch (err) {
-        const errorMsg = err.message || "Product lookup failed";
+        const errorMsg = err.message || "Product lookup failed. Please check your internet connection.";
         setLookupError(errorMsg);
         toast.error(errorMsg);
       } finally {
@@ -85,7 +98,7 @@ export default function IngredientScannerPage() {
     [loadHistory]
   );
 
-  // Initial load: Fetch scan history & default Amul Taaza reference product
+  // Initial load: Fetch scan history & default product if barcode in query
   useEffect(() => {
     document.title = "Ingredient Scanner | CookVerse";
     let isMounted = true;
@@ -182,6 +195,13 @@ export default function IngredientScannerPage() {
             fat: null,
             carbohydrates: null,
           },
+          nutritionPer100g: {
+            calories: null,
+            protein: null,
+            carbohydrates: null,
+            sugar: null,
+            totalFat: null,
+          },
           categories: "Packaged Foods, Ingredient Analysis",
         };
 
@@ -206,9 +226,29 @@ export default function IngredientScannerPage() {
 
   return (
     <DashboardLayout>
-      <div className="w-full max-w-[1640px] mx-auto py-2 space-y-6">
-        {/* 1. Top Hero Section */}
-        <ScannerHero />
+      <div className="w-full max-w-[1640px] mx-auto py-2 space-y-5">
+        {/* 1. Compact Header (Replacing oversized promotional hero) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 dark:text-emerald-400 shrink-0 shadow-2xs">
+              <Leaf className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black font-serif tracking-tight text-stone-900 dark:text-white leading-tight">
+                Ingredient Scanner
+              </h1>
+              <p className="text-xs sm:text-[13px] text-stone-600 dark:text-stone-400 mt-0.5">
+                Scan a product to understand its ingredients, nutrition, allergens and more.
+              </p>
+            </div>
+          </div>
+
+          {/* Compact informational banner on the upper right */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-semibold self-start sm:self-auto shadow-2xs">
+            <span>Smarter Food Choices Everyday!</span>
+            <span>🧡</span>
+          </div>
+        </div>
 
         {/* 2. Error Alert Banner */}
         {lookupError && (
@@ -224,10 +264,17 @@ export default function IngredientScannerPage() {
           </div>
         )}
 
-        {/* 3. Three-Column Workspace Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-          {/* LEFT COLUMN: Recent Scans (~25% on desktop: 3/12) */}
-          <div className="lg:col-span-4 xl:col-span-3 order-2 lg:order-1">
+        {/* 3. Responsive Two-Column Workspace Layout */}
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-start">
+          {/* LEFT COLUMN: ~28-30% on desktop (Scanner controls + Recent Scans stacked) */}
+          <div className="w-full lg:w-[30%] shrink-0 flex flex-col gap-5">
+            <ScannerWorkspaceColumn
+              onBarcodeDetected={handleBarcodeDetected}
+              onAnalyzeLabel={handleAnalyzeLabel}
+              onManualProductCreated={handleManualProductCreated}
+              isScanning={loadingProduct}
+            />
+
             <RecentScansColumn
               history={history}
               loading={loadingHistory}
@@ -237,22 +284,22 @@ export default function IngredientScannerPage() {
             />
           </div>
 
-          {/* CENTER COLUMN: Scanner Workspace (~33% on desktop: 4/12) */}
-          <div className="lg:col-span-4 xl:col-span-4 order-1 lg:order-2">
-            <ScannerWorkspaceColumn
-              onBarcodeDetected={handleBarcodeDetected}
-              onAnalyzeLabel={handleAnalyzeLabel}
-              onManualProductCreated={handleManualProductCreated}
-              isScanning={loadingProduct}
-            />
-          </div>
-
-          {/* RIGHT COLUMN: Product Details & Nutrition Analysis (~42% on desktop: 5/12) */}
-          <div className="lg:col-span-4 xl:col-span-5 order-3">
+          {/* RIGHT COLUMN: ~70-72% on desktop (Expansive Product Analysis Dashboard) */}
+          <div className="w-full lg:w-[70%] min-w-0">
             <ProductDetailsColumn
               product={currentProduct}
               loading={loadingProduct}
               onToggleSave={handleToggleSave}
+              onScanAnother={() => {
+                setCurrentProduct(null);
+                setSelectedBarcode("");
+                setLookupError("");
+              }}
+              onStartScanning={() => {
+                setCurrentProduct(null);
+                setSelectedBarcode("");
+                setLookupError("");
+              }}
             />
           </div>
         </div>
