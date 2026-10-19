@@ -30,105 +30,10 @@ import { useAuth } from "../../context/AuthContext";
 import IngredientDecoder from "./IngredientDecoder";
 
 /**
- * Curated real recipes using scanned products/ingredients
+ * Retrieve suggested recipes for scanned product (dynamic generation via AI Kitchen)
  */
-function getSuggestedRecipes(productName = "", category = "") {
-  const nameLower = (productName + " " + category).toLowerCase();
-
-  if (nameLower.includes("milk") || nameLower.includes("dairy")) {
-    return [
-      {
-        id: "rec-1",
-        title: "Golden Turmeric Cardamom Latte",
-        time: "10 mins",
-        difficulty: "Easy",
-        calories: "140 kcal",
-        desc: "Warm spiced milk infused with fresh ground turmeric, cracked black pepper, and honey.",
-      },
-      {
-        id: "rec-2",
-        title: "Creamy Garlic Parmesan Sauce",
-        time: "15 mins",
-        difficulty: "Easy",
-        calories: "210 kcal",
-        desc: "Velvety homemade pasta sauce simmered with fresh milk, roasted garlic, and herbs.",
-      },
-      {
-        id: "rec-3",
-        title: "Mango Chia Pudding Bowl",
-        time: "5 mins + chill",
-        difficulty: "Quick",
-        calories: "180 kcal",
-        desc: "Nutrient-packed breakfast bowl with chia seeds hydrated in milk and fresh mango puree.",
-      },
-    ];
-  }
-
-  if (nameLower.includes("oil") || nameLower.includes("sunflower")) {
-    return [
-      {
-        id: "rec-4",
-        title: "Slow-Roasted Garlic & Herb Confit",
-        time: "35 mins",
-        difficulty: "Easy",
-        calories: "120 kcal",
-        desc: "Whole garlic cloves slowly poached in pure sunflower oil with rosemary and thyme.",
-      },
-      {
-        id: "rec-5",
-        title: "Crispy Sautéed Sesame Greens",
-        time: "12 mins",
-        difficulty: "Quick",
-        calories: "95 kcal",
-        desc: "Fresh Asian greens flash-seared at high heat in cooking oil with garlic and toasted sesame.",
-      },
-    ];
-  }
-
-  if (nameLower.includes("noodle") || nameLower.includes("maggi")) {
-    return [
-      {
-        id: "rec-6",
-        title: "Spicy Garlic Butter Stir-Fry Noodles",
-        time: "12 mins",
-        difficulty: "Easy",
-        calories: "320 kcal",
-        desc: "Wok-tossed noodles with bell peppers, spring onions, chili crunch, and aromatic garlic butter.",
-      },
-      {
-        id: "rec-7",
-        title: "Cheesy Masala Soupy Ramen",
-        time: "10 mins",
-        difficulty: "Quick",
-        calories: "350 kcal",
-        desc: "Rich spiced broth with melted mozzarella cheese, sweet corn, and soft-boiled egg.",
-      },
-    ];
-  }
-
-  if (nameLower.includes("coca") || nameLower.includes("coke") || nameLower.includes("soft drink") || nameLower.includes("beverage")) {
-    return [
-      {
-        id: "rec-8",
-        title: "Slow-Cooked BBQ Glazed Jackfruit",
-        time: "45 mins",
-        difficulty: "Medium",
-        calories: "220 kcal",
-        desc: "Tender pulled jackfruit simmered in a caramelized barbecue reduction using carbonated cola.",
-      },
-    ];
-  }
-
-  return [
-    {
-      id: "rec-gen-1",
-      title: `Chef's Creation with ${productName || "Ingredient"}`,
-      time: "20 mins",
-      difficulty: "Easy",
-      calories: "250 kcal",
-      desc: `Delicious balanced meal crafted around ${productName || "this ingredient"} for your weekly plan.`,
-    },
-  ];
+function getSuggestedRecipes() {
+  return [];
 }
 
 export default function ProductDetailsColumn({
@@ -1142,35 +1047,51 @@ export default function ProductDetailsColumn({
               </button>
             </div>
 
-            <div className="space-y-2.5">
-              {suggestedRecipes.map((rec) => (
-                <div
-                  key={rec.id}
-                  onClick={() => navigate(`/recipes?q=${encodeURIComponent(rec.title)}`)}
-                  className={`p-3 rounded-2xl border transition-all duration-200 cursor-pointer group ${
-                    isDark
-                      ? "bg-[#181C26] border-white/10 hover:border-[#FF922E]/40"
-                      : "bg-white border-[#EDE4D8] hover:border-[#FF922E]/50 shadow-2xs"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <ChefHat className="w-4 h-4 text-[#FF922E] shrink-0" />
-                      <h5 className="text-xs sm:text-[13px] font-bold group-hover:text-[#FF922E] transition-colors">
-                        {rec.title}
-                      </h5>
+            {suggestedRecipes && suggestedRecipes.length > 0 ? (
+              <div className="space-y-2.5">
+                {suggestedRecipes.map((rec) => (
+                  <div
+                    key={rec.id}
+                    onClick={() => navigate(`/recipes?q=${encodeURIComponent(rec.title)}`)}
+                    className={`p-3 rounded-2xl border transition-all duration-200 cursor-pointer group ${
+                      isDark
+                        ? "bg-[#181C26] border-white/10 hover:border-[#FF922E]/40"
+                        : "bg-white border-[#EDE4D8] hover:border-[#FF922E]/50 shadow-2xs"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <ChefHat className="w-4 h-4 text-[#FF922E] shrink-0" />
+                        <h5 className="text-xs sm:text-[13px] font-bold group-hover:text-[#FF922E] transition-colors">
+                          {rec.title}
+                        </h5>
+                      </div>
+                      <div className="flex items-center gap-1 text-[10.5px] font-medium text-stone-500 shrink-0">
+                        <Clock className="w-3 h-3" />
+                        <span>{rec.time}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1 text-[10.5px] font-medium text-stone-500 shrink-0">
-                      <Clock className="w-3 h-3" />
-                      <span>{rec.time}</span>
-                    </div>
+                    <p className="text-[11px] text-stone-600 dark:text-stone-400 mt-1 leading-snug">
+                      {rec.desc}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-stone-600 dark:text-stone-400 mt-1 leading-snug">
-                    {rec.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                className={`p-5 rounded-2xl border border-dashed text-center ${
+                  isDark ? "border-white/10 bg-white/[0.02]" : "border-stone-200 bg-stone-50/50"
+                }`}
+              >
+                <ChefHat className="w-7 h-7 mx-auto text-[#FF922E] mb-2 opacity-80" />
+                <p className="text-xs font-semibold text-stone-800 dark:text-stone-200">
+                  Ready to cook with {name || "this ingredient"}?
+                </p>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1 max-w-xs mx-auto">
+                  Use our AI Chef to create instant, personalized recipes with this product.
+                </p>
+              </div>
+            )}
 
             {/* AI Generator CTA button */}
             <button
