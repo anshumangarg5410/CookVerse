@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Share,
-  Alert,
+  Dimensions,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -20,34 +21,43 @@ import {
   Flame,
   Wheat,
   Droplet,
-  Leaf,
-  Info,
-  Check,
-  X,
+  Sparkles,
   ShieldCheck,
   AlertTriangle,
-  BookmarkCheck,
-  Sparkles,
+  Info,
+  Copy,
+  Check,
+  ArrowRight,
+  Barcode as BarcodeIcon,
+  Leaf,
+  Tag,
+  FileText,
+  RotateCcw,
 } from "lucide-react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { productService } from "../../services/productService";
 import { ScannedProduct } from "../../types";
-import { Layout } from "../../constants/Layout";
 
-type ProductTab = "overview" | "nutrition" | "ingredients" | "analysis";
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
+type ProductTab = "overview" | "nutrition" | "ingredients" | "alerts";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { barcode } = useLocalSearchParams<{ barcode: string }>();
 
-  const [activeTab, setActiveTab] = useState<ProductTab>("overview");
+  // State
   const [product, setProduct] = useState<ScannedProduct | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<ProductTab>("overview");
   const [isSaved, setIsSaved] = useState(false);
-  const [isHistorySaved, setIsHistorySaved] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
   const [imageError, setImageError] = useState(false);
+
+  // Animated transition
+  const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (barcode) {
@@ -62,11 +72,16 @@ export default function ProductDetailsScreen() {
       if (data) {
         setProduct(data);
         setIsSaved(!!data.isSaved);
-        // Record in scan history automatically
+        // Automatically ensure it is in history
         productService.saveProductToHistory(data);
       }
     } finally {
       setIsLoading(false);
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 350,
+        useNativeDriver: true,
+      }).start();
     }
   };
 
@@ -79,15 +94,9 @@ export default function ProductDetailsScreen() {
     try {
       await productService.toggleProductFavorite(product);
     } catch {
+      // Revert if error
       setIsSaved(!nextSaved);
     }
-  };
-
-  const handleSaveToHistory = async () => {
-    if (!product) return;
-    setIsHistorySaved(true);
-    await productService.saveProductToHistory(product);
-    Alert.alert("Saved", `"${product.name}" has been recorded to your scan history.`);
   };
 
   const handleShare = async () => {
@@ -99,18 +108,34 @@ export default function ProductDetailsScreen() {
     } catch {}
   };
 
+  const handleCopyBarcode = () => {
+    if (!product) return;
+    setIsCopied(true);
+    setTimeout(() => {
+      setIsCopied(false);
+    }, 2000);
+  };
+
+  // ─────────────────────────────────────────────────────────────
+  // LOADING STATE
+  // ─────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: isDark ? "#12100E" : "#FFFDFC" }]}
+        edges={["top", "bottom"]}
+      >
         <View style={styles.topHeader}>
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => router.back()}
-            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#241E1A" : "#F4ECE1" }]}
+            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#1E1A17" : "#F4ECE1" }]}
           >
             <ArrowLeft size={18} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
-        <View style={styles.centerLoading}>
+
+        <View style={styles.centerLoadingWrap}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={[styles.centerLoadingText, { color: colors.textSecondary }]}>
             Loading product details...
@@ -120,49 +145,93 @@ export default function ProductDetailsScreen() {
     );
   }
 
+  // ─────────────────────────────────────────────────────────────
+  // NOT FOUND STATE
+  // ─────────────────────────────────────────────────────────────
   if (!product) {
     return (
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: isDark ? "#12100E" : "#FFFDFC" }]}
+        edges={["top", "bottom"]}
+      >
         <View style={styles.topHeader}>
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => router.back()}
-            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#241E1A" : "#F4ECE1" }]}
+            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#1E1A17" : "#F4ECE1" }]}
           >
             <ArrowLeft size={18} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
-        <View style={styles.centerLoading}>
-          <AlertTriangle size={48} color="#EF4444" />
+
+        <View style={styles.centerLoadingWrap}>
+          <View
+            style={[
+              styles.notFoundIconCircle,
+              { backgroundColor: isDark ? "rgba(239, 68, 68, 0.15)" : "#FEE2E2" },
+            ]}
+          >
+            <AlertTriangle size={36} color="#EF4444" />
+          </View>
+
           <Text style={[styles.notFoundTitle, { color: colors.textPrimary }]}>
             Product Not Found
           </Text>
           <Text style={[styles.notFoundDesc, { color: colors.textSecondary }]}>
-            No product details found for barcode: {barcode}
+            No product information found for barcode: {barcode}
           </Text>
+
           <TouchableOpacity
+            activeOpacity={0.88}
             onPress={() => router.back()}
-            style={[styles.returnBtn, { backgroundColor: colors.primary }]}
+            style={[styles.scanAnotherBtn, { backgroundColor: colors.primary, marginTop: 20 }]}
           >
-            <Text style={styles.returnBtnText}>Scan Another Product</Text>
+            <RotateCcw size={16} color="#FFFFFF" />
+            <Text style={styles.scanAnotherBtnText}>Scan Another Product</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
   }
 
-  const { nutriments, analysis, dietary, overallAssessment } = product;
+  // Extract nutritional values per 100g safely (never forcing null to 0)
+  const nut = product.nutritionPer100g;
+  const calories = nut?.calories ?? product.nutriments?.energy ?? null;
+  const protein = nut?.protein ?? product.nutriments?.protein ?? null;
+  const carbs = nut?.carbohydrates ?? product.nutriments?.carbohydrates ?? null;
+  const sugar = nut?.sugar ?? product.nutriments?.sugars ?? null;
+  const totalFat = nut?.totalFat ?? product.nutriments?.fat ?? null;
+  const satFat = nut?.saturatedFat ?? product.nutriments?.saturatedFat ?? null;
+  const transFat = nut?.transFat ?? product.nutriments?.transFat ?? null;
+  const fibre = nut?.fibre ?? product.nutriments?.fiber ?? null;
+  const sodium = nut?.sodium ?? product.nutriments?.sodium ?? null;
+  const salt = nut?.salt ?? product.nutriments?.salt ?? null;
+
+  // Sodium display: convert grams to mg if < 1g
+  const formatSodium = (val: number | null) => {
+    if (val === null || val === undefined) return "Unavailable";
+    if (val < 1) {
+      return `${Math.round(val * 1000)} mg`;
+    }
+    return `${val} g`;
+  };
+
+  const formatNutrient = (val: number | null, unit: string = "g") => {
+    if (val === null || val === undefined) return "Unavailable";
+    return `${val} ${unit}`;
+  };
 
   return (
     <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
+      style={[styles.safeArea, { backgroundColor: isDark ? "#12100E" : "#FFFDFC" }]}
       edges={["top"]}
     >
-      {/* ── Top Bar: Back, Favorite, Share ── */}
+      {/* ── TOP HEADER (Screens 4 & 5) ── */}
       <View style={styles.topHeader}>
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => router.back()}
-          style={[styles.headerIconBtn, { backgroundColor: isDark ? "#241E1A" : "#F4ECE1" }]}
+          style={[styles.headerIconBtn, { backgroundColor: isDark ? "#1E1A17" : "#F4ECE1" }]}
         >
           <ArrowLeft size={18} color={colors.textPrimary} />
         </TouchableOpacity>
@@ -170,8 +239,16 @@ export default function ProductDetailsScreen() {
         <View style={styles.headerRightActions}>
           <TouchableOpacity
             activeOpacity={0.8}
+            onPress={handleShare}
+            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#1E1A17" : "#F4ECE1" }]}
+          >
+            <Share2 size={18} color={colors.textPrimary} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
             onPress={handleToggleFavorite}
-            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#241E1A" : "#F4ECE1" }]}
+            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#1E1A17" : "#F4ECE1" }]}
           >
             <Heart
               size={18}
@@ -179,816 +256,722 @@ export default function ProductDetailsScreen() {
               fill={isSaved ? "#EF4444" : "transparent"}
             />
           </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={handleShare}
-            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#241E1A" : "#F4ECE1" }]}
-          >
-            <Share2 size={18} color={colors.textPrimary} />
-          </TouchableOpacity>
         </View>
       </View>
 
-      {/* ── Segmented Tab Control (Screens 5, 6, 7, 8) ── */}
-      <View
-        style={[
-          styles.tabBarWrapper,
-          {
-            backgroundColor: isDark ? "#1C1815" : "#FFF7EB",
-            borderBottomColor: isDark ? "#2B241E" : "#F2E3D0",
-          },
-        ]}
-      >
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabBarScroll}
-        >
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => setActiveTab("overview")}
-            style={[styles.tabItem, activeTab === "overview" && styles.tabItemActive]}
-          >
-            <Text
-              style={[
-                styles.tabItemText,
-                { color: activeTab === "overview" ? colors.primary : colors.textSecondary },
-                activeTab === "overview" && styles.tabItemTextActive,
-              ]}
-            >
-              Overview
-            </Text>
-            {activeTab === "overview" && (
-              <View style={[styles.tabActiveIndicator, { backgroundColor: colors.primary }]} />
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => setActiveTab("nutrition")}
-            style={[styles.tabItem, activeTab === "nutrition" && styles.tabItemActive]}
-          >
-            <Text
-              style={[
-                styles.tabItemText,
-                { color: activeTab === "nutrition" ? colors.primary : colors.textSecondary },
-                activeTab === "nutrition" && styles.tabItemTextActive,
-              ]}
-            >
-              Nutrition
-            </Text>
-            {activeTab === "nutrition" && (
-              <View style={[styles.tabActiveIndicator, { backgroundColor: colors.primary }]} />
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => setActiveTab("ingredients")}
-            style={[styles.tabItem, activeTab === "ingredients" && styles.tabItemActive]}
-          >
-            <Text
-              style={[
-                styles.tabItemText,
-                { color: activeTab === "ingredients" ? colors.primary : colors.textSecondary },
-                activeTab === "ingredients" && styles.tabItemTextActive,
-              ]}
-            >
-              Ingredients
-            </Text>
-            {activeTab === "ingredients" && (
-              <View style={[styles.tabActiveIndicator, { backgroundColor: colors.primary }]} />
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => setActiveTab("analysis")}
-            style={[styles.tabItem, activeTab === "analysis" && styles.tabItemActive]}
-          >
-            <Text
-              style={[
-                styles.tabItemText,
-                { color: activeTab === "analysis" ? colors.primary : colors.textSecondary },
-                activeTab === "analysis" && styles.tabItemTextActive,
-              ]}
-            >
-              Analysis
-            </Text>
-            {activeTab === "analysis" && (
-              <View style={[styles.tabActiveIndicator, { backgroundColor: colors.primary }]} />
-            )}
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
-
       <ScrollView
+        style={styles.mainScrollView}
+        contentContainerStyle={styles.mainScrollContent}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
       >
-        {/* ══════════════════════════════════════════════════════════════
-            TAB 1: PRODUCT OVERVIEW (Screen 5 Design)
-           ══════════════════════════════════════════════════════════════ */}
-        {activeTab === "overview" && (
-          <View style={styles.tabContent}>
-            {/* Product Image Card */}
+        <Animated.View style={{ opacity: fadeAnim }}>
+          {/* ── PRODUCT CARD HEADER (Screen 4) ── */}
+          <View style={styles.productHeroHeader}>
+            {/* Left: Thumbnail Image */}
             <View
               style={[
                 styles.productImageCard,
                 {
-                  backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
+                  backgroundColor: isDark ? "#1C1815" : "#F8F4EE",
                   borderColor: isDark ? "#28231E" : "#EFE6D9",
                 },
               ]}
             >
-              <Image
-                source={
-                  !imageError && product.imageUrl
-                    ? { uri: product.imageUrl }
-                    : require("../../assets/images/recipes/recipe-pasta-card.png")
-                }
-                style={styles.productImage}
-                resizeMode="contain"
-                onError={() => setImageError(true)}
-              />
-            </View>
-
-            {/* Product Meta: Title, Brand, Quantity */}
-            <View style={styles.productMetaWrap}>
-              <Text style={[styles.productName, { color: colors.textPrimary }]}>
-                {product.name}
-              </Text>
-
-              <Text style={[styles.productBrand, { color: colors.textSecondary }]}>
-                {product.brand}
-                {product.quantity ? ` • ${product.quantity}` : ""}
-              </Text>
-
-              {/* Source Badge */}
-              <View
-                style={[
-                  styles.sourceBadge,
-                  {
-                    backgroundColor: isDark ? "rgba(16, 185, 129, 0.15)" : "#ECFDF5",
-                    borderColor: isDark ? "rgba(16, 185, 129, 0.3)" : "#A7F3D0",
-                  },
-                ]}
-              >
-                <CheckCircle2 size={13} color="#10B981" />
-                <Text style={styles.sourceBadgeText}>Found in Open Food Facts</Text>
-              </View>
-            </View>
-
-            {/* "Why people scan this product?" Card (Matching Screen 5) */}
-            <View
-              style={[
-                styles.whyScanCard,
-                {
-                  backgroundColor: isDark ? "#211D19" : "#FFF9F0",
-                  borderColor: isDark ? "#2D2822" : "#F4E8D7",
-                },
-              ]}
-            >
-              <Text style={[styles.whyScanTitle, { color: colors.textPrimary }]}>
-                Why people scan this product?
-              </Text>
-
-              <View style={styles.whyScanList}>
-                <View style={styles.whyScanItem}>
-                  <Check size={16} color="#10B981" strokeWidth={2.4} />
-                  <Text style={[styles.whyScanItemText, { color: colors.textSecondary }]}>
-                    Check ingredients
-                  </Text>
-                </View>
-
-                <View style={styles.whyScanItem}>
-                  <Check size={16} color="#10B981" strokeWidth={2.4} />
-                  <Text style={[styles.whyScanItemText, { color: colors.textSecondary }]}>
-                    See nutritional information
-                  </Text>
-                </View>
-
-                <View style={styles.whyScanItem}>
-                  <Check size={16} color="#10B981" strokeWidth={2.4} />
-                  <Text style={[styles.whyScanItemText, { color: colors.textSecondary }]}>
-                    Find if it matches your diet
-                  </Text>
-                </View>
-
-                <View style={styles.whyScanItem}>
-                  <Check size={16} color="#10B981" strokeWidth={2.4} />
-                  <Text style={[styles.whyScanItemText, { color: colors.textSecondary }]}>
-                    Make informed food choices
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Quick Tab Jump Tiles */}
-            <View style={styles.quickNavRow}>
-              <TouchableOpacity
-                onPress={() => setActiveTab("nutrition")}
-                style={[
-                  styles.quickNavTile,
-                  {
-                    backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
-                    borderColor: isDark ? "#28231E" : "#EFE6D9",
-                  },
-                ]}
-              >
-                <Flame size={18} color="#FF7200" />
-                <Text style={[styles.quickNavTileText, { color: colors.textPrimary }]}>
-                  Nutrition
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setActiveTab("ingredients")}
-                style={[
-                  styles.quickNavTile,
-                  {
-                    backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
-                    borderColor: isDark ? "#28231E" : "#EFE6D9",
-                  },
-                ]}
-              >
-                <Wheat size={18} color="#D97706" />
-                <Text style={[styles.quickNavTileText, { color: colors.textPrimary }]}>
-                  Ingredients
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setActiveTab("analysis")}
-                style={[
-                  styles.quickNavTile,
-                  {
-                    backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
-                    borderColor: isDark ? "#28231E" : "#EFE6D9",
-                  },
-                ]}
-              >
-                <ShieldCheck size={18} color="#10B981" />
-                <Text style={[styles.quickNavTileText, { color: colors.textPrimary }]}>
-                  Analysis
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Bottom Actions: Add to Favorites & Save to History (Matching Screen 5) */}
-            <View style={styles.overviewActions}>
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={handleToggleFavorite}
-                style={[
-                  styles.outlineActionBtn,
-                  {
-                    backgroundColor: isDark ? "#241E1A" : "#FFF7EB",
-                    borderColor: isDark ? "#38302A" : "#F4DEC7",
-                  },
-                ]}
-              >
-                <Heart
-                  size={16}
-                  color={isSaved ? "#EF4444" : colors.primary}
-                  fill={isSaved ? "#EF4444" : "transparent"}
+              {product.imageUrl && !imageError ? (
+                <Image
+                  source={{ uri: product.imageUrl }}
+                  style={styles.productImage}
+                  resizeMode="contain"
+                  onError={() => setImageError(true)}
                 />
-                <Text style={[styles.outlineActionBtnText, { color: colors.primary }]}>
-                  {isSaved ? "Saved to Favorites" : "Add to Favorites"}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.88}
-                onPress={handleSaveToHistory}
-                style={[
-                  styles.primaryActionBtn,
-                  { backgroundColor: isHistorySaved ? "#10B981" : colors.primary },
-                ]}
-              >
-                {isHistorySaved ? (
-                  <Check size={16} color="#FFFFFF" strokeWidth={2.4} />
-                ) : (
-                  <BookmarkCheck size={16} color="#FFFFFF" />
-                )}
-                <Text style={styles.primaryActionBtnText}>
-                  {isHistorySaved ? "Recorded in History" : "Save to History"}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
-        {/* ══════════════════════════════════════════════════════════════
-            TAB 2: NUTRITIONAL INFORMATION (Screen 6 Design)
-           ══════════════════════════════════════════════════════════════ */}
-        {activeTab === "nutrition" && (
-          <View style={styles.tabContent}>
-            <View style={styles.sectionHeaderWrap}>
-              <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>
-                Nutritional Information
-              </Text>
-              <Text style={[styles.sectionSubBasis, { color: colors.textSecondary }]}>
-                (per 100 g)
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.nutrientsListCard,
-                {
-                  backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
-                  borderColor: isDark ? "#28231E" : "#EFE6D9",
-                },
-              ]}
-            >
-              {/* Row 1: Energy */}
-              <View style={[styles.nutrientRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.nutrientLeft}>
-                  <Flame size={18} color="#EF4444" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Energy</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.energy !== null ? `${nutriments.energy} kcal` : "Not available"}
-                </Text>
-              </View>
-
-              {/* Row 2: Protein */}
-              <View style={[styles.nutrientRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.nutrientLeft}>
-                  <Wheat size={18} color="#10B981" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Protein</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.protein !== null ? `${nutriments.protein} g` : "Not available"}
-                </Text>
-              </View>
-
-              {/* Row 3: Carbohydrates */}
-              <View style={[styles.nutrientRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.nutrientLeft}>
-                  <Sparkles size={18} color="#F59E0B" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Carbohydrates</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.carbohydrates !== null ? `${nutriments.carbohydrates} g` : "Not available"}
-                </Text>
-              </View>
-
-              {/* Row 4: Total Sugars */}
-              <View style={[styles.nutrientRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.nutrientLeft}>
-                  <Droplet size={18} color="#EC4899" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Total Sugars</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.sugars !== null ? `${nutriments.sugars} g` : "Not available"}
-                </Text>
-              </View>
-
-              {/* Row 5: Total Fat */}
-              <View style={[styles.nutrientRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.nutrientLeft}>
-                  <Droplet size={18} color="#EAB308" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Total Fat</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.fat !== null ? `${nutriments.fat} g` : "Not available"}
-                </Text>
-              </View>
-
-              {/* Row 6: Saturated Fat */}
-              <View style={[styles.nutrientRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.nutrientLeft}>
-                  <Droplet size={18} color="#EF4444" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Saturated Fat</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.saturatedFat !== null ? `${nutriments.saturatedFat} g` : "Not available"}
-                </Text>
-              </View>
-
-              {/* Row 7: Fiber */}
-              <View style={[styles.nutrientRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.nutrientLeft}>
-                  <Leaf size={18} color="#10B981" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Fiber</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.fiber !== null ? `${nutriments.fiber} g` : "Not available"}
-                </Text>
-              </View>
-
-              {/* Row 8: Salt */}
-              <View style={[styles.nutrientRow, { borderBottomWidth: 0 }]}>
-                <View style={styles.nutrientLeft}>
-                  <Info size={18} color="#3B82F6" />
-                  <Text style={[styles.nutrientLabel, { color: colors.textPrimary }]}>Salt</Text>
-                </View>
-                <Text style={[styles.nutrientValue, { color: colors.textPrimary }]}>
-                  {nutriments.salt !== null ? `${nutriments.salt} g` : "Not available"}
-                </Text>
-              </View>
-            </View>
-
-            {/* Disclaimer Footer Note (Screen 6) */}
-            <View style={styles.disclaimerRow}>
-              <Info size={14} color={colors.textSecondary} />
-              <Text style={[styles.disclaimerText, { color: colors.textSecondary }]}>
-                Values are per 100 g and may vary by region or product variant.
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* ══════════════════════════════════════════════════════════════
-            TAB 3: INGREDIENTS & ANALYSIS (Screen 7 Design)
-           ══════════════════════════════════════════════════════════════ */}
-        {activeTab === "ingredients" && (
-          <View style={styles.tabContent}>
-            {/* Section A: Ingredients */}
-            <View style={styles.sectionHeaderWrap}>
-              <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>
-                Ingredients
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.ingredientsCard,
-                {
-                  backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
-                  borderColor: isDark ? "#28231E" : "#EFE6D9",
-                },
-              ]}
-            >
-              <Text style={[styles.ingredientsText, { color: colors.textSecondary }]}>
-                {product.ingredientsText ||
-                  "Detailed ingredient list is not available on Open Food Facts for this product. Please refer to packaging."}
-              </Text>
-
-              {/* Allergen Pills */}
-              {product.allergens && product.allergens.length > 0 && (
-                <View style={styles.allergenPillsRow}>
-                  {product.allergens.map((alg) => (
-                    <View
-                      key={alg}
-                      style={[
-                        styles.allergenPill,
-                        {
-                          backgroundColor: isDark ? "rgba(234, 88, 12, 0.15)" : "#FFF2EB",
-                          borderColor: isDark ? "rgba(234, 88, 12, 0.3)" : "#FED7AA",
-                        },
-                      ]}
-                    >
-                      <AlertTriangle size={12} color="#EA580C" />
-                      <Text style={[styles.allergenPillText, { color: "#EA580C" }]}>
-                        Contains {alg}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
+              ) : (
+                <Image
+                  source={require("../../assets/images/scanner-mascot.png")}
+                  style={styles.productImage}
+                  resizeMode="contain"
+                />
               )}
             </View>
 
-            {/* Section B: Ingredient Analysis (Screen 7) */}
-            <View style={[styles.sectionHeaderWrap, { marginTop: 18 }]}>
-              <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>
-                Ingredient Analysis
-              </Text>
-              <Info size={14} color={colors.textSecondary} />
-            </View>
+            {/* Right: Product Name, Brand, and Found Badge */}
+            <View style={styles.productHeroInfo}>
+              {/* Product Found Badge (Screen 4) */}
+              <View style={styles.productFoundBadge}>
+                <CheckCircle2 size={12} color="#10B981" />
+                <Text style={styles.productFoundText}>Product Found</Text>
+              </View>
 
-            <View style={styles.analysisCardsStack}>
-              {analysis.warnings.map((warn) => {
-                const isSuccess = warn.level === "success";
-                const isWarning = warn.level === "warning";
-                return (
-                  <View
-                    key={warn.id}
-                    style={[
-                      styles.analysisCardItem,
-                      {
-                        backgroundColor: isSuccess
-                          ? isDark
-                            ? "rgba(16, 185, 129, 0.1)"
-                            : "#ECFDF5"
-                          : isDark
-                          ? "#211A15"
-                          : "#FFF8F0",
-                        borderColor: isSuccess
-                          ? isDark
-                            ? "rgba(16, 185, 129, 0.25)"
-                            : "#A7F3D0"
-                          : isDark
-                          ? "#3D2B1F"
-                          : "#FCE4CC",
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.analysisCardIconWrap,
-                        {
-                          backgroundColor: isSuccess
-                            ? isDark
-                              ? "rgba(16, 185, 129, 0.2)"
-                              : "#D1FAE5"
-                            : isDark
-                            ? "rgba(255, 122, 0, 0.2)"
-                            : "#FFEDD5",
-                        },
-                      ]}
-                    >
-                      {isSuccess ? (
-                        <CheckCircle2 size={16} color="#10B981" />
-                      ) : (
-                        <AlertTriangle size={16} color="#F97316" />
-                      )}
-                    </View>
-                    <View style={styles.analysisCardTextWrap}>
-                      <Text
-                        style={[
-                          styles.analysisCardTitle,
-                          { color: isSuccess ? "#10B981" : colors.textPrimary },
-                        ]}
-                      >
-                        {warn.title}
-                      </Text>
-                      <Text
-                        style={[styles.analysisCardDesc, { color: colors.textSecondary }]}
-                      >
-                        {warn.description}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
+              <Text
+                style={[styles.productHeroTitle, { color: colors.textPrimary }]}
+                numberOfLines={2}
+              >
+                {product.name}
+              </Text>
+
+              <Text
+                style={[styles.productHeroBrand, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {product.brand}
+              </Text>
             </View>
           </View>
-        )}
 
-        {/* ══════════════════════════════════════════════════════════════
-            TAB 4: DIETARY SUITABILITY & ANALYSIS (Screen 8 Design)
-           ══════════════════════════════════════════════════════════════ */}
-        {activeTab === "analysis" && (
-          <View style={styles.tabContent}>
-            {/* Section A: Overall Assessment Hero Card (Screen 8) */}
-            <View style={styles.sectionHeaderWrap}>
-              <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>
-                Overall Assessment
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.overallAssessmentCard,
-                {
-                  backgroundColor: isDark ? "#281D14" : "#FFF7EB",
-                  borderColor: isDark ? "#4A3320" : "#FEE6CD",
-                },
-              ]}
-            >
-              <View style={styles.overallAssessmentTopRow}>
+          {/* Category Tags Row (Screen 4) */}
+          {product.categories && product.categories.length > 0 && (
+            <View style={styles.categoryPillsRow}>
+              {product.categories.slice(0, 4).map((cat, idx) => (
                 <View
+                  key={idx}
                   style={[
-                    styles.overallAssessmentIconWrap,
-                    { backgroundColor: isDark ? "rgba(234, 88, 12, 0.2)" : "#FED7AA" },
-                  ]}
-                >
-                  <Leaf size={20} color="#EA580C" />
-                </View>
-                <View style={styles.overallAssessmentTitleWrap}>
-                  <Text style={[styles.overallAssessmentTitle, { color: "#EA580C" }]}>
-                    {overallAssessment.title}
-                  </Text>
-                  <Text
-                    style={[styles.overallAssessmentDesc, { color: colors.textSecondary }]}
-                  >
-                    {overallAssessment.description}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Section B: Dietary Compatibility (Screen 8) */}
-            <View style={[styles.sectionHeaderWrap, { marginTop: 18 }]}>
-              <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>
-                Dietary Compatibility
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.dietaryListCard,
-                {
-                  backgroundColor: isDark ? "#1C1917" : "#FFFFFF",
-                  borderColor: isDark ? "#28231E" : "#EFE6D9",
-                },
-              ]}
-            >
-              {/* Vegetarian */}
-              <View style={[styles.dietaryRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.dietaryRowLeft}>
-                  {dietary.vegetarian.status === "likely_suitable" ? (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#10B981" }]}>
-                      <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  ) : (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#EF4444" }]}>
-                      <X size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  )}
-                  <Text style={[styles.dietaryItemName, { color: colors.textPrimary }]}>
-                    Vegetarian
-                  </Text>
-                </View>
-                <Text
-                  style={[
-                    styles.dietaryItemStatusText,
+                    styles.categoryPill,
                     {
-                      color:
-                        dietary.vegetarian.status === "likely_suitable"
-                          ? "#10B981"
-                          : "#EF4444",
+                      backgroundColor: isDark ? "#1E1A17" : "#F3EBE0",
+                      borderColor: isDark ? "#2D2620" : "#E5DACB",
                     },
                   ]}
                 >
-                  {dietary.vegetarian.label}
+                  <Text style={[styles.categoryPillText, { color: colors.textSecondary }]}>
+                    {cat}
+                  </Text>
+                </View>
+              ))}
+              {/* Optional Food Type tag */}
+              <View
+                style={[
+                  styles.categoryPill,
+                  {
+                    backgroundColor: isDark ? "rgba(255, 114, 0, 0.12)" : "#FFF3E5",
+                    borderColor: isDark ? "rgba(255, 114, 0, 0.25)" : "#FBD8B5",
+                  },
+                ]}
+              >
+                <Text style={[styles.categoryPillText, { color: colors.primary }]}>
+                  {product.quantity || "Processed Food"}
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {/* Barcode Row with Copy Icon (Screen 4) */}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleCopyBarcode}
+            style={[
+              styles.barcodeRowCard,
+              {
+                backgroundColor: isDark ? "#1A1613" : "#F7F2EB",
+                borderColor: isDark ? "#28231E" : "#EFE6D9",
+              },
+            ]}
+          >
+            <View style={styles.barcodeIconWrap}>
+              <View style={[styles.stripeMini, { width: 2, height: 16 }]} />
+              <View style={[styles.stripeMini, { width: 3, height: 16 }]} />
+              <View style={[styles.stripeMini, { width: 1.5, height: 16 }]} />
+              <View style={[styles.stripeMini, { width: 3, height: 16 }]} />
+              <View style={[styles.stripeMini, { width: 2, height: 16 }]} />
+            </View>
+
+            <Text style={[styles.barcodeNumberText, { color: colors.textPrimary }]}>
+              {product.barcode}
+            </Text>
+
+            <View style={styles.barcodeCopyBtn}>
+              {isCopied ? (
+                <Check size={14} color="#10B981" />
+              ) : (
+                <Copy size={14} color={colors.textSecondary} />
+              )}
+            </View>
+          </TouchableOpacity>
+
+          {/* ── 4 SEGMENTED TABS (Screens 5-8) ── */}
+          <View
+            style={[
+              styles.tabSelectorWrap,
+              {
+                backgroundColor: isDark ? "#1A1714" : "#F3EBE0",
+                borderColor: isDark ? "#28231E" : "#E5DACB",
+              },
+            ]}
+          >
+            {(["overview", "nutrition", "ingredients", "alerts"] as ProductTab[]).map((tab) => {
+              const isActive = activeTab === tab;
+              const labels: Record<ProductTab, string> = {
+                overview: "Overview",
+                nutrition: "Nutrition",
+                ingredients: "Ingredients",
+                alerts: "Alerts",
+              };
+
+              return (
+                <TouchableOpacity
+                  key={tab}
+                  activeOpacity={0.85}
+                  onPress={() => setActiveTab(tab)}
+                  style={[
+                    styles.tabItemBtn,
+                    isActive && [styles.tabItemBtnActive, { backgroundColor: colors.primary }],
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.tabItemText,
+                      isActive ? styles.tabItemTextActive : { color: colors.textSecondary },
+                    ]}
+                  >
+                    {labels[tab]}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* ── TAB 1: OVERVIEW (Screen 4 & 5) ── */}
+          {activeTab === "overview" && (
+            <View style={styles.tabContentContainer}>
+              {/* Nutrition Overview Header (Screen 4) */}
+              <View style={styles.sectionTitleRow}>
+                <Flame size={18} color={colors.primary} />
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Nutrition Overview
+                </Text>
+                <Text style={[styles.sectionSubtitleBasis, { color: colors.textSecondary }]}>
+                  ({product.servingSize || "per 100 g"})
                 </Text>
               </View>
 
-              {/* Vegan */}
-              <View style={[styles.dietaryRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.dietaryRowLeft}>
-                  {dietary.vegan.status === "likely_suitable" ? (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#10B981" }]}>
-                      <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  ) : (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#EF4444" }]}>
-                      <X size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  )}
-                  <Text style={[styles.dietaryItemName, { color: colors.textPrimary }]}>
-                    Vegan
-                  </Text>
-                </View>
-                <View style={styles.dietaryReasonWrap}>
-                  <Text
+              {/* 5 Distinct Colored Cards (Screen 4) */}
+              <View style={styles.nutritionGridContainer}>
+                {/* Top Row: 3 cards */}
+                <View style={styles.nutritionRow3}>
+                  {/* Card 1: Calories (Red) */}
+                  <View
                     style={[
-                      styles.dietaryItemStatusText,
+                      styles.nutritionMetricCard,
                       {
-                        color:
-                          dietary.vegan.status === "likely_suitable"
-                            ? "#10B981"
-                            : "#EF4444",
+                        backgroundColor: isDark ? "#211616" : "#FEF2F2",
+                        borderColor: isDark ? "#3B2121" : "#FEE2E2",
                       },
                     ]}
                   >
-                    {dietary.vegan.label}
-                  </Text>
-                  {dietary.vegan.reason ? (
-                    <Text style={[styles.dietaryReasonText, { color: colors.textSecondary }]}>
-                      {dietary.vegan.reason}
+                    <Flame size={18} color="#EF4444" />
+                    <Text style={[styles.metricCardValue, { color: colors.textPrimary }]}>
+                      {calories !== null ? `${calories}` : "—"}
                     </Text>
-                  ) : null}
+                    <Text style={[styles.metricCardUnit, { color: colors.textSecondary }]}>
+                      kcal
+                    </Text>
+                    <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
+                      Calories
+                    </Text>
+                  </View>
+
+                  {/* Card 2: Protein (Green) */}
+                  <View
+                    style={[
+                      styles.nutritionMetricCard,
+                      {
+                        backgroundColor: isDark ? "#142119" : "#F0FDF4",
+                        borderColor: isDark ? "#1B3826" : "#DCFCE7",
+                      },
+                    ]}
+                  >
+                    <Leaf size={18} color="#10B981" />
+                    <Text style={[styles.metricCardValue, { color: colors.textPrimary }]}>
+                      {protein !== null ? `${protein} g` : "—"}
+                    </Text>
+                    <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
+                      Protein
+                    </Text>
+                  </View>
+
+                  {/* Card 3: Carbs (Amber) */}
+                  <View
+                    style={[
+                      styles.nutritionMetricCard,
+                      {
+                        backgroundColor: isDark ? "#241D12" : "#FFFBEB",
+                        borderColor: isDark ? "#3D2E17" : "#FEF3C7",
+                      },
+                    ]}
+                  >
+                    <Wheat size={18} color="#F59E0B" />
+                    <Text style={[styles.metricCardValue, { color: colors.textPrimary }]}>
+                      {carbs !== null ? `${carbs} g` : "—"}
+                    </Text>
+                    <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
+                      Carbs
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Bottom Row: 2 cards */}
+                <View style={styles.nutritionRow2}>
+                  {/* Card 4: Sugar (Pink) */}
+                  <View
+                    style={[
+                      styles.nutritionMetricCardWide,
+                      {
+                        backgroundColor: isDark ? "#24141E" : "#FDF2F8",
+                        borderColor: isDark ? "#3D1C30" : "#FCE7F3",
+                      },
+                    ]}
+                  >
+                    <Sparkles size={18} color="#EC4899" />
+                    <View style={styles.metricTextWrap}>
+                      <Text style={[styles.metricCardValueWide, { color: colors.textPrimary }]}>
+                        {sugar !== null ? `${sugar} g` : "—"}
+                      </Text>
+                      <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
+                        Sugar
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Card 5: Total Fat (Blue) */}
+                  <View
+                    style={[
+                      styles.nutritionMetricCardWide,
+                      {
+                        backgroundColor: isDark ? "#131E2A" : "#EFF6FF",
+                        borderColor: isDark ? "#1B2F44" : "#DBEAFE",
+                      },
+                    ]}
+                  >
+                    <Droplet size={18} color="#3B82F6" />
+                    <View style={styles.metricTextWrap}>
+                      <Text style={[styles.metricCardValueWide, { color: colors.textPrimary }]}>
+                        {totalFat !== null ? `${totalFat} g` : "—"}
+                      </Text>
+                      <Text style={[styles.metricCardLabel, { color: colors.textSecondary }]}>
+                        Total Fat
+                      </Text>
+                    </View>
+                  </View>
                 </View>
               </View>
 
-              {/* Gluten-Free */}
-              <View style={[styles.dietaryRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.dietaryRowLeft}>
-                  {dietary.glutenFree.status === "likely_suitable" ? (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#10B981" }]}>
-                      <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  ) : (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#EF4444" }]}>
-                      <X size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  )}
-                  <Text style={[styles.dietaryItemName, { color: colors.textPrimary }]}>
-                    Gluten-Free
+              {/* View Full Details CTA Button (Screen 4) */}
+              <TouchableOpacity
+                activeOpacity={0.88}
+                onPress={() => setActiveTab("nutrition")}
+                style={[styles.viewDetailsCTA, { backgroundColor: colors.primary }]}
+              >
+                <Text style={styles.viewDetailsCTAText}>View Full Details</Text>
+                <ArrowRight size={17} color="#FFFFFF" strokeWidth={2.5} />
+              </TouchableOpacity>
+
+              {/* Product Information Card (Screen 5) */}
+              <View style={styles.sectionTitleRow}>
+                <ShieldCheck size={18} color={colors.primary} />
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Product Information
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.infoCardWrapper,
+                  {
+                    backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
+                    borderColor: isDark ? "#28231E" : "#EFE6D9",
+                  },
+                ]}
+              >
+                {/* Brand Row */}
+                <View style={styles.infoFieldRow}>
+                  <Text style={[styles.infoFieldLabel, { color: colors.textSecondary }]}>
+                    Brand
+                  </Text>
+                  <Text style={[styles.infoFieldValue, { color: colors.textPrimary }]}>
+                    {product.brand}
                   </Text>
                 </View>
-                <View style={styles.dietaryReasonWrap}>
-                  <Text
+
+                {/* Barcode Row */}
+                <View style={[styles.infoFieldRow, styles.infoFieldBorder]}>
+                  <Text style={[styles.infoFieldLabel, { color: colors.textSecondary }]}>
+                    Barcode
+                  </Text>
+                  <Text style={[styles.infoFieldValue, { color: colors.textPrimary }]}>
+                    {product.barcode}
+                  </Text>
+                </View>
+
+                {/* Category Row */}
+                <View style={[styles.infoFieldRow, styles.infoFieldBorder]}>
+                  <Text style={[styles.infoFieldLabel, { color: colors.textSecondary }]}>
+                    Category
+                  </Text>
+                  <Text style={[styles.infoFieldValue, { color: colors.textPrimary }]}>
+                    {product.categories && product.categories.length > 0
+                      ? product.categories.slice(0, 3).join(", ")
+                      : "General Food Product"}
+                  </Text>
+                </View>
+
+                {/* Labels Chips Row */}
+                {product.labels && product.labels.length > 0 && (
+                  <View style={[styles.infoFieldRow, styles.infoFieldBorder]}>
+                    <Text style={[styles.infoFieldLabel, { color: colors.textSecondary }]}>
+                      Labels
+                    </Text>
+                    <View style={styles.infoChipsWrap}>
+                      {product.labels.slice(0, 3).map((lbl, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            styles.labelMiniChip,
+                            { backgroundColor: isDark ? "rgba(16, 185, 129, 0.15)" : "#DCFCE7" },
+                          ]}
+                        >
+                          <Text style={styles.labelMiniChipText}>{lbl}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                {/* Food Type Row */}
+                <View style={[styles.infoFieldRow, styles.infoFieldBorder]}>
+                  <Text style={[styles.infoFieldLabel, { color: colors.textSecondary }]}>
+                    Food Type
+                  </Text>
+                  <View
                     style={[
-                      styles.dietaryItemStatusText,
-                      {
-                        color:
-                          dietary.glutenFree.status === "likely_suitable"
-                            ? "#10B981"
-                            : "#EF4444",
-                      },
+                      styles.foodTypeChip,
+                      { backgroundColor: isDark ? "rgba(255, 114, 0, 0.15)" : "#FFF3E5" },
                     ]}
                   >
-                    {dietary.glutenFree.label}
-                  </Text>
-                  {dietary.glutenFree.reason ? (
-                    <Text style={[styles.dietaryReasonText, { color: colors.textSecondary }]}>
-                      {dietary.glutenFree.reason}
+                    <Text style={[styles.foodTypeChipText, { color: colors.primary }]}>
+                      {product.quantity ? `Packaged Food (${product.quantity})` : "Packaged Product"}
                     </Text>
-                  ) : null}
+                  </View>
                 </View>
               </View>
 
-              {/* Dairy-Free */}
-              <View style={[styles.dietaryRow, { borderBottomColor: isDark ? "#28231E" : "#F5EFE6" }]}>
-                <View style={styles.dietaryRowLeft}>
-                  {dietary.dairyFree.status === "likely_suitable" ? (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#10B981" }]}>
-                      <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  ) : (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#EF4444" }]}>
-                      <X size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  )}
-                  <Text style={[styles.dietaryItemName, { color: colors.textPrimary }]}>
-                    Dairy-Free
-                  </Text>
-                </View>
-                <View style={styles.dietaryReasonWrap}>
-                  <Text
-                    style={[
-                      styles.dietaryItemStatusText,
-                      {
-                        color:
-                          dietary.dairyFree.status === "likely_suitable"
-                            ? "#10B981"
-                            : "#EF4444",
-                      },
-                    ]}
-                  >
-                    {dietary.dairyFree.label}
-                  </Text>
-                  {dietary.dairyFree.reason ? (
-                    <Text style={[styles.dietaryReasonText, { color: colors.textSecondary }]}>
-                      {dietary.dairyFree.reason}
+              {/* Overall Assessment Banner */}
+              {product.overallAssessment && (
+                <View
+                  style={[
+                    styles.assessmentCard,
+                    {
+                      backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
+                      borderColor: isDark ? "#28231E" : "#EFE6D9",
+                    },
+                  ]}
+                >
+                  <View style={styles.assessmentHeaderRow}>
+                    <Sparkles size={16} color={colors.primary} />
+                    <Text style={[styles.assessmentTitle, { color: colors.textPrimary }]}>
+                      {product.overallAssessment.title || "Product Assessment"}
                     </Text>
-                  ) : null}
-                </View>
-              </View>
-
-              {/* Low-Sugar */}
-              <View style={[styles.dietaryRow, { borderBottomWidth: 0 }]}>
-                <View style={styles.dietaryRowLeft}>
-                  {dietary.lowSugar.status === "likely_suitable" ? (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#10B981" }]}>
-                      <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  ) : (
-                    <View style={[styles.dietaryStatusCircle, { backgroundColor: "#EF4444" }]}>
-                      <X size={12} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  )}
-                  <Text style={[styles.dietaryItemName, { color: colors.textPrimary }]}>
-                    Low-Sugar
+                  </View>
+                  <Text style={[styles.assessmentDesc, { color: colors.textSecondary }]}>
+                    {product.overallAssessment.description}
                   </Text>
                 </View>
-                <View style={styles.dietaryReasonWrap}>
-                  <Text
-                    style={[
-                      styles.dietaryItemStatusText,
-                      {
-                        color:
-                          dietary.lowSugar.status === "likely_suitable"
-                            ? "#10B981"
-                            : "#EF4444",
-                      },
-                    ]}
-                  >
-                    {dietary.lowSugar.label}
-                  </Text>
-                  {dietary.lowSugar.reason ? (
-                    <Text style={[styles.dietaryReasonText, { color: colors.textSecondary }]}>
-                      {dietary.lowSugar.reason}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
+              )}
             </View>
+          )}
 
-            {/* Transparency Note */}
-            <View style={styles.disclaimerRow}>
-              <Info size={14} color={colors.textSecondary} />
-              <Text style={[styles.disclaimerText, { color: colors.textSecondary }]}>
-                Assessments are based on available product information. Always check packaging
-                for the latest declarations.
+          {/* ── TAB 2: NUTRITION TABLE (Screen 6) ── */}
+          {activeTab === "nutrition" && (
+            <View style={styles.tabContentContainer}>
+              <View style={styles.sectionTitleRow}>
+                <Flame size={18} color={colors.primary} />
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Nutrition Information
+                </Text>
+                <Text style={[styles.sectionSubtitleBasis, { color: colors.textSecondary }]}>
+                  ({product.servingSize || "per 100 g"})
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.nutritionTableCard,
+                  {
+                    backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
+                    borderColor: isDark ? "#28231E" : "#EFE6D9",
+                  },
+                ]}
+              >
+                {[
+                  { label: "Energy", value: calories !== null ? `${calories} kcal` : "Unavailable" },
+                  { label: "Protein", value: formatNutrient(protein) },
+                  { label: "Carbohydrates", value: formatNutrient(carbs) },
+                  { label: "Total Sugars", value: formatNutrient(sugar) },
+                  { label: "Dietary Fibre", value: formatNutrient(fibre) },
+                  { label: "Total Fat", value: formatNutrient(totalFat) },
+                  { label: "Saturated Fat", value: formatNutrient(satFat) },
+                  { label: "Trans Fat", value: formatNutrient(transFat) },
+                  { label: "Sodium", value: formatSodium(sodium) },
+                  { label: "Salt", value: formatNutrient(salt) },
+                ].map((row, idx, arr) => (
+                  <View
+                    key={row.label}
+                    style={[
+                      styles.tableRow,
+                      idx !== arr.length - 1 && [
+                        styles.tableRowDivider,
+                        { borderBottomColor: isDark ? "#26211C" : "#EFE6D9" },
+                      ],
+                    ]}
+                  >
+                    <Text style={[styles.tableRowLabel, { color: colors.textSecondary }]}>
+                      {row.label}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.tableRowValue,
+                        { color: row.value === "Unavailable" ? colors.textSecondary : colors.textPrimary },
+                      ]}
+                    >
+                      {row.value}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+
+              <Text style={[styles.nutritionNote, { color: colors.textSecondary }]}>
+                * Daily values may vary depending on individual caloric requirements. Sourced from Open Food Facts database.
               </Text>
             </View>
-          </View>
-        )}
+          )}
 
-        <View style={{ height: 40 }} />
+          {/* ── TAB 3: INGREDIENTS & ALLERGENS (Screen 7) ── */}
+          {activeTab === "ingredients" && (
+            <View style={styles.tabContentContainer}>
+              {/* Ingredients Card */}
+              <View style={styles.sectionTitleRow}>
+                <FileText size={18} color={colors.primary} />
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Ingredients
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.ingredientsCard,
+                  {
+                    backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
+                    borderColor: isDark ? "#28231E" : "#EFE6D9",
+                  },
+                ]}
+              >
+                <Text style={[styles.ingredientsFullText, { color: colors.textPrimary }]}>
+                  {product.ingredients ||
+                    product.ingredientsText ||
+                    "Ingredient information was not declared for this product in the Open Food Facts database."}
+                </Text>
+              </View>
+
+              {/* Emulsifiers & Additives Note */}
+              <View
+                style={[
+                  styles.additivesNoteCard,
+                  {
+                    backgroundColor: isDark ? "#231B15" : "#FFF7EB",
+                    borderColor: isDark ? "#38291F" : "#F4DEC7",
+                  },
+                ]}
+              >
+                <Sparkles size={16} color={colors.primary} />
+                <Text style={[styles.additivesNoteText, { color: colors.primary }]}>
+                  Contains food additives, flavouring substances, or emulsifiers.
+                </Text>
+              </View>
+
+              {/* Allergens Section */}
+              <View style={[styles.sectionTitleRow, { marginTop: 22 }]}>
+                <AlertTriangle size={18} color="#F59E0B" />
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Allergens
+                </Text>
+              </View>
+
+              <View
+                style={[
+                  styles.allergensCard,
+                  {
+                    backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
+                    borderColor: isDark ? "#28231E" : "#EFE6D9",
+                  },
+                ]}
+              >
+                {product.allergens && product.allergens.length > 0 ? (
+                  <View style={styles.allergensChipsContainer}>
+                    {product.allergens.map((item, idx) => (
+                      <View
+                        key={idx}
+                        style={[
+                          styles.allergenBadgePill,
+                          {
+                            backgroundColor: isDark ? "rgba(245, 158, 11, 0.15)" : "#FEF3C7",
+                            borderColor: isDark ? "rgba(245, 158, 11, 0.3)" : "#FDE68A",
+                          },
+                        ]}
+                      >
+                        <Wheat size={13} color="#F59E0B" />
+                        <Text style={styles.allergenBadgeText}>{item}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : (
+                  <Text style={[styles.noAllergensText, { color: colors.textSecondary }]}>
+                    No declared allergens reported for this item.
+                  </Text>
+                )}
+
+                <View style={styles.disclaimerWarningRow}>
+                  <Info size={13} color={colors.textSecondary} />
+                  <Text style={[styles.disclaimerWarningText, { color: colors.textSecondary }]}>
+                    Always check the physical product packaging for the latest allergen information and facility traces.
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* ── TAB 4: LABELS & CATEGORIES (Screen 8) ── */}
+          {activeTab === "alerts" && (
+            <View style={styles.tabContentContainer}>
+              <View style={styles.sectionTitleRow}>
+                <Tag size={18} color={colors.primary} />
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                  Labels & Categories
+                </Text>
+              </View>
+
+              {/* Product Labels */}
+              <View
+                style={[
+                  styles.labelsGroupCard,
+                  {
+                    backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
+                    borderColor: isDark ? "#28231E" : "#EFE6D9",
+                  },
+                ]}
+              >
+                <Text style={[styles.groupSectionHeading, { color: colors.textSecondary }]}>
+                  Product Labels
+                </Text>
+
+                <View style={styles.labelsChipsRow}>
+                  {product.labels && product.labels.length > 0 ? (
+                    product.labels.map((lbl, idx) => (
+                      <View
+                        key={idx}
+                        style={[
+                          styles.labelBadge,
+                          {
+                            backgroundColor: isDark ? "rgba(16, 185, 129, 0.15)" : "#DCFCE7",
+                            borderColor: isDark ? "rgba(16, 185, 129, 0.3)" : "#BBF7D0",
+                          },
+                        ]}
+                      >
+                        <Leaf size={13} color="#10B981" />
+                        <Text style={styles.labelBadgeText}>{lbl}</Text>
+                      </View>
+                    ))
+                  ) : (
+                    <Text style={[styles.noDataText, { color: colors.textSecondary }]}>
+                      No specific packaging labels registered.
+                    </Text>
+                  )}
+
+                  {/* Dietary chips if applicable */}
+                  {product.dietary?.vegetarian?.status === "likely_suitable" && (
+                    <View
+                      style={[
+                        styles.labelBadge,
+                        {
+                          backgroundColor: isDark ? "rgba(16, 185, 129, 0.15)" : "#DCFCE7",
+                          borderColor: isDark ? "rgba(16, 185, 129, 0.3)" : "#BBF7D0",
+                        },
+                      ]}
+                    >
+                      <Leaf size={13} color="#10B981" />
+                      <Text style={styles.labelBadgeText}>Vegetarian</Text>
+                    </View>
+                  )}
+                </View>
+
+                {/* Product Categories */}
+                <Text
+                  style={[
+                    styles.groupSectionHeading,
+                    { color: colors.textSecondary, marginTop: 18 },
+                  ]}
+                >
+                  Product Categories
+                </Text>
+
+                <View style={styles.labelsChipsRow}>
+                  {product.categories && product.categories.length > 0 ? (
+                    product.categories.map((cat, idx) => (
+                      <View
+                        key={idx}
+                        style={[
+                          styles.categoryBadge,
+                          {
+                            backgroundColor: isDark ? "#241E1A" : "#F3EBE0",
+                            borderColor: isDark ? "#38302A" : "#E5DACB",
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.categoryBadgeText, { color: colors.textPrimary }]}>
+                          {cat}
+                        </Text>
+                      </View>
+                    ))
+                  ) : (
+                    <Text style={[styles.noDataText, { color: colors.textSecondary }]}>
+                      No category tags recorded.
+                    </Text>
+                  )}
+                </View>
+              </View>
+
+              {/* Open Food Facts Disclaimer Card (Screen 8) */}
+              <View
+                style={[
+                  styles.disclaimerCard,
+                  {
+                    backgroundColor: isDark ? "#171412" : "#F7F3EC",
+                    borderColor: isDark ? "#28231E" : "#E8DED1",
+                  },
+                ]}
+              >
+                <Info size={18} color={colors.textSecondary} style={{ marginTop: 2 }} />
+                <Text style={[styles.disclaimerCardText, { color: colors.textSecondary }]}>
+                  This information is provided by Open Food Facts and may be incomplete. Always check the product packaging for the most accurate and up-to-date information.
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {/* ── BOTTOM BUTTON: SCAN ANOTHER PRODUCT ── */}
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={() => router.back()}
+            style={[styles.bottomScanAnotherBtn, { backgroundColor: colors.primary }]}
+          >
+            <RotateCcw size={16} color="#FFFFFF" strokeWidth={2.4} />
+            <Text style={styles.bottomScanAnotherText}>Scan Another Product</Text>
+          </TouchableOpacity>
+        </Animated.View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+// ─────────────────────────────────────────────────────────────
+// STYLES
+// ─────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -997,392 +980,556 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: Layout.spacing.base,
-    paddingVertical: Layout.spacing.sm,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 10,
   },
   headerIconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: Layout.radius.full,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
   },
   headerRightActions: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 10,
+  },
+  mainScrollView: {
+    flex: 1,
+  },
+  mainScrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+  },
+
+  // Product Hero Header (Screen 4)
+  productHeroHeader: {
+    flexDirection: "row",
+    gap: 14,
+    marginBottom: 14,
+  },
+  productImageCard: {
+    width: 86,
+    height: 86,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  productImage: {
+    width: "88%",
+    height: "88%",
+  },
+  productHeroInfo: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  productFoundBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "rgba(16, 185, 129, 0.12)",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    alignSelf: "flex-start",
+    marginBottom: 6,
+  },
+  productFoundText: {
+    color: "#10B981",
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  productHeroTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.3,
+    lineHeight: 22,
+    marginBottom: 4,
+  },
+  productHeroBrand: {
+    fontSize: 12.5,
+    fontWeight: "500",
+  },
+
+  // Category Pills
+  categoryPillsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginBottom: 12,
+  },
+  categoryPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  categoryPillText: {
+    fontSize: 11,
+    fontWeight: "600",
+  },
+
+  // Barcode Row Card
+  barcodeRowCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 18,
     gap: 8,
   },
-  tabBarWrapper: {
-    borderBottomWidth: 1,
+  barcodeIconWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
   },
-  tabBarScroll: {
-    paddingHorizontal: Layout.spacing.base,
-    gap: 20,
+  stripeMini: {
+    backgroundColor: "#FF7200",
+    borderRadius: 1,
   },
-  tabItem: {
-    paddingVertical: 12,
-    position: "relative",
+  barcodeNumberText: {
+    fontSize: 13,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    flex: 1,
   },
-  tabItemActive: {},
+  barcodeCopyBtn: {
+    padding: 4,
+  },
+
+  // 4 Tabs (Screens 5-8)
+  tabSelectorWrap: {
+    flexDirection: "row",
+    borderRadius: 14,
+    padding: 4,
+    borderWidth: 1,
+    marginBottom: 20,
+  },
+  tabItemBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+  },
+  tabItemBtnActive: {
+    shadowColor: "#FF7200",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
   tabItemText: {
-    fontSize: 13.5,
+    fontSize: 12,
     fontWeight: "700",
   },
   tabItemTextActive: {
-    fontWeight: "800",
-  },
-  tabActiveIndicator: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 2.5,
-    borderRadius: 2,
-  },
-  scrollContent: {
-    paddingHorizontal: Layout.spacing.base,
-    paddingTop: Layout.spacing.base,
-    paddingBottom: Layout.spacing.xxl,
-  },
-  tabContent: {
-    gap: 14,
-  },
-  productImageCard: {
-    width: "100%",
-    height: 220,
-    borderRadius: Layout.radius.xxl,
-    borderWidth: 1,
-    padding: Layout.spacing.base,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  productImage: {
-    width: "100%",
-    height: "100%",
-  },
-  productMetaWrap: {
-    gap: 4,
-  },
-  productName: {
-    fontSize: 22,
-    fontWeight: "800",
-    letterSpacing: -0.4,
-    lineHeight: 28,
-  },
-  productBrand: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  sourceBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Layout.radius.full,
-    borderWidth: 1,
-    marginTop: 6,
-  },
-  sourceBadgeText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#10B981",
-  },
-  whyScanCard: {
-    borderRadius: Layout.radius.xl,
-    borderWidth: 1,
-    padding: 16,
-    gap: 12,
-  },
-  whyScanTitle: {
-    fontSize: 14,
-    fontWeight: "800",
-  },
-  whyScanList: {
-    gap: 8,
-  },
-  whyScanItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  whyScanItemText: {
-    fontSize: 12.5,
-    fontWeight: "600",
-  },
-  quickNavRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  quickNavTile: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 12,
-    borderRadius: Layout.radius.lg,
-    borderWidth: 1,
-  },
-  quickNavTileText: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  overviewActions: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 6,
-  },
-  outlineActionBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 13,
-    borderRadius: Layout.radius.xl,
-    borderWidth: 1,
-  },
-  outlineActionBtnText: {
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  primaryActionBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 13,
-    borderRadius: Layout.radius.xl,
-    shadowColor: "#FF7200",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  primaryActionBtnText: {
     color: "#FFFFFF",
-    fontSize: 13,
     fontWeight: "800",
   },
-  sectionHeaderWrap: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    marginBottom: 2,
+
+  // Tab Content Container
+  tabContentContainer: {
+    width: "100%",
   },
-  sectionHeading: {
-    fontSize: 17,
+  sectionTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 16,
     fontWeight: "800",
     letterSpacing: -0.2,
   },
-  sectionSubBasis: {
+  sectionSubtitleBasis: {
     fontSize: 12,
+    fontWeight: "500",
+  },
+
+  // 5 Nutrition Metric Cards (Screen 4)
+  nutritionGridContainer: {
+    gap: 10,
+    marginBottom: 18,
+  },
+  nutritionRow3: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  nutritionRow2: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  nutritionMetricCard: {
+    flex: 1,
+    borderRadius: 16,
+    padding: 12,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  metricCardValue: {
+    fontSize: 16,
+    fontWeight: "800",
+    marginTop: 6,
+  },
+  metricCardUnit: {
+    fontSize: 10,
     fontWeight: "600",
   },
-  nutrientsListCard: {
-    borderRadius: Layout.radius.xl,
-    borderWidth: 1,
-    overflow: "hidden",
+  metricCardLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    marginTop: 2,
   },
-  nutrientRow: {
+  nutritionMetricCardWide: {
+    flex: 1,
+    flexDirection: "row",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    gap: 12,
+  },
+  metricTextWrap: {
+    flex: 1,
+  },
+  metricCardValueWide: {
+    fontSize: 16,
+    fontWeight: "800",
+  },
+
+  // CTA Button (Screen 4)
+  viewDetailsCTA: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 14,
+    borderRadius: 24,
+    gap: 8,
+    marginBottom: 24,
+    shadowColor: "#FF7200",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  viewDetailsCTAText: {
+    color: "#FFFFFF",
+    fontSize: 14.5,
+    fontWeight: "800",
+  },
+
+  // Product Info Card (Screen 5)
+  infoCardWrapper: {
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
+    marginBottom: 18,
+  },
+  infoFieldRow: {
+    paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    borderBottomWidth: 1,
   },
-  nutrientLeft: {
+  infoFieldBorder: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(150, 150, 150, 0.15)",
+  },
+  infoFieldLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  infoFieldValue: {
+    fontSize: 13,
+    fontWeight: "700",
+    maxWidth: "60%",
+    textAlign: "right",
+  },
+  infoChipsWrap: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+    gap: 6,
   },
-  nutrientLabel: {
-    fontSize: 13.5,
+  labelMiniChip: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  labelMiniChipText: {
+    color: "#10B981",
+    fontSize: 11,
     fontWeight: "700",
   },
-  nutrientValue: {
-    fontSize: 13.5,
-    fontWeight: "800",
+  foodTypeChip: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
-  disclaimerRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 6,
-    paddingHorizontal: 4,
-    marginTop: 4,
-  },
-  disclaimerText: {
-    flex: 1,
+  foodTypeChipText: {
     fontSize: 11,
-    lineHeight: 15,
+    fontWeight: "700",
   },
-  ingredientsCard: {
-    borderRadius: Layout.radius.xl,
+
+  // Assessment Banner
+  assessmentCard: {
+    borderRadius: 16,
     borderWidth: 1,
     padding: 16,
-    gap: 12,
+    marginBottom: 20,
   },
-  ingredientsText: {
+  assessmentHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 6,
+  },
+  assessmentTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  assessmentDesc: {
     fontSize: 12.5,
-    lineHeight: 19,
+    lineHeight: 17,
+  },
+
+  // Nutrition Table (Screen 6)
+  nutritionTableCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    marginBottom: 12,
+  },
+  tableRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+  },
+  tableRowDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  tableRowLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  tableRowValue: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  nutritionNote: {
+    fontSize: 11,
+    lineHeight: 16,
+    paddingHorizontal: 4,
+    marginBottom: 20,
+  },
+
+  // Ingredients Tab (Screen 7)
+  ingredientsCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: 12,
+  },
+  ingredientsFullText: {
+    fontSize: 13,
+    lineHeight: 20,
     fontWeight: "500",
   },
-  allergenPillsRow: {
+  additivesNoteCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 12,
+    gap: 8,
+    marginBottom: 10,
+  },
+  additivesNoteText: {
+    fontSize: 12,
+    fontWeight: "600",
+    flex: 1,
+  },
+  allergensCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: 20,
+  },
+  allergensChipsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    paddingTop: 4,
+    marginBottom: 14,
   },
-  allergenPill: {
+  allergenBadgePill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Layout.radius.full,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
     borderWidth: 1,
+    gap: 6,
   },
-  allergenPillText: {
-    fontSize: 11,
+  allergenBadgeText: {
+    color: "#F59E0B",
+    fontSize: 12,
     fontWeight: "700",
   },
-  analysisCardsStack: {
-    gap: 10,
+  noAllergensText: {
+    fontSize: 12.5,
+    fontStyle: "italic",
+    marginBottom: 12,
   },
-  analysisCardItem: {
+  disclaimerWarningRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 12,
-    padding: 14,
-    borderRadius: Layout.radius.lg,
-    borderWidth: 1,
+    gap: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(150, 150, 150, 0.15)",
+    paddingTop: 10,
   },
-  analysisCardIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: Layout.radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  analysisCardTextWrap: {
+  disclaimerWarningText: {
+    fontSize: 11,
+    lineHeight: 15,
     flex: 1,
   },
-  analysisCardTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 2,
-  },
-  analysisCardDesc: {
-    fontSize: 11.5,
-    lineHeight: 16,
-  },
-  overallAssessmentCard: {
-    borderRadius: Layout.radius.xl,
+
+  // Labels & Categories Tab (Screen 8)
+  labelsGroupCard: {
+    borderRadius: 18,
     borderWidth: 1,
     padding: 16,
+    marginBottom: 16,
   },
-  overallAssessmentTopRow: {
+  groupSectionHeading: {
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: 10,
+  },
+  labelsChipsRow: {
     flexDirection: "row",
-    gap: 12,
-    alignItems: "flex-start",
+    flexWrap: "wrap",
+    gap: 8,
   },
-  overallAssessmentIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: Layout.radius.md,
+  labelBadge: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 9,
+    borderWidth: 1,
+    gap: 6,
   },
-  overallAssessmentTitleWrap: {
+  labelBadgeText: {
+    color: "#10B981",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  categoryBadge: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 9,
+    borderWidth: 1,
+  },
+  categoryBadgeText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  noDataText: {
+    fontSize: 12,
+    fontStyle: "italic",
+  },
+  disclaimerCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 10,
+    marginBottom: 20,
+  },
+  disclaimerCardText: {
+    fontSize: 11.5,
+    lineHeight: 16,
     flex: 1,
   },
-  overallAssessmentTitle: {
+
+  // Scan Another CTA
+  bottomScanAnotherBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 14,
+    borderRadius: 24,
+    gap: 8,
+    marginTop: 10,
+    shadowColor: "#FF7200",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  bottomScanAnotherText: {
+    color: "#FFFFFF",
     fontSize: 14.5,
     fontWeight: "800",
-    marginBottom: 3,
   },
-  overallAssessmentDesc: {
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  dietaryListCard: {
-    borderRadius: Layout.radius.xl,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  dietaryRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-  },
-  dietaryRowLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  dietaryStatusCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dietaryItemName: {
-    fontSize: 13.5,
-    fontWeight: "700",
-  },
-  dietaryReasonWrap: {
-    alignItems: "flex-end",
-  },
-  dietaryItemStatusText: {
-    fontSize: 12.5,
-    fontWeight: "700",
-  },
-  dietaryReasonText: {
-    fontSize: 10.5,
-    marginTop: 1,
-  },
-  centerLoading: {
+
+  // Not Found State
+  centerLoadingWrap: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    padding: 24,
-    gap: 12,
+    paddingHorizontal: 24,
   },
   centerLoadingText: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "500",
+    marginTop: 12,
+  },
+  notFoundIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
   },
   notFoundTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "800",
-    marginTop: 8,
+    marginBottom: 8,
   },
   notFoundDesc: {
     fontSize: 13,
     textAlign: "center",
+    lineHeight: 18,
+    paddingHorizontal: 16,
   },
-  returnBtn: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: Layout.radius.lg,
-    marginTop: 8,
+  scanAnotherBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 13,
+    paddingHorizontal: 24,
+    borderRadius: 24,
+    gap: 8,
   },
-  returnBtnText: {
+  scanAnotherBtnText: {
     color: "#FFFFFF",
-    fontSize: 13,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "800",
   },
 });

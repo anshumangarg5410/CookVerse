@@ -1,7 +1,10 @@
-import { ScannedProduct } from "../types";
+import { ScannedProduct, ProductHistoryItem } from "../types";
 import { API_ENDPOINTS } from "../constants/api";
 import { authService } from "./authService";
 import { apiFetch } from "./apiClient";
+import { storage } from "../utils/storage";
+
+const LOCAL_SCAN_HISTORY_KEY = "cookverse_recent_scans_v1";
 
 async function authenticatedMobileFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
   const token = await authService.getStoredToken();
@@ -22,6 +25,102 @@ async function authenticatedMobileFetch(endpoint: string, options: RequestInit =
   return apiFetch(endpoint, finalOptions, { retryColdStart: true });
 }
 
+/**
+ * Normalizes backend product payload into ScannedProduct
+ */
+function normalizeProduct(raw: any, barcode: string): ScannedProduct {
+  const nut = raw.nutritionPer100g || raw.nutriments || {};
+  const calories =
+    raw.nutritionPer100g?.calories ??
+    raw.nutriments?.energy ??
+    raw.nutriments?.["energy-kcal_100g"] ??
+    null;
+  const protein =
+    raw.nutritionPer100g?.protein ??
+    raw.nutriments?.protein ??
+    null;
+  const carbohydrates =
+    raw.nutritionPer100g?.carbohydrates ??
+    raw.nutriments?.carbohydrates ??
+    null;
+  const sugar =
+    raw.nutritionPer100g?.sugar ??
+    raw.nutriments?.sugars ??
+    null;
+  const totalFat =
+    raw.nutritionPer100g?.totalFat ??
+    raw.nutriments?.fat ??
+    null;
+  const saturatedFat =
+    raw.nutritionPer100g?.saturatedFat ??
+    raw.nutriments?.saturatedFat ??
+    null;
+  const transFat =
+    raw.nutritionPer100g?.transFat ??
+    raw.nutriments?.transFat ??
+    null;
+  const fibre =
+    raw.nutritionPer100g?.fibre ??
+    raw.nutriments?.fiber ??
+    null;
+  const sodium =
+    raw.nutritionPer100g?.sodium ??
+    raw.nutriments?.sodium ??
+    null;
+  const salt =
+    raw.nutritionPer100g?.salt ??
+    raw.nutriments?.salt ??
+    null;
+
+  return {
+    barcode: String(raw.barcode || barcode).trim(),
+    name: raw.name || raw.productName || "Product " + barcode,
+    productName: raw.productName || raw.name || "Product " + barcode,
+    brand: raw.brand || "Brand not specified",
+    quantity: raw.quantity || raw.servingSize || null,
+    servingSize: raw.servingSize || "per 100 g",
+    imageUrl: raw.imageUrl || raw.image_url || null,
+    source: raw.source || "Open Food Facts",
+    nutritionPer100g: {
+      calories,
+      protein,
+      carbohydrates,
+      sugar,
+      totalFat,
+      saturatedFat,
+      transFat,
+      fibre,
+      sodium,
+      salt,
+    },
+    nutriments: {
+      energy: calories,
+      protein,
+      carbohydrates,
+      sugars: sugar,
+      fat: totalFat,
+      saturatedFat,
+      transFat,
+      fiber: fibre,
+      salt,
+      sodium,
+    },
+    ingredients: raw.ingredients || raw.ingredientsText || null,
+    ingredientsText: raw.ingredientsText || raw.ingredients || null,
+    allergens: Array.isArray(raw.allergens) ? raw.allergens : [],
+    labels: Array.isArray(raw.labels) ? raw.labels : [],
+    categories: Array.isArray(raw.categories) ? raw.categories : [],
+    analysis: raw.analysis || { warnings: [] },
+    dietary: raw.dietary || {},
+    overallAssessment: raw.overallAssessment || {
+      level: "good",
+      title: "Product details ready",
+      description: "Information sourced from Open Food Facts database.",
+    },
+    isSaved: !!raw.isSaved,
+  };
+}
+
 export const productService = {
   /**
    * Look up a product by barcode through the CookVerse backend (Open Food Facts integration)
@@ -31,18 +130,26 @@ export const productService = {
     if (!cleanBarcode) return null;
 
     try {
-      const url = `${API_ENDPOINTS.PRODUCT_BY_BARCODE}/${encodeURIComponent(cleanBarcode)}`;
-      const res = await authenticatedMobileFetch(url, { method: "GET" });
+      // 1. Try primary products endpoint
+      const primaryUrl = `${API_ENDPOINTS.PRODUCT_BY_BARCODE}/${encodeURIComponent(cleanBarcode)}`;
+      const res = await authenticatedMobileFetch(primaryUrl, { method: "GET" });
 
       if (res.ok) {
         const json = await res.json();
         if (json.data && json.data.product) {
-          return json.data.product as ScannedProduct;
+          return normalizeProduct(json.data.product, cleanBarcode);
         }
       }
 
-      if (res.status === 404) {
-        return null;
+      // 2. Try scanner endpoint fallback
+      const scannerUrl = `${API_ENDPOINTS.SCANNER_BY_BARCODE}/${encodeURIComponent(cleanBarcode)}`;
+      const scannerRes = await authenticatedMobileFetch(scannerUrl, { method: "GET" });
+
+      if (scannerRes.ok) {
+        const json = await scannerRes.json();
+        if (json.data && json.data.product) {
+          return normalizeProduct(json.data.product, cleanBarcode);
+        }
       }
     } catch (err) {
       console.warn(`[productService] Lookup for ${cleanBarcode} failed:`, err);
@@ -52,9 +159,67 @@ export const productService = {
   },
 
   /**
-   * Record scanned product in scan history
+   * Get recent scan history (merges backend API with local device storage)
+   */
+  async getScanHistory(): Promise<ProductHistoryItem[]> {
+    let localItems: ProductHistoryItem[] = [];
+    try {
+      const stored = await storage.getItem(LOCAL_SCAN_HISTORY_KEY);
+      if (stored) {
+        localItems = JSON.parse(stored);
+      }
+    } catch {}
+
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.PRODUCT_HISTORY, { method: "GET" });
+      if (res.ok) {
+        const json = await res.json();
+        const serverHistory = json.data?.history || [];
+        if (Array.isArray(serverHistory) && serverHistory.length > 0) {
+          const seen = new Set<string>();
+          const combined: ProductHistoryItem[] = [];
+          for (const item of [...serverHistory, ...localItems]) {
+            const code = String(item.barcode).trim();
+            if (code && !seen.has(code)) {
+              seen.add(code);
+              combined.push(item);
+            }
+          }
+          return combined.slice(0, 30);
+        }
+      }
+    } catch {}
+
+    return localItems;
+  },
+
+  /**
+   * Record scanned product in scan history (both locally and backend)
    */
   async saveProductToHistory(product: ScannedProduct): Promise<boolean> {
+    if (!product || !product.barcode) return false;
+
+    const historyItem: ProductHistoryItem = {
+      barcode: product.barcode,
+      name: product.name,
+      productName: product.productName || product.name,
+      brand: product.brand,
+      imageUrl: product.imageUrl,
+      scannedAt: new Date().toISOString(),
+    };
+
+    // 1. Save locally immediately
+    try {
+      const stored = await storage.getItem(LOCAL_SCAN_HISTORY_KEY);
+      let list: ProductHistoryItem[] = stored ? JSON.parse(stored) : [];
+      list = list.filter((item) => item.barcode !== product.barcode);
+      list.unshift(historyItem);
+      await storage.setItem(LOCAL_SCAN_HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+    } catch (err) {
+      console.warn("[productService] Local storage write error:", err);
+    }
+
+    // 2. Sync with backend API
     try {
       const res = await authenticatedMobileFetch(API_ENDPOINTS.PRODUCT_HISTORY, {
         method: "POST",
@@ -62,7 +227,7 @@ export const productService = {
       });
       return res.ok;
     } catch (err) {
-      console.warn("[productService] Failed to record scan history:", err);
+      console.warn("[productService] Failed to record server scan history:", err);
       return false;
     }
   },
@@ -84,5 +249,25 @@ export const productService = {
       console.warn("[productService] Failed to toggle favorite:", err);
     }
     return false;
+  },
+
+  /**
+   * Submit text or label image for ingredient & allergen analysis
+   */
+  async analyzeIngredientLabel(params: { text?: string; imageBase64?: string }): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.PRODUCT_LABEL_ANALYSIS, {
+        method: "POST",
+        body: JSON.stringify(params),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      const errJson = await res.json().catch(() => null);
+      throw new Error(errJson?.message || "Label analysis failed");
+    } catch (err: any) {
+      console.warn("[productService] Label analysis error:", err);
+      throw err;
+    }
   },
 };

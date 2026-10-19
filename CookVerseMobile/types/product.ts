@@ -1,6 +1,6 @@
 /**
  * Product Scanner Types for CookVerse Mobile
- * Normalized from Open Food Facts API v2
+ * Normalized from Open Food Facts API & CookVerse Backend
  */
 
 export interface ProductNutriments {
@@ -10,9 +10,23 @@ export interface ProductNutriments {
   sugars: number | null;
   fat: number | null;
   saturatedFat: number | null;
+  transFat?: number | null;
   fiber: number | null;
   salt: number | null;
   sodium: number | null;
+}
+
+export interface NutritionPer100g {
+  calories: number | null;
+  protein: number | null;
+  carbohydrates: number | null;
+  sugar: number | null;
+  totalFat: number | null;
+  saturatedFat: number | null;
+  transFat: number | null;
+  fibre: number | null;
+  sodium: number | null;
+  salt: number | null;
 }
 
 export interface ProductWarning {
@@ -23,44 +37,62 @@ export interface ProductWarning {
 }
 
 export interface ProductAnalysis {
-  addedSugar: boolean;
-  containsGluten: boolean;
-  artificialColours: boolean;
-  warnings: ProductWarning[];
+  addedSugar?: boolean;
+  containsGluten?: boolean;
+  artificialColours?: boolean;
+  warnings?: ProductWarning[];
 }
 
 export interface DietaryItem {
-  status: "likely_suitable" | "not_suitable" | "unknown" | "moderate";
+  status: "likely_suitable" | "not_suitable" | "unknown" | "moderate" | "suitable";
   label: string;
   reason?: string;
 }
 
 export interface ProductDietary {
-  vegetarian: DietaryItem;
-  vegan: DietaryItem;
-  glutenFree: DietaryItem;
-  dairyFree: DietaryItem;
-  lowSugar: DietaryItem;
+  vegetarian?: DietaryItem;
+  vegan?: DietaryItem;
+  glutenFree?: DietaryItem;
+  dairyFree?: DietaryItem;
+  lowSugar?: DietaryItem;
 }
 
 export interface ProductAssessment {
-  level: "moderate" | "suitable" | "caution" | "unknown";
+  level: "moderate" | "suitable" | "caution" | "unknown" | "good";
   title: string;
   description: string;
+}
+
+export interface ProductHistoryItem {
+  barcode: string;
+  name?: string;
+  productName?: string;
+  brand?: string;
+  imageUrl?: string | null;
+  scannedAt?: string | Date;
 }
 
 export interface ScannedProduct {
   barcode: string;
   name: string;
+  productName?: string;
   brand: string;
   quantity?: string | null;
+  servingSize?: string | null;
   imageUrl?: string | null;
-  source: string;
-  nutriments: ProductNutriments;
+  source?: string;
+  nutritionPer100g?: NutritionPer100g;
+  nutriments?: ProductNutriments;
+  ingredients?: string | null;
   ingredientsText?: string | null;
-  allergens: string[];
-  analysis: ProductAnalysis;
-  dietary: ProductDietary;
-  overallAssessment: ProductAssessment;
+  allergens?: string[];
+  labels?: string[];
+  categories?: string[];
+  analysis?: ProductAnalysis;
+  dietary?: ProductDietary;
+  overallAssessment?: ProductAssessment;
   isSaved?: boolean;
+  scannedAt?: string | Date;
+  novaGroup?: number | null;
 }
+
