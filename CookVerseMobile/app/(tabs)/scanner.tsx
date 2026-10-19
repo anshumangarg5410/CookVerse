@@ -16,8 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
-import { CameraView, useCameraPermissions } from "expo-camera";
-import * as ImagePicker from "expo-image-picker";
+import { requireOptionalNativeModule } from "expo";
 import {
   ArrowLeft,
   Camera,
@@ -52,6 +51,42 @@ const FRAME_HEIGHT = 190;
 type ScanMode = "barcode" | "label" | "manual";
 type ScannerStage = "idle" | "viewfinder" | "processing" | "not_found";
 
+// Check whether native camera / image picker binaries are compiled into current APK
+const isCameraNativeAvailable = (() => {
+  try {
+    return typeof requireOptionalNativeModule === "function"
+      ? !!requireOptionalNativeModule("ExpoCamera")
+      : false;
+  } catch {
+    return false;
+  }
+})();
+
+const isImagePickerNativeAvailable = (() => {
+  try {
+    return typeof requireOptionalNativeModule === "function"
+      ? !!requireOptionalNativeModule("ExponentImagePicker")
+      : false;
+  } catch {
+    return false;
+  }
+})();
+
+// Dynamic require for LiveCameraViewfinder so expo-camera is NEVER loaded on APKs lacking it
+let cachedLiveCamera: React.ComponentType<any> | null = null;
+function getLiveCameraComponent(): React.ComponentType<any> | null {
+  if (!cachedLiveCamera) {
+    try {
+      const mod = require("../../components/scanner/LiveCameraViewfinder");
+      cachedLiveCamera = mod.default || mod.LiveCameraViewfinder;
+    } catch (e) {
+      console.warn("Could not load LiveCameraViewfinder", e);
+      return null;
+    }
+  }
+  return cachedLiveCamera;
+}
+
 export default function ScannerScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -60,9 +95,6 @@ export default function ScannerScreen() {
   const [activeMode, setActiveMode] = useState<ScanMode>("barcode");
   const [stage, setStage] = useState<ScannerStage>("idle");
   const [isCameraActive, setIsCameraActive] = useState(false);
-
-  // 2. Camera Permissions & Torch
-  const [permission, requestPermission] = useCameraPermissions();
   const [isTorchOn, setIsTorchOn] = useState(false);
 
   // 3. Scan & Processing State
@@ -241,20 +273,24 @@ export default function ScannerScreen() {
   };
 
   const handleStartCamera = async () => {
-    if (!permission || !permission.granted) {
-      const result = await requestPermission();
-      if (!result.granted) {
-        Alert.alert(
-          "Camera Permission Required",
-          "CookVerse needs camera access to scan barcodes on food products. You can also enter the barcode manually.",
-          [
-            { text: "Enter Manually", onPress: () => setIsManualModalVisible(true) },
-            { text: "OK" },
-          ]
-        );
-        return;
-      }
+    if (!isCameraNativeAvailable) {
+      Alert.alert(
+        "App Update Required",
+        "Live camera scanning requires the latest CookVerse APK build. Please install the updated APK to enable native camera scanning.\n\nIn the meantime, you can enter barcodes manually or select sample products.",
+        [
+          {
+            text: "Enter Barcode",
+            onPress: () => {
+              setActiveMode("manual");
+              setIsManualModalVisible(true);
+            },
+          },
+          { text: "OK" },
+        ]
+      );
+      return;
     }
+
     setIsCameraActive(true);
     setStage("viewfinder");
     isHandlingScanRef.current = false;
@@ -294,7 +330,23 @@ export default function ScannerScreen() {
 
   // Upload image handler
   const handlePickImage = async () => {
+    if (!isImagePickerNativeAvailable) {
+      Alert.alert(
+        "App Update Required",
+        "Selecting photos from gallery requires the latest CookVerse APK build. Please install the updated APK to enable photo picking.\n\nIn the meantime, you can paste ingredient text or enter the barcode manually.",
+        [
+          {
+            text: "Enter Barcode",
+            onPress: () => setIsManualModalVisible(true),
+          },
+          { text: "OK" },
+        ]
+      );
+      return;
+    }
+
     try {
+      const ImagePicker = require("expo-image-picker");
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permissionResult.granted) {
         Alert.alert(
@@ -601,156 +653,31 @@ export default function ScannerScreen() {
   // RENDER: STAGE 2 — LIVE CAMERA BARCODE SCANNER (Design Screen 2)
   // ─────────────────────────────────────────────────────────────
   if (stage === "viewfinder" && isCameraActive) {
-    return (
-      <View style={styles.cameraFullContainer}>
-        {/* Live Camera View */}
-        <CameraView
-          style={StyleSheet.absoluteFill}
-          facing="back"
-          enableTorch={isTorchOn}
-          barcodeScannerSettings={{
-            barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "qr"],
-          }}
-          onBarcodeScanned={handleBarcodeScanned}
-        />
-
-        {/* Top Dark Overlay Header with Mode Tabs */}
-        <SafeAreaView style={styles.cameraOverlayTop} edges={["top"]}>
-          {/* Header Row */}
-          <View style={styles.cameraHeaderRow}>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleStopCamera}
-              style={styles.cameraRoundBtn}
-            >
-              <ArrowLeft size={20} color="#FFFFFF" />
-            </TouchableOpacity>
-
-            <Text style={styles.cameraHeaderTitle}>Ingredient Scanner</Text>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => setIsHelpModalVisible(true)}
-              style={styles.cameraRoundBtn}
-            >
-              <HelpCircle size={18} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Mode Selector in Camera View */}
-          <View style={styles.cameraModeSelector}>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={[styles.cameraModeTab, styles.cameraModeTabActive]}
-            >
-              <Text style={styles.cameraModeTextActive}>Barcode</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => {
+    if (isCameraNativeAvailable) {
+      const LiveCamera = getLiveCameraComponent();
+      if (LiveCamera) {
+        return (
+          <View style={styles.cameraFullContainer}>
+            <LiveCamera
+              isTorchOn={isTorchOn}
+              onToggleTorch={() => setIsTorchOn(!isTorchOn)}
+              onStopCamera={handleStopCamera}
+              onBarcodeScanned={handleBarcodeScanned}
+              onPickImage={handlePickImage}
+              onOpenManualModal={() => setIsManualModalVisible(true)}
+              onOpenHelpModal={() => setIsHelpModalVisible(true)}
+              onSwitchMode={(mode: ScanMode) => {
                 handleStopCamera();
-                setActiveMode("label");
+                setActiveMode(mode);
+                if (mode === "manual") setIsManualModalVisible(true);
               }}
-              style={styles.cameraModeTab}
-            >
-              <Text style={styles.cameraModeText}>Label</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => {
-                handleStopCamera();
-                setActiveMode("manual");
-                setIsManualModalVisible(true);
-              }}
-              style={styles.cameraModeTab}
-            >
-              <Text style={styles.cameraModeText}>Manual</Text>
-            </TouchableOpacity>
-          </View>
-        </SafeAreaView>
-
-        {/* Center Viewfinder Reticle */}
-        <View style={styles.viewfinderCenterWrap}>
-          <View style={styles.viewfinderBox}>
-            {/* 4 White Corner Brackets */}
-            <View style={[styles.cornerBracket, styles.bracketTopLeft]} />
-            <View style={[styles.cornerBracket, styles.bracketTopRight]} />
-            <View style={[styles.cornerBracket, styles.bracketBottomLeft]} />
-            <View style={[styles.cornerBracket, styles.bracketBottomRight]} />
-
-            {/* Orange Laser Line */}
-            <Animated.View
-              style={[
-                styles.laserLine,
-                { transform: [{ translateY: laserAnim }] },
-              ]}
             />
+            {renderManualInputModal()}
+            {renderHelpModal()}
           </View>
-
-          {/* Instruction Pill Badge (Screen 2) */}
-          <View style={styles.instructionBadge}>
-            <View style={styles.orangeDot} />
-            <Text style={styles.instructionBadgeText}>
-              Align the barcode within the frame
-            </Text>
-          </View>
-        </View>
-
-        {/* Bottom Dark Overlay with Controls Bar (Screen 2) */}
-        <SafeAreaView style={styles.cameraOverlayBottom} edges={["bottom"]}>
-          <View style={styles.cameraControlsBar}>
-            {/* Gallery Upload Button */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handlePickImage}
-              style={styles.cameraSquareActionBtn}
-            >
-              <ImageIcon size={22} color="#FFFFFF" />
-            </TouchableOpacity>
-
-            {/* Center Orange Shutter Scan Button */}
-            <TouchableOpacity
-              activeOpacity={0.88}
-              onPress={() => {
-                // Trigger manual entry fallback if camera doesn't detect
-                setIsManualModalVisible(true);
-              }}
-              style={[styles.cameraShutterBtn, { backgroundColor: colors.primary }]}
-            >
-              {/* Barcode stripes icon representation */}
-              <View style={styles.barcodeIconWrap}>
-                <View style={[styles.stripe, { width: 3, height: 24 }]} />
-                <View style={[styles.stripe, { width: 2, height: 24 }]} />
-                <View style={[styles.stripe, { width: 4, height: 24 }]} />
-                <View style={[styles.stripe, { width: 2, height: 24 }]} />
-                <View style={[styles.stripe, { width: 3, height: 24 }]} />
-              </View>
-            </TouchableOpacity>
-
-            {/* Torch Flashlight Toggle */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => setIsTorchOn(!isTorchOn)}
-              style={[
-                styles.cameraSquareActionBtn,
-                isTorchOn && { backgroundColor: "rgba(255, 114, 0, 0.85)" },
-              ]}
-            >
-              {isTorchOn ? (
-                <Zap size={22} color="#FFFFFF" fill="#FFFFFF" />
-              ) : (
-                <ZapOff size={22} color="#FFFFFF" />
-              )}
-            </TouchableOpacity>
-          </View>
-        </SafeAreaView>
-
-        {renderManualInputModal()}
-        {renderHelpModal()}
-      </View>
-    );
+        );
+      }
+    }
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -896,6 +823,23 @@ export default function ScannerScreen() {
                 <Camera size={18} color="#FFFFFF" strokeWidth={2.4} />
                 <Text style={styles.startCamBtnText}>Start Camera</Text>
               </TouchableOpacity>
+
+              {!isCameraNativeAvailable && (
+                <View
+                  style={[
+                    styles.apkNoticeBadge,
+                    {
+                      backgroundColor: isDark ? "rgba(255, 114, 0, 0.1)" : "#FFF4E5",
+                      borderColor: isDark ? "rgba(255, 114, 0, 0.25)" : "#FED7AA",
+                    },
+                  ]}
+                >
+                  <Info size={14} color={colors.primary} />
+                  <Text style={[styles.apkNoticeText, { color: isDark ? "#FDBA74" : "#C2410C" }]}>
+                    Camera scanning requires the updated APK build. Manual barcode entry & ingredient analysis are ready to use.
+                  </Text>
+                </View>
+              )}
             </View>
 
             {/* ── D. SECONDARY ACTIONS (Screen 1) ── */}
@@ -2234,5 +2178,22 @@ const styles = StyleSheet.create({
   helpSectionText: {
     fontSize: 12,
     lineHeight: 17,
+  },
+  apkNoticeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginTop: 14,
+    gap: 8,
+    width: "100%",
+  },
+  apkNoticeText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: "600",
+    lineHeight: 16,
   },
 });
