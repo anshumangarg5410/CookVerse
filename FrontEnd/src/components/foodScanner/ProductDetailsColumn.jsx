@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
+import IngredientDecoder from "./IngredientDecoder";
 
 /**
  * Curated real recipes using scanned products/ingredients
@@ -996,25 +997,12 @@ export default function ProductDetailsColumn({
               </div>
             )}
 
-            {/* Ingredients text */}
-            <div>
-              <h4 className="text-[11px] font-bold uppercase tracking-wider mb-2 opacity-70">
-                Ingredients List
-              </h4>
-              <p
-                className={`p-3.5 rounded-2xl border text-xs sm:text-[13px] leading-relaxed whitespace-normal break-words ${
-                  isDark
-                    ? "bg-[#181C26] border-white/10 text-stone-200"
-                    : "bg-white border-[#EDE4D8] text-stone-800"
-                }`}
-              >
-                {resolvedIngredients || (
-                  <span className="italic opacity-60">
-                    Ingredients not reported for this product in database. Please check physical packaging.
-                  </span>
-                )}
-              </p>
-            </div>
+            {/* Ingredient Decoder */}
+            <IngredientDecoder
+              ingredientsText={resolvedIngredients}
+              isDark={isDark}
+            />
+
 
             {/* Declared Allergens List */}
             <div>

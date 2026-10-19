@@ -38,6 +38,7 @@ import {
 import { useTheme } from "../../context/ThemeContext";
 import { productService } from "../../services/productService";
 import { ScannedProduct } from "../../types";
+import IngredientDecoderMobile from "../../components/scanner/IngredientDecoderMobile";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -745,29 +746,11 @@ export default function ProductDetailsScreen() {
           {/* ── TAB 3: INGREDIENTS & ALLERGENS (Screen 7) ── */}
           {activeTab === "ingredients" && (
             <View style={styles.tabContentContainer}>
-              {/* Ingredients Card */}
-              <View style={styles.sectionTitleRow}>
-                <FileText size={18} color={colors.primary} />
-                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                  Ingredients
-                </Text>
-              </View>
+              {/* Ingredient Decoder Mobile */}
+              <IngredientDecoderMobile
+                ingredientsText={product.ingredients || product.ingredientsText || ""}
+              />
 
-              <View
-                style={[
-                  styles.ingredientsCard,
-                  {
-                    backgroundColor: isDark ? "#1C1815" : "#FFFFFF",
-                    borderColor: isDark ? "#28231E" : "#EFE6D9",
-                  },
-                ]}
-              >
-                <Text style={[styles.ingredientsFullText, { color: colors.textPrimary }]}>
-                  {product.ingredients ||
-                    product.ingredientsText ||
-                    "Ingredient information was not declared for this product in the Open Food Facts database."}
-                </Text>
-              </View>
 
               {/* Emulsifiers & Additives Note */}
               <View
