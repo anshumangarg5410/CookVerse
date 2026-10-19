@@ -18,6 +18,10 @@ import {
   ChevronDown,
   ChevronUp,
   SlidersHorizontal,
+  ShieldCheck,
+  AlertCircle,
+  ShoppingBag,
+  Info,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -114,9 +118,12 @@ export default function AiRecipeGeneratorCard({
   onRegenerate,
   isSaving = false,
   isRecipeSaved = false,
+  insufficientGuidance = null,
+  onClearGuidance,
 }) {
   const { isDark } = useTheme();
   const [mode, setMode] = useState("my_ingredients"); // 'my_ingredients' | 'custom'
+  const [ingredientMode, setIngredientMode] = useState("strict"); // 'strict' | 'allow_additional'
   const [inputValue, setInputValue] = useState("");
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -139,6 +146,7 @@ export default function AiRecipeGeneratorCard({
     if (inputValue.trim()) {
       onAddIngredient(inputValue.trim());
       setInputValue("");
+      if (onClearGuidance) onClearGuidance();
     }
   };
 
@@ -146,6 +154,7 @@ export default function AiRecipeGeneratorCard({
     if (onGenerate) {
       onGenerate({
         ingredients: selectedIngredients,
+        ingredientMode,
         dietaryPreference,
         mealType: mealType === "Any" ? "" : mealType,
         cookingTime,
@@ -466,6 +475,156 @@ export default function AiRecipeGeneratorCard({
         </div>
       </div>
 
+      {/* ── Ingredient Usage Preference ── */}
+      <div
+        className={`my-3 p-3.5 rounded-2xl border transition-all ${
+          isDark
+            ? "bg-[#140F0A] border-white/10"
+            : "bg-stone-50/90 border-stone-200"
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold text-stone-800 dark:text-stone-200">
+                Ingredient usage:
+              </span>
+              {ingredientMode === "strict" ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <ShieldCheck className="w-3 h-3" />
+                  Strict: Exclusively Selected Ingredients
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FF922E]/15 text-[#FF922E] border border-[#FF922E]/30">
+                  <Sparkles className="w-3 h-3" />
+                  Flexible: Additional Items Allowed
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+              {ingredientMode === "strict"
+                ? "The AI will exclusively use your selected ingredients. No unselected items, spices, oils, flour, eggs, or dairy will be added."
+                : "The AI may suggest complementary ingredients to complete the recipe, clearly separated from what you already have."}
+            </p>
+          </div>
+
+          {/* Toggle Pills */}
+          <div
+            className={`inline-flex items-center p-1 rounded-xl border shrink-0 self-start sm:self-auto ${
+              isDark
+                ? "bg-[#0D0A08] border-white/10"
+                : "bg-white border-stone-200 shadow-2xs"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setIngredientMode("strict");
+                if (onClearGuidance) onClearGuidance();
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                ingredientMode === "strict"
+                  ? "bg-[#FF922E] text-white shadow-xs"
+                  : isDark
+                  ? "text-stone-400 hover:text-white"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Use only my selected ingredients</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIngredientMode("allow_additional");
+                if (onClearGuidance) onClearGuidance();
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                ingredientMode === "allow_additional"
+                  ? "bg-[#FF922E] text-white shadow-xs"
+                  : isDark
+                  ? "text-stone-400 hover:text-white"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Allow additional ingredients</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Insufficient Ingredients Guidance Notice ── */}
+      {insufficientGuidance && !generatedRecipe && (
+        <div className="my-4 p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-stone-800 dark:text-stone-200 transition-all">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+              <AlertCircle className="w-4 h-4" />
+            </div>
+            <div className="flex-1 space-y-2">
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300">
+                  More Ingredients Needed for a Practical Recipe
+                </h4>
+                <p className="text-xs mt-1 text-stone-600 dark:text-stone-300 leading-relaxed">
+                  {insufficientGuidance.reason}
+                </p>
+              </div>
+
+              {insufficientGuidance.suggestedIngredients?.length > 0 && (
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block mb-1.5">
+                    Tap to add suggested ingredient:
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {insufficientGuidance.suggestedIngredients.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          onAddIngredient(item);
+                          if (onClearGuidance) onClearGuidance();
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-all cursor-pointer active:scale-95"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>{item}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-1 flex items-center gap-3 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIngredientMode("allow_additional");
+                    if (onClearGuidance) onClearGuidance();
+                    if (onGenerate) {
+                      onGenerate({
+                        ingredients: selectedIngredients,
+                        ingredientMode: "allow_additional",
+                        dietaryPreference,
+                        mealType: mealType === "Any" ? "" : mealType,
+                        cookingTime,
+                        servings,
+                        customInstructions,
+                      });
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FF922E] hover:bg-[#E67E22] text-white text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-98"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Allow Additional Ingredients & Generate</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Dietary Preferences & Recipe Settings (Expandable Drawer) ── */}
       <div className="pt-2 border-t border-stone-200/60 dark:border-white/10">
         <button
@@ -750,25 +909,143 @@ export default function AiRecipeGeneratorCard({
                 isDark ? "bg-[#140F0A] border-white/10" : "bg-white border-stone-200/80"
               }`}
             >
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3 flex items-center gap-1.5">
-                <Utensils className="w-3.5 h-3.5 text-[#FF922E]" />
-                <span>Ingredients & Quantities</span>
-              </h4>
-              <ul className="space-y-2 text-xs">
-                {generatedRecipe.ingredients?.map((ing, i) => (
-                  <li key={i} className="flex items-center justify-between pb-1.5 border-b border-stone-100 dark:border-white/5 last:border-none">
-                    <span className="flex items-center gap-2">
-                      <span>{getIngredientEmoji(ing.name)}</span>
-                      <span className="font-semibold capitalize">{ing.name}</span>
-                    </span>
-                    <span className="text-stone-400 font-medium">
-                      {ing.quantity !== null && ing.quantity !== undefined
-                        ? `${ing.quantity} ${ing.unit || ""}`.trim()
-                        : ing.unit || ing.amount || "to taste"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
+                  <Utensils className="w-3.5 h-3.5 text-[#FF922E]" />
+                  <span>Ingredients & Quantities</span>
+                </h4>
+                {generatedRecipe.ingredientMode === "strict" ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <ShieldCheck className="w-3 h-3" />
+                    Strict: 100% Selected
+                  </span>
+                ) : generatedRecipe.hasAdditionalIngredients ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FF922E]/15 text-[#FF922E] border border-[#FF922E]/30">
+                    <Sparkles className="w-3 h-3" />
+                    Includes Additional Items
+                  </span>
+                ) : null}
+              </div>
+
+              {/* Categorized Ingredients for Allow Additional Mode */}
+              {generatedRecipe.hasAdditionalIngredients ||
+              (generatedRecipe.additionalIngredients &&
+                generatedRecipe.additionalIngredients.length > 0) ? (
+                <div className="space-y-4 text-xs">
+                  {/* 1. User Ingredients */}
+                  <div>
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2">
+                      <Check className="w-3 h-3" />
+                      <span>
+                        Your Ingredients ({generatedRecipe.userIngredients?.length || 0})
+                      </span>
+                    </div>
+                    <ul className="space-y-2">
+                      {(
+                        generatedRecipe.userIngredients ||
+                        generatedRecipe.ingredients?.filter(
+                          (i) => i.isUserIngredient !== false
+                        )
+                      )?.map((ing, i) => (
+                        <li
+                          key={i}
+                          className="flex items-center justify-between pb-1.5 border-b border-stone-100 dark:border-white/5 last:border-none"
+                        >
+                          <span className="flex items-center gap-2">
+                            <span>{getIngredientEmoji(ing.name)}</span>
+                            <span className="font-semibold capitalize">{ing.name}</span>
+                          </span>
+                          <span className="text-stone-400 font-medium">
+                            {ing.amount ||
+                              (ing.quantity !== null && ing.quantity !== undefined
+                                ? `${ing.quantity} ${ing.unit || ""}`.trim()
+                                : ing.unit || "as needed")}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* 2. Additional Ingredients */}
+                  <div>
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-1">
+                      <ShoppingBag className="w-3 h-3" />
+                      <span>
+                        Additional Ingredients Needed (
+                        {generatedRecipe.additionalIngredients?.length || 0})
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-stone-400 italic mb-2">
+                      Suggested by AI to make this recipe practical and complete:
+                    </p>
+                    <ul className="space-y-2">
+                      {generatedRecipe.additionalIngredients?.map((ing, i) => (
+                        <li
+                          key={i}
+                          className="flex items-center justify-between pb-1.5 border-b border-stone-100 dark:border-white/5 last:border-none bg-amber-500/5 px-2 py-1 rounded-lg"
+                        >
+                          <span className="flex items-center gap-2">
+                            <span>{getIngredientEmoji(ing.name)}</span>
+                            <span className="font-semibold capitalize">{ing.name}</span>
+                          </span>
+                          <span className="text-amber-700 dark:text-amber-300 font-medium">
+                            {ing.amount ||
+                              (ing.quantity !== null && ing.quantity !== undefined
+                                ? `${ing.quantity} ${ing.unit || ""}`.trim()
+                                : ing.unit || "as needed")}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* 3. Optional Ingredients */}
+                  {generatedRecipe.optionalIngredients?.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-2">
+                        <Info className="w-3 h-3" />
+                        <span>Optional Additions</span>
+                      </div>
+                      <ul className="space-y-2">
+                        {generatedRecipe.optionalIngredients.map((ing, i) => (
+                          <li
+                            key={i}
+                            className="flex items-center justify-between pb-1.5 border-b border-stone-100 dark:border-white/5 last:border-none text-stone-500"
+                          >
+                            <span className="flex items-center gap-2">
+                              <span>{getIngredientEmoji(ing.name)}</span>
+                              <span className="capitalize">{ing.name}</span>
+                            </span>
+                            <span className="font-medium text-[11px]">
+                              {ing.amount || "optional"}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* Flat list for strict mode */
+                <ul className="space-y-2 text-xs">
+                  {generatedRecipe.ingredients?.map((ing, i) => (
+                    <li
+                      key={i}
+                      className="flex items-center justify-between pb-1.5 border-b border-stone-100 dark:border-white/5 last:border-none"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{getIngredientEmoji(ing.name)}</span>
+                        <span className="font-semibold capitalize">{ing.name}</span>
+                      </span>
+                      <span className="text-stone-400 font-medium">
+                        {ing.quantity !== null && ing.quantity !== undefined
+                          ? `${ing.quantity} ${ing.unit || ""}`.trim()
+                          : ing.unit || ing.amount || "to taste"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {/* Instructions Column */}

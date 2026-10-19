@@ -6,6 +6,10 @@ export interface Ingredient {
   amount: string;
   quantity?: number | null;
   unit?: string;
+  source?: "user" | "additional" | "optional";
+  isUserIngredient?: boolean;
+  isAdditional?: boolean;
+  isOptional?: boolean;
 }
 
 export interface InstructionStep {
@@ -71,6 +75,11 @@ export interface Recipe {
   localAsset?: any;
   createdBy?: string;
   createdAt?: string;
+  ingredientMode?: "strict" | "allow_additional";
+  hasAdditionalIngredients?: boolean;
+  userIngredients?: Ingredient[];
+  additionalIngredients?: Ingredient[];
+  optionalIngredients?: Ingredient[];
 }
 
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";

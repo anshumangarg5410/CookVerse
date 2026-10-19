@@ -16,6 +16,10 @@ export const aiGenerateRecipeSchema = z
       .max(30, "Maximum 30 ingredients allowed")
       .optional()
       .default([]),
+    ingredientMode: z
+      .enum(["strict", "use_only", "allow_additional", "flexible"])
+      .optional()
+      .default("strict"),
     dietaryPreference: z.string().trim().max(50).optional().nullable(),
     dietaryPreferences: z.array(z.string().trim().max(50)).optional(),
     mealType: z.string().trim().max(50).optional().nullable(),

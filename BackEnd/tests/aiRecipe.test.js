@@ -4,7 +4,14 @@ import jwt from "jsonwebtoken";
 import app from "../src/app.js";
 import User from "../src/models/user.model.js";
 import AuthService from "../src/services/auth.service.js";
-import AiRecipeService, { normalizeAiRecipe } from "../src/services/aiRecipe.service.js";
+import AiRecipeService, {
+  normalizeAiRecipe,
+  normalizeIngredientName,
+  isIngredientPermitted,
+  findUnpermittedIngredients,
+  findUnpermittedInstructionIngredients,
+  evaluateIngredientSufficiency,
+} from "../src/services/aiRecipe.service.js";
 
 function generateAuthToken(userId = "65f1a2b3c4d5e6f7a8b9c0d1") {
   return AuthService.generateToken({
@@ -61,7 +68,7 @@ describe("CookVerse AI Recipe Generation & Persistence Suite (/api/ai)", () => {
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("Authentication & Security Protection", () => {
@@ -225,4 +232,129 @@ describe("CookVerse AI Recipe Generation & Persistence Suite (/api/ai)", () => {
       expect(normalized.nutritionPerServing.isEstimated).toBe(true);
     });
   });
+
+  describe("Ingredient-Restricted Generation & Validation (Cases A-F)", () => {
+    it("Case A: Only whey protein powder selected in strict mode -> does NOT generate recipe requiring unselected ricotta, flour, eggs, butter", async () => {
+      vi.spyOn(User, "findById").mockReturnValue({
+        select: vi.fn().mockResolvedValue(mockUserRecord),
+      });
+
+      const res = await request(app)
+        .post("/api/ai/generate-recipe")
+        .set("Authorization", `Bearer ${validToken}`)
+        .send({
+          ingredients: ["Whey Protein Powder"],
+          ingredientMode: "strict",
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.canProduceRecipe).toBe(false);
+      expect(res.body.data.insufficientReason).toContain(
+        "Whey protein powder alone has limited standalone culinary uses"
+      );
+      expect(res.body.data.suggestedIngredients).toBeDefined();
+      expect(res.body.data.recipe).toBeNull();
+    });
+
+    it("Case B: Whey protein powder, oats, and banana selected in strict mode -> recipe uses only selected ingredients", () => {
+      const rawAiOutput = {
+        title: "3-Ingredient Protein Banana Oat Bites",
+        description:
+          "Quick energy bites made using only ripe banana, rolled oats, and whey protein.",
+        ingredients: [
+          { name: "Whey Protein Powder", quantity: 1, unit: "scoop" },
+          { name: "Rolled Oats", quantity: 0.5, unit: "cup" },
+          { name: "Ripe Banana", quantity: 1, unit: "medium" },
+        ],
+        instructions: [
+          "Mash banana in a bowl.",
+          "Mix in oats and whey protein.",
+          "Roll into bites and chill.",
+        ],
+      };
+
+      const normalized = normalizeAiRecipe(rawAiOutput, {
+        ingredients: ["Whey Protein Powder", "Oats", "Banana"],
+        ingredientMode: "strict",
+      });
+
+      expect(normalized.canProduceRecipe).toBe(true);
+      expect(normalized.ingredientMode).toBe("strict");
+      expect(normalized.hasAdditionalIngredients).toBe(false);
+      expect(normalized.additionalIngredients).toHaveLength(0);
+      expect(normalized.userIngredients).toHaveLength(3);
+    });
+
+    it("Case C: Whey protein powder selected, additional ingredients allowed -> clearly separates user ingredients from additional ingredients", () => {
+      const rawAiOutput = {
+        title: "Creamy Protein Oats Bowl",
+        description:
+          "Hearty oatmeal enhanced with whey protein powder, almond milk, and chia seeds.",
+        ingredients: [
+          { name: "Whey Protein Powder", quantity: 1, unit: "scoop", source: "user" },
+          { name: "Rolled Oats", quantity: 0.5, unit: "cup", source: "additional" },
+          { name: "Almond Milk", quantity: 1, unit: "cup", source: "additional" },
+          { name: "Chia Seeds", quantity: 1, unit: "tsp", source: "optional" },
+        ],
+        instructions: [
+          "Cook oats in almond milk.",
+          "Stir in whey protein powder.",
+          "Top with chia seeds.",
+        ],
+      };
+
+      const normalized = normalizeAiRecipe(rawAiOutput, {
+        ingredients: ["Whey Protein Powder"],
+        ingredientMode: "allow_additional",
+      });
+
+      expect(normalized.canProduceRecipe).toBe(true);
+      expect(normalized.ingredientMode).toBe("allow_additional");
+      expect(normalized.hasAdditionalIngredients).toBe(true);
+      expect(normalized.userIngredients).toHaveLength(1);
+      expect(normalized.userIngredients[0].name).toBe("Whey Protein Powder");
+      expect(normalized.additionalIngredients).toHaveLength(2);
+      expect(normalized.optionalIngredients).toHaveLength(1);
+    });
+
+    it("Case D: An AI response contains an unselected ingredient in strict mode -> rejected by backend validator", () => {
+      const permitted = ["Whey Protein Powder"];
+      const hallucinatedIngredients = [
+        { name: "Whey Protein Powder" },
+        { name: "Whole milk ricotta cheese" },
+        { name: "All-purpose flour" },
+        { name: "Eggs" },
+        { name: "Unsalted butter" },
+      ];
+
+      const unpermitted = findUnpermittedIngredients(hallucinatedIngredients, permitted);
+      expect(unpermitted).toContain("Whole milk ricotta cheese");
+      expect(unpermitted).toContain("All-purpose flour");
+      expect(unpermitted).toContain("Eggs");
+      expect(unpermitted).toContain("Unsalted butter");
+      expect(unpermitted).not.toContain("Whey Protein Powder");
+    });
+
+    it("Case E: A recipe instruction refers to an ingredient that is not permitted -> rejected by backend validator", () => {
+      const permitted = ["Whey Protein Powder", "Oats"];
+      const badInstructions = [
+        "In a saucepan, melt 2 tablespoons of butter over medium heat.",
+        "Add flour and whisk until smooth.",
+        "Stir in whey protein and oats.",
+      ];
+
+      const violations = findUnpermittedInstructionIngredients(badInstructions, permitted);
+      expect(violations).toContain("butter");
+      expect(violations).toContain("flour");
+    });
+
+    it("Case F: The available ingredients cannot produce a reasonable recipe -> explains limitation rather than fabricating a recipe", () => {
+      const sufficiency = evaluateIngredientSufficiency(["Baking Powder"]);
+      expect(sufficiency.isSufficient).toBe(false);
+      expect(sufficiency.reason).toContain("may not be sufficient for a practical standalone recipe");
+      expect(sufficiency.suggestedIngredients.length).toBeGreaterThan(0);
+    });
+  });
 });
+

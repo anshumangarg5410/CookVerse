@@ -25,6 +25,10 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  ShieldCheck,
+  AlertCircle,
+  ShoppingBag,
+  Info,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
@@ -78,6 +82,11 @@ export default function CreateRecipeScreen() {
   const [showPreferences, setShowPreferences] = useState(true);
 
   // Generation & Save state
+  const [ingredientMode, setIngredientMode] = useState<"strict" | "allow_additional">("strict");
+  const [insufficientGuidance, setInsufficientGuidance] = useState<{
+    reason: string;
+    suggestedIngredients: string[];
+  } | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [generatedRecipe, setGeneratedRecipe] = useState<Recipe | null>(null);
@@ -91,6 +100,7 @@ export default function CreateRecipeScreen() {
     }
     setIngredients((prev) => [...prev, clean]);
     setIngredientText("");
+    if (insufficientGuidance) setInsufficientGuidance(null);
   };
 
   const handleRemoveIngredient = (name: string) => {
@@ -110,8 +120,9 @@ export default function CreateRecipeScreen() {
     setIsRecipeSaved(false);
 
     try {
-      const recipe = await recipeService.generateAiRecipe({
+      const res = await recipeService.generateAiRecipe({
         ingredients,
+        ingredientMode,
         dietaryPreference: dietaryPreference === "None" ? "" : dietaryPreference,
         mealType: mealType === "Any" ? "" : mealType,
         cookingTime,
@@ -119,7 +130,16 @@ export default function CreateRecipeScreen() {
         customInstructions,
       });
 
-      setGeneratedRecipe(recipe);
+      if (!res.canProduceRecipe) {
+        setGeneratedRecipe(null);
+        setInsufficientGuidance({
+          reason: res.insufficientReason || "More ingredients required",
+          suggestedIngredients: res.suggestedIngredients || [],
+        });
+      } else {
+        setInsufficientGuidance(null);
+        setGeneratedRecipe(res.recipe);
+      }
     } catch (err: any) {
       Alert.alert(
         "Generation Error",
@@ -301,6 +321,157 @@ export default function CreateRecipeScreen() {
             })}
           </ScrollView>
         </View>
+
+        {/* Ingredient Usage Preference Card */}
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: isDark ? "#1C1814" : "#FFFFFF",
+              borderColor: isDark ? "#2C2621" : "#EFE6D9",
+            },
+          ]}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
+            <Text style={[styles.cardTitle, { color: isDark ? "#FFF4E6" : "#2D2119" }]}>
+              Ingredient Usage:
+            </Text>
+            {ingredientMode === "strict" ? (
+              <View style={[styles.miniBadge, { backgroundColor: "rgba(16, 185, 129, 0.15)", borderColor: "rgba(16, 185, 129, 0.3)" }]}>
+                <ShieldCheck size={11} color="#10B981" />
+                <Text style={[styles.miniBadgeText, { color: "#10B981" }]}>Strict</Text>
+              </View>
+            ) : (
+              <View style={[styles.miniBadge, { backgroundColor: `${colors.primary}20`, borderColor: `${colors.primary}40` }]}>
+                <Sparkles size={11} color={colors.primary} />
+                <Text style={[styles.miniBadgeText, { color: colors.primary }]}>Flexible</Text>
+              </View>
+            )}
+          </View>
+          <Text style={[styles.headerSubtitle, { color: isDark ? "#8E8277" : "#7A6E64" }]}>
+            {ingredientMode === "strict"
+              ? "Strict mode: Only your selected ingredients will be used. No unselected items, flour, dairy, or pantry staples will be added."
+              : "Flexible mode: AI may suggest complementary items to make a practical meal, clearly separated from your pantry."}
+          </Text>
+
+          <View style={styles.modePillRow}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                setIngredientMode("strict");
+                setInsufficientGuidance(null);
+              }}
+              style={[
+                styles.modePill,
+                {
+                  backgroundColor: ingredientMode === "strict" ? colors.primary : isDark ? "#24201C" : "#F0EAE1",
+                  borderColor: ingredientMode === "strict" ? colors.primary : isDark ? "#332C25" : "#E2D9CC",
+                },
+              ]}
+            >
+              <Check size={13} color={ingredientMode === "strict" ? "#FFFFFF" : isDark ? "#A3978C" : "#594B40"} strokeWidth={2.5} />
+              <Text
+                style={[
+                  styles.modePillText,
+                  { color: ingredientMode === "strict" ? "#FFFFFF" : isDark ? "#D1C7BD" : "#594B40" },
+                ]}
+              >
+                Use only my ingredients
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                setIngredientMode("allow_additional");
+                setInsufficientGuidance(null);
+              }}
+              style={[
+                styles.modePill,
+                {
+                  backgroundColor: ingredientMode === "allow_additional" ? colors.primary : isDark ? "#24201C" : "#F0EAE1",
+                  borderColor: ingredientMode === "allow_additional" ? colors.primary : isDark ? "#332C25" : "#E2D9CC",
+                },
+              ]}
+            >
+              <Plus size={13} color={ingredientMode === "allow_additional" ? "#FFFFFF" : isDark ? "#A3978C" : "#594B40"} strokeWidth={2.5} />
+              <Text
+                style={[
+                  styles.modePillText,
+                  { color: ingredientMode === "allow_additional" ? "#FFFFFF" : isDark ? "#D1C7BD" : "#594B40" },
+                ]}
+              >
+                Allow additional items
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Insufficient Ingredients Guidance Card */}
+        {insufficientGuidance && !generatedRecipe && (
+          <View
+            style={[
+              styles.guidanceCard,
+              {
+                backgroundColor: isDark ? "rgba(245, 158, 11, 0.12)" : "#FFFBEB",
+                borderColor: isDark ? "rgba(245, 158, 11, 0.35)" : "#FDE68A",
+              },
+            ]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 10 }}>
+              <AlertCircle size={20} color="#F59E0B" style={{ marginTop: 2 }} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <Text style={[styles.guidanceTitle, { color: isDark ? "#FCD34D" : "#B45309" }]}>
+                  More Ingredients Needed
+                </Text>
+                <Text style={[styles.guidanceText, { color: isDark ? "#F3F4F6" : "#4B5563" }]}>
+                  {insufficientGuidance.reason}
+                </Text>
+
+                {insufficientGuidance.suggestedIngredients?.length > 0 && (
+                  <View style={{ marginTop: 6, gap: 4 }}>
+                    <Text style={[styles.guidanceHint, { color: isDark ? "#D1D5DB" : "#6B7280" }]}>
+                      Tap to add suggested ingredient:
+                    </Text>
+                    <View style={styles.chipsRow}>
+                      {insufficientGuidance.suggestedIngredients.map((item, idx) => (
+                        <TouchableOpacity
+                          key={idx}
+                          onPress={() => handleAddIngredient(item)}
+                          style={[
+                            styles.chip,
+                            {
+                              backgroundColor: isDark ? "rgba(245, 158, 11, 0.2)" : "#FEF3C7",
+                              borderColor: "#F59E0B",
+                            },
+                          ]}
+                        >
+                          <Plus size={11} color="#F59E0B" />
+                          <Text style={[styles.chipText, { color: isDark ? "#FDE68A" : "#92400E" }]}>
+                            {item}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    setIngredientMode("allow_additional");
+                    setInsufficientGuidance(null);
+                    setTimeout(() => handleGenerate(), 50);
+                  }}
+                  style={[styles.allowBtn, { backgroundColor: colors.primary }]}
+                >
+                  <Sparkles size={13} color="#FFFFFF" />
+                  <Text style={styles.allowBtnText}>Allow Additional & Generate</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
 
         {/* Preferences Accordion */}
         <View
@@ -636,22 +807,112 @@ export default function CreateRecipeScreen() {
 
             {/* Ingredients */}
             <View style={styles.sectionBlock}>
-              <Text style={[styles.sectionTitle, { color: isDark ? "#FFF4E6" : "#2D2119" }]}>
-                Ingredients & Quantities
-              </Text>
-              {generatedRecipe.ingredients?.map((ing, i) => (
-                <View key={i} style={styles.ingredientItem}>
-                  <Text style={[styles.ingredientBullet, { color: colors.primary }]}>•</Text>
-                  <Text style={[styles.ingredientName, { color: isDark ? "#E0D7CC" : "#3D2E24" }]}>
-                    {ing.name}
-                  </Text>
-                  <Text style={[styles.ingredientAmount, { color: isDark ? "#8E8277" : "#7A6E64" }]}>
-                    {ing.quantity !== null && ing.quantity !== undefined
-                      ? `${ing.quantity} ${ing.unit || ""}`.trim()
-                      : ing.unit || ing.amount || "to taste"}
-                  </Text>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                <Text style={[styles.sectionTitle, { color: isDark ? "#FFF4E6" : "#2D2119", marginBottom: 0 }]}>
+                  Ingredients & Quantities
+                </Text>
+                {generatedRecipe.ingredientMode === "strict" ? (
+                  <View style={[styles.miniBadge, { backgroundColor: "rgba(16, 185, 129, 0.15)", borderColor: "rgba(16, 185, 129, 0.3)" }]}>
+                    <ShieldCheck size={11} color="#10B981" />
+                    <Text style={[styles.miniBadgeText, { color: "#10B981" }]}>Strict</Text>
+                  </View>
+                ) : generatedRecipe.hasAdditionalIngredients ? (
+                  <View style={[styles.miniBadge, { backgroundColor: `${colors.primary}20`, borderColor: `${colors.primary}40` }]}>
+                    <Sparkles size={11} color={colors.primary} />
+                    <Text style={[styles.miniBadgeText, { color: colors.primary }]}>Additional Items</Text>
+                  </View>
+                ) : null}
+              </View>
+
+              {generatedRecipe.hasAdditionalIngredients ||
+              (generatedRecipe.additionalIngredients && generatedRecipe.additionalIngredients.length > 0) ? (
+                <View style={{ gap: 12 }}>
+                  {/* Your Ingredients */}
+                  <View>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 }}>
+                      <Check size={12} color="#10B981" strokeWidth={2.5} />
+                      <Text style={[styles.subGroupTitle, { color: "#10B981" }]}>
+                        Your Ingredients ({generatedRecipe.userIngredients?.length || 0})
+                      </Text>
+                    </View>
+                    {(
+                      generatedRecipe.userIngredients ||
+                      generatedRecipe.ingredients?.filter((i) => i.isUserIngredient !== false)
+                    )?.map((ing, i) => (
+                      <View key={i} style={styles.ingredientItem}>
+                        <Text style={[styles.ingredientBullet, { color: "#10B981" }]}>✓</Text>
+                        <Text style={[styles.ingredientName, { color: isDark ? "#E0D7CC" : "#3D2E24" }]}>
+                          {ing.name}
+                        </Text>
+                        <Text style={[styles.ingredientAmount, { color: isDark ? "#8E8277" : "#7A6E64" }]}>
+                          {ing.amount || (ing.quantity !== null && ing.quantity !== undefined ? `${ing.quantity} ${ing.unit || ""}`.trim() : ing.unit || "as needed")}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+
+                  {/* Additional Ingredients */}
+                  <View>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 2 }}>
+                      <ShoppingBag size={12} color="#F59E0B" />
+                      <Text style={[styles.subGroupTitle, { color: "#F59E0B" }]}>
+                        Additional Ingredients Needed ({generatedRecipe.additionalIngredients?.length || 0})
+                      </Text>
+                    </View>
+                    <Text style={[styles.subGroupHint, { color: isDark ? "#9CA3AF" : "#6B7280" }]}>
+                      Suggested to complete the recipe (not in your pantry):
+                    </Text>
+                    {generatedRecipe.additionalIngredients?.map((ing, i) => (
+                      <View key={i} style={[styles.ingredientItem, { backgroundColor: isDark ? "rgba(245, 158, 11, 0.08)" : "#FFFBEB", borderRadius: 8, paddingHorizontal: 6, marginVertical: 2 }]}>
+                        <Text style={[styles.ingredientBullet, { color: "#F59E0B" }]}>+</Text>
+                        <Text style={[styles.ingredientName, { color: isDark ? "#FCD34D" : "#92400E" }]}>
+                          {ing.name}
+                        </Text>
+                        <Text style={[styles.ingredientAmount, { color: isDark ? "#FBBF24" : "#B45309" }]}>
+                          {ing.amount || (ing.quantity !== null && ing.quantity !== undefined ? `${ing.quantity} ${ing.unit || ""}`.trim() : ing.unit || "as needed")}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+
+                  {/* Optional Ingredients */}
+                  {generatedRecipe.optionalIngredients && generatedRecipe.optionalIngredients.length > 0 && (
+                    <View>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 }}>
+                        <Info size={12} color={isDark ? "#9CA3AF" : "#6B7280"} />
+                        <Text style={[styles.subGroupTitle, { color: isDark ? "#9CA3AF" : "#6B7280" }]}>
+                          Optional Additions
+                        </Text>
+                      </View>
+                      {generatedRecipe.optionalIngredients.map((ing, i) => (
+                        <View key={i} style={styles.ingredientItem}>
+                          <Text style={[styles.ingredientBullet, { color: isDark ? "#6B7280" : "#9CA3AF" }]}>•</Text>
+                          <Text style={[styles.ingredientName, { color: isDark ? "#9CA3AF" : "#6B7280" }]}>
+                            {ing.name}
+                          </Text>
+                          <Text style={[styles.ingredientAmount, { color: isDark ? "#6B7280" : "#9CA3AF" }]}>
+                            {ing.amount || "optional"}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
                 </View>
-              ))}
+              ) : (
+                generatedRecipe.ingredients?.map((ing, i) => (
+                  <View key={i} style={styles.ingredientItem}>
+                    <Text style={[styles.ingredientBullet, { color: colors.primary }]}>•</Text>
+                    <Text style={[styles.ingredientName, { color: isDark ? "#E0D7CC" : "#3D2E24" }]}>
+                      {ing.name}
+                    </Text>
+                    <Text style={[styles.ingredientAmount, { color: isDark ? "#8E8277" : "#7A6E64" }]}>
+                      {ing.quantity !== null && ing.quantity !== undefined
+                        ? `${ing.quantity} ${ing.unit || ""}`.trim()
+                        : ing.unit || ing.amount || "to taste"}
+                    </Text>
+                  </View>
+                ))
+              )}
             </View>
 
             {/* Step-by-Step Instructions */}
@@ -1029,5 +1290,84 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     textAlign: "center",
     marginTop: 4,
+  },
+  modePillRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 4,
+  },
+  modePill: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  modePillText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  miniBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  miniBadgeText: {
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  guidanceCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 14,
+    marginTop: 4,
+  },
+  guidanceTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  guidanceText: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  guidanceHint: {
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  allowBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    marginTop: 6,
+    alignSelf: "flex-start",
+  },
+  allowBtnText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  subGroupTitle: {
+    fontSize: 11,
+    fontWeight: "800",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  subGroupHint: {
+    fontSize: 10,
+    fontStyle: "italic",
+    marginBottom: 4,
   },
 });

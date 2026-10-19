@@ -28,7 +28,10 @@ export const getSyncData = asyncHandler(async (req, res) => {
     scanHistory: user.scanHistory || [],
     savedProducts: user.savedProducts || [],
     mealPlan: user.mealPlan || {},
-    nutritionProfile: user.toSafeObject().nutritionProfile,
+    nutritionProfile:
+      typeof user.toSafeObject === "function"
+        ? user.toSafeObject().nutritionProfile
+        : user.nutritionProfile || null,
   });
 });
 

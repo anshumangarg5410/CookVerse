@@ -50,6 +50,7 @@ export default function RecipesPage() {
   const [isSavingRecipe, setIsSavingRecipe] = useState(false);
   const [previewRecipe, setPreviewRecipe] = useState(null);
   const [lastGeneratedOptions, setLastGeneratedOptions] = useState(null);
+  const [insufficientGuidance, setInsufficientGuidance] = useState(null);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const [userInventory, setUserInventory] = useState([]);
 
@@ -164,6 +165,7 @@ export default function RecipesPage() {
   const handleGenerate = async (options = {}) => {
     const payload = {
       ingredients: options.ingredients ?? selectedIngredients,
+      ingredientMode: options.ingredientMode || "strict",
       dietaryPreference: options.dietaryPreference,
       mealType: options.mealType,
       cookingTime: options.cookingTime,
@@ -188,7 +190,22 @@ export default function RecipesPage() {
     try {
       const res = await generateAiRecipe(payload);
 
+      if (res.success && res.canProduceRecipe === false) {
+        setPreviewRecipe(null);
+        setInsufficientGuidance({
+          reason: res.insufficientReason,
+          suggestedIngredients: res.suggestedIngredients || [],
+          ingredientMode: res.ingredientMode || payload.ingredientMode,
+        });
+        toast.dismiss("gen-toast");
+        toast.info("More ingredients needed for a practical standalone recipe.", {
+          id: "gen-toast",
+        });
+        return;
+      }
+
       if (res.success && res.recipe) {
+        setInsufficientGuidance(null);
         setPreviewRecipe(res.recipe);
         toast.success(
           `Crafted "${res.recipe.title}"! Review preview below.`,
@@ -437,6 +454,8 @@ export default function RecipesPage() {
               previewRecipe &&
                 (savedMap[String(previewRecipe.id)] || previewRecipe.isSaved)
             )}
+            insufficientGuidance={insufficientGuidance}
+            onClearGuidance={() => setInsufficientGuidance(null)}
           />
         </motion.div>
 

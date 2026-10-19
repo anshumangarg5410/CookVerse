@@ -232,13 +232,20 @@ export const recipeService = {
    */
   async generateAiRecipe(options: {
     ingredients?: string[];
+    ingredientMode?: "strict" | "allow_additional";
     dietaryPreference?: string;
     mealType?: string;
     cookingTime?: number;
     servings?: number;
     customInstructions?: string;
     prompt?: string;
-  }): Promise<Recipe> {
+  }): Promise<{
+    canProduceRecipe: boolean;
+    recipe: Recipe | null;
+    insufficientReason?: string | null;
+    suggestedIngredients?: string[];
+    ingredientMode?: string;
+  }> {
     const endpoint = API_ENDPOINTS.AI_GENERATE_RECIPE || API_ENDPOINTS.RECIPE_GENERATE;
     const res = await authenticatedMobileFetch(endpoint, {
       method: "POST",
@@ -247,9 +254,22 @@ export const recipeService = {
 
     if (res.ok) {
       const json = await res.json();
+      if (json.data?.canProduceRecipe === false) {
+        return {
+          canProduceRecipe: false,
+          recipe: null,
+          insufficientReason: json.data.insufficientReason || "More ingredients required",
+          suggestedIngredients: json.data.suggestedIngredients || [],
+          ingredientMode: json.data.ingredientMode || options.ingredientMode || "strict",
+        };
+      }
       const recipe = json.data?.recipe || (json.data?.recipes && json.data.recipes[0]);
       if (recipe) {
-        return { ...recipe, isSaved: false };
+        return {
+          canProduceRecipe: true,
+          recipe: { ...recipe, isSaved: false },
+          ingredientMode: json.data?.ingredientMode || options.ingredientMode || "strict",
+        };
       }
     }
     const errData = await res.json().catch(() => ({}));
@@ -287,7 +307,8 @@ export const recipeService = {
     const ingredients = rawList.length > 0 ? rawList : [ingredientsInput.trim()];
 
     try {
-      return await this.generateAiRecipe({ ingredients, mealType });
+      const res = await this.generateAiRecipe({ ingredients, mealType });
+      if (res.recipe) return res.recipe;
     } catch (err) {
       console.warn("[recipeService] Live AI recipe generation failed, trying search fallback:", err);
     }

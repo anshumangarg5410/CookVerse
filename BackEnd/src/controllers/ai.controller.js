@@ -16,6 +16,7 @@ export const generateRecipe = asyncHandler(async (req, res) => {
 
   const {
     ingredients = [],
+    ingredientMode = "strict",
     dietaryPreference,
     dietaryPreferences,
     mealType = "Any",
@@ -41,8 +42,9 @@ export const generateRecipe = asyncHandler(async (req, res) => {
     }
   }
 
-  const recipe = await AiRecipeService.generateRecipe({
+  const result = await AiRecipeService.generateRecipe({
     ingredients,
+    ingredientMode,
     dietaryPreference: activeDiet,
     mealType,
     cookingTime,
@@ -51,8 +53,23 @@ export const generateRecipe = asyncHandler(async (req, res) => {
     prompt,
   });
 
+  if (result && result.canProduceRecipe === false) {
+    return ApiResponse.success(res, 200, result.insufficientReason || "More ingredients required", {
+      canProduceRecipe: false,
+      insufficientReason: result.insufficientReason,
+      suggestedIngredients: result.suggestedIngredients || [],
+      recipe: null,
+      ingredientMode: result.ingredientMode || ingredientMode,
+      isSaved: false,
+    });
+  }
+
+  const recipe = result?.recipe || result;
+
   return ApiResponse.success(res, 200, "Recipe generated successfully", {
+    canProduceRecipe: true,
     recipe,
+    ingredientMode: recipe?.ingredientMode || ingredientMode,
     isSaved: false,
   });
 });

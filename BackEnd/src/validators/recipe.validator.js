@@ -16,4 +16,8 @@ export const generateRecipeSchema = z.object({
     .max(30, "Too many ingredients specified (maximum 30)"),
   mealType: z.string().trim().max(50).optional(),
   timeLimit: z.union([z.string().trim().max(50), z.number()]).optional(),
+  ingredientMode: z
+    .enum(["strict", "use_only", "allow_additional", "flexible"])
+    .optional()
+    .default("strict"),
 });

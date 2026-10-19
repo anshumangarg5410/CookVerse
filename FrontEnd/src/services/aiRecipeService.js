@@ -30,7 +30,11 @@ export async function generateAiRecipe(payload) {
     const recipe = data.data?.recipe || (data.data?.recipes && data.data.recipes[0]);
     return {
       success: true,
-      recipe,
+      recipe: recipe || null,
+      canProduceRecipe: data.data?.canProduceRecipe !== false,
+      insufficientReason: data.data?.insufficientReason || null,
+      suggestedIngredients: data.data?.suggestedIngredients || [],
+      ingredientMode: data.data?.ingredientMode || payload.ingredientMode || "strict",
       isSaved: Boolean(data.data?.isSaved),
     };
   } catch (err) {
