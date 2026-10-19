@@ -510,9 +510,6 @@ export default function RecipesScreen() {
               <Text style={[styles.aiBannerTitle, { color: isDark ? "#FFF4E6" : "#2D2119" }]}>
                 Generate with AI
               </Text>
-              <View style={[styles.aiPill, { backgroundColor: colors.primary }]}>
-                <Text style={styles.aiPillText}>Gemini</Text>
-              </View>
             </View>
             <Text style={[styles.aiBannerSubtitle, { color: isDark ? "#A3978C" : "#7A6E64" }]}>
               Craft custom recipes from your available ingredients

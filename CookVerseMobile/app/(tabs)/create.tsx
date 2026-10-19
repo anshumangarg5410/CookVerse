@@ -181,12 +181,6 @@ export default function CreateRecipeScreen() {
                 >
                   AI Recipe Generator
                 </Text>
-                <View style={[styles.sparkleBadge, { backgroundColor: `${colors.primary}20` }]}>
-                  <Sparkles size={11} color={colors.primary} />
-                  <Text style={[styles.sparkleBadgeText, { color: colors.primary }]}>
-                    Gemini
-                  </Text>
-                </View>
               </View>
               <Text style={[styles.headerSubtitle, { color: isDark ? "#8E8277" : "#7A6E64" }]}>
                 Formulate gourmet recipes with ingredients you have on hand.

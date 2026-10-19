@@ -187,7 +187,7 @@ export default function IngredientScannerPage() {
               personalizedAssessment: visionRes.data.assessment,
             };
             setCurrentProduct(extractedProd);
-            toast.success("Packaging label extracted with Gemini Vision (Unverified)");
+            toast.success("Packaging label extracted from image (Unverified)");
             return;
           }
         } catch (visionErr) {

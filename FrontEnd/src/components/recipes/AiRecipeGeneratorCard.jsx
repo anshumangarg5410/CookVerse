@@ -183,18 +183,13 @@ export default function AiRecipeGeneratorCard({
             <Soup className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2
-                className={`text-lg sm:text-xl font-bold ${
-                  isDark ? "text-[#FFF8EF]" : "text-stone-900"
-                }`}
-              >
-                Generate Recipe with AI
-              </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FF922E]/15 text-[#FF922E] border border-[#FF922E]/30 uppercase tracking-wider">
-                Gemini
-              </span>
-            </div>
+            <h2
+              className={`text-lg sm:text-xl font-bold ${
+                isDark ? "text-[#FFF8EF]" : "text-stone-900"
+              }`}
+            >
+              Generate Recipe with AI
+            </h2>
             <p
               className={`text-xs sm:text-sm mt-0.5 ${
                 isDark ? "text-stone-400" : "text-stone-500"

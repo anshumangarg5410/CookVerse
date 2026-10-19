@@ -181,7 +181,7 @@ export default function RecipesPage() {
 
     setIsGenerating(true);
     setLastGeneratedOptions(payload);
-    toast.loading("Chef AI is formulating your recipe with Gemini...", {
+    toast.loading("Chef AI is formulating your recipe...", {
       id: "gen-toast",
     });
 
