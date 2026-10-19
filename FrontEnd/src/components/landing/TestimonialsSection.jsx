@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
 import { Sparkles, Star, Quote } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function TestimonialsSection() {
+  const { isDark } = useTheme();
+
   const testimonials = [
     {
       name: "Priya Sharma",
@@ -30,10 +33,18 @@ export default function TestimonialsSection() {
   ];
 
   return (
-    <section className="relative w-full bg-[#10141C] py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none">
+    <section
+      className={`relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
+        isDark ? "bg-[#10141C]" : "bg-[#F7F3EB]"
+      }`}
+    >
       {/* Background Glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[25%] left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#FF8A24]/10 blur-[140px] rounded-full" />
+        <div
+          className={`absolute top-[25%] left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-[140px] transition-colors duration-500 ${
+            isDark ? "bg-[#FF8A24]/10" : "bg-[#FF8A24]/7"
+          }`}
+        />
       </div>
 
       <div className="relative z-10 max-w-[1380px] mx-auto">
@@ -58,7 +69,9 @@ export default function TestimonialsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight text-[#F8F7F4]"
+            className={`text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight transition-colors duration-500 ${
+              isDark ? "text-[#F8F7F4]" : "text-stone-900"
+            }`}
           >
             What Our <span className="text-[#FF8A24]">Users</span> Say
           </motion.h2>
@@ -68,7 +81,9 @@ export default function TestimonialsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.18 }}
-            className="text-sm sm:text-base text-[#A7A9B1] mt-3"
+            className={`text-sm sm:text-base mt-3 transition-colors duration-500 ${
+              isDark ? "text-[#A7A9B1]" : "text-stone-600"
+            }`}
           >
             Real stories from home cooks, meal planners, and food lovers cooking smarter with CookVerse.
           </motion.p>
@@ -84,7 +99,11 @@ export default function TestimonialsSection() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
               whileHover={{ y: -5 }}
-              className="rounded-3xl bg-[#151A23] border border-white/[0.08] p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:border-[#FF8A24]/40 hover:shadow-[0_20px_40px_rgba(255,138,36,0.1)] group"
+              className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 group border ${
+                isDark
+                  ? "bg-[#151A23] border-white/[0.08] hover:border-[#FF8A24]/40 hover:shadow-[0_20px_40px_rgba(255,138,36,0.1)] shadow-lg"
+                  : "bg-white border-stone-200 hover:border-[#FF8A24]/50 hover:shadow-[0_20px_40px_rgba(40,30,20,0.08)] shadow-sm"
+              }`}
             >
               {/* Quote icon & Star Rating */}
               <div>
@@ -100,13 +119,21 @@ export default function TestimonialsSection() {
                   <Quote className="w-6 h-6 text-[#FF8A24]/30" />
                 </div>
 
-                <p className="text-sm sm:text-[15px] text-[#F8F7F4] leading-relaxed mb-6 font-normal">
+                <p
+                  className={`text-sm sm:text-[15px] leading-relaxed mb-6 font-normal ${
+                    isDark ? "text-[#F8F7F4]" : "text-stone-800"
+                  }`}
+                >
                   "{item.quote}"
                 </p>
               </div>
 
               {/* User Bio */}
-              <div className="flex items-center gap-3 pt-4 border-t border-white/[0.06]">
+              <div
+                className={`flex items-center gap-3 pt-4 border-t ${
+                  isDark ? "border-white/[0.06]" : "border-stone-100"
+                }`}
+              >
                 <img
                   src={item.avatar}
                   alt={item.name}
@@ -114,10 +141,14 @@ export default function TestimonialsSection() {
                   loading="lazy"
                 />
                 <div>
-                  <h4 className="text-sm font-bold text-white font-heading">
+                  <h4
+                    className={`text-sm font-bold font-heading ${
+                      isDark ? "text-white" : "text-stone-900"
+                    }`}
+                  >
                     {item.name}
                   </h4>
-                  <p className="text-xs text-[#A7A9B1]">{item.role}</p>
+                  <p className={`text-xs ${isDark ? "text-[#A7A9B1]" : "text-stone-500"}`}>{item.role}</p>
                 </div>
               </div>
             </motion.div>

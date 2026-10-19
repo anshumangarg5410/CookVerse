@@ -83,8 +83,14 @@ function PageTransition({ children }) {
 
 // Landing Page Component - Complete Redesign Following Official Reference
 function LandingPage() {
+  const { isDark } = useTheme();
+
   return (
-    <main className="w-full min-h-screen bg-[#0B0F17] text-[#F8F7F4] overflow-x-hidden selection:bg-[#FF8A24]/30 selection:text-white">
+    <main
+      className={`w-full min-h-screen overflow-x-hidden selection:bg-[#FF8A24]/30 selection:text-white transition-colors duration-500 ${
+        isDark ? "bg-[#0B0F17] text-[#F8F7F4]" : "bg-[#FAF7F2] text-stone-900"
+      }`}
+    >
       {/* 1. Hero Section with AI input and mascot */}
       <HeroSection />
 

@@ -1,8 +1,11 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Sparkles, ArrowRight } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function FeaturesOverview() {
+  const { isDark } = useTheme();
+
   const features = [
     {
       id: "recipe-generator",
@@ -57,12 +60,22 @@ export default function FeaturesOverview() {
   return (
     <section
       id="features"
-      className="relative w-full bg-[#0B0F17] py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none"
+      className={`relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
+        isDark ? "bg-[#0B0F17]" : "bg-[#FAF7F2]"
+      }`}
     >
       {/* Background Ambient Glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[30%] left-[5%] w-[450px] h-[450px] bg-[#FF8A24]/8 blur-[140px] rounded-full" />
-        <div className="absolute bottom-[20%] right-[5%] w-[500px] h-[500px] bg-[#FFAD45]/8 blur-[150px] rounded-full" />
+        <div
+          className={`absolute top-[30%] left-[5%] w-[450px] h-[450px] rounded-full blur-[140px] transition-colors duration-500 ${
+            isDark ? "bg-[#FF8A24]/8" : "bg-[#FF8A24]/6"
+          }`}
+        />
+        <div
+          className={`absolute bottom-[20%] right-[5%] w-[500px] h-[500px] rounded-full blur-[150px] transition-colors duration-500 ${
+            isDark ? "bg-[#FFAD45]/8" : "bg-[#FFAD45]/6"
+          }`}
+        />
       </div>
 
       <div className="relative z-10 max-w-[1380px] mx-auto">
@@ -87,7 +100,9 @@ export default function FeaturesOverview() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight text-[#F8F7F4]"
+            className={`text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight transition-colors duration-500 ${
+              isDark ? "text-[#F8F7F4]" : "text-stone-900"
+            }`}
           >
             Everything You Need for a <span className="text-[#FF8A24]">Smarter Kitchen</span>
           </motion.h2>
@@ -97,13 +112,15 @@ export default function FeaturesOverview() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.18 }}
-            className="text-sm sm:text-base text-[#A7A9B1] mt-3"
+            className={`text-sm sm:text-base mt-3 transition-colors duration-500 ${
+              isDark ? "text-[#A7A9B1]" : "text-stone-600"
+            }`}
           >
             Powerful AI tools to help you cook, plan, and eat better — all in one place.
           </motion.p>
         </div>
 
-        {/* 6 Feature Cards Grid (3 Columns on Desktop, 2 on Tablet, 1 on Mobile) */}
+        {/* 6 Feature Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {features.map((feature, idx) => (
             <motion.div
@@ -113,34 +130,56 @@ export default function FeaturesOverview() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: idx * 0.08 }}
               whileHover={{ y: -6, scale: 1.015 }}
-              className="rounded-3xl bg-[#151A23] border border-white/[0.08] p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:border-[#FF8A24]/40 hover:bg-[#181E29] hover:shadow-[0_20px_40px_rgba(255,138,36,0.12)] group cursor-pointer"
+              className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 group cursor-pointer border ${
+                isDark
+                  ? "bg-[#151A23] border-white/[0.08] hover:border-[#FF8A24]/40 hover:bg-[#181E29] hover:shadow-[0_20px_40px_rgba(255,138,36,0.12)] shadow-lg"
+                  : "bg-white border-stone-200 hover:border-[#FF8A24]/50 hover:bg-white hover:shadow-[0_20px_40px_rgba(40,30,20,0.08)] shadow-sm"
+              }`}
             >
               <Link to={feature.link} className="flex flex-col h-full justify-between">
                 
                 {/* Illustration Frame */}
-                <div className="w-full h-[150px] sm:h-[160px] rounded-2xl bg-[#0B0F17]/60 border border-white/[0.05] flex items-center justify-center p-3 mb-5 overflow-hidden group-hover:border-[#FF8A24]/30 transition-all duration-300">
+                <div
+                  className={`w-full h-[150px] sm:h-[160px] rounded-2xl border flex items-center justify-center p-3 mb-5 overflow-hidden group-hover:border-[#FF8A24]/30 transition-all duration-300 ${
+                    isDark
+                      ? "bg-[#0B0F17]/60 border-white/[0.05]"
+                      : "bg-[#FFF9F2] border-[#F0E4D3]"
+                  }`}
+                >
                   <motion.img
                     src={feature.image}
                     alt={feature.alt}
                     whileHover={{ scale: 1.08 }}
                     transition={{ duration: 0.3 }}
-                    className="max-h-[130px] sm:max-h-[140px] w-auto max-w-[90%] object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]"
+                    className="max-h-[130px] sm:max-h-[140px] w-auto max-w-[90%] object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]"
                     loading="lazy"
                   />
                 </div>
 
                 {/* Content */}
                 <div>
-                  <h3 className="text-lg sm:text-xl font-bold font-heading text-[#F8F7F4] group-hover:text-[#FF8A24] transition-colors mb-2">
+                  <h3
+                    className={`text-lg sm:text-xl font-bold font-heading group-hover:text-[#FF8A24] transition-colors mb-2 ${
+                      isDark ? "text-[#F8F7F4]" : "text-stone-900"
+                    }`}
+                  >
                     {feature.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#A7A9B1] leading-relaxed mb-5">
+                  <p
+                    className={`text-xs sm:text-sm leading-relaxed mb-5 ${
+                      isDark ? "text-[#A7A9B1]" : "text-stone-600"
+                    }`}
+                  >
                     {feature.description}
                   </p>
                 </div>
 
                 {/* Learn More Link */}
-                <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#FF8A24] group-hover:text-[#FFAD45] transition-colors pt-2 border-t border-white/[0.05]">
+                <div
+                  className={`inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#FF8A24] group-hover:text-[#FFAD45] transition-colors pt-2 border-t ${
+                    isDark ? "border-white/[0.05]" : "border-stone-100"
+                  }`}
+                >
                   <span>Learn More</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>

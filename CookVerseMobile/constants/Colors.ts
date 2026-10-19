@@ -194,11 +194,11 @@ export const ACCENT_COLOR_PRESETS: Record<AccentColorId, AccentColorPreset> = {
 };
 
 export const LightColors: ThemeColors = {
-  background: "#FFF7EC",
+  background: "#FAF7F2",
   surface: "#FFFFFF",
   card: "#FFFCF6",
   cardElevated: "#FFFFFF",
-  cardBorder: "#EFE6D9",
+  cardBorder: "#EFE9DF",
   cardBorderActive: "rgba(255, 152, 40, 0.5)",
 
   primary: "#FF9828",

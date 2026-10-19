@@ -96,7 +96,11 @@ export default function IngredientCard() {
 
       {/* Small Preference Chips */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-3 pt-1">
-        <span className="text-[11px] font-medium text-[#A7A9B1] mr-1 hidden sm:inline">Preferences:</span>
+        <span className={`text-[11px] font-medium mr-1 hidden sm:inline ${
+          isDark ? "text-[#A7A9B1]" : "text-stone-500"
+        }`}>
+          Preferences:
+        </span>
         {PREFERENCE_CHIPS.map((chip) => {
           const isSelected = selectedChips.includes(chip);
           return (
@@ -107,7 +111,9 @@ export default function IngredientCard() {
               className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all duration-200 cursor-pointer flex items-center gap-1 ${
                 isSelected
                   ? "bg-[#FF8A24]/20 text-[#FFAD45] border border-[#FF8A24]/50 shadow-[0_0_10px_rgba(255,138,36,0.2)]"
-                  : "bg-white/[0.04] text-[#A7A9B1] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white"
+                  : isDark
+                    ? "bg-white/[0.04] text-[#A7A9B1] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white"
+                    : "bg-stone-100 text-stone-600 border border-stone-200 hover:bg-stone-200 hover:text-stone-900"
               }`}
             >
               {isSelected && <Check size={10} className="stroke-[3]" />}

@@ -15,6 +15,7 @@ import { discoverPersonalizedRecipes } from "../../services/mealDbService";
 import { toggleSavedRecipe } from "../../services/syncService";
 import { useAuth } from "../../context/AuthContext";
 import { useAuthModal } from "../../context/AuthModalContext";
+import { useTheme } from "../../context/ThemeContext";
 import RecipeDetailModal from "../recipes/RecipeDetailModal";
 
 const FILTER_CHIPS = [
@@ -29,6 +30,7 @@ const FILTER_CHIPS = [
 ];
 
 export default function PopularRecipesSection() {
+  const { isDark } = useTheme();
   const { isAuthenticated } = useAuth();
   const { openLogin } = useAuthModal();
 
@@ -113,12 +115,22 @@ export default function PopularRecipesSection() {
   return (
     <section
       id="recipes"
-      className="relative w-full bg-[#10141C] py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none"
+      className={`relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
+        isDark ? "bg-[#10141C]" : "bg-[#F7F3EB]"
+      }`}
     >
       {/* Background Glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[20%] right-[10%] w-[500px] h-[500px] bg-[#FF8A24]/10 blur-[150px] rounded-full" />
-        <div className="absolute bottom-[10%] left-[5%] w-[450px] h-[450px] bg-[#FFAD45]/8 blur-[130px] rounded-full" />
+        <div
+          className={`absolute top-[20%] right-[10%] w-[500px] h-[500px] rounded-full blur-[150px] transition-colors duration-500 ${
+            isDark ? "bg-[#FF8A24]/10" : "bg-[#FF8A24]/8"
+          }`}
+        />
+        <div
+          className={`absolute bottom-[10%] left-[5%] w-[450px] h-[450px] rounded-full blur-[130px] transition-colors duration-500 ${
+            isDark ? "bg-[#FFAD45]/8" : "bg-[#FFAD45]/6"
+          }`}
+        />
       </div>
 
       <div className="relative z-10 max-w-[1380px] mx-auto">
@@ -133,18 +145,30 @@ export default function PopularRecipesSection() {
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight text-[#F8F7F4]">
+            <h2
+              className={`text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight transition-colors duration-500 ${
+                isDark ? "text-[#F8F7F4]" : "text-stone-900"
+              }`}
+            >
               Popular <span className="text-[#FF8A24]">Recipes</span>
             </h2>
 
-            <p className="text-sm sm:text-base text-[#A7A9B1] mt-2 max-w-xl">
+            <p
+              className={`text-sm sm:text-base mt-2 max-w-xl transition-colors duration-500 ${
+                isDark ? "text-[#A7A9B1]" : "text-stone-600"
+              }`}
+            >
               Discover a world of flavors with recipes for every taste and occasion.
             </p>
           </div>
 
           <Link
             to="/recipes"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#151A23] border border-white/[0.12] text-xs sm:text-sm font-bold text-[#F8F7F4] hover:border-[#FF8A24] hover:text-[#FF8A24] transition-all duration-300 w-fit group shadow-md"
+            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 w-fit group border shadow-sm ${
+              isDark
+                ? "bg-[#151A23] border-white/[0.12] text-[#F8F7F4] hover:border-[#FF8A24] hover:text-[#FF8A24]"
+                : "bg-white border-stone-200 text-stone-800 hover:border-[#FF8A24] hover:text-[#FF8A24]"
+            }`}
           >
             <span>View All Recipes</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -163,7 +187,9 @@ export default function PopularRecipesSection() {
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "bg-[#FF8A24] text-black font-bold shadow-md shadow-[#FF8A24]/30 scale-105"
-                    : "bg-[#151A23] text-[#A7A9B1] border border-white/[0.08] hover:bg-[#1C222E] hover:text-white"
+                    : isDark
+                      ? "bg-[#151A23] text-[#A7A9B1] border border-white/[0.08] hover:bg-[#1C222E] hover:text-white"
+                      : "bg-white text-stone-600 border border-stone-200 hover:bg-stone-50 hover:text-stone-900 shadow-sm"
                 }`}
               >
                 {chip}
@@ -178,21 +204,27 @@ export default function PopularRecipesSection() {
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="rounded-3xl bg-[#151A23] border border-white/[0.08] p-4 flex flex-col gap-4 animate-pulse"
+                className={`rounded-3xl p-4 flex flex-col gap-4 animate-pulse border ${
+                  isDark ? "bg-[#151A23] border-white/[0.08]" : "bg-white border-stone-200"
+                }`}
               >
-                <div className="w-full h-48 rounded-2xl bg-[#0B0F17]" />
-                <div className="h-5 bg-white/10 rounded-md w-3/4" />
+                <div className={`w-full h-48 rounded-2xl ${isDark ? "bg-[#0B0F17]" : "bg-stone-100"}`} />
+                <div className={`h-5 rounded-md w-3/4 ${isDark ? "bg-white/10" : "bg-stone-200"}`} />
                 <div className="flex justify-between items-center pt-2">
-                  <div className="h-4 bg-white/10 rounded w-1/4" />
-                  <div className="h-4 bg-white/10 rounded w-1/4" />
+                  <div className={`h-4 rounded w-1/4 ${isDark ? "bg-white/10" : "bg-stone-200"}`} />
+                  <div className={`h-4 rounded w-1/4 ${isDark ? "bg-white/10" : "bg-stone-200"}`} />
                 </div>
               </div>
             ))}
           </div>
         ) : error ? (
-          <div className="flex flex-col items-center justify-center p-12 rounded-3xl bg-[#151A23] border border-white/[0.08] text-center max-w-md mx-auto">
+          <div
+            className={`flex flex-col items-center justify-center p-12 rounded-3xl border text-center max-w-md mx-auto ${
+              isDark ? "bg-[#151A23] border-white/[0.08]" : "bg-white border-stone-200"
+            }`}
+          >
             <AlertCircle className="w-10 h-10 text-[#FF8A24] mb-3" />
-            <p className="text-sm text-[#A7A9B1] mb-4">{error}</p>
+            <p className={`text-sm mb-4 ${isDark ? "text-[#A7A9B1]" : "text-stone-600"}`}>{error}</p>
             <button
               type="button"
               onClick={() => fetchRecipesForFilter(activeFilter)}
@@ -203,9 +235,9 @@ export default function PopularRecipesSection() {
             </button>
           </div>
         ) : recipes.length === 0 ? (
-          <div className="text-center py-16 text-[#A7A9B1]">
+          <div className={`text-center py-16 ${isDark ? "text-[#A7A9B1]" : "text-stone-500"}`}>
             <p className="text-base font-semibold">No recipes found for "{activeFilter}".</p>
-            <p className="text-xs text-[#A7A9B1] mt-1">Try selecting another filter chip above.</p>
+            <p className="text-xs mt-1">Try selecting another filter chip above.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -223,10 +255,14 @@ export default function PopularRecipesSection() {
                   transition={{ duration: 0.5, delay: idx * 0.08 }}
                   whileHover={{ y: -6 }}
                   onClick={() => handleCardClick(recipe)}
-                  className="rounded-3xl bg-[#151A23] border border-white/[0.08] overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-[#FF8A24]/40 hover:shadow-[0_20px_40px_rgba(255,138,36,0.12)] group cursor-pointer"
+                  className={`rounded-3xl border overflow-hidden flex flex-col justify-between transition-all duration-300 group cursor-pointer ${
+                    isDark
+                      ? "bg-[#151A23] border-white/[0.08] hover:border-[#FF8A24]/40 hover:shadow-[0_20px_40px_rgba(255,138,36,0.12)]"
+                      : "bg-white border-stone-200 hover:border-[#FF8A24]/50 hover:shadow-[0_20px_40px_rgba(40,30,20,0.08)] shadow-sm"
+                  }`}
                 >
                   {/* Card Image Banner */}
-                  <div className="relative w-full h-52 overflow-hidden bg-[#0B0F17]">
+                  <div className={`relative w-full h-52 overflow-hidden ${isDark ? "bg-[#0B0F17]" : "bg-stone-100"}`}>
                     <img
                       src={recipe.image || recipe.thumbnail}
                       alt={recipe.title || recipe.name}
@@ -235,7 +271,11 @@ export default function PopularRecipesSection() {
                     />
 
                     {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#151A23] via-transparent to-black/30 pointer-events-none" />
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-t ${
+                        isDark ? "from-[#151A23] via-transparent to-black/30" : "from-black/60 via-transparent to-black/20"
+                      } pointer-events-none`}
+                    />
 
                     {/* Dietary Label */}
                     <div className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-white">
@@ -262,16 +302,28 @@ export default function PopularRecipesSection() {
                   {/* Card Content Details */}
                   <div className="p-5 sm:p-6 flex flex-col justify-between flex-1">
                     <div>
-                      <h3 className="text-base sm:text-lg font-bold font-heading text-[#F8F7F4] group-hover:text-[#FF8A24] transition-colors line-clamp-1 mb-2">
+                      <h3
+                        className={`text-base sm:text-lg font-bold font-heading group-hover:text-[#FF8A24] transition-colors line-clamp-1 mb-2 ${
+                          isDark ? "text-[#F8F7F4]" : "text-stone-900"
+                        }`}
+                      >
                         {recipe.title || recipe.name}
                       </h3>
-                      <p className="text-xs text-[#A7A9B1] line-clamp-2 leading-relaxed mb-4">
+                      <p
+                        className={`text-xs line-clamp-2 leading-relaxed mb-4 ${
+                          isDark ? "text-[#A7A9B1]" : "text-stone-600"
+                        }`}
+                      >
                         {recipe.description || `Delicious ${recipe.cuisine || "culinary"} recipe with authentic spices and fresh ingredients.`}
                       </p>
                     </div>
 
                     {/* Meta stats bar */}
-                    <div className="flex items-center justify-between text-[11px] text-[#A7A9B1] pt-3 border-t border-white/[0.06]">
+                    <div
+                      className={`flex items-center justify-between text-[11px] pt-3 border-t ${
+                        isDark ? "text-[#A7A9B1] border-white/[0.06]" : "text-stone-500 border-stone-100"
+                      }`}
+                    >
                       <div className="flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[#FF8A24]" />
                         <span>{recipe.prepTime || recipe.cookTime || "25 min"}</span>

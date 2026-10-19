@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Plus, Minus, HelpCircle } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function FAQSection() {
+  const { isDark } = useTheme();
   const [openIdx, setOpenIdx] = useState(0);
 
   const faqs = [
@@ -37,11 +39,23 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="relative w-full bg-[#10141C] py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none">
+    <section
+      className={`relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
+        isDark ? "bg-[#10141C]" : "bg-[#F7F3EB]"
+      }`}
+    >
       {/* Background Glows */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[30%] left-[10%] w-[500px] h-[500px] bg-[#FF8A24]/10 blur-[150px] rounded-full" />
-        <div className="absolute bottom-[20%] right-[10%] w-[450px] h-[450px] bg-[#FFAD45]/8 blur-[140px] rounded-full" />
+        <div
+          className={`absolute top-[30%] left-[10%] w-[500px] h-[500px] rounded-full blur-[150px] transition-colors duration-500 ${
+            isDark ? "bg-[#FF8A24]/10" : "bg-[#FF8A24]/7"
+          }`}
+        />
+        <div
+          className={`absolute bottom-[20%] right-[10%] w-[450px] h-[450px] rounded-full blur-[140px] transition-colors duration-500 ${
+            isDark ? "bg-[#FFAD45]/8" : "bg-[#FFAD45]/6"
+          }`}
+        />
       </div>
 
       <div className="relative z-10 max-w-[1380px] mx-auto">
@@ -66,7 +80,9 @@ export default function FAQSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight text-[#F8F7F4]"
+            className={`text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight transition-colors duration-500 ${
+              isDark ? "text-[#F8F7F4]" : "text-stone-900"
+            }`}
           >
             Got Questions? <span className="text-[#FF8A24]">We've Got Answers.</span>
           </motion.h2>
@@ -76,7 +92,9 @@ export default function FAQSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.18 }}
-            className="text-sm sm:text-base text-[#A7A9B1] mt-3"
+            className={`text-sm sm:text-base mt-3 transition-colors duration-500 ${
+              isDark ? "text-[#A7A9B1]" : "text-stone-600"
+            }`}
           >
             Everything you need to know about CookVerse and how it transforms your cooking.
           </motion.p>
@@ -94,8 +112,12 @@ export default function FAQSection() {
                   key={idx}
                   className={`rounded-2xl transition-all duration-300 border overflow-hidden ${
                     isOpen
-                      ? "bg-[#151A23] border-[#FF8A24]/50 shadow-[0_10px_30px_rgba(255,138,36,0.1)]"
-                      : "bg-[#151A23]/60 border-white/[0.08] hover:border-white/20"
+                      ? isDark
+                        ? "bg-[#151A23] border-[#FF8A24]/50 shadow-[0_10px_30px_rgba(255,138,36,0.1)]"
+                        : "bg-white border-[#FF8A24]/60 shadow-md"
+                      : isDark
+                        ? "bg-[#151A23]/60 border-white/[0.08] hover:border-white/20"
+                        : "bg-white/80 border-stone-200 hover:border-stone-300 shadow-sm"
                   }`}
                 >
                   <button
@@ -103,14 +125,20 @@ export default function FAQSection() {
                     onClick={() => toggleFAQ(idx)}
                     className="w-full px-5 sm:px-6 py-4.5 sm:py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
-                    <span className="text-sm sm:text-base font-bold font-heading text-[#F8F7F4]">
+                    <span
+                      className={`text-sm sm:text-base font-bold font-heading transition-colors ${
+                        isDark ? "text-[#F8F7F4]" : "text-stone-900"
+                      }`}
+                    >
                       {faq.q}
                     </span>
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                         isOpen
                           ? "bg-[#FF8A24] text-black"
-                          : "bg-white/[0.06] text-[#A7A9B1] hover:text-white"
+                          : isDark
+                            ? "bg-white/[0.06] text-[#A7A9B1] hover:text-white"
+                            : "bg-stone-100 text-stone-600 hover:text-stone-900"
                       }`}
                     >
                       {isOpen ? (
@@ -130,7 +158,11 @@ export default function FAQSection() {
                         transition={{ duration: 0.3, ease: "easeInOut" }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 sm:px-6 pb-5 pt-1 text-xs sm:text-sm text-[#A7A9B1] leading-relaxed border-t border-white/[0.05]">
+                        <div
+                          className={`px-5 sm:px-6 pb-5 pt-1 text-xs sm:text-sm leading-relaxed border-t ${
+                            isDark ? "text-[#A7A9B1] border-white/[0.05]" : "text-stone-600 border-stone-100"
+                          }`}
+                        >
                           {faq.a}
                         </div>
                       </motion.div>
@@ -151,7 +183,11 @@ export default function FAQSection() {
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-6 left-10 z-20 w-12 h-12 rounded-full bg-[#151A23] border border-[#FF8A24]/60 shadow-[0_0_20px_rgba(255,138,36,0.4)] flex items-center justify-center text-[#FF8A24] font-black text-2xl"
+              className={`absolute top-6 left-10 z-20 w-12 h-12 rounded-full border flex items-center justify-center font-black text-2xl ${
+                isDark
+                  ? "bg-[#151A23] border-[#FF8A24]/60 shadow-[0_0_20px_rgba(255,138,36,0.4)] text-[#FF8A24]"
+                  : "bg-white border-[#FF8A24]/70 shadow-[0_10px_25px_rgba(255,138,36,0.25)] text-[#FF8A24]"
+              }`}
             >
               ?
             </motion.div>
@@ -165,7 +201,7 @@ export default function FAQSection() {
               <img
                 src="/assets/cookverse/landing/robots/robot_chef_book.png"
                 alt="CookVerse Robot with Cookbook"
-                className="w-full h-auto object-contain filter drop-shadow-[0_20px_40px_rgba(0,0,0,0.8)]"
+                className="w-full h-auto object-contain filter drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
               />
             </motion.div>
           </div>

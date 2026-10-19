@@ -103,7 +103,7 @@ export default function Footer() {
           {/* Filled footer body underneath the curve */}
           <path
             d="M 0,35 C 380,85 860,10 1440,55 L 1440,90 L 0,90 Z"
-            fill="#06080D"
+            fill={isDark ? "#06080D" : "#EFE9DF"}
           />
 
           {/* Crisp Core Line */}
@@ -158,7 +158,9 @@ export default function Footer() {
 
       {/* ── 2. FOOTER CONTENT BODY (Begins seamlessly right under the curve) ── */}
       <div
-        className="relative w-full pb-8 bg-[#06080D] text-white transition-colors duration-500"
+        className={`relative w-full pb-8 ${
+          isDark ? "bg-[#06080D] text-white" : "bg-[#EFE9DF] text-[#111827]"
+        } transition-colors duration-500`}
       >
         {/* ── Background Ambient Lighting & Glows ── */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">

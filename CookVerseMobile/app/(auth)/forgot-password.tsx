@@ -21,9 +21,11 @@ import {
   ArrowRight,
 } from "lucide-react-native";
 import { authService } from "../../services/authService";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -65,18 +67,21 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Top Header */}
       <View style={styles.topBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           activeOpacity={0.7}
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)" },
+          ]}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <ChevronLeft size={24} color="#FFF4E6" />
+          <ChevronLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -91,18 +96,26 @@ export default function ForgotPasswordScreen() {
         >
           {/* Header Title */}
           <View style={styles.headerSection}>
-            <Text style={styles.mainHeading}>
+            <Text style={[styles.mainHeading, { color: colors.textPrimary }]}>
               Reset <Text style={styles.orangeText}>Password 🔑</Text>
             </Text>
-            <Text style={styles.subHeading}>
+            <Text style={[styles.subHeading, { color: colors.textSecondary }]}>
               Enter your email address and we'll send you instructions to reset your password.
             </Text>
           </View>
 
           {/* Form */}
           <View style={styles.formContainer}>
-            <View style={styles.inputWrapper}>
-              <Mail size={18} color="#B5AAA0" style={styles.inputIcon} />
+            <View
+              style={[
+                styles.inputWrapper,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <Mail size={18} color={isDark ? "#B5AAA0" : "#8E8277"} style={styles.inputIcon} />
               <TextInput
                 value={email}
                 onChangeText={(val) => {
@@ -110,11 +123,11 @@ export default function ForgotPasswordScreen() {
                   if (errorMessage) setErrorMessage("");
                 }}
                 placeholder="Enter your email"
-                placeholderTextColor="#7A726A"
+                placeholderTextColor={isDark ? "#7A726A" : "#A89E94"}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
               />
             </View>
 
@@ -139,7 +152,11 @@ export default function ForgotPasswordScreen() {
               onPress={handleReset}
               disabled={loading}
               activeOpacity={0.88}
-              style={[styles.sendButton, loading && styles.buttonDisabled]}
+              style={[
+                styles.sendButton,
+                { backgroundColor: colors.primary },
+                loading && styles.buttonDisabled,
+              ]}
             >
               {loading ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
@@ -159,7 +176,7 @@ export default function ForgotPasswordScreen() {
               activeOpacity={0.7}
               style={styles.backLink}
             >
-              <Text style={styles.backLinkText}>← Back to Login</Text>
+              <Text style={[styles.backLinkText, { color: colors.primary }]}>← Back to Login</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

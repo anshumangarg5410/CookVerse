@@ -16,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ChevronLeft, ArrowRight } from "lucide-react-native";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -52,6 +53,7 @@ const SLIDES = [
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { setHasSeenOnboarding } = useAuth();
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
@@ -92,8 +94,8 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Top Header Bar */}
       <View style={styles.topHeader}>
@@ -101,10 +103,13 @@ export default function OnboardingScreen() {
           <TouchableOpacity
             onPress={handleBack}
             activeOpacity={0.7}
-            style={styles.backButton}
+            style={[
+              styles.backButton,
+              { backgroundColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)" },
+            ]}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <ChevronLeft size={24} color="#FFF4E6" />
+            <ChevronLeft size={24} color={colors.textPrimary} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backPlaceholder} />
@@ -116,7 +121,7 @@ export default function OnboardingScreen() {
           style={styles.skipButton}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <Text style={styles.skipText}>Skip</Text>
+          <Text style={[styles.skipText, { color: colors.textSecondary }]}>Skip</Text>
         </TouchableOpacity>
       </View>
 
@@ -142,19 +147,23 @@ export default function OnboardingScreen() {
                   resizeMode="contain"
                 />
                 <View style={styles.brandTextWrap}>
-                  <Text style={styles.brandName}>CookVerse</Text>
-                  <Text style={styles.brandMotto}>Good Food Brings Good Mood</Text>
+                  <Text style={[styles.brandName, { color: colors.textPrimary }]}>CookVerse</Text>
+                  <Text style={[styles.brandMotto, { color: colors.textSecondary }]}>
+                    Good Food Brings Good Mood
+                  </Text>
                 </View>
               </View>
             )}
 
             {/* Slide Title */}
             <View style={styles.titleContainer}>
-              <Text style={styles.headlineWhite}>
+              <Text style={[styles.headlineWhite, { color: colors.textPrimary }]}>
                 {item.headlinePart1}{" "}
                 <Text style={styles.headlineOrange}>{item.headlinePart2}</Text>
               </Text>
-              <Text style={styles.descriptionText}>{item.description}</Text>
+              <Text style={[styles.descriptionText, { color: colors.textSecondary }]}>
+                {item.description}
+              </Text>
             </View>
 
             {/* Illustration */}
@@ -178,7 +187,9 @@ export default function OnboardingScreen() {
               key={idx}
               style={[
                 styles.dot,
-                activeIndex === idx ? styles.activeDot : styles.inactiveDot,
+                activeIndex === idx
+                  ? [styles.activeDot, { backgroundColor: colors.primary }]
+                  : [styles.inactiveDot, { backgroundColor: isDark ? "#2E2A25" : "#E5DCD0" }],
               ]}
             />
           ))}
@@ -188,7 +199,7 @@ export default function OnboardingScreen() {
         <TouchableOpacity
           onPress={handleNext}
           activeOpacity={0.88}
-          style={styles.primaryButton}
+          style={[styles.primaryButton, { backgroundColor: colors.primary }]}
         >
           <Text style={styles.primaryButtonText}>
             {SLIDES[activeIndex].primaryButton}
@@ -202,8 +213,9 @@ export default function OnboardingScreen() {
           activeOpacity={0.7}
           style={styles.secondaryAction}
         >
-          <Text style={styles.secondaryText}>
-            Already have an account? <Text style={styles.loginLink}>Log In</Text>
+          <Text style={[styles.secondaryText, { color: colors.textSecondary }]}>
+            Already have an account?{" "}
+            <Text style={[styles.loginLink, { color: colors.primary }]}>Log In</Text>
           </Text>
         </TouchableOpacity>
       </View>

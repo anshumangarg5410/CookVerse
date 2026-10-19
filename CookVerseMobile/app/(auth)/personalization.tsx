@@ -32,6 +32,7 @@ import {
   Check,
 } from "lucide-react-native";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { authService } from "../../services/authService";
 
 const DIET_TYPES = [
@@ -69,6 +70,7 @@ const ACTIVITY_LEVELS = [
 
 export default function PersonalizationScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { setHasCompletedPersonalization, currentUser, refreshProfile } = useAuth();
 
   // Wizard Step: 1, 2, 3, 4 (Completion)
@@ -170,8 +172,8 @@ export default function PersonalizationScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Top Bar (Steps 1-3) */}
       {step < 4 ? (
@@ -179,10 +181,14 @@ export default function PersonalizationScreen() {
           <TouchableOpacity
             onPress={step > 1 ? handleBackStep : undefined}
             activeOpacity={0.7}
-            style={[styles.backButton, step === 1 && styles.buttonHidden]}
+            style={[
+              styles.backButton,
+              { backgroundColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)" },
+              step === 1 && styles.buttonHidden,
+            ]}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <ChevronLeft size={24} color="#FFF4E6" />
+            <ChevronLeft size={24} color={colors.textPrimary} />
           </TouchableOpacity>
 
           {/* Step Progress Segments */}

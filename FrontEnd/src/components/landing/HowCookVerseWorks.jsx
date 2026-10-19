@@ -2,12 +2,14 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Sparkles, ArrowRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 /**
  * How CookVerse Works Section
  * Clean, premium 4-step interactive flow using official transparent clipart assets.
  */
 export default function HowCookVerseWorks({ avatar = "male" }) {
+  const { isDark } = useTheme();
   const { user } = useAuth();
 
   // Match avatar gender preference if configured, default to consistent character
@@ -50,14 +52,24 @@ export default function HowCookVerseWorks({ avatar = "male" }) {
   return (
     <section
       id="how-it-works"
-      className="relative w-full bg-[#10141C] py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-12 overflow-hidden select-none"
+      className={`relative w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-12 overflow-hidden select-none transition-colors duration-500 ${
+        isDark ? "bg-[#10141C]" : "bg-[#F7F3EB]"
+      }`}
     >
       {/* ── Ambient Background Lighting ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Central warm orange ambient glow */}
-        <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[720px] h-[320px] bg-[#FF8A24]/[0.09] blur-[150px] rounded-full" />
+        <div
+          className={`absolute top-[18%] left-1/2 -translate-x-1/2 w-[720px] h-[320px] rounded-full blur-[150px] transition-colors duration-500 ${
+            isDark ? "bg-[#FF8A24]/[0.09]" : "bg-[#FF8A24]/[0.07]"
+          }`}
+        />
         {/* Soft bottom-right amber highlight */}
-        <div className="absolute bottom-[10%] right-[8%] w-[420px] h-[320px] bg-[#FFAD45]/[0.06] blur-[130px] rounded-full" />
+        <div
+          className={`absolute bottom-[10%] right-[8%] w-[420px] h-[320px] rounded-full blur-[130px] transition-colors duration-500 ${
+            isDark ? "bg-[#FFAD45]/[0.06]" : "bg-[#FFAD45]/[0.05]"
+          }`}
+        />
       </div>
 
       <div className="relative z-10 max-w-[1380px] mx-auto">
@@ -83,7 +95,9 @@ export default function HowCookVerseWorks({ avatar = "male" }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl sm:text-4xl lg:text-[46px] font-black font-heading tracking-tight text-white leading-tight"
+            className={`text-3xl sm:text-4xl lg:text-[46px] font-black font-heading tracking-tight leading-tight transition-colors duration-500 ${
+              isDark ? "text-white" : "text-stone-900"
+            }`}
           >
             How CookVerse{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF7200] via-[#FF8A24] to-[#FFA742] drop-shadow-[0_0_28px_rgba(255,138,36,0.35)]">
@@ -97,7 +111,9 @@ export default function HowCookVerseWorks({ avatar = "male" }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.16 }}
-            className="text-sm sm:text-base text-stone-400 mt-3 max-w-xl mx-auto leading-relaxed"
+            className={`text-sm sm:text-base mt-3 max-w-xl mx-auto leading-relaxed transition-colors duration-500 ${
+              isDark ? "text-stone-400" : "text-stone-600"
+            }`}
           >
             From ingredients to a delicious meal — in just a few clicks.
           </motion.p>
@@ -106,7 +122,11 @@ export default function HowCookVerseWorks({ avatar = "male" }) {
         {/* ── 4 Steps Timeline Container ── */}
         <div className="relative">
           {/* Desktop Connecting Line between columns */}
-          <div className="hidden lg:block absolute top-[105px] xl:top-[115px] left-[12%] right-[12%] h-[1px] bg-gradient-to-r from-transparent via-[#FF8A24]/25 to-transparent pointer-events-none z-0" />
+          <div
+            className={`hidden lg:block absolute top-[105px] xl:top-[115px] left-[12%] right-[12%] h-[1px] bg-gradient-to-r from-transparent ${
+              isDark ? "via-[#FF8A24]/25" : "via-[#FF8A24]/40"
+            } to-transparent pointer-events-none z-0`}
+          />
 
           {/* 4 Steps Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-8 lg:gap-6 relative z-10 items-start">
@@ -133,30 +153,50 @@ export default function HowCookVerseWorks({ avatar = "male" }) {
                       alt={step.alt}
                       whileHover={{ scale: 1.05, y: -4 }}
                       transition={{ duration: 0.3, ease: "easeOut" }}
-                      className="relative z-10 max-h-full w-auto max-w-full object-contain select-none pointer-events-none drop-shadow-[0_12px_26px_rgba(0,0,0,0.55)] group-hover:drop-shadow-[0_18px_34px_rgba(255,138,36,0.25)] transition-all duration-300"
+                      className="relative z-10 max-h-full w-auto max-w-full object-contain select-none pointer-events-none drop-shadow-[0_12px_26px_rgba(0,0,0,0.35)] group-hover:drop-shadow-[0_18px_34px_rgba(255,138,36,0.25)] transition-all duration-300"
                       loading="lazy"
                     />
 
                     {/* Subtle Elegant Desktop Connector Arrow between Steps */}
                     {!isLast && (
-                      <div className="hidden lg:flex absolute -right-3.5 xl:-right-4 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#141924]/90 border border-[#FF8A24]/35 items-center justify-center text-[#FFAD45] shadow-[0_2px_10px_rgba(0,0,0,0.6)] backdrop-blur-sm z-20 group-hover:border-[#FF8A24] group-hover:shadow-[0_0_12px_rgba(255,138,36,0.3)] transition-all">
+                      <div
+                        className={`hidden lg:flex absolute -right-3.5 xl:-right-4 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border items-center justify-center backdrop-blur-sm z-20 group-hover:scale-110 transition-all ${
+                          isDark
+                            ? "bg-[#141924]/90 border-[#FF8A24]/35 text-[#FFAD45] shadow-[0_2px_10px_rgba(0,0,0,0.6)] group-hover:border-[#FF8A24]"
+                            : "bg-white border-[#FF8A24]/40 text-[#FF8A24] shadow-sm group-hover:border-[#FF8A24]"
+                        }`}
+                      >
                         <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />
                       </div>
                     )}
                   </div>
 
                   {/* Refined Numbered Circle Badge */}
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#161B26] border border-[#FF8A24]/40 flex items-center justify-center text-xs font-mono font-black text-[#FFAD45] mb-2.5 shadow-[0_0_14px_rgba(255,138,36,0.18)] group-hover:border-[#FF8A24] group-hover:bg-[#FF8A24]/15 group-hover:scale-105 transition-all duration-300">
+                  <div
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center text-xs font-mono font-black mb-2.5 transition-all duration-300 ${
+                      isDark
+                        ? "bg-[#161B26] border-[#FF8A24]/40 text-[#FFAD45] shadow-[0_0_14px_rgba(255,138,36,0.18)] group-hover:border-[#FF8A24] group-hover:bg-[#FF8A24]/15"
+                        : "bg-white border-[#FF8A24]/50 text-[#FF8A24] shadow-sm group-hover:border-[#FF8A24] group-hover:bg-[#FF8A24]/10"
+                    }`}
+                  >
                     <span>{step.number}</span>
                   </div>
 
                   {/* Step Title */}
-                  <h3 className="text-base sm:text-lg font-bold font-heading text-white group-hover:text-[#FF8A24] transition-colors mb-1.5 tracking-tight">
+                  <h3
+                    className={`text-base sm:text-lg font-bold font-heading group-hover:text-[#FF8A24] transition-colors mb-1.5 tracking-tight ${
+                      isDark ? "text-white" : "text-stone-900"
+                    }`}
+                  >
                     {step.title}
                   </h3>
 
                   {/* Step Description */}
-                  <p className="text-xs sm:text-[13px] text-stone-400 max-w-[220px] leading-relaxed mx-auto">
+                  <p
+                    className={`text-xs sm:text-[13px] max-w-[220px] leading-relaxed mx-auto ${
+                      isDark ? "text-stone-400" : "text-stone-600"
+                    }`}
+                  >
                     {step.description}
                   </p>
                 </motion.div>

@@ -4,6 +4,8 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 
 const IMG_CHEF_ROBOT = require("../../assets/images/landing/hero-chef-robot.png");
+const IMG_BG_DARK = require("../../assets/images/bg_Dark.png");
+const IMG_BG_LIGHT = require("../../assets/images/bg_Light.png");
 
 export const HomeHero: React.FC = () => {
   const { colors, isDark } = useTheme();
@@ -19,47 +21,84 @@ export const HomeHero: React.FC = () => {
   const displayName = currentUser?.name ? currentUser.name.split(" ")[0] : "Chef";
 
   return (
-    <View style={styles.container}>
-      {/* Left greeting and message */}
-      <View style={styles.textContainer}>
-        <Text style={[styles.greetingLabel, { color: isDark ? "#A89E94" : colors.textSecondary }]}>
-          {getGreeting()}
-        </Text>
-        <Text style={[styles.userName, { color: isDark ? "#FFF4E6" : colors.textPrimary }]}>
-          {displayName} <Text style={styles.sunEmoji}>☀️</Text>
-        </Text>
-        <Text style={[styles.questionText, { color: isDark ? "#E8DED1" : colors.textPrimary }]}>
-          What are we cooking today?
-        </Text>
-        <Text style={[styles.subMessage, { color: isDark ? "#8E8277" : colors.textSecondary }]}>
-          Let's make something healthy, tasty and amazing!
-        </Text>
-      </View>
-
-      {/* Right Robot Chef 3D Mascot from mobilelandingpageap */}
-      <View style={styles.imageContainer}>
+    <View style={styles.outerWrapper}>
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: isDark ? "#161310" : "#FFFFFF",
+            borderColor: isDark ? "rgba(255, 152, 40, 0.22)" : "#EFE9DF",
+          },
+        ]}
+      >
         <Image
-          source={IMG_CHEF_ROBOT}
-          style={styles.chefIllustration}
-          resizeMode="contain"
+          source={isDark ? IMG_BG_DARK : IMG_BG_LIGHT}
+          style={[styles.backgroundImage, { opacity: isDark ? 0.25 : 0.4 }]}
+          resizeMode="cover"
         />
+
+        {/* Left greeting and message */}
+        <View style={styles.textContainer}>
+          <Text style={[styles.greetingLabel, { color: isDark ? "#A89E94" : colors.textSecondary }]}>
+            {getGreeting()}
+          </Text>
+          <Text style={[styles.userName, { color: isDark ? "#FFF4E6" : colors.textPrimary }]}>
+            {displayName} <Text style={styles.sunEmoji}>☀️</Text>
+          </Text>
+          <Text style={[styles.questionText, { color: isDark ? "#E8DED1" : colors.textPrimary }]}>
+            What are we cooking today?
+          </Text>
+          <Text style={[styles.subMessage, { color: isDark ? "#8E8277" : colors.textSecondary }]}>
+            Let's make something healthy, tasty and amazing!
+          </Text>
+        </View>
+
+        {/* Right Robot Chef 3D Mascot from mobilelandingpageap */}
+        <View style={styles.imageContainer}>
+          <Image
+            source={IMG_CHEF_ROBOT}
+            style={styles.chefIllustration}
+            resizeMode="contain"
+          />
+        </View>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  outerWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 6,
+    paddingBottom: 8,
+  },
   container: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 6,
+    paddingVertical: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    overflow: "hidden",
+    position: "relative",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  backgroundImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   textContainer: {
     flex: 1,
     paddingRight: 8,
+    zIndex: 1,
   },
   greetingLabel: {
     fontSize: 13,
@@ -88,10 +127,11 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   imageContainer: {
-    width: 135,
-    height: 135,
+    width: 120,
+    height: 120,
     alignItems: "center",
     justifyContent: "center",
+    zIndex: 1,
   },
   chefIllustration: {
     width: "100%",

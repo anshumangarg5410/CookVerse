@@ -27,10 +27,12 @@ import {
 } from "lucide-react-native";
 import { useAuth } from "../../context/AuthContext";
 import { useBackendHealth } from "../../context/BackendHealthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { authService } from "../../services/authService";
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { loginUser } = useAuth();
   const { isHealthy, waitForReady } = useBackendHealth();
 
@@ -141,8 +143,8 @@ export default function RegisterScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Top Header */}
       <View style={styles.topBar}>
@@ -155,10 +157,13 @@ export default function RegisterScreen() {
             }
           }}
           activeOpacity={0.7}
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)" },
+          ]}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <ChevronLeft size={24} color="#FFF4E6" />
+          <ChevronLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -173,10 +178,10 @@ export default function RegisterScreen() {
         >
           {/* Header Title */}
           <View style={styles.headerSection}>
-            <Text style={styles.mainHeading}>
+            <Text style={[styles.mainHeading, { color: colors.textPrimary }]}>
               Create <Text style={styles.orangeText}>Your Account</Text>
             </Text>
-            <Text style={styles.subHeading}>
+            <Text style={[styles.subHeading, { color: colors.textSecondary }]}>
               Join CookVerse and start your healthy cooking journey.
             </Text>
           </View>
@@ -184,8 +189,16 @@ export default function RegisterScreen() {
           {/* Form Fields */}
           <View style={styles.formContainer}>
             {/* Full Name */}
-            <View style={styles.inputWrapper}>
-              <User size={18} color="#B5AAA0" style={styles.inputIcon} />
+            <View
+              style={[
+                styles.inputWrapper,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <User size={18} color={isDark ? "#B5AAA0" : "#8E8277"} style={styles.inputIcon} />
               <TextInput
                 value={name}
                 onChangeText={(val) => {
@@ -193,16 +206,24 @@ export default function RegisterScreen() {
                   if (errorMessage) setErrorMessage("");
                 }}
                 placeholder="Full Name"
-                placeholderTextColor="#7A726A"
+                placeholderTextColor={isDark ? "#7A726A" : "#A89E94"}
                 autoCapitalize="words"
                 autoCorrect={false}
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
               />
             </View>
 
             {/* Email Address */}
-            <View style={styles.inputWrapper}>
-              <Mail size={18} color="#B5AAA0" style={styles.inputIcon} />
+            <View
+              style={[
+                styles.inputWrapper,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <Mail size={18} color={isDark ? "#B5AAA0" : "#8E8277"} style={styles.inputIcon} />
               <TextInput
                 value={email}
                 onChangeText={(val) => {
@@ -210,17 +231,25 @@ export default function RegisterScreen() {
                   if (errorMessage) setErrorMessage("");
                 }}
                 placeholder="Email address"
-                placeholderTextColor="#7A726A"
+                placeholderTextColor={isDark ? "#7A726A" : "#A89E94"}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
               />
             </View>
 
             {/* Password */}
-            <View style={styles.inputWrapper}>
-              <Lock size={18} color="#B5AAA0" style={styles.inputIcon} />
+            <View
+              style={[
+                styles.inputWrapper,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <Lock size={18} color={isDark ? "#B5AAA0" : "#8E8277"} style={styles.inputIcon} />
               <TextInput
                 value={password}
                 onChangeText={(val) => {
@@ -228,10 +257,10 @@ export default function RegisterScreen() {
                   if (errorMessage) setErrorMessage("");
                 }}
                 placeholder="Password (6+ chars)"
-                placeholderTextColor="#7A726A"
+                placeholderTextColor={isDark ? "#7A726A" : "#A89E94"}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
               />
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
@@ -240,16 +269,24 @@ export default function RegisterScreen() {
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 {showPassword ? (
-                  <EyeOff size={18} color="#B5AAA0" />
+                  <EyeOff size={18} color={isDark ? "#B5AAA0" : "#8E8277"} />
                 ) : (
-                  <Eye size={18} color="#B5AAA0" />
+                  <Eye size={18} color={isDark ? "#B5AAA0" : "#8E8277"} />
                 )}
               </TouchableOpacity>
             </View>
 
             {/* Confirm Password */}
-            <View style={styles.inputWrapper}>
-              <Lock size={18} color="#B5AAA0" style={styles.inputIcon} />
+            <View
+              style={[
+                styles.inputWrapper,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <Lock size={18} color={isDark ? "#B5AAA0" : "#8E8277"} style={styles.inputIcon} />
               <TextInput
                 value={confirmPassword}
                 onChangeText={(val) => {
@@ -257,10 +294,10 @@ export default function RegisterScreen() {
                   if (errorMessage) setErrorMessage("");
                 }}
                 placeholder="Confirm Password"
-                placeholderTextColor="#7A726A"
+                placeholderTextColor={isDark ? "#7A726A" : "#A89E94"}
                 secureTextEntry={!showConfirmPassword}
                 autoCapitalize="none"
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
               />
               <TouchableOpacity
                 onPress={() => setShowConfirmPassword(!showConfirmPassword)}
@@ -269,9 +306,9 @@ export default function RegisterScreen() {
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 {showConfirmPassword ? (
-                  <EyeOff size={18} color="#B5AAA0" />
+                  <EyeOff size={18} color={isDark ? "#B5AAA0" : "#8E8277"} />
                 ) : (
-                  <Eye size={18} color="#B5AAA0" />
+                  <Eye size={18} color={isDark ? "#B5AAA0" : "#8E8277"} />
                 )}
               </TouchableOpacity>
             </View>
@@ -285,7 +322,7 @@ export default function RegisterScreen() {
               <View style={[styles.checkbox, agreeTerms && styles.checkboxActive]}>
                 {agreeTerms && <Check size={12} color="#0D0C0A" strokeWidth={3} />}
               </View>
-              <Text style={styles.termsText}>
+              <Text style={[styles.termsText, { color: colors.textSecondary }]}>
                 I agree to the{" "}
                 <Text style={styles.termsLink} onPress={showTermsInfo}>
                   Terms of Service
@@ -318,7 +355,11 @@ export default function RegisterScreen() {
               onPress={handleRegister}
               disabled={loading || waitingForServer}
               activeOpacity={0.88}
-              style={[styles.createButton, (loading || waitingForServer) && styles.buttonDisabled]}
+              style={[
+                styles.createButton,
+                { backgroundColor: colors.primary },
+                (loading || waitingForServer) && styles.buttonDisabled,
+              ]}
             >
               {waitingForServer ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -340,9 +381,9 @@ export default function RegisterScreen() {
               activeOpacity={0.7}
               style={styles.logInLinkRow}
             >
-              <Text style={styles.footerText}>
+              <Text style={[styles.footerText, { color: colors.textSecondary }]}>
                 Already have an account?{" "}
-                <Text style={styles.logInLinkText}>Log In</Text>
+                <Text style={[styles.logInLinkText, { color: colors.primary }]}>Log In</Text>
               </Text>
             </TouchableOpacity>
           </View>

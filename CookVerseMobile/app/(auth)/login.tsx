@@ -25,10 +25,12 @@ import {
 } from "lucide-react-native";
 import { useAuth } from "../../context/AuthContext";
 import { useBackendHealth } from "../../context/BackendHealthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { authService } from "../../services/authService";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { loginUser } = useAuth();
   const { isHealthy, waitForReady } = useBackendHealth();
 
@@ -111,8 +113,8 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Top Header */}
       <View style={styles.topBar}>
@@ -125,10 +127,13 @@ export default function LoginScreen() {
             }
           }}
           activeOpacity={0.7}
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)" },
+          ]}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <ChevronLeft size={24} color="#FFF4E6" />
+          <ChevronLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -148,15 +153,15 @@ export default function LoginScreen() {
               style={styles.logoIcon}
               resizeMode="contain"
             />
-            <Text style={styles.brandTitle}>CookVerse</Text>
+            <Text style={[styles.brandTitle, { color: colors.textPrimary }]}>CookVerse</Text>
           </View>
 
           {/* Heading */}
           <View style={styles.headingSection}>
-            <Text style={styles.mainHeading}>
+            <Text style={[styles.mainHeading, { color: colors.textPrimary }]}>
               Welcome <Text style={styles.orangeText}>Back!</Text>
             </Text>
-            <Text style={styles.subHeading}>
+            <Text style={[styles.subHeading, { color: colors.textSecondary }]}>
               Log in to continue your cooking journey.
             </Text>
           </View>
@@ -164,8 +169,16 @@ export default function LoginScreen() {
           {/* Input Fields */}
           <View style={styles.formContainer}>
             {/* Email Field */}
-            <View style={styles.inputWrapper}>
-              <Mail size={18} color="#B5AAA0" style={styles.inputIcon} />
+            <View
+              style={[
+                styles.inputWrapper,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <Mail size={18} color={isDark ? "#B5AAA0" : "#8E8277"} style={styles.inputIcon} />
               <TextInput
                 value={email}
                 onChangeText={(val) => {
@@ -173,17 +186,25 @@ export default function LoginScreen() {
                   if (errorMessage) setErrorMessage("");
                 }}
                 placeholder="Email address"
-                placeholderTextColor="#7A726A"
+                placeholderTextColor={isDark ? "#7A726A" : "#A89E94"}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
               />
             </View>
 
             {/* Password Field */}
-            <View style={styles.inputWrapper}>
-              <Lock size={18} color="#B5AAA0" style={styles.inputIcon} />
+            <View
+              style={[
+                styles.inputWrapper,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <Lock size={18} color={isDark ? "#B5AAA0" : "#8E8277"} style={styles.inputIcon} />
               <TextInput
                 value={password}
                 onChangeText={(val) => {
@@ -191,10 +212,10 @@ export default function LoginScreen() {
                   if (errorMessage) setErrorMessage("");
                 }}
                 placeholder="Password"
-                placeholderTextColor="#7A726A"
+                placeholderTextColor={isDark ? "#7A726A" : "#A89E94"}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
               />
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
@@ -203,9 +224,9 @@ export default function LoginScreen() {
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 {showPassword ? (
-                  <EyeOff size={18} color="#B5AAA0" />
+                  <EyeOff size={18} color={isDark ? "#B5AAA0" : "#8E8277"} />
                 ) : (
-                  <Eye size={18} color="#B5AAA0" />
+                  <Eye size={18} color={isDark ? "#B5AAA0" : "#8E8277"} />
                 )}
               </TouchableOpacity>
             </View>
@@ -242,7 +263,11 @@ export default function LoginScreen() {
               onPress={handleLogin}
               disabled={loading || waitingForServer}
               activeOpacity={0.88}
-              style={[styles.loginButton, (loading || waitingForServer) && styles.buttonDisabled]}
+              style={[
+                styles.loginButton,
+                { backgroundColor: colors.primary },
+                (loading || waitingForServer) && styles.buttonDisabled,
+              ]}
             >
               {waitingForServer ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -264,9 +289,9 @@ export default function LoginScreen() {
               activeOpacity={0.7}
               style={styles.signUpLinkRow}
             >
-              <Text style={styles.footerText}>
+              <Text style={[styles.footerText, { color: colors.textSecondary }]}>
                 Don't have an account?{" "}
-                <Text style={styles.signUpLinkText}>Sign Up</Text>
+                <Text style={[styles.signUpLinkText, { color: colors.primary }]}>Sign Up</Text>
               </Text>
             </TouchableOpacity>
           </View>
