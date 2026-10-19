@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
-import SavedRecipesHero from "../components/saved-recipes/SavedRecipesHero";
 import SavedRecipesQuickActions from "../components/saved-recipes/SavedRecipesQuickActions";
 import SavedRecipesFilterTabs from "../components/saved-recipes/SavedRecipesFilterTabs";
 import SavedRecipeCard from "../components/saved-recipes/SavedRecipeCard";
@@ -286,13 +285,31 @@ export default function SavedRecipesPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 sm:space-y-7 pb-12">
-        {/* ── 1. Hero Banner: Saved Recipes ── */}
+        {/* ── 1. Compact Header (Replaces oversized hero banner) ── */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.25 }}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]"
         >
-          <SavedRecipesHero />
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500 shrink-0 shadow-2xs">
+              <Heart className="w-5 h-5 fill-rose-500 text-rose-500" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black font-serif tracking-tight text-stone-900 dark:text-white leading-tight">
+                Saved Recipes
+              </h1>
+              <p className="text-xs sm:text-[13px] text-stone-600 dark:text-stone-400 mt-0.5">
+                Your curated personal library of saved dishes, AI favorites, and bookmarked recipes ready to cook anytime.
+              </p>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-500 text-xs font-semibold self-start sm:self-auto shadow-2xs">
+            <span>Favorite Dishes</span>
+            <span>❤️</span>
+          </div>
         </motion.div>
 
         {/* ── 2. Quick Action Cards ── */}

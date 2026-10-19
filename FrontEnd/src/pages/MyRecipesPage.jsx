@@ -15,7 +15,6 @@ import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
-import MyRecipesHero from "../components/cookbook/MyRecipesHero";
 import MyRecipesQuickActions from "../components/cookbook/MyRecipesQuickActions";
 import MyRecipesFilterTabs from "../components/cookbook/MyRecipesFilterTabs";
 import MyRecipeCard from "../components/cookbook/MyRecipeCard";
@@ -286,13 +285,31 @@ export default function MyRecipesPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 sm:space-y-7 pb-12">
-        {/* ── 1. Hero Banner: My Recipes ── */}
+        {/* ── 1. Compact Header (Replaces oversized hero banner) ── */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.25 }}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]"
         >
-          <MyRecipesHero />
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#FF922E]/10 border border-[#FF922E]/20 flex items-center justify-center text-[#FF922E] shrink-0 shadow-2xs">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black font-serif tracking-tight text-stone-900 dark:text-white leading-tight">
+                My Recipes
+              </h1>
+              <p className="text-xs sm:text-[13px] text-stone-600 dark:text-stone-400 mt-0.5">
+                Manage your own recipes, add custom creations, and keep your favorite dishes all in one place.
+              </p>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FF922E]/10 border border-[#FF922E]/25 text-[#FF922E] text-xs font-semibold self-start sm:self-auto shadow-2xs">
+            <span>Your Personal Cookbook</span>
+            <span>📖</span>
+          </div>
         </motion.div>
 
         {/* ── 2. Quick Action Cards (3 Cards) ── */}
