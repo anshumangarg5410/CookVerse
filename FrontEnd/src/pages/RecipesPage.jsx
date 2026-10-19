@@ -46,7 +46,7 @@ export default function RecipesPage() {
   const [recipes, setRecipes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedIngredients, setSelectedIngredients] = useState(DEFAULT_INGREDIENTS);
+  const [selectedIngredients, setSelectedIngredients] = useState([]);
   const [userInventory, setUserInventory] = useState([]);
 
   // Filtering & Sorting
@@ -572,15 +572,18 @@ export default function RecipesPage() {
                 isDark ? "text-[#FFF8EF]" : "text-stone-900"
               }`}
             >
-              No AI recipes match your filters
+              {recipes.length === 0
+                ? "No AI recipes generated yet"
+                : "No AI recipes match your filters"}
             </h3>
             <p
               className={`text-xs sm:text-sm max-w-md mt-1.5 mb-5 ${
                 isDark ? "text-stone-400" : "text-stone-500"
               }`}
             >
-              Choose your ingredients in the generator above and let CookVerse
-              create something delicious!
+              {recipes.length === 0
+                ? "Add your ingredients in the generator above and click \"Generate Recipes\" to create personalized chef recipes!"
+                : "Try adjusting or clearing your dietary filters and search keywords above."}
             </p>
             <button
               type="button"

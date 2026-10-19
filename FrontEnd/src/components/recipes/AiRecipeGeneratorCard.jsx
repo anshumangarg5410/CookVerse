@@ -307,6 +307,11 @@ export default function AiRecipeGeneratorCard({
 
       {/* ── Bottom Section: Active Ingredient Chips & "+ Add More" ── */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
+        {selectedIngredients.length === 0 && (
+          <span className="text-xs text-stone-400 dark:text-stone-500 italic">
+            No ingredients added yet. Add items above or pick from quick staples:
+          </span>
+        )}
         {selectedIngredients.map((ing) => (
           <span
             key={ing}
