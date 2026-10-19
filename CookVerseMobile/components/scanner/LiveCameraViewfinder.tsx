@@ -219,7 +219,7 @@ function InnerCameraViewfinder({
         facing="back"
         enableTorch={isTorchOn}
         barcodeScannerSettings={{
-          barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "qr"],
+          barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "code39", "qr"],
         }}
         onBarcodeScanned={onBarcodeScanned}
       />

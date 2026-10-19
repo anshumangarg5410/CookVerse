@@ -51,26 +51,33 @@ const FRAME_HEIGHT = 190;
 type ScanMode = "barcode" | "label" | "manual";
 type ScannerStage = "idle" | "viewfinder" | "processing" | "not_found";
 
-// Check whether native camera / image picker binaries are compiled into current APK
-const isCameraNativeAvailable = (() => {
+// Safely check whether native camera binaries are compiled into current binary
+function checkCameraNativeModule(): boolean {
   try {
-    return typeof requireOptionalNativeModule === "function"
-      ? !!requireOptionalNativeModule("ExpoCamera")
-      : false;
+    if (typeof requireOptionalNativeModule === "function") {
+      const mod = requireOptionalNativeModule("ExpoCamera");
+      if (mod) return true;
+    }
+    const { requireNativeModule } = require("expo-modules-core");
+    return !!requireNativeModule("ExpoCamera");
   } catch {
     return false;
   }
-})();
+}
 
-const isImagePickerNativeAvailable = (() => {
+// Safely check whether native image picker binaries are compiled into current binary
+function checkImagePickerNativeModule(): boolean {
   try {
-    return typeof requireOptionalNativeModule === "function"
-      ? !!requireOptionalNativeModule("ExponentImagePicker")
-      : false;
+    if (typeof requireOptionalNativeModule === "function") {
+      const mod = requireOptionalNativeModule("ExponentImagePicker");
+      if (mod) return true;
+    }
+    const { requireNativeModule } = require("expo-modules-core");
+    return !!requireNativeModule("ExponentImagePicker");
   } catch {
     return false;
   }
-})();
+}
 
 // Dynamic require for LiveCameraViewfinder so expo-camera is NEVER loaded on APKs lacking it
 let cachedLiveCamera: React.ComponentType<any> | null = null;
@@ -90,6 +97,10 @@ function getLiveCameraComponent(): React.ComponentType<any> | null {
 export default function ScannerScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
+
+  // Native module capability detection
+  const isCameraNativeAvailable = checkCameraNativeModule();
+  const isImagePickerNativeAvailable = checkImagePickerNativeModule();
 
   // 1. Modes & Stages
   const [activeMode, setActiveMode] = useState<ScanMode>("barcode");
@@ -273,10 +284,10 @@ export default function ScannerScreen() {
   };
 
   const handleStartCamera = async () => {
-    if (!isCameraNativeAvailable) {
+    if (!checkCameraNativeModule()) {
       Alert.alert(
-        "App Update Required",
-        "Live camera scanning requires the latest CookVerse APK build. Please install the updated APK to enable native camera scanning.\n\nIn the meantime, you can enter barcodes manually or select sample products.",
+        "Camera Update Required",
+        "Live camera scanning requires the native camera module from the updated CookVerse APK build.\n\nIn the meantime, you can enter barcodes manually or browse sample products.",
         [
           {
             text: "Enter Barcode",
@@ -330,10 +341,10 @@ export default function ScannerScreen() {
 
   // Upload image handler
   const handlePickImage = async () => {
-    if (!isImagePickerNativeAvailable) {
+    if (!checkImagePickerNativeModule()) {
       Alert.alert(
-        "App Update Required",
-        "Selecting photos from gallery requires the latest CookVerse APK build. Please install the updated APK to enable photo picking.\n\nIn the meantime, you can paste ingredient text or enter the barcode manually.",
+        "Photo Picker Update Required",
+        "Selecting photos from gallery requires the updated CookVerse APK build.\n\nIn the meantime, you can enter the barcode manually or use text analysis.",
         [
           {
             text: "Enter Barcode",

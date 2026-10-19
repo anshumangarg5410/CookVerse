@@ -43,7 +43,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow CookVerse to access your camera to scan barcodes on food products."
+          "cameraPermission": "Allow CookVerse to access your camera to scan barcodes on food products.",
+          "recordAudioAndroid": false
         }
       ],
       [
