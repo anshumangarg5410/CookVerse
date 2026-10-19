@@ -5,6 +5,7 @@ import DashboardLayout from "../components/dashboard/DashboardLayout";
 import RecentScansColumn from "../components/foodScanner/RecentScansColumn";
 import ScannerWorkspaceColumn from "../components/foodScanner/ScannerWorkspaceColumn";
 import ProductDetailsColumn from "../components/foodScanner/ProductDetailsColumn";
+import ScannerMobilePromoModal from "../components/foodScanner/ScannerMobilePromoModal";
 import productService from "../services/productService";
 
 /**
@@ -304,6 +305,9 @@ export default function IngredientScannerPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Android App Mobile Promotion Modal ── */}
+      <ScannerMobilePromoModal />
     </DashboardLayout>
   );
 }
