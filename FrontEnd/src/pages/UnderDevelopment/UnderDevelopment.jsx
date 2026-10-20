@@ -64,90 +64,96 @@ export default function UnderDevelopment() {
           A fresh recipe experience is being brought to life.
         </p>
 
-        {/* ── The Center Hero: Crisp #ColdHeat Energy Core with Dual Rings ── */}
+        {/* ── Center Stage: 2 Rotating Circles (Clockwise & Anti-Clockwise) + Steady Core ── */}
         <div className="relative flex items-center justify-center w-[300px] sm:w-[380px] md:w-[420px] aspect-square mt-5 sm:mt-6 mb-2">
-          {/* SVG Concentric Rings with Gradient Strokes */}
-          <svg
-            className="absolute inset-0 w-full h-full pointer-events-none"
-            viewBox="0 0 420 420"
-            fill="none"
-          >
-            <defs>
-              {/* Outer Dual-Tone Linear Gradient: Orange on Left -> Cyan on Right */}
-              <linearGradient id="outerRingGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stopColor="#FF7700" stopOpacity="0.8" />
-                <stop offset="35%" stopColor="#FFAA33" stopOpacity="0.4" />
-                <stop offset="65%" stopColor="#00A8FF" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#00E5FF" stopOpacity="0.8" />
-              </linearGradient>
+          
+          {/* ── CIRCLE 1: Outer Ring (Rotates CLOCKWISE) ── */}
+          <div className="absolute inset-0 flex items-center justify-center animate-spin-clockwise pointer-events-none">
+            <svg
+              className="w-full h-full"
+              viewBox="0 0 420 420"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id="outerRingGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stopColor="#FF7700" stopOpacity="0.8" />
+                  <stop offset="35%" stopColor="#FFAA33" stopOpacity="0.4" />
+                  <stop offset="65%" stopColor="#00A8FF" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="#00E5FF" stopOpacity="0.8" />
+                </linearGradient>
+              </defs>
 
-              {/* Inner Subtle Ring Gradient */}
-              <linearGradient id="innerRingGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stopColor="#FF6600" stopOpacity="0.45" />
-                <stop offset="50%" stopColor="#FF9933" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#00C8FF" stopOpacity="0.45" />
-              </linearGradient>
-            </defs>
+              <circle
+                cx="210"
+                cy="210"
+                r="180"
+                stroke="url(#outerRingGrad)"
+                strokeWidth="1.2"
+                strokeDasharray="4 2"
+                className="opacity-85"
+              />
+            </svg>
 
-            {/* Outer Dual-Tone Ring (r=180) */}
-            <circle
-              cx="210"
-              cy="210"
-              r="180"
-              stroke="url(#outerRingGrad)"
-              strokeWidth="1.2"
-              strokeDasharray="4 2"
-              className="animate-spin-extremely-slow opacity-85"
-            />
+            {/* Satellite 1: Upper-Left Amber Orb with 4-Point Lens Sparkle */}
+            <div className="absolute top-[16%] left-[17%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+              <div className="absolute w-5 h-[1.5px] bg-amber-300 shadow-[0_0_8px_#FFAA00]" />
+              <div className="absolute h-5 w-[1.5px] bg-amber-300 shadow-[0_0_8px_#FFAA00]" />
+              <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 shadow-[0_0_12px_#FF9900]" />
+            </div>
 
-            {/* Inner Ring (r=130) */}
-            <circle
-              cx="210"
-              cy="210"
-              r="130"
-              stroke="url(#innerRingGrad)"
-              strokeWidth="1"
-              strokeDasharray="2 3"
-              className="opacity-70"
-            />
-          </svg>
-
-          {/* Satellite 1: Upper-Left Amber Orb with 4-Point Lens Sparkle (~10:30) */}
-          <div className="absolute top-[16%] left-[17%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center animate-satellite-glow">
-            {/* Sparkle Rays */}
-            <div className="absolute w-5 h-[1.5px] bg-amber-300 shadow-[0_0_8px_#FFAA00]" />
-            <div className="absolute h-5 w-[1.5px] bg-amber-300 shadow-[0_0_8px_#FFAA00]" />
-            {/* Center Orb */}
-            <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 shadow-[0_0_12px_#FF9900]" />
-          </div>
-
-          {/* Satellite 2: Lower-Left Amber Spark (~7:30 on inner ring) */}
-          <div className="absolute bottom-[23%] left-[26%] -translate-x-1/2 -translate-y-1/2">
-            <div className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#FF6600]" />
-          </div>
-
-          {/* Satellite 3: Lower-Right Cyan Target Orb (~4:30) */}
-          <div className="absolute bottom-[17%] right-[18%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-            {/* Outer cyan glowing ring */}
-            <div className="w-4 h-4 rounded-full border border-cyan-400/90 shadow-[0_0_10px_#00E5FF] flex items-center justify-center bg-[#030A14]">
-              {/* Center dot */}
-              <div className="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#00F0FF]" />
+            {/* Satellite 3: Lower-Right Cyan Target Orb */}
+            <div className="absolute bottom-[17%] right-[18%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+              <div className="w-4 h-4 rounded-full border border-cyan-400/90 shadow-[0_0_10px_#00E5FF] flex items-center justify-center bg-[#030A14]">
+                <div className="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#00F0FF]" />
+              </div>
             </div>
           </div>
 
-          {/* ── Central Living Energy Core ── */}
-          <div className="relative flex items-center justify-center">
-            {/* Soft Warm Radial Aura directly behind the core rim */}
-            <div className="absolute w-44 sm:w-52 md:w-56 h-44 sm:h-52 md:h-56 rounded-full bg-[radial-gradient(circle,rgba(255,100,0,0.35)_0%,rgba(255,60,0,0.15)_45%,transparent_70%)] blur-lg pointer-events-none animate-aura-pulse" />
+          {/* ── CIRCLE 2: Inner Ring (Rotates ANTI-CLOCKWISE) ── */}
+          <div className="absolute inset-0 flex items-center justify-center animate-spin-anticlockwise pointer-events-none">
+            <svg
+              className="w-full h-full"
+              viewBox="0 0 420 420"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id="innerRingGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stopColor="#FF6600" stopOpacity="0.5" />
+                  <stop offset="50%" stopColor="#FF9933" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#00C8FF" stopOpacity="0.5" />
+                </linearGradient>
+              </defs>
 
-            {/* Glowing Neon Orange Border Ring */}
-            <div className="relative w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full p-[2px] bg-gradient-to-b from-[#FFA53B] via-[#FF6600] to-[#CC3300] shadow-[0_0_25px_rgba(255,100,0,0.7),0_0_50px_rgba(255,60,0,0.4)] animate-core-breathing">
+              <circle
+                cx="210"
+                cy="210"
+                r="130"
+                stroke="url(#innerRingGrad)"
+                strokeWidth="1.2"
+                strokeDasharray="2 3"
+                className="opacity-75"
+              />
+            </svg>
+
+            {/* Satellite 2: Lower-Left Amber Spark */}
+            <div className="absolute bottom-[23%] left-[26%] -translate-x-1/2 -translate-y-1/2">
+              <div className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#FF6600]" />
+            </div>
+          </div>
+
+          {/* ── Central Living Energy Core (STAYS COMPLETELY STILL) ── */}
+          <div className="relative flex items-center justify-center">
+            {/* Steady Warm Radial Aura (Still) */}
+            <div className="absolute w-44 sm:w-52 md:w-56 h-44 sm:h-52 md:h-56 rounded-full bg-[radial-gradient(circle,rgba(255,100,0,0.3)_0%,rgba(255,60,0,0.12)_45%,transparent_70%)] blur-lg pointer-events-none" />
+
+            {/* Steady Neon Orange Border Ring (Still) */}
+            <div className="relative w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full p-[2px] bg-gradient-to-b from-[#FFA53B] via-[#FF6600] to-[#CC3300] shadow-[0_0_25px_rgba(255,100,0,0.7),0_0_50px_rgba(255,60,0,0.35)]">
               {/* Inner Scorched Well */}
               <div className="w-full h-full rounded-full bg-[radial-gradient(circle_at_50%_50%,#281206_0%,#150802_55%,#090301_100%)] flex items-center justify-center relative overflow-hidden shadow-[inset_0_0_20px_rgba(255,115,0,0.65),inset_0_0_40px_rgba(180,45,0,0.75)] border border-orange-500/30">
-                {/* Subtle Amber Glow Texture */}
+                {/* Steady Amber Glow Texture */}
                 <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-amber-400/10 to-orange-500/15 pointer-events-none" />
 
-                {/* CookVerse Official Logo inside Core */}
+                {/* CookVerse Official Logo inside Core (Still, Crisp) */}
                 <div className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 flex items-center justify-center">
                   <img
                     src="/logo1.png"
@@ -178,63 +184,30 @@ export default function UnderDevelopment() {
         </div>
       </footer>
 
-      {/* ── Scoped Subtle Micro-Animations ── */}
+      {/* ── Clean Rotation Keyframes ── */}
       <style>{`
-        @keyframes coreBreathing {
-          0%, 100% {
-            transform: scale(0.98);
-            box-shadow: 0 0 22px rgba(255, 100, 0, 0.65), 0 0 45px rgba(255, 60, 0, 0.35);
-          }
-          50% {
-            transform: scale(1.02);
-            box-shadow: 0 0 32px rgba(255, 120, 20, 0.85), 0 0 65px rgba(255, 80, 0, 0.5);
-          }
-        }
-
-        @keyframes auraPulse {
-          0%, 100% {
-            opacity: 0.7;
-            transform: scale(0.95);
-          }
-          50% {
-            opacity: 1;
-            transform: scale(1.06);
-          }
-        }
-
-        @keyframes spinSlow {
+        @keyframes spinClockwise {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
 
-        @keyframes satelliteGlow {
-          0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.96); }
-          50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+        @keyframes spinAnticlockwise {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(-360deg); }
         }
 
-        .animate-core-breathing {
-          animation: coreBreathing 4.5s ease-in-out infinite;
+        .animate-spin-clockwise {
+          animation: spinClockwise 28s linear infinite;
         }
 
-        .animate-aura-pulse {
-          animation: auraPulse 4.5s ease-in-out infinite;
-        }
-
-        .animate-spin-extremely-slow {
-          animation: spinSlow 120s linear infinite;
-        }
-
-        .animate-satellite-glow {
-          animation: satelliteGlow 4s ease-in-out infinite;
+        .animate-spin-anticlockwise {
+          animation: spinAnticlockwise 20s linear infinite;
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .animate-core-breathing,
-          .animate-aura-pulse,
-          .animate-spin-extremely-slow,
-          .animate-satellite-glow {
+          .animate-spin-clockwise,
+          .animate-spin-anticlockwise {
             animation: none !important;
-            opacity: 0.9 !important;
           }
         }
       `}</style>
