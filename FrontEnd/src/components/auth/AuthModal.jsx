@@ -13,6 +13,10 @@ import {
   Check,
   AlertCircle,
   Loader2,
+  Info,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
 } from "lucide-react";
 import { FaGoogle, FaApple, FaGithub } from "react-icons/fa6";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -28,6 +32,12 @@ import {
 } from "../../services/authService";
 import AuthLayout from "./AuthLayout";
 import OnboardingFlow from "../onboarding/OnboardingFlow";
+import {
+  HEALTH_GOALS_OPTIONS,
+  DIETARY_PREFERENCES_OPTIONS,
+  COMMON_ALLERGIES,
+  ACTIVITY_LEVELS,
+} from "../onboarding/NutritionOnboardingModal";
 
 export default function AuthModal() {
   const { isDark } = useTheme();
@@ -72,10 +82,81 @@ export default function AuthModal() {
   const [successMessage, setSuccessMessage] = useState("");
   const [socialNotice, setSocialNotice] = useState("");
 
+  // Pre-Login Multi-Step Sign-Up & Nutrition State
+  // 1: Account Essentials, 2: Biometrics (Step 1 of 3), 3: Health Goals (Step 2 of 3), 4: Dietary & Screening (Step 3 of 3)
+  const [signupStep, setSignupStep] = useState(1);
+  const [nutritionData, setNutritionData] = useState({
+    age: "",
+    sex: "",
+    heightCm: "",
+    currentWeightKg: "",
+    targetWeightKg: "",
+    activityLevel: "Moderately Active",
+    healthGoals: ["General healthy eating"],
+    healthGoalsOther: "",
+    dietaryPreferences: [],
+    allergies: [],
+  });
+  const [customAllergyInput, setCustomAllergyInput] = useState("");
+
+  const toggleGoal = (id) => {
+    setNutritionData((prev) => {
+      const current = prev.healthGoals || [];
+      if (current.includes(id)) {
+        if (current.length === 1) return prev;
+        return { ...prev, healthGoals: current.filter((g) => g !== id) };
+      }
+      return { ...prev, healthGoals: [...current, id] };
+    });
+  };
+
+  const toggleDiet = (diet) => {
+    setNutritionData((prev) => {
+      const current = prev.dietaryPreferences || [];
+      return {
+        ...prev,
+        dietaryPreferences: current.includes(diet)
+          ? current.filter((d) => d !== diet)
+          : [...current, diet],
+      };
+    });
+  };
+
+  const toggleAllergy = (allergy) => {
+    setNutritionData((prev) => {
+      const current = prev.allergies || [];
+      return {
+        ...prev,
+        allergies: current.includes(allergy)
+          ? current.filter((a) => a !== allergy)
+          : [...current, allergy],
+      };
+    });
+  };
+
+  const addCustomAllergy = () => {
+    const clean = customAllergyInput.trim();
+    if (clean && !nutritionData.allergies.includes(clean)) {
+      setNutritionData((prev) => ({
+        ...prev,
+        allergies: [...prev.allergies, clean],
+      }));
+      setCustomAllergyInput("");
+    }
+  };
+
+  const removeAllergy = (allergy) => {
+    setNutritionData((prev) => ({
+      ...prev,
+      allergies: prev.allergies.filter((a) => a !== allergy),
+    }));
+  };
+
   // Reset view mode when modal opens or activeTab changes
   useEffect(() => {
     if (isOpen) {
       setViewMode("auth");
+      setSignupStep(1);
       setErrorMessage("");
       setSuccessMessage("");
       setSocialNotice("");
@@ -97,6 +178,7 @@ export default function AuthModal() {
   const handleTabSwitch = (tab) => {
     setActiveTab(tab);
     setViewMode("auth");
+    setSignupStep(1);
     setErrorMessage("");
     setSuccessMessage("");
     setSocialNotice("");
@@ -157,6 +239,107 @@ export default function AuthModal() {
     return true;
   };
 
+  // Move to Step 2 (Nutrition & Biometrics) before login
+  const handleProceedToNutrition = (e) => {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    if (validate()) {
+      setErrorMessage("");
+      setSignupStep(2);
+    }
+  };
+
+  // Final Registration Dispatch with Nutrition Profile
+  const handleFinalRegister = async (skipNutrition = false) => {
+    setErrorMessage("");
+    setSuccessMessage("");
+    setSocialNotice("");
+
+    if (!validate()) {
+      setSignupStep(1);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      if (!isHealthy) {
+        setWaitingForServer(true);
+        const ready = await waitForReady(45000);
+        setWaitingForServer(false);
+
+        if (!ready) {
+          setLoading(false);
+          setErrorMessage(
+            "Our server is taking a little longer to wake up. Please wait a moment and try again."
+          );
+          return;
+        }
+      }
+
+      const profilePayload = skipNutrition
+        ? { onboardingCompleted: true }
+        : {
+            onboardingCompleted: true,
+            age: nutritionData.age ? parseInt(nutritionData.age, 10) : null,
+            sex: nutritionData.sex || null,
+            heightCm: nutritionData.heightCm ? parseFloat(nutritionData.heightCm) : null,
+            currentWeightKg: nutritionData.currentWeightKg ? parseFloat(nutritionData.currentWeightKg) : null,
+            targetWeightKg: nutritionData.targetWeightKg ? parseFloat(nutritionData.targetWeightKg) : null,
+            activityLevel: nutritionData.activityLevel || "Moderately Active",
+            healthGoals: Array.isArray(nutritionData.healthGoals) && nutritionData.healthGoals.length > 0
+              ? nutritionData.healthGoals
+              : ["General healthy eating"],
+            healthGoalsOther: nutritionData.healthGoals?.includes("Other personal goals")
+              ? nutritionData.healthGoalsOther.trim()
+              : "",
+            dietaryPreferences: nutritionData.dietaryPreferences || [],
+            allergies: nutritionData.allergies || [],
+          };
+
+      const res = await registerUser({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        preferences: {
+          dietaryPreference: nutritionData.dietaryPreferences?.[0] || null,
+          dietaryExclusions: [],
+          allergies: nutritionData.allergies || [],
+          healthGoals: nutritionData.healthGoals || ["General healthy eating"],
+        },
+        dietaryExclusions: [],
+        allergies: nutritionData.allergies || [],
+        nutritionProfile: profilePayload,
+      });
+
+      if (res.success) {
+        const userObj = {
+          ...(res.data?.data?.user || {
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+          }),
+          token: res.data?.data?.token || res.data?.token || undefined,
+          onboardingCompleted: true,
+          nutritionProfile: profilePayload,
+        };
+        login(userObj);
+        setSuccessMessage("Account created successfully! Welcome to CookVerse.");
+        toast.success("Account created successfully! Welcome to CookVerse.");
+        setTimeout(() => {
+          closeAuth();
+          navigate("/dashboard");
+        }, 500);
+      } else {
+        setErrorMessage(res.message);
+        toast.error(res.message || "Registration failed. Please check your details.");
+      }
+    } catch {
+      setErrorMessage("A network error occurred. Please try again.");
+      toast.error("A network error occurred. Please check your connection.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Handle Form Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -165,6 +348,15 @@ export default function AuthModal() {
     setSocialNotice("");
 
     if (!validate()) return;
+
+    if (activeTab === "signup") {
+      if (signupStep === 1) {
+        handleProceedToNutrition();
+        return;
+      }
+      await handleFinalRegister(false);
+      return;
+    }
 
     setLoading(true);
 
@@ -218,54 +410,22 @@ export default function AuthModal() {
           setSuccessMessage("Login successful! Welcome back.");
           toast.success(`Welcome back, ${userObj.name || "Chef"}!`);
           setTimeout(() => {
-            if (userObj.onboardingCompleted === false) {
-              setViewMode("onboarding");
-              setSuccessMessage("");
-            } else {
-              closeAuth();
-              const fromState = location.state?.from?.pathname;
-              const validDest =
-                fromState &&
-                fromState.startsWith("/") &&
-                !fromState.startsWith("//") &&
-                fromState !== "/login" &&
-                fromState !== "/register" &&
-                fromState !== "/signup"
-                  ? fromState
-                  : "/dashboard";
-              navigate(validDest);
-            }
+            closeAuth();
+            const fromState = location.state?.from?.pathname;
+            const validDest =
+              fromState &&
+              fromState.startsWith("/") &&
+              !fromState.startsWith("//") &&
+              fromState !== "/login" &&
+              fromState !== "/register" &&
+              fromState !== "/signup"
+                ? fromState
+                : "/dashboard";
+            navigate(validDest);
           }, 500);
         } else {
           setErrorMessage(res.message);
           toast.error(res.message || "Invalid email or password.");
-        }
-      } else {
-        const res = await registerUser({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          password: formData.password,
-        });
-
-        if (res.success) {
-          const userObj = {
-            ...(res.data?.data?.user || {
-              name: formData.name.trim(),
-              email: formData.email.trim(),
-              onboardingCompleted: false,
-            }),
-            token: res.data?.data?.token || res.data?.token || undefined,
-          };
-          login(userObj);
-          setSuccessMessage("Account created successfully! Let's personalize your experience.");
-          toast.success("Account created successfully! Welcome to CookVerse.");
-          setTimeout(() => {
-            setViewMode("onboarding");
-            setSuccessMessage("");
-          }, 500);
-        } else {
-          setErrorMessage(res.message);
-          toast.error(res.message || "Registration failed. Please check your details.");
         }
       }
     } catch {
@@ -453,10 +613,17 @@ export default function AuthModal() {
                     </button>
                   </div>
 
-                  {/* Playful Orange Radiant Sparkles */}
-                  <div className="flex items-center gap-1 text-[#FF9F43] opacity-90 select-none">
-                    <Sparkles size={16} className="animate-pulse" />
-                  </div>
+                  {/* Step badge if on nutrition step */}
+                  {activeTab === "signup" && signupStep > 1 ? (
+                    <span className="text-xs font-semibold text-[#FF9F43] flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF9F43]/10 border border-[#FF9F43]/20">
+                      <Sparkles size={13} />
+                      Step {signupStep - 1} of 3
+                    </span>
+                  ) : (
+                    <div className="flex items-center gap-1 text-[#FF9F43] opacity-90 select-none">
+                      <Sparkles size={16} className="animate-pulse" />
+                    </div>
+                  )}
                 </div>
 
                 {/* ── FORGOT PASSWORD VIEW ── */}
@@ -839,206 +1006,602 @@ export default function AuthModal() {
                     </form>
                   </div>
                 ) : (
-                  /* ── SIGN UP FORM ── */
+                  /* ── SIGN UP FORM (PRE-LOGIN ONBOARDING) ── */
                   <div>
-                    <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
-                      Join the CookVerse Family 🍳
-                    </h2>
-                    <p className={`text-xs sm:text-sm mt-1 mb-4 sm:mb-5 ${themeSubtext}`}>
-                      Create your account and discover a smarter way to cook.
-                    </p>
-
-                    <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-3.5">
-                      {/* Name Field */}
+                    {signupStep === 1 && (
                       <div>
-                        <div className="relative flex items-center">
-                          <User className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
-                          <input
-                            type="text"
-                            name="name"
-                            value={formData.name}
-                            onChange={handleChange}
-                            placeholder="Enter your full name"
-                            required
-                            autoComplete="name"
-                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm outline-none transition-all`}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Email Field */}
-                      <div>
-                        <div className="relative flex items-center">
-                          <Mail className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
-                          <input
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            placeholder="Enter your email"
-                            required
-                            autoComplete="email"
-                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm outline-none transition-all`}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Password Field */}
-                      <div>
-                        <div className="relative flex items-center">
-                          <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
-                          <input
-                            type={showPassword ? "text" : "password"}
-                            name="password"
-                            value={formData.password}
-                            onChange={handleChange}
-                            placeholder="Create a strong password (6+ chars)"
-                            required
-                            autoComplete="new-password"
-                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm outline-none transition-all`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            aria-label={showPassword ? "Hide password" : "Show password"}
-                            className={`absolute right-3.5 ${themeEyeBtn} transition-colors cursor-pointer`}
-                          >
-                            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Confirm Password Field */}
-                      <div>
-                        <div className="relative flex items-center">
-                          <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
-                          <input
-                            type={showConfirmPassword ? "text" : "password"}
-                            name="confirmPassword"
-                            value={formData.confirmPassword}
-                            onChange={handleChange}
-                            placeholder="Confirm your password"
-                            required
-                            autoComplete="new-password"
-                            className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm outline-none transition-all`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                            className={`absolute right-3.5 ${themeEyeBtn} transition-colors cursor-pointer`}
-                          >
-                            {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Terms Checkbox */}
-                      <label className={`flex items-start gap-2 text-xs ${themeLabel} cursor-pointer select-none pt-0.5`}>
-                        <input
-                          type="checkbox"
-                          name="agreeTerms"
-                          checked={formData.agreeTerms}
-                          onChange={handleChange}
-                          className={`mt-0.5 w-3.5 h-3.5 rounded ${isDark ? "bg-[#181C26] border-white/20" : "bg-white border-neutral-300"} text-[#FF9F43] accent-[#FF9F43] focus:ring-0 cursor-pointer shrink-0`}
-                        />
-                        <span className={`text-[11px] leading-snug ${themeSubtext}`}>
-                          I agree to CookVerse's{" "}
-                          <span className="text-[#FF9F43] hover:underline">Terms of Service</span> and{" "}
-                          <span className="text-[#FF9F43] hover:underline">Privacy Policy</span>.
-                        </span>
-                      </label>
-
-                      {/* Error Banner */}
-                      {errorMessage && (
-                        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 text-xs flex items-start gap-2">
-                          <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-500" />
-                          <span>{errorMessage}</span>
-                        </div>
-                      )}
-
-                      {/* Success Banner */}
-                      {successMessage && (
-                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 text-xs flex items-start gap-2">
-                          <Check size={15} className="shrink-0 mt-0.5 text-emerald-600" />
-                          <span>{successMessage}</span>
-                        </div>
-                      )}
-
-                      {/* Primary Create Account Button */}
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full py-2.5 sm:py-3 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#FF9F43] to-[#FF7500] hover:from-[#FFA955] hover:to-[#FF8008] shadow-[0_4px_22px_rgba(255,159,67,0.38)] hover:shadow-[0_6px_28px_rgba(255,159,67,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                      >
-                        {waitingForServer ? (
-                          <>
-                            <Loader2 size={17} className="animate-spin" />
-                            <span>Connecting to kitchen...</span>
-                          </>
-                        ) : loading ? (
-                          <>
-                            <Loader2 size={17} className="animate-spin" />
-                            <span>Creating account...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>Create Account</span>
-                            <ArrowRight size={16} />
-                          </>
-                        )}
-                      </button>
-
-                      {/* OR CONTINUE WITH Divider */}
-                      <div className="relative flex items-center justify-center pt-1.5 pb-0.5">
-                        <div className="absolute inset-0 flex items-center">
-                          <div className={`w-full border-t ${themeDivider}`} />
-                        </div>
-                        <span className={`relative ${themeDividerText} px-3 text-[10px] font-bold uppercase tracking-widest`}>
-                          OR CONTINUE WITH
-                        </span>
-                      </div>
-
-                      {/* Social Login Buttons */}
-                      <div className="grid grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleSocialClick("Google")}
-                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                        >
-                          <FaGoogle className="w-3.5 h-3.5 text-[#EA4335]" />
-                          <span className="hidden sm:inline">Google</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSocialClick("Apple")}
-                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                        >
-                          <FaApple className={`w-3.5 h-3.5 ${isDark ? "text-white" : "text-black"}`} />
-                          <span className="hidden sm:inline">Apple</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSocialClick("GitHub")}
-                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                        >
-                          <FaGithub className={`w-3.5 h-3.5 ${isDark ? "text-neutral-200" : "text-neutral-800"}`} />
-                          <span className="hidden sm:inline">GitHub</span>
-                        </button>
-                      </div>
-
-                      {socialNotice && (
-                        <p className="text-center text-[11px] text-[#FF9F43] animate-fade-in">
-                          {socialNotice}
+                        <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
+                          Join the CookVerse Family 🍳
+                        </h2>
+                        <p className={`text-xs sm:text-sm mt-1 mb-4 sm:mb-5 ${themeSubtext}`}>
+                          Create your account and discover a smarter way to cook.
                         </p>
-                      )}
-                    </form>
+
+                        <form onSubmit={handleProceedToNutrition} className="space-y-3 sm:space-y-3.5">
+                          {/* Name Field */}
+                          <div>
+                            <div className="relative flex items-center">
+                              <User className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
+                              <input
+                                type="text"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                placeholder="Enter your full name"
+                                required
+                                autoComplete="name"
+                                className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm outline-none transition-all`}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Email Field */}
+                          <div>
+                            <div className="relative flex items-center">
+                              <Mail className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
+                              <input
+                                type="email"
+                                name="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                placeholder="Enter your email"
+                                required
+                                autoComplete="email"
+                                className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-4 py-2 sm:py-2.5 text-sm outline-none transition-all`}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Password Field */}
+                          <div>
+                            <div className="relative flex items-center">
+                              <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
+                              <input
+                                type={showPassword ? "text" : "password"}
+                                name="password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                placeholder="Create a strong password (6+ chars)"
+                                required
+                                autoComplete="new-password"
+                                className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm outline-none transition-all`}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                className={`absolute right-3.5 ${themeEyeBtn} transition-colors cursor-pointer`}
+                              >
+                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Confirm Password Field */}
+                          <div>
+                            <div className="relative flex items-center">
+                              <Lock className={`absolute left-3.5 w-4 h-4 pointer-events-none ${themeInputIcon}`} />
+                              <input
+                                type={showConfirmPassword ? "text" : "password"}
+                                name="confirmPassword"
+                                value={formData.confirmPassword}
+                                onChange={handleChange}
+                                placeholder="Confirm your password"
+                                required
+                                autoComplete="new-password"
+                                className={`w-full ${themeInput} border focus:border-[#FF9F43] focus:ring-1 focus:ring-[#FF9F43]/40 rounded-xl pl-10 pr-11 py-2 sm:py-2.5 text-sm outline-none transition-all`}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                                className={`absolute right-3.5 ${themeEyeBtn} transition-colors cursor-pointer`}
+                              >
+                                {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Terms Checkbox */}
+                          <label className={`flex items-start gap-2 text-xs ${themeLabel} cursor-pointer select-none pt-0.5`}>
+                            <input
+                              type="checkbox"
+                              name="agreeTerms"
+                              checked={formData.agreeTerms}
+                              onChange={handleChange}
+                              className={`mt-0.5 w-3.5 h-3.5 rounded ${isDark ? "bg-[#181C26] border-white/20" : "bg-white border-neutral-300"} text-[#FF9F43] accent-[#FF9F43] focus:ring-0 cursor-pointer shrink-0`}
+                            />
+                            <span className={`text-[11px] leading-snug ${themeSubtext}`}>
+                              I agree to CookVerse's{" "}
+                              <span className="text-[#FF9F43] hover:underline">Terms of Service</span> and{" "}
+                              <span className="text-[#FF9F43] hover:underline">Privacy Policy</span>.
+                            </span>
+                          </label>
+
+                          {/* Error Banner */}
+                          {errorMessage && (
+                            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 text-xs flex items-start gap-2">
+                              <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-500" />
+                              <span>{errorMessage}</span>
+                            </div>
+                          )}
+
+                          {/* Continue to Personalize (Step 1 of 3) Button */}
+                          <button
+                            type="button"
+                            onClick={handleProceedToNutrition}
+                            className="w-full py-2.5 sm:py-3 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#FF9F43] to-[#FF7500] hover:from-[#FFA955] hover:to-[#FF8008] shadow-[0_4px_22px_rgba(255,159,67,0.38)] hover:shadow-[0_6px_28px_rgba(255,159,67,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <span>Continue to Personalize (Step 1 of 3)</span>
+                            <ArrowRight size={16} />
+                          </button>
+
+                          {/* Quick Sign Up option */}
+                          <div className="text-center pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => handleFinalRegister(true)}
+                              disabled={loading}
+                              className={`text-xs ${themeSubtext} hover:text-[#FF9F43] transition-colors cursor-pointer underline`}
+                            >
+                              or Skip Personalization & Create Account Immediately
+                            </button>
+                          </div>
+
+                          {/* OR CONTINUE WITH Divider */}
+                          <div className="relative flex items-center justify-center pt-1.5 pb-0.5">
+                            <div className="absolute inset-0 flex items-center">
+                              <div className={`w-full border-t ${themeDivider}`} />
+                            </div>
+                            <span className={`relative ${themeDividerText} px-3 text-[10px] font-bold uppercase tracking-widest`}>
+                              OR CONTINUE WITH
+                            </span>
+                          </div>
+
+                          {/* Social Login Buttons */}
+                          <div className="grid grid-cols-3 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSocialClick("Google")}
+                              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
+                            >
+                              <FaGoogle className="w-3.5 h-3.5 text-[#EA4335]" />
+                              <span className="hidden sm:inline">Google</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSocialClick("Apple")}
+                              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
+                            >
+                              <FaApple className={`w-3.5 h-3.5 ${isDark ? "text-white" : "text-black"}`} />
+                              <span className="hidden sm:inline">Apple</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSocialClick("GitHub")}
+                              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
+                            >
+                              <FaGithub className={`w-3.5 h-3.5 ${isDark ? "text-neutral-200" : "text-neutral-800"}`} />
+                              <span className="hidden sm:inline">GitHub</span>
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    )}
+
+                    {/* ──── PRE-LOGIN STEP 1 OF 3: Personal Information & Biometrics ──── */}
+                    {signupStep === 2 && (
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase rounded-full bg-[#FF922E]/10 text-[#FF922E] border border-[#FF922E]/20">
+                              Personalized Nutrition
+                            </span>
+                            <span className="text-xs text-stone-400 font-medium">Step 1 of 3</span>
+                          </div>
+                          <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
+                            Personal Information & Biometrics
+                          </h2>
+                          <p className={`text-xs sm:text-sm mt-1 ${themeSubtext} leading-relaxed`}>
+                            "Everyone has different nutritional needs. Let's personalize CookVerse to help you understand what you eat."
+                          </p>
+                        </div>
+
+                        <div className="p-3 rounded-2xl bg-[#FF922E]/5 border border-[#FF922E]/15 flex items-start gap-2.5 text-xs text-stone-400">
+                          <Info className="w-4 h-4 text-[#FF922E] shrink-0 mt-0.5" />
+                          <span>
+                            CookVerse collects only the minimal information needed to calculate optional metric BMI screening and evaluate serving trade-offs. You may skip optional fields.
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          {/* Age */}
+                          <div>
+                            <label className={`block text-xs font-semibold ${themeLabel} mb-1`}>
+                              Age (years)
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              max="120"
+                              placeholder="e.g. 28"
+                              value={nutritionData.age}
+                              onChange={(e) => setNutritionData({ ...nutritionData, age: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 rounded-xl border ${themeInput} text-sm focus:outline-none focus:ring-2 focus:ring-[#FF922E]/50`}
+                            />
+                            <p className="text-[11px] text-stone-400 mt-1">Adult BMI standards apply to ages 18+</p>
+                          </div>
+
+                          {/* Sex */}
+                          <div>
+                            <label className={`block text-xs font-semibold ${themeLabel} mb-1`}>
+                              Biological Sex <span className="text-[11px] font-normal text-stone-400">(Optional)</span>
+                            </label>
+                            <select
+                              value={nutritionData.sex}
+                              onChange={(e) => setNutritionData({ ...nutritionData, sex: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 rounded-xl border ${themeInput} text-sm focus:outline-none focus:ring-2 focus:ring-[#FF922E]/50 cursor-pointer`}
+                            >
+                              <option value="">Prefer not to say</option>
+                              <option value="male">Male</option>
+                              <option value="female">Female</option>
+                              <option value="other">Other</option>
+                            </select>
+                            <p className="text-[11px] text-stone-400 mt-1">Nutrient limits are never derived from sex alone</p>
+                          </div>
+
+                          {/* Height */}
+                          <div>
+                            <label className={`block text-xs font-semibold ${themeLabel} mb-1`}>
+                              Height (cm)
+                            </label>
+                            <input
+                              type="number"
+                              min="50"
+                              max="260"
+                              placeholder="e.g. 175"
+                              value={nutritionData.heightCm}
+                              onChange={(e) => setNutritionData({ ...nutritionData, heightCm: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 rounded-xl border ${themeInput} text-sm focus:outline-none focus:ring-2 focus:ring-[#FF922E]/50`}
+                            />
+                          </div>
+
+                          {/* Current Weight */}
+                          <div>
+                            <label className={`block text-xs font-semibold ${themeLabel} mb-1`}>
+                              Current Weight (kg)
+                            </label>
+                            <input
+                              type="number"
+                              min="20"
+                              max="400"
+                              step="0.5"
+                              placeholder="e.g. 70"
+                              value={nutritionData.currentWeightKg}
+                              onChange={(e) => setNutritionData({ ...nutritionData, currentWeightKg: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 rounded-xl border ${themeInput} text-sm focus:outline-none focus:ring-2 focus:ring-[#FF922E]/50`}
+                            />
+                          </div>
+
+                          {/* Target Weight */}
+                          <div>
+                            <label className={`block text-xs font-semibold ${themeLabel} mb-1`}>
+                              Target Weight (kg) <span className="text-[11px] font-normal text-stone-400">(Optional)</span>
+                            </label>
+                            <input
+                              type="number"
+                              min="20"
+                              max="400"
+                              step="0.5"
+                              placeholder="e.g. 68"
+                              value={nutritionData.targetWeightKg}
+                              onChange={(e) => setNutritionData({ ...nutritionData, targetWeightKg: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 rounded-xl border ${themeInput} text-sm focus:outline-none focus:ring-2 focus:ring-[#FF922E]/50`}
+                            />
+                          </div>
+
+                          {/* Activity Level */}
+                          <div>
+                            <label className={`block text-xs font-semibold ${themeLabel} mb-1`}>
+                              Activity Level
+                            </label>
+                            <select
+                              value={nutritionData.activityLevel}
+                              onChange={(e) => setNutritionData({ ...nutritionData, activityLevel: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 rounded-xl border ${themeInput} text-sm focus:outline-none focus:ring-2 focus:ring-[#FF922E]/50 cursor-pointer`}
+                            >
+                              {ACTIVITY_LEVELS.map((lvl) => (
+                                <option key={lvl.id} value={lvl.id}>
+                                  {lvl.label} - {lvl.desc}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Navigation Controls */}
+                        <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                          <button
+                            type="button"
+                            onClick={() => setSignupStep(1)}
+                            className="px-4 py-2 rounded-xl border border-white/10 hover:border-white/20 text-xs font-semibold text-neutral-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+                          >
+                            <ChevronLeft size={14} />
+                            <span>Back</span>
+                          </button>
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setSignupStep(3)}
+                              className={`text-xs ${themeSubtext} hover:text-white transition-colors cursor-pointer px-2 py-1`}
+                            >
+                              Skip for now
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSignupStep(3)}
+                              className="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#FF9F43] to-[#FF8008] hover:from-[#FFA955] hover:to-[#FF8C1A] shadow-[0_2px_12px_rgba(255,159,67,0.35)] transition-all cursor-pointer flex items-center gap-1.5"
+                            >
+                              <span>Continue</span>
+                              <ChevronRight size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ──── PRE-LOGIN STEP 2 OF 3: Health and Fitness Goals ──── */}
+                    {signupStep === 3 && (
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase rounded-full bg-[#FF922E]/10 text-[#FF922E] border border-[#FF922E]/20">
+                              Personalized Nutrition
+                            </span>
+                            <span className="text-xs text-stone-400 font-medium">Step 2 of 3</span>
+                          </div>
+                          <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
+                            What does healthy eating mean to you?
+                          </h2>
+                          <p className={`text-xs sm:text-sm mt-1 ${themeSubtext} leading-relaxed`}>
+                            "Everyone has different nutritional needs. Let's personalize CookVerse to help you understand what you eat."
+                          </p>
+                        </div>
+
+                        <p className="text-xs text-stone-400">
+                          Select one or more goals to calibrate your product scanner and nutrient highlights:
+                        </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[36vh] overflow-y-auto no-scrollbar pr-1">
+                          {HEALTH_GOALS_OPTIONS.map((goal) => {
+                            const isSelected = nutritionData.healthGoals.includes(goal.id);
+                            return (
+                              <button
+                                key={goal.id}
+                                type="button"
+                                onClick={() => toggleGoal(goal.id)}
+                                className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 ${
+                                  isSelected
+                                    ? "bg-[#FF922E]/10 border-[#FF922E] text-white shadow-xs"
+                                    : "bg-white/5 border-white/10 hover:border-white/20 text-stone-300"
+                                }`}
+                              >
+                                <div
+                                  className={`w-4 h-4 rounded-md mt-0.5 flex items-center justify-center shrink-0 border transition-colors ${
+                                    isSelected
+                                      ? "bg-[#FF922E] border-[#FF922E] text-white"
+                                      : "border-white/20"
+                                  }`}
+                                >
+                                  {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                                </div>
+                                <div>
+                                  <div className="text-xs font-bold leading-snug">{goal.label}</div>
+                                  <div className="text-[11px] text-stone-400 leading-tight mt-0.5">
+                                    {goal.desc}
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {nutritionData.healthGoals.includes("Other personal goals") && (
+                          <div className="pt-1">
+                            <label className={`block text-xs font-semibold ${themeLabel} mb-1`}>
+                              Describe your other personal nutrition goal:
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={200}
+                              placeholder="e.g. Low FODMAP, intermittent fasting window, renal considerations..."
+                              value={nutritionData.healthGoalsOther}
+                              onChange={(e) =>
+                                setNutritionData({ ...nutritionData, healthGoalsOther: e.target.value })
+                              }
+                              className={`w-full px-3.5 py-2 rounded-xl border ${themeInput} text-xs focus:outline-none focus:ring-2 focus:ring-[#FF922E]/50`}
+                            />
+                          </div>
+                        )}
+
+                        {/* Navigation Controls */}
+                        <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                          <button
+                            type="button"
+                            onClick={() => setSignupStep(2)}
+                            className="px-4 py-2 rounded-xl border border-white/10 hover:border-white/20 text-xs font-semibold text-neutral-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+                          >
+                            <ChevronLeft size={14} />
+                            <span>Back</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSignupStep(4)}
+                            className="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#FF9F43] to-[#FF8008] hover:from-[#FFA955] hover:to-[#FF8C1A] shadow-[0_2px_12px_rgba(255,159,67,0.35)] transition-all cursor-pointer flex items-center gap-1.5"
+                          >
+                            <span>Continue</span>
+                            <ChevronRight size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ──── PRE-LOGIN STEP 3 OF 3: Dietary Preferences & Allergies ──── */}
+                    {signupStep === 4 && (
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase rounded-full bg-[#FF922E]/10 text-[#FF922E] border border-[#FF922E]/20">
+                              Personalized Nutrition
+                            </span>
+                            <span className="text-xs text-stone-400 font-medium">Step 3 of 3</span>
+                          </div>
+                          <h2 className={`text-xl sm:text-2xl font-black font-heading tracking-tight ${themeHeading}`}>
+                            Dietary Preferences & Screening
+                          </h2>
+                          <p className={`text-xs sm:text-sm mt-1 ${themeSubtext} leading-relaxed`}>
+                            "Everyone has different nutritional needs. Let's personalize CookVerse to help you understand what you eat."
+                          </p>
+                        </div>
+
+                        {/* Dietary Preferences */}
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">
+                            Dietary Patterns (Optional)
+                          </label>
+                          <div className="flex flex-wrap gap-2">
+                            {DIETARY_PREFERENCES_OPTIONS.map((diet) => {
+                              const isSelected = nutritionData.dietaryPreferences.includes(diet);
+                              return (
+                                <button
+                                  key={diet}
+                                  type="button"
+                                  onClick={() => toggleDiet(diet)}
+                                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? "bg-[#FF922E] border-[#FF922E] text-white shadow-xs"
+                                      : "bg-white/5 border-white/10 text-stone-300 hover:border-white/20"
+                                  }`}
+                                >
+                                  {diet}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Food Allergies */}
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                              Food Allergies & Avoidances
+                            </label>
+                            <span className="text-[10px] text-amber-500 font-medium">Not inferred from diet</span>
+                          </div>
+
+                          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-400 mb-2.5">
+                            ⚠️ CookVerse evaluates explicit allergen statements and ingredient words. Allergies are never inferred from dietary preferences alone.
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5 mb-2.5">
+                            {COMMON_ALLERGIES.map((allergy) => {
+                              const isSelected = nutritionData.allergies.includes(allergy);
+                              return (
+                                <button
+                                  key={allergy}
+                                  type="button"
+                                  onClick={() => toggleAllergy(allergy)}
+                                  className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? "bg-rose-500/20 border-rose-500 text-rose-300"
+                                      : "bg-white/5 border-white/10 text-stone-400 hover:border-white/20"
+                                  }`}
+                                >
+                                  {allergy}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Custom Allergy Input */}
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={customAllergyInput}
+                              onChange={(e) => setCustomAllergyInput(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  addCustomAllergy();
+                                }
+                              }}
+                              placeholder="Add custom ingredient to avoid (e.g. Sesame, Corn)..."
+                              className={`flex-1 px-3 py-1.5 rounded-xl border ${themeInput} text-xs focus:outline-none focus:ring-1 focus:ring-[#FF922E]`}
+                            />
+                            <button
+                              type="button"
+                              onClick={addCustomAllergy}
+                              className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-1"
+                            >
+                              <Plus size={13} />
+                              <span>Add</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Authoritative Screening Note */}
+                        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 flex items-start gap-2">
+                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                          <span>
+                            CookVerse starts with WHO dietary screening benchmarks (&lt;10% free sugars, &lt;2,000mg sodium, &lt;10% saturated fat). You can adjust any threshold anytime in Profile Settings.
+                          </span>
+                        </div>
+
+                        {/* Error Banner */}
+                        {errorMessage && (
+                          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 text-xs flex items-start gap-2">
+                            <AlertCircle size={15} className="shrink-0 mt-0.5 text-red-500" />
+                            <span>{errorMessage}</span>
+                          </div>
+                        )}
+
+                        {/* Navigation Controls */}
+                        <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                          <button
+                            type="button"
+                            onClick={() => setSignupStep(3)}
+                            className="px-4 py-2 rounded-xl border border-white/10 hover:border-white/20 text-xs font-semibold text-neutral-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+                          >
+                            <ChevronLeft size={14} />
+                            <span>Back</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => handleFinalRegister(false)}
+                            className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#FF9F43] to-[#FF7500] hover:from-[#FFA955] hover:to-[#FF8008] shadow-[0_4px_22px_rgba(255,159,67,0.38)] transition-all cursor-pointer flex items-center gap-2 disabled:opacity-60"
+                          >
+                            {loading ? (
+                              <>
+                                <Loader2 size={15} className="animate-spin" />
+                                <span>Creating Account...</span>
+                              </>
+                            ) : (
+                              <>
+                                <span>Complete & Personalize 🍳</span>
+                                <Sparkles size={14} />
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
 
               {/* Bottom Footer Switcher Banner */}
-              {viewMode === "auth" && (
+              {viewMode === "auth" && (activeTab === "login" || signupStep === 1) && (
                 <div className={`mt-5 pt-3.5 border-t ${themeDivider} flex items-center justify-between gap-3 text-xs`}>
                   {activeTab === "login" ? (
                     <>

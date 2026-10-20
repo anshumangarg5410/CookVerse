@@ -19,7 +19,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import productService from "../../services/productService";
 
-const HEALTH_GOALS_OPTIONS = [
+export const HEALTH_GOALS_OPTIONS = [
   { id: "General healthy eating", label: "General healthy eating", desc: "Balanced whole foods and daily nutrition" },
   { id: "Fitness and muscle building", label: "Fitness and muscle building", desc: "Prioritize protein, energy, and recovery" },
   { id: "Weight management", label: "Weight management", desc: "Mindful portion sizes and caloric balance" },
@@ -34,14 +34,14 @@ const HEALTH_GOALS_OPTIONS = [
   { id: "Other personal goals", label: "Other personal goals", desc: "Specify your custom dietary focus" },
 ];
 
-const DIETARY_PREFERENCES_OPTIONS = [
+export const DIETARY_PREFERENCES_OPTIONS = [
   "Vegetarian",
   "Vegan",
   "Eggetarian",
   "Other dietary preferences",
 ];
 
-const COMMON_ALLERGIES = [
+export const COMMON_ALLERGIES = [
   "Gluten",
   "Dairy",
   "Nuts",
@@ -52,7 +52,7 @@ const COMMON_ALLERGIES = [
   "Peanuts",
 ];
 
-const ACTIVITY_LEVELS = [
+export const ACTIVITY_LEVELS = [
   { id: "Sedentary", label: "Sedentary", desc: "Little to no regular exercise" },
   { id: "Lightly Active", label: "Lightly Active", desc: "Light exercise 1-3 days/week" },
   { id: "Moderately Active", label: "Moderately Active", desc: "Moderate exercise 3-5 days/week" },

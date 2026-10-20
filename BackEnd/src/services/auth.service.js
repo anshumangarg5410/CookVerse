@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import User from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
+import { getDefaultThresholds } from "./nutritionIntelligenceService.js";
 
 const getJwtSecret = () => process.env.JWT_SECRET || process.env.ACCESS_TOKEN_SECRET || "cookverse_default_dev_secret_key_99482";
 const getJwtExpiresIn = () => process.env.JWT_EXPIRES_IN || process.env.ACCESS_TOKEN_EXPIRY || "1d";
@@ -56,7 +57,7 @@ export class AuthService {
   /**
    * Register a new user
    */
-  static async register({ name, email, password, preferences, dietaryExclusions, allergies }) {
+  static async register({ name, email, password, preferences, dietaryExclusions, allergies, nutritionProfile }) {
     const normalizedEmail = email.trim().toLowerCase();
 
     // Check if user already exists
@@ -85,14 +86,62 @@ export class AuthService {
         userPreferences.allergies = allergies;
       }
 
+      let userNutritionProfile = {
+        onboardingCompleted: false,
+        age: null,
+        sex: null,
+        heightCm: null,
+        currentWeightKg: null,
+        targetWeightKg: null,
+        weightLastUpdated: null,
+        activityLevel: "Moderately Active",
+        healthGoals: ["General healthy eating"],
+        healthGoalsOther: "",
+        dietaryPreferences: [],
+        allergies: [],
+        configuredThresholds: getDefaultThresholds(),
+        thresholdVersion: 1,
+      };
+
+      let isOnboardingDone = false;
+
+      if (nutritionProfile && typeof nutritionProfile === "object") {
+        isOnboardingDone = Boolean(nutritionProfile.onboardingCompleted ?? true);
+        userNutritionProfile = {
+          ...userNutritionProfile,
+          onboardingCompleted: isOnboardingDone,
+          age: nutritionProfile.age ? Number(nutritionProfile.age) : null,
+          sex: nutritionProfile.sex || null,
+          heightCm: nutritionProfile.heightCm ? Number(nutritionProfile.heightCm) : null,
+          currentWeightKg: nutritionProfile.currentWeightKg ? Number(nutritionProfile.currentWeightKg) : null,
+          targetWeightKg: nutritionProfile.targetWeightKg ? Number(nutritionProfile.targetWeightKg) : null,
+          weightLastUpdated: nutritionProfile.currentWeightKg ? new Date() : null,
+          activityLevel: nutritionProfile.activityLevel || "Moderately Active",
+          healthGoals: Array.isArray(nutritionProfile.healthGoals) && nutritionProfile.healthGoals.length > 0
+            ? nutritionProfile.healthGoals
+            : ["General healthy eating"],
+          healthGoalsOther: nutritionProfile.healthGoalsOther || "",
+          dietaryPreferences: Array.isArray(nutritionProfile.dietaryPreferences) ? nutritionProfile.dietaryPreferences : [],
+          allergies: Array.isArray(nutritionProfile.allergies) ? nutritionProfile.allergies : [],
+        };
+
+        if (Array.isArray(nutritionProfile.dietaryPreferences) && nutritionProfile.dietaryPreferences.length > 0) {
+          userPreferences.dietaryPreference = nutritionProfile.dietaryPreferences[0];
+        }
+        if (Array.isArray(nutritionProfile.allergies) && nutritionProfile.allergies.length > 0) {
+          userPreferences.allergies = nutritionProfile.allergies;
+        }
+      }
+
       // Create user (role always defaults to 'user' to prevent privilege escalation)
       const user = await User.create({
         name: name.trim(),
         email: normalizedEmail,
         password,
         role: "user",
-        onboardingCompleted: false,
+        onboardingCompleted: isOnboardingDone,
         preferences: userPreferences,
+        nutritionProfile: userNutritionProfile,
       });
 
       const token = this.generateToken(

@@ -251,15 +251,13 @@ export default function App() {
           <Route path="/register" element={<AuthRedirectHandler mode="signup" />} />
           <Route path="/signup" element={<AuthRedirectHandler mode="signup" />} />
 
-          {/* ── Onboarding Flow (Protected) ── */}
+          {/* ── Onboarding Flow (Accessible Before & After Login) ── */}
           <Route
             path="/onboarding"
             element={
-              <ProtectedRoute>
-                <PageTransition>
-                  <OnboardingPage />
-                </PageTransition>
-              </ProtectedRoute>
+              <PageTransition>
+                <OnboardingPage />
+              </PageTransition>
             }
           />
 

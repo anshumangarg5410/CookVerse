@@ -21,6 +21,7 @@ export const registerSchema = z.object({
   dietaryExclusions: z.array(z.string()).optional(),
   allergies: z.array(z.string()).optional(),
   preferences: z.record(z.any()).optional(),
+  nutritionProfile: z.record(z.any()).optional(),
 });
 
 /**

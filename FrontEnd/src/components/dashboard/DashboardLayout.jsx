@@ -1,28 +1,14 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import DashboardSidebar from "./DashboardSidebar";
 import DashboardUtilityBar from "./DashboardUtilityBar";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
-import NutritionOnboardingModal from "../onboarding/NutritionOnboardingModal";
 
 export default function DashboardLayout({ children }) {
   const { isDark } = useTheme();
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const heroSearchInputRef = useRef(null);
-
-  // Check backend nutrition profile onboarding status
-  const [showNutritionOnboarding, setShowNutritionOnboarding] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      const isCompleted = Boolean(user.nutritionProfile?.onboardingCompleted);
-      const isDismissed = sessionStorage.getItem("cookverse_nutrition_onboarding_dismissed") === "true";
-      if (!isCompleted && !isDismissed) {
-        setShowNutritionOnboarding(true);
-      }
-    }
-  }, [user]);
 
   const focusHeroSearch = () => {
     if (heroSearchInputRef.current) {
@@ -57,13 +43,6 @@ export default function DashboardLayout({ children }) {
             : children}
         </div>
       </div>
-
-      {/* First-Login Personalized Nutrition Onboarding Modal */}
-      <NutritionOnboardingModal
-        isOpen={showNutritionOnboarding}
-        onClose={() => setShowNutritionOnboarding(false)}
-        onCompleted={() => setShowNutritionOnboarding(false)}
-      />
     </div>
   );
 }

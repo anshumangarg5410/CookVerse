@@ -11,7 +11,7 @@ const getCookieName = () => process.env.COOKIE_NAME || "cookverse_token";
  * POST /api/auth/register
  */
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, password, preferences, dietaryExclusions, allergies } = req.body;
+  const { name, email, password, preferences, dietaryExclusions, allergies, nutritionProfile } = req.body;
 
   const result = await AuthService.register({
     name,
@@ -20,6 +20,7 @@ export const register = asyncHandler(async (req, res) => {
     preferences,
     dietaryExclusions,
     allergies,
+    nutritionProfile,
   });
   const user = result.user || result;
   const token = result.token;

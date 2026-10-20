@@ -64,6 +64,7 @@ export async function registerUser({
   preferences,
   dietaryExclusions = [],
   allergies = [],
+  nutritionProfile,
 }) {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -79,6 +80,7 @@ export async function registerUser({
         preferences,
         dietaryExclusions,
         allergies,
+        nutritionProfile,
       }),
     });
 
