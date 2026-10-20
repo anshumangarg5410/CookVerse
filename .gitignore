@@ -3,3 +3,9 @@ Thumbs.db
 *.log
 .expo/
 dist/
+
+# Backups & local env files
+*.backup
+*.bak
+.env.backup
+.env*.local

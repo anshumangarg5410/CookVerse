@@ -73,7 +73,10 @@ web_modules/
 .env
 .env.test
 .env.production
+.env.backup
 data_backup/
+*.backup
+*.bak
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
