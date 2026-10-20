@@ -1,5 +1,4 @@
 import React from "react";
-import { Sparkles } from "lucide-react";
 
 export default function UnderDevelopment() {
   return (
@@ -100,9 +99,6 @@ export default function UnderDevelopment() {
               />
             </div>
           </div>
-
-          {/* Micro accent sparkle */}
-          <Sparkles className="absolute -top-1 -right-1 w-5 h-5 text-cyan-300 drop-shadow-[0_0_10px_rgba(56,189,248,0.9)] animate-bounce-subtle" />
         </div>
 
         {/* Badge: Under Development */}
