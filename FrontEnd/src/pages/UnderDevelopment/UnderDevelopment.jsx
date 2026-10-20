@@ -23,25 +23,6 @@ export default function UnderDevelopment() {
         <div className="absolute inset-0 bg-[radial-gradient(#38bdf818_1px,transparent_1px)] [background-size:32px_32px] opacity-60" />
       </div>
 
-      {/* ── Animated Flashing Circles (Geometric Layers with Bluish Tint) ── */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
-        {/* Ripple Wave 1 (Expansive outer bluish ripple) */}
-        <div className="circle-ripple circle-ripple-1 w-[620px] sm:w-[820px] md:w-[1020px] h-[620px] sm:h-[820px] md:h-[1020px] rounded-full border border-sky-400/15" />
-
-        {/* Ripple Wave 2 (Mid-outer cyan ripple) */}
-        <div className="circle-ripple circle-ripple-2 w-[480px] sm:w-[640px] md:w-[800px] h-[480px] sm:h-[640px] md:h-[800px] rounded-full border border-cyan-400/20" />
-
-        {/* Dotted orbital ring (slow rotation with bluish shimmer) */}
-        <div className="w-[360px] sm:w-[480px] md:w-[600px] h-[360px] sm:h-[480px] md:h-[600px] rounded-full border border-dashed border-cyan-300/15 animate-spin-slow animate-flash-subtle" />
-
-        {/* Smooth bluish glow ring */}
-        <div className="absolute w-[280px] sm:w-[370px] md:w-[460px] h-[280px] sm:h-[370px] md:h-[460px] rounded-full p-[1px] bg-gradient-to-tr from-cyan-400/30 via-blue-500/15 to-sky-400/30 animate-flash-ring">
-          <div className="w-full h-full rounded-full bg-[#060810]/70 backdrop-blur-[2px]" />
-        </div>
-
-        {/* Inner transition ring (bluish exterior meeting orange core) */}
-        <div className="absolute w-[200px] sm:w-[260px] md:w-[320px] h-[200px] sm:h-[260px] md:h-[320px] rounded-full border border-cyan-400/25 animate-flash-core shadow-[0_0_50px_rgba(56,189,248,0.2)]" />
-      </div>
 
       {/* ── Top Bar / Minimal Header ── */}
       <header className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between pt-2">
@@ -71,17 +52,64 @@ export default function UnderDevelopment() {
       </header>
 
       {/* ── Center Content ── */}
-      <section className="relative z-10 flex flex-col items-center justify-center text-center max-w-2xl mx-auto my-auto px-4 py-8">
-        {/* Animated Central Circle: Warm Orange Tint Inside, Radiating to Bluish Outdoors */}
-        <div className="relative mb-8 sm:mb-10 flex items-center justify-center">
+      <section className="relative z-10 flex flex-col items-center justify-center text-center max-w-3xl mx-auto my-auto px-4 py-4 sm:py-6">
+        {/* ── Text UP ── */}
+        <div className="flex flex-col items-center mb-8 sm:mb-10">
+          {/* Badge: Under Development */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/40 border border-cyan-500/20 backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(56,189,248,0.08)]">
+            <span className="text-[11px] sm:text-xs font-medium tracking-[0.25em] uppercase text-cyan-100/90">
+              Work in Progress
+            </span>
+          </div>
+
+          {/* Primary Statement */}
+          <div className="space-y-1.5 sm:space-y-2">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-light tracking-tight text-stone-100">
+              CookVerse is cooking
+            </h2>
+            <div className="text-2xl sm:text-4xl md:text-5xl font-medium tracking-tight">
+              <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-orange-400 bg-clip-text text-transparent drop-shadow-[0_0_40px_rgba(56,189,248,0.35)]">
+                under cold heat..
+              </span>
+            </div>
+          </div>
+
+          {/* Poetic Subtext */}
+          <p className="mt-3.5 text-xs sm:text-sm text-stone-300/80 font-light max-w-md leading-relaxed">
+            Where culinary craft meets quiet precision. A fresh recipe experience is being brought to life.
+          </p>
+        </div>
+
+        {/* ── Logo Circle INSIDE the Big Animated Circle ── */}
+        <div className="relative flex items-center justify-center my-6 sm:my-8">
+          {/* Animated Flashing Circles (concentric, centered on the logo circle) */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center justify-center">
+            {/* Ripple Wave 1 (Expansive outer bluish ripple) */}
+            <div className="circle-ripple circle-ripple-1 w-[460px] sm:w-[620px] md:w-[760px] h-[460px] sm:h-[620px] md:h-[760px] rounded-full border border-sky-400/15" />
+
+            {/* Ripple Wave 2 (Mid-outer cyan ripple) */}
+            <div className="circle-ripple circle-ripple-2 w-[360px] sm:w-[480px] md:w-[600px] h-[360px] sm:h-[480px] md:h-[600px] rounded-full border border-cyan-400/20" />
+
+            {/* Dotted orbital ring (slow rotation with bluish shimmer) */}
+            <div className="w-[280px] sm:w-[380px] md:w-[460px] h-[280px] sm:h-[380px] md:h-[460px] rounded-full border border-dashed border-cyan-300/20 animate-spin-slow animate-flash-subtle" />
+
+            {/* Smooth bluish glow ring */}
+            <div className="absolute w-[210px] sm:w-[280px] md:w-[340px] h-[210px] sm:h-[280px] md:h-[340px] rounded-full p-[1px] bg-gradient-to-tr from-cyan-400/35 via-blue-500/20 to-sky-400/35 animate-flash-ring">
+              <div className="w-full h-full rounded-full bg-[#060810]/75 backdrop-blur-[2px]" />
+            </div>
+
+            {/* Inner transition ring (bluish exterior meeting orange core) */}
+            <div className="absolute w-[160px] sm:w-[210px] md:w-[250px] h-[160px] sm:h-[210px] md:h-[250px] rounded-full border border-cyan-400/30 animate-flash-core shadow-[0_0_40px_rgba(56,189,248,0.25)]" />
+          </div>
+
           {/* Outer Bluish Halo directly framing the circle */}
-          <div className="absolute w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-cyan-500/20 blur-2xl animate-pulse-slow pointer-events-none" />
+          <div className="absolute w-40 h-40 sm:w-52 sm:h-52 rounded-full bg-cyan-500/25 blur-2xl animate-pulse-slow pointer-events-none" />
 
           {/* Exterior rotating glowing border ring (Cyan-Blue gradient with warm ember tip) */}
           <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-cyan-400/50 via-sky-300/30 to-amber-500/40 animate-flash-ring blur-[2px] opacity-85" />
 
-          {/* Main Circle Container: Warm Orange Tint INSIDE */}
-          <div className="relative w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full p-[1.5px] bg-gradient-to-b from-cyan-400/40 via-amber-500/30 to-orange-500/50 shadow-[0_0_45px_rgba(56,189,248,0.25)] backdrop-blur-md">
+          {/* Main Logo Circle Container: Warm Orange Tint INSIDE */}
+          <div className="relative w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full p-[1.5px] bg-gradient-to-b from-cyan-400/40 via-amber-500/30 to-orange-500/50 shadow-[0_0_45px_rgba(56,189,248,0.25)] backdrop-blur-md">
             {/* The Inner Core with Orange Tint */}
             <div className="w-full h-full rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(255,107,53,0.32)_0%,rgba(249,115,22,0.18)_50%,rgba(10,14,24,0.94)_100%)] flex items-center justify-center relative overflow-hidden border border-orange-500/20 shadow-[inset_0_0_30px_rgba(255,107,53,0.25)]">
               {/* Subtle ambient warm pulse right in the core */}
@@ -100,30 +128,6 @@ export default function UnderDevelopment() {
             </div>
           </div>
         </div>
-
-        {/* Badge: Under Development */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/40 border border-cyan-500/20 backdrop-blur-md mb-5 shadow-[0_0_15px_rgba(56,189,248,0.08)]">
-          <span className="text-[11px] sm:text-xs font-medium tracking-[0.25em] uppercase text-cyan-100/90">
-            Work in Progress
-          </span>
-        </div>
-
-        {/* Primary Statement */}
-        <div className="space-y-2 sm:space-y-3">
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-light tracking-tight text-stone-100">
-            CookVerse is cooking
-          </h2>
-          <div className="text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight">
-            <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-orange-400 bg-clip-text text-transparent drop-shadow-[0_0_40px_rgba(56,189,248,0.35)]">
-              under cold heat..
-            </span>
-          </div>
-        </div>
-
-        {/* Poetic Subtext */}
-        <p className="mt-6 text-sm sm:text-base text-stone-300/80 font-light max-w-md leading-relaxed">
-          Where culinary craft meets quiet precision. A fresh recipe experience is being brought to life.
-        </p>
 
         {/* Subtle progress indicator dots (Orange core radiating to Cyan) */}
         <div className="mt-8 flex items-center gap-2">
