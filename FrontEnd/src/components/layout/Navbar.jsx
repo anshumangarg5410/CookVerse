@@ -54,7 +54,9 @@ export default function Navbar() {
           }));
         }
       }
-    } catch {}
+    } catch {
+      // Ignore storage read errors
+    }
     return [
       {
         id: "1",
@@ -84,7 +86,9 @@ export default function Navbar() {
     try {
       const serializable = newList.map(({ icon, ...rest }) => rest);
       localStorage.setItem("cookverse_notifications_state", JSON.stringify(serializable));
-    } catch {}
+    } catch {
+      // Ignore storage write errors
+    }
   };
 
   const unreadCount = notifications.filter((n) => n.unread).length;

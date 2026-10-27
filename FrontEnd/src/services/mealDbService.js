@@ -373,6 +373,10 @@ export async function discoverPersonalizedRecipes(userPreferences = [], options 
     favoriteCuisines = [],
   } = options;
 
+  if (forceRefresh) {
+    recipeLookupCache.clear();
+  }
+
   // Resolve effective diet from dietType or legacy activeFilter
   let effectiveDiet = dietType;
   if (effectiveDiet === "All" && ["Vegetarian", "Vegan", "Non-Vegetarian"].includes(activeFilter)) {

@@ -111,7 +111,9 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
           }));
         }
       }
-    } catch {}
+    } catch {
+      // Ignore storage read errors
+    }
     return DEFAULT_NOTIFICATIONS;
   });
 
@@ -120,7 +122,9 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
     try {
       const serializable = newList.map(({ icon, ...rest }) => rest);
       localStorage.setItem("cookverse_notifications_state", JSON.stringify(serializable));
-    } catch {}
+    } catch {
+      // Ignore storage write errors
+    }
   };
 
   const unreadCount = notifications.filter((n) => n.unread).length;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Heart, Sparkles, BookOpen, Clock, Utensils, Search } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Heart, Sparkles, BookOpen, Search } from "lucide-react";
+import { motion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Skeleton from "react-loading-skeleton";
 import { toast } from "sonner";

@@ -14,7 +14,9 @@ export function getAuthHeaders(extraHeaders = {}) {
         headers["Authorization"] = `Bearer ${parsed.token}`;
       }
     }
-  } catch {}
+  } catch {
+    // Ignore invalid stored json or storage access error
+  }
   return headers;
 }
 

@@ -10,6 +10,8 @@ import { Platform } from "react-native";
 export const BACKEND_SERVERS = {
   // Local development server (default for Expo Web and local development)
   LOCAL: "http://localhost:8000/api",
+  // Android emulator loopback alias to host machine
+  ANDROID_EMULATOR: "http://10.0.2.2:8000/api",
   // Local network IP (for physical phones on same Wi-Fi)
   LAN: "http://192.168.168.76:8000/api",
   // Live Render production server (remote fallback)

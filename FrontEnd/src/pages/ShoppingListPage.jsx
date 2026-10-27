@@ -9,7 +9,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  RotateCcw,
   Calendar,
   Zap,
   Lightbulb,

@@ -65,7 +65,9 @@ function notifyListeners(details = {}) {
       const resolveWaiter = readinessWaiters.shift();
       try {
         resolveWaiter(true);
-      } catch {}
+      } catch {
+        // Ignore errors from already settled waiters
+      }
     }
   }
 }

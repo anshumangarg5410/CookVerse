@@ -98,7 +98,7 @@ export function splitIngredientList(rawText) {
   if (!rawText || typeof rawText !== "string") return [];
 
   // Strip leading prefixes like "Ingredients:" or "INGREDIENTS:"
-  let cleaned = rawText.replace(/^(ingredients\s*[:\-]\s*)/i, "").trim();
+  let cleaned = rawText.replace(/^(ingredients\s*[:-]\s*)/i, "").trim();
 
   // Strip trailing period if present
   if (cleaned.endsWith(".")) {

@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from "../config/constants.js";
 import { apiFetch } from "./apiClient.js";
+import { getAuthHeaders } from "./authService.js";
 
 /**
  * Fetch all synchronized user data
@@ -11,6 +12,7 @@ export async function fetchSyncData() {
       {
         method: "GET",
         credentials: "include",
+        headers: getAuthHeaders(),
       },
       { retryColdStart: true }
     );
@@ -30,7 +32,7 @@ export async function syncShoppingList(items) {
     const res = await fetch(API_ENDPOINTS.SHOPPING_LIST, {
       method: "PUT",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ items }),
     });
     const data = await res.json();
@@ -49,7 +51,7 @@ export async function addShoppingItem({ name, category }) {
     const res = await fetch(API_ENDPOINTS.SHOPPING_LIST, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ name, category }),
     });
     const data = await res.json();
@@ -68,7 +70,7 @@ export async function updateShoppingItem(id, updates) {
     const res = await fetch(`${API_ENDPOINTS.SHOPPING_LIST}/${id}`, {
       method: "PATCH",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(updates),
     });
     const data = await res.json();
@@ -87,6 +89,7 @@ export async function deleteShoppingItem(id) {
     const res = await fetch(`${API_ENDPOINTS.SHOPPING_LIST}/${id}`, {
       method: "DELETE",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Failed to delete item");
@@ -104,7 +107,7 @@ export async function toggleSavedRecipe(recipe) {
     const res = await fetch(API_ENDPOINTS.SAVED_RECIPES, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ recipe }),
     });
     const data = await res.json();
@@ -123,6 +126,7 @@ export async function deleteSavedRecipe(id) {
     const res = await fetch(`${API_ENDPOINTS.SAVED_RECIPES}/${id}`, {
       method: "DELETE",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Failed to remove recipe");
@@ -140,7 +144,7 @@ export async function syncMealPlan(mealPlan) {
     const res = await fetch(API_ENDPOINTS.MEAL_PLAN, {
       method: "PUT",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ mealPlan }),
     });
     const data = await res.json();
@@ -159,6 +163,7 @@ export async function getCustomRecipes() {
     const res = await fetch(API_ENDPOINTS.CUSTOM_RECIPES, {
       method: "GET",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Failed to load custom recipes");
@@ -176,7 +181,7 @@ export async function createCustomRecipe(recipeData) {
     const res = await fetch(API_ENDPOINTS.CUSTOM_RECIPES, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(recipeData),
     });
     const data = await res.json();
@@ -195,7 +200,7 @@ export async function updateCustomRecipe(id, updates) {
     const res = await fetch(`${API_ENDPOINTS.CUSTOM_RECIPES}/${id}`, {
       method: "PUT",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(updates),
     });
     const data = await res.json();
@@ -214,6 +219,7 @@ export async function deleteCustomRecipe(id) {
     const res = await fetch(`${API_ENDPOINTS.CUSTOM_RECIPES}/${id}`, {
       method: "DELETE",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Failed to delete recipe");
@@ -231,6 +237,7 @@ export async function fetchCollections() {
     const res = await fetch(API_ENDPOINTS.COLLECTIONS, {
       method: "GET",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Failed to load collections");
@@ -248,7 +255,7 @@ export async function addCollection(name) {
     const res = await fetch(API_ENDPOINTS.COLLECTIONS, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ name }),
     });
     const data = await res.json();
@@ -267,6 +274,7 @@ export async function removeCollection(name) {
     const res = await fetch(`${API_ENDPOINTS.COLLECTIONS}/${encodeURIComponent(name)}`, {
       method: "DELETE",
       credentials: "include",
+      headers: getAuthHeaders(),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Failed to remove collection");
@@ -284,7 +292,7 @@ export async function importRecipe(url) {
     const res = await fetch(API_ENDPOINTS.IMPORT_RECIPE, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ url }),
     });
     const data = await res.json();
@@ -294,4 +302,3 @@ export async function importRecipe(url) {
     return { success: false, message: err.message };
   }
 }
-
