@@ -146,12 +146,12 @@ CookVerse/
 - **Root Cause:** Empty catch blocks without inline comments and unnecessary regex character class escape.
 - **Fix Implemented:** Added descriptive comments inside all empty catch blocks and cleaned regex pattern to `[:-]`. `npx eslint . --quiet` now exits with code 0 (0 errors).
 
-### Issue 4: BackEnd Vitest Intermittent Latency Timeout on Open Food Facts Tests
+### Issue 4: BackEnd Vitest Intermittent Latency & Public Network Coupling on Open Food Facts Tests
 - **Severity:** Medium (P2 - Reliability)
 - **Affected Files:** `BackEnd/tests/products.test.js`, `BackEnd/tests/scanner.test.js`
-- **Observed Evidence:** `npm test` occasionally failed on test 1 ("retrieve real product from Open Food Facts API (5449000000996 - Coca-Cola)") with `Error: Test timed out in 5000ms`.
-- **Root Cause:** Vitest default timeout is 5000ms. Live queries to `world.openfoodfacts.org` can take 5.2–6.5s during peak network latency.
-- **Fix Implemented:** Created `BackEnd/vitest.config.js` with `testTimeout: 15000` and `hookTimeout: 15000`. Running `npm test` now passes 100% of the time (11/11 files, 128/128 tests).
+- **Observed Evidence:** When running without extended timeouts, or when `world.openfoodfacts.org` experiences temporary public API downtime / rate limiting (confirmed via direct curl request timing out), tests in `products.test.js` and `scanner.test.js` fail with `502 Bad Gateway` or `Error: Test timed out in 5000ms`.
+- **Root Cause:** Tests perform live, unmocked HTTP requests across the public internet to third-party servers rather than using isolated test fixtures.
+- **Fix Implemented:** Created `BackEnd/vitest.config.js` with `testTimeout: 15000` and `hookTimeout: 15000` to eliminate false-negative latency timeouts. Recommended adding MSW or Nock mock interceptors for fully hermetic offline CI test execution.
 
 ### Issue 5: Environment Variable Discrepancies in `BackEnd/.env.example`
 - **Severity:** Medium (P2 - Configuration)
