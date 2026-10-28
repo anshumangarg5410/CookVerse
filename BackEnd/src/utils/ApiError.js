@@ -44,6 +44,10 @@ export class ApiError extends Error {
   static internal(message = "Internal server error", errors = []) {
     return new ApiError(500, message, errors);
   }
+
+  static serviceUnavailable(message = "Service unavailable, please try again later", errors = []) {
+    return new ApiError(503, message, errors);
+  }
 }
 
 export default ApiError;
