@@ -18,6 +18,9 @@ import { globalApiRateLimiter } from "./middleware/rateLimit.middleware.js";
 
 const app = express();
 
+// Trust reverse proxy hops (e.g. Render, Heroku, Cloudflare) for accurate client IP in express-rate-limit
+app.set("trust proxy", 1);
+
 const clientUrl = process.env.CLIENT_URL || process.env.CORS_ORIGIN || "http://localhost:5173";
 const isProduction = process.env.NODE_ENV === "production";
 const isTest = process.env.NODE_ENV === "test";
