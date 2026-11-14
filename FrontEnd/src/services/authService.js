@@ -251,6 +251,57 @@ export async function updateUserProfile({ name, phone, avatarUrl }) {
 }
 
 /**
+ * Upload or replace user profile picture via Cloudinary
+ */
+export async function uploadUserAvatar(file) {
+  try {
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    const headers = getAuthHeaders({});
+    delete headers["Content-Type"]; // Allow browser to specify boundary
+
+    const response = await fetch(`${API_BASE_URL}/user/avatar`, {
+      method: "POST",
+      credentials: "include",
+      headers,
+      body: formData,
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to upload profile picture.");
+    }
+    return { success: true, user: data.data?.user };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+
+/**
+ * Remove user profile picture and restore default avatar
+ */
+export async function deleteUserAvatar() {
+  try {
+    const headers = getAuthHeaders({ "Content-Type": "application/json" });
+
+    const response = await fetch(`${API_BASE_URL}/user/avatar`, {
+      method: "DELETE",
+      credentials: "include",
+      headers,
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to remove profile picture.");
+    }
+    return { success: true, user: data.data?.user };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+}
+
+/**
  * Retrieve current user preferences
  */
 export async function getUserPreferences() {

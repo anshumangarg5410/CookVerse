@@ -88,6 +88,7 @@ function LandingPage() {
 
   return (
     <main
+      id="home"
       className={`w-full min-h-screen overflow-x-hidden selection:bg-[#FF8A24]/30 selection:text-white transition-colors duration-500 ${
         isDark ? "bg-[#0B0F17] text-[#F8F7F4]" : "bg-[#FAF7F2] text-stone-900"
       }`}
@@ -180,16 +181,40 @@ function AuthRedirectHandler({ mode = "login" }) {
   return <Navigate to="/" replace />;
 }
 
-// Global Scroll Restoration Handler
+// Global Scroll Restoration & Anchor Hash Navigation Handler
 function ScrollReset() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    // Only scroll to top if not an internal anchor jump
-    if (!window.location.hash) {
+    if (hash) {
+      const id = hash.replace("#", "");
+      const scrollToHash = () => {
+        const elem = document.getElementById(id);
+        if (elem) {
+          const navbarOffset = 96;
+          const elementPosition = elem.getBoundingClientRect().top + window.pageYOffset;
+          window.scrollTo({
+            top: Math.max(0, elementPosition - navbarOffset),
+            behavior: "smooth",
+          });
+          return true;
+        }
+        return false;
+      };
+
+      // Try immediately or retry as soon as DOM component finishes mounting
+      if (!scrollToHash()) {
+        const timer1 = setTimeout(scrollToHash, 60);
+        const timer2 = setTimeout(scrollToHash, 250);
+        return () => {
+          clearTimeout(timer1);
+          clearTimeout(timer2);
+        };
+      }
+    } else {
       window.scrollTo(0, 0);
     }
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return null;
 }

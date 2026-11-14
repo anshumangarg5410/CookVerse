@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { User, Camera, Edit2, Check, X, Loader2 } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { User, Camera, Edit2, Check, X, Loader2, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { updateUserProfile } from "../../services/authService";
 import { getUserAvatar } from "../../utils/avatar";
+import AvatarUploadModal from "./AvatarUploadModal";
 
 export default function ProfileInformationCard() {
   const { isDark } = useTheme();
@@ -75,22 +77,39 @@ export default function ProfileInformationCard() {
     setErrorMessage("");
   };
 
-  const handleAvatarChange = () => {
-    const newUrl = prompt(
-      "Enter a public image URL for your profile picture:",
-      formData.avatarUrl || "/assets/settings/chef_profile_avatar.png"
-    );
-    if (newUrl && newUrl.trim()) {
-      setFormData((prev) => ({ ...prev, avatarUrl: newUrl.trim() }));
-      updateUserProfile({ avatarUrl: newUrl.trim() }).then((res) => {
-        if (res.success) updateUser({ avatarUrl: newUrl.trim() });
-      });
+  // Avatar upload modal & file picker state
+  const fileInputRef = useRef(null);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [selectedAvatarFile, setSelectedAvatarFile] = useState(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState("");
+
+  const handleAvatarFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type.toLowerCase())) {
+      toast.error("Invalid image format. Only JPEG, PNG, and WebP are allowed.");
+      return;
     }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image file size exceeds the 5MB limit.");
+      return;
+    }
+
+    setSelectedAvatarFile(file);
+    setAvatarPreviewUrl(URL.createObjectURL(file));
+    setIsAvatarModalOpen(true);
+    // Reset file input so re-selecting same file triggers onChange
+    e.target.value = "";
   };
 
-  const currentAvatar = formData.avatarUrl
-    ? getUserAvatar(formData.avatarUrl, isDark)
-    : "/assets/settings/chef_profile_avatar.png";
+  const handleAvatarClick = () => {
+    // If no file currently pending, open file browser or modal
+    fileInputRef.current?.click();
+  };
+
+  const currentAvatar = getUserAvatar(user?.avatar || user?.avatarUrl, isDark);
 
   return (
     <div
@@ -184,21 +203,34 @@ export default function ProfileInformationCard() {
       <div className="flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-7">
         {/* Profile Avatar with Camera Button */}
         <div className="relative shrink-0">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-br from-[#FF922E] via-[#E65100] to-[#FF922E]/40 shadow-lg flex items-center justify-center">
-            <div className="w-full h-full rounded-full overflow-hidden bg-[#181512] flex items-center justify-center">
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleAvatarFileSelect}
+            accept="image/jpeg,image/png,image/webp,image/jpg"
+            className="hidden"
+          />
+          <div
+            onClick={handleAvatarClick}
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-br from-[#FF922E] via-[#E65100] to-[#FF922E]/40 shadow-lg flex items-center justify-center cursor-pointer group"
+          >
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#181512] flex items-center justify-center relative">
               <img
                 src={currentAvatar}
                 alt={formData.name}
-                className="w-full h-full object-cover rounded-full"
+                className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
                 onError={(e) => {
-                  e.currentTarget.src = "/assets/settings/chef_profile_avatar.png";
+                  e.currentTarget.src = "/demoProfielPicDark.png";
                 }}
               />
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-bold">
+                Change
+              </div>
             </div>
           </div>
           <button
             type="button"
-            onClick={handleAvatarChange}
+            onClick={handleAvatarClick}
             className="absolute bottom-0 right-0 p-2 rounded-full bg-black/90 hover:bg-black text-white shadow-lg border border-white/20 transition-transform hover:scale-110 cursor-pointer"
             title="Change Profile Photo"
             aria-label="Change profile photo"
@@ -303,6 +335,23 @@ export default function ProfileInformationCard() {
           </div>
         </div>
       </div>
+
+      {/* Cloudinary Avatar Upload & Management Modal */}
+      <AvatarUploadModal
+        isOpen={isAvatarModalOpen}
+        onClose={() => {
+          setIsAvatarModalOpen(false);
+          setSelectedAvatarFile(null);
+          setAvatarPreviewUrl("");
+        }}
+        selectedFile={selectedAvatarFile}
+        previewUrl={avatarPreviewUrl}
+        onClearFile={() => {
+          setSelectedAvatarFile(null);
+          setAvatarPreviewUrl("");
+          fileInputRef.current?.click();
+        }}
+      />
     </div>
   );
 }

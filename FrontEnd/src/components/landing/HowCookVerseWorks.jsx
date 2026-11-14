@@ -52,7 +52,7 @@ export default function HowCookVerseWorks({ avatar = "male" }) {
   return (
     <section
       id="how-it-works"
-      className={`relative w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-12 overflow-hidden select-none transition-colors duration-500 ${
+      className={`scroll-mt-24 sm:scroll-mt-28 relative w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-12 overflow-hidden select-none transition-colors duration-500 ${
         isDark ? "bg-[#10141C]" : "bg-[#F7F3EB]"
       }`}
     >

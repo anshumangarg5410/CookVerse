@@ -60,7 +60,7 @@ export default function FeaturesOverview() {
   return (
     <section
       id="features"
-      className={`relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
+      className={`scroll-mt-24 sm:scroll-mt-28 relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
         isDark ? "bg-[#0B0F17]" : "bg-[#FAF7F2]"
       }`}
     >
@@ -186,6 +186,22 @@ export default function FeaturesOverview() {
               </Link>
             </motion.div>
           ))}
+        </div>
+
+        {/* Link to Full Feature Suite */}
+        <div className="mt-12 sm:mt-14 flex justify-center">
+          <Link
+            to="/features"
+            className={`inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer border shadow-sm hover:shadow-md hover:scale-[1.02] ${
+              isDark
+                ? "bg-white/[0.06] hover:bg-white/[0.12] text-white border-white/10 hover:border-[#FF8A24]/50"
+                : "bg-white hover:bg-stone-50 text-stone-900 border-stone-200 hover:border-[#FF8A24]/60"
+            }`}
+          >
+            <Sparkles className="w-4 h-4 text-[#FF8A24]" />
+            <span>Explore Full CookVerse Feature Suite & Roadmap</span>
+            <ArrowRight className="w-4 h-4 text-[#FF8A24]" />
+          </Link>
         </div>
 
       </div>

@@ -73,7 +73,7 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
     }
   };
 
-  const avatarSrc = getUserAvatar(user?.avatar, isDark);
+  const avatarSrc = getUserAvatar(user?.avatar || user?.avatarUrl, isDark);
   const userName = user?.name || "Chef";
 
   const DEFAULT_NOTIFICATIONS = [

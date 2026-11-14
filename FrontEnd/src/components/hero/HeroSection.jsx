@@ -213,7 +213,20 @@ export default function HeroSection() {
                 </p>
                 <a
                   href="#how-it-works"
-                  onClick={() => setShowDemoVideo(false)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowDemoVideo(false);
+                    const element = document.getElementById("how-it-works");
+                    if (element) {
+                      const navbarOffset = 96;
+                      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+                      window.scrollTo({
+                        top: Math.max(0, elementPosition - navbarOffset),
+                        behavior: "smooth",
+                      });
+                      window.history.pushState(null, "", "#how-it-works");
+                    }
+                  }}
                   className="mt-6 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#FF8A24] to-[#FFAD45] text-black font-bold text-xs uppercase tracking-wider hover:opacity-95 transition-opacity"
                 >
                   Explore How It Works ↓

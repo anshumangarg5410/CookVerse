@@ -61,7 +61,7 @@ export default function ProfileMenu({
     navigate("/");
   };
 
-  const avatarSrc = getUserAvatar(user?.avatar, isDark);
+  const avatarSrc = getUserAvatar(user?.avatar || user?.avatarUrl, isDark);
   const userName = user?.name || "Chef";
   const userEmail = user?.email || "chef@cookverse.ai";
 

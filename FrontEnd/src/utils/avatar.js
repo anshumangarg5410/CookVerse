@@ -4,17 +4,19 @@
  * When in dark mode: returns /demoProfielPicDark.png
  * If the user provides a custom URL, that custom URL is preserved.
  */
-export function getUserAvatar(avatarUrl, isDark) {
+export function getUserAvatar(avatarOrUrl, isDark) {
+  const url = typeof avatarOrUrl === "object" && avatarOrUrl ? avatarOrUrl.url : avatarOrUrl;
   if (
-    !avatarUrl ||
-    avatarUrl.includes("unsplash.com") ||
-    avatarUrl.includes("demoProfielPic") ||
-    avatarUrl === "/demoProfielPicLight.png" ||
-    avatarUrl === "/demoProfielPicDark.png"
+    !url ||
+    typeof url !== "string" ||
+    url.includes("unsplash.com") ||
+    url.includes("demoProfielPic") ||
+    url === "/demoProfielPicLight.png" ||
+    url === "/demoProfielPicDark.png"
   ) {
     return isDark ? "/demoProfielPicDark.png" : "/demoProfielPicLight.png";
   }
-  return avatarUrl;
+  return url;
 }
 
 export default getUserAvatar;

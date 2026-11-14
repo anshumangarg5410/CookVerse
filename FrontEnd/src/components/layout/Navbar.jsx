@@ -139,11 +139,55 @@ export default function Navbar() {
     setNotificationOpen(false);
   }
 
+  // Active Section Spy for Landing Page Scrollspy
+  const [activeSection, setActiveSection] = useState("home");
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      return;
+    }
+
+    const handleScroll = () => {
+      // Prioritize top home section when near top
+      if (window.scrollY < 240) {
+        setActiveSection("home");
+        return;
+      }
+
+      // Check sections from bottom to top
+      const scrollPosition = window.scrollY + 220;
+      const sections = ["recipes", "features", "how-it-works"];
+
+      let current = "home";
+      for (const sectionId of sections) {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          const top = element.offsetTop;
+          if (scrollPosition >= top) {
+            current = sectionId;
+            break;
+          }
+        }
+      }
+      setActiveSection(current);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [location.pathname]);
+
   // Active state indicators
-  const isHomeActive = location.pathname === "/" && !location.hash;
-  const isFeaturesActive = location.pathname === "/features" || location.hash === "#features";
-  const isRecipesActive = location.pathname === "/recipes" || location.hash === "#recipes";
-  const isHowItWorksActive = location.hash === "#how-it-works";
+  const isLanding = location.pathname === "/";
+  const isHomeActive = isLanding && activeSection === "home";
+  const isHowItWorksActive =
+    isLanding && (activeSection === "how-it-works" || location.hash === "#how-it-works");
+  const isFeaturesActive =
+    location.pathname === "/features" ||
+    (isLanding && (activeSection === "features" || location.hash === "#features"));
+  const isRecipesActive =
+    location.pathname === "/recipes" ||
+    (isLanding && (activeSection === "recipes" || location.hash === "#recipes"));
   const isPricingActive = location.pathname === "/pricing";
   const isAboutActive = location.pathname === "/about";
   const isContactActive = location.pathname === "/contact";
@@ -158,6 +202,50 @@ export default function Navbar() {
     { name: "About", path: "/about", isActive: isAboutActive, icon: Info },
     { name: "Contact", path: "/contact", isActive: isContactActive, icon: Mail },
   ];
+
+  const handleNavClick = (e, item) => {
+    // 1. Hash anchor links (e.g. "/#features", "/#recipes", "/#how-it-works")
+    if (item.path.startsWith("/#")) {
+      const targetId = item.path.replace("/#", "");
+      if (location.pathname === "/") {
+        e.preventDefault();
+        const element = document.getElementById(targetId);
+        if (element) {
+          const navbarOffset = 96;
+          const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+          window.scrollTo({
+            top: Math.max(0, elementPosition - navbarOffset),
+            behavior: "smooth",
+          });
+          window.history.pushState(null, "", item.path);
+          setActiveSection(targetId);
+        }
+      } else {
+        navigate(item.path);
+      }
+      setMobileMenuOpen(false);
+      return;
+    }
+
+    // 2. Home link ("/")
+    if (item.path === "/") {
+      if (location.pathname === "/") {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (window.location.hash) {
+          window.history.pushState(null, "", "/");
+        }
+        setActiveSection("home");
+      } else {
+        navigate("/");
+      }
+      setMobileMenuOpen(false);
+      return;
+    }
+
+    // 3. Normal page links (/pricing, /about, /contact)
+    setMobileMenuOpen(false);
+  };
 
   const handleLogout = async () => {
     setProfileDropdownOpen(false);
@@ -227,6 +315,16 @@ export default function Navbar() {
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               to="/"
+              onClick={(e) => {
+                if (location.pathname === "/") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  if (window.location.hash) {
+                    window.history.pushState(null, "", "/");
+                  }
+                  setActiveSection("home");
+                }
+              }}
               className="relative h-[36px] sm:h-[44px] w-[130px] sm:w-[178px] flex items-center group cursor-pointer"
               title="CookVerse Home"
             >
@@ -258,6 +356,7 @@ export default function Navbar() {
               <Link
                 key={item.name}
                 to={item.path}
+                onClick={(e) => handleNavClick(e, item)}
                 className={`px-3 py-1.5 lg:px-3.5 lg:py-2 rounded-full text-xs lg:text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   item.isActive
                     ? isDark
@@ -544,6 +643,7 @@ export default function Navbar() {
               {/* Quick Search Shortcut */}
               <Link
                 to="/#recipes"
+                onClick={(e) => handleNavClick(e, { path: "/#recipes" })}
                 className={`p-2 rounded-full border transition-all cursor-pointer ${
                   isDark
                     ? "bg-white/[0.06] border-white/10 text-white/80 hover:text-white hover:bg-white/[0.12] hover:border-white/20"
@@ -657,7 +757,7 @@ export default function Navbar() {
                     <Link
                       key={item.name}
                       to={item.path}
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleNavClick(e, item)}
                       className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                         item.isActive
                           ? "bg-[#FF9F43] text-black font-bold"
@@ -735,7 +835,7 @@ export default function Navbar() {
                     <Link
                       key={item.name}
                       to={item.path}
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleNavClick(e, item)}
                       className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                         item.isActive
                           ? "bg-[#FF9F43] text-black font-bold"

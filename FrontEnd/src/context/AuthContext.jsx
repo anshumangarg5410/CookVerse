@@ -44,6 +44,8 @@ export function AuthProvider({ children }) {
                 name: fetchedUser.name || prev?.name || "Chef",
                 email: fetchedUser.email || prev?.email || "",
                 role: fetchedUser.role || "user",
+                avatar: fetchedUser.avatar || prev?.avatar,
+                avatarUrl: fetchedUser.avatarUrl || fetchedUser.avatar?.url || prev?.avatarUrl || "",
                 onboardingCompleted: fetchedUser.onboardingCompleted ?? prev?.onboardingCompleted ?? false,
                 preferences: fetchedUser.preferences || prev?.preferences || {},
               };
@@ -87,7 +89,8 @@ export function AuthProvider({ children }) {
       name: userData.name || (userData.email ? userData.email.split("@")[0] : "Chef"),
       email: userData.email || "",
       role: userData.role || "user",
-      avatarUrl: userData.avatarUrl || "",
+      avatar: userData.avatar || (userData.avatarUrl ? { url: userData.avatarUrl, source: "default" } : undefined),
+      avatarUrl: userData.avatarUrl || userData.avatar?.url || "",
       onboardingCompleted: userData.onboardingCompleted ?? false,
       preferences: userData.preferences || {},
     };

@@ -115,7 +115,7 @@ export default function PopularRecipesSection() {
   return (
     <section
       id="recipes"
-      className={`relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
+      className={`scroll-mt-24 sm:scroll-mt-28 relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-12 select-none transition-colors duration-500 ${
         isDark ? "bg-[#10141C]" : "bg-[#F7F3EB]"
       }`}
     >
