@@ -1,7 +1,8 @@
+import mongoose from "mongoose";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
-import User from "../models/user.model.js";
+import { User, SavedRecipe, GeneratedRecipe } from "../models/index.js";
 import AiRecipeService from "../services/aiRecipe.service.js";
 
 /**
@@ -94,32 +95,92 @@ export const saveRecipe = asyncHandler(async (req, res) => {
     throw ApiError.notFound("User not found");
   }
 
-  // Prevent duplicate saving: check if already exists by id or exact title
-  const existingIdx = (user.savedRecipes || []).findIndex(
-    (r) =>
-      String(r.id) === String(recipe.id) ||
-      (r.title && r.title.toLowerCase().trim() === recipe.title.toLowerCase().trim())
-  );
+  const recipeId = String(recipe.recipeId || recipe.id);
+  const title = (recipe.title || recipe.name || "AI Recipe").trim();
+  const isDbConnected = mongoose.connection.readyState === 1;
 
-  let savedEntry;
-  if (existingIdx > -1) {
-    savedEntry = user.savedRecipes[existingIdx];
-  } else {
-    savedEntry = {
-      ...recipe,
-      id: String(recipe.id),
-      isAiGenerated: true,
-      isSaved: true,
-      savedAt: new Date(),
-    };
-    user.savedRecipes.unshift(savedEntry);
-    user.markModified("savedRecipes");
-    await user.save();
+  let savedEntry = {
+    ...recipe,
+    id: recipeId,
+    isAiGenerated: true,
+    isSaved: true,
+    savedAt: new Date(),
+  };
+
+  if (isDbConnected) {
+    // Save or update in SavedRecipe collection
+    const existingSaved = await SavedRecipe.findOne({
+      userId,
+      $or: [{ recipeId }, { title }],
+    });
+
+    if (existingSaved) {
+      savedEntry = {
+        ...existingSaved.toObject(),
+        id: existingSaved.recipeId,
+      };
+    } else {
+      const newSavedDoc = await SavedRecipe.create({
+        userId,
+        recipeId,
+        title,
+        name: title,
+        description: recipe.description || "",
+        imageUrl: recipe.imageUrl || recipe.image || recipe.thumbnail || "",
+        image: recipe.image || recipe.imageUrl || recipe.thumbnail || "",
+        thumbnail: recipe.thumbnail || recipe.imageUrl || recipe.image || "",
+        category: recipe.category || "General",
+        cuisine: recipe.cuisine || "Global",
+        cookingTime: recipe.cookingTime || (recipe.cookingTimeMinutes ? `${recipe.cookingTimeMinutes} mins` : "20 mins"),
+        cookTimeMinutes: Number(recipe.cookingTimeMinutes) || 20,
+        preparationTime: recipe.preparationTime || (recipe.preparationTimeMinutes ? `${recipe.preparationTimeMinutes} mins` : "10 mins"),
+        prepTimeMinutes: Number(recipe.preparationTimeMinutes) || 10,
+        servings: Number(recipe.servings) || 2,
+        calories: Number(recipe.calories) || Number(recipe.nutritionPerServing?.calories) || null,
+        protein: Number(recipe.protein) || Number(recipe.nutritionPerServing?.proteinGrams) || null,
+        carbohydrates: Number(recipe.carbs) || Number(recipe.nutritionPerServing?.carbohydratesGrams) || null,
+        fat: Number(recipe.fat) || Number(recipe.nutritionPerServing?.fatGrams) || null,
+        dietaryTags: Array.isArray(recipe.dietaryTags) ? recipe.dietaryTags : [],
+        tags: Array.isArray(recipe.tags) ? recipe.tags : [],
+        ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients : [],
+        instructions: Array.isArray(recipe.instructions) ? recipe.instructions : [],
+        isFavorite: true,
+        isSaved: true,
+        isAiGenerated: true,
+        rawRecipe: recipe,
+        savedAt: new Date(),
+      });
+
+      savedEntry = {
+        ...newSavedDoc.toObject(),
+        id: newSavedDoc.recipeId,
+      };
+
+      await GeneratedRecipe.updateOne(
+        { userId, recipeId },
+        { $set: { isSaved: true } }
+      ).catch(() => {});
+    }
   }
+
+  // Synchronize user doc
+  if (user) {
+    if (!Array.isArray(user.savedRecipes)) user.savedRecipes = [];
+    const idx = user.savedRecipes.findIndex((r) => String(r.id) === recipeId || r.title === title);
+    if (idx === -1) {
+      user.savedRecipes.unshift(savedEntry);
+      if (typeof user.markModified === "function") user.markModified("savedRecipes");
+      if (typeof user.save === "function") await user.save();
+    }
+  }
+
+  const savedRecipesCount = isDbConnected
+    ? await SavedRecipe.countDocuments({ userId })
+    : (user?.savedRecipes?.length || 1);
 
   return ApiResponse.success(res, 201, "Recipe saved successfully to your cookbook", {
     isSaved: true,
     recipe: savedEntry,
-    savedRecipesCount: user.savedRecipes.length,
+    savedRecipesCount,
   });
 });

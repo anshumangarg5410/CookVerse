@@ -1,3 +1,5 @@
+import axios from "axios";
+import crypto from "crypto";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import AuthService from "../services/auth.service.js";
@@ -5,6 +7,213 @@ import EmailService from "../services/email.service.js";
 import BrevoEmailService from "../services/brevo.service.js";
 
 const getCookieName = () => process.env.COOKIE_NAME || "cookverse_token";
+
+/**
+ * Helper to get the canonical Google callback URL
+ */
+const getGoogleCallbackUrl = (req) => {
+  if (process.env.GOOGLE_CALLBACK_URL) {
+    return process.env.GOOGLE_CALLBACK_URL;
+  }
+  const forwardedProto = req.get("x-forwarded-proto");
+  const protocol = forwardedProto ? forwardedProto.split(",")[0].trim() : (req.protocol || "http");
+  const host = req.get("host") || "localhost:8000";
+  return `${protocol}://${host}/api/auth/google/callback`;
+};
+
+/**
+ * Helper to resolve frontend redirect destination
+ */
+const getFrontendUrl = (returnTo) => {
+  const defaultFrontend = process.env.FRONTEND_URL || process.env.CLIENT_URL || "http://localhost:5173";
+  if (!returnTo) return defaultFrontend;
+
+  try {
+    const parsed = new URL(returnTo);
+    // Allow custom mobile deep link schemes (CookVerse mobile app & Expo Go)
+    if (
+      parsed.protocol === "cookverse:" ||
+      parsed.protocol === "exp:" ||
+      parsed.protocol === "exps:"
+    ) {
+      return returnTo;
+    }
+
+    // Allow localhost, 127.0.0.1, or registered cookverse / anshumangarg domains
+    if (
+      parsed.hostname === "localhost" ||
+      parsed.hostname === "127.0.0.1" ||
+      parsed.hostname === "anshumangarg5410.tech" ||
+      parsed.hostname.endsWith(".anshumangarg5410.tech") ||
+      parsed.hostname.endsWith(".vercel.app")
+    ) {
+      return `${parsed.protocol}//${parsed.host}`;
+    }
+  } catch {
+    // Ignore invalid returnTo
+  }
+  return defaultFrontend;
+};
+
+/**
+ * Helper to build redirect URL for web or mobile deep link
+ */
+const buildRedirectUrl = (baseUrl, params = {}) => {
+  const isCustomScheme =
+    baseUrl.startsWith("cookverse:") ||
+    baseUrl.startsWith("exp:") ||
+    baseUrl.startsWith("exps:");
+  const searchParams = new URLSearchParams(params).toString();
+
+  if (isCustomScheme) {
+    const separator = baseUrl.includes("?") ? "&" : "?";
+    return `${baseUrl}${searchParams ? separator + searchParams : ""}`;
+  }
+
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  if (params.error) {
+    return `${cleanBase}/login?${searchParams}`;
+  }
+  return `${cleanBase}/auth/callback?${searchParams}`;
+};
+
+/**
+ * Controller initiating Google OAuth flow
+ * GET /api/auth/google
+ */
+export const googleAuthInitiate = asyncHandler(async (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const returnTo = req.query.returnTo || req.query.from || "";
+  const frontendUrl = getFrontendUrl(returnTo);
+
+  if (!clientId || !clientSecret) {
+    const errorMsg = "Google OAuth is not configured on the server (missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET).";
+    if (req.accepts("html") || returnTo) {
+      return res.redirect(buildRedirectUrl(frontendUrl, { error: errorMsg }));
+    }
+    return ApiResponse.error(res, 503, errorMsg);
+  }
+
+  const callbackUrl = getGoogleCallbackUrl(req);
+
+  // Encode returnTo and random nonce into state
+  const statePayload = {
+    returnTo: frontendUrl,
+    nonce: crypto.randomBytes(16).toString("hex"),
+  };
+  const state = Buffer.from(JSON.stringify(statePayload)).toString("base64url");
+
+  const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  authUrl.searchParams.set("client_id", clientId);
+  authUrl.searchParams.set("redirect_uri", callbackUrl);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("scope", "openid email profile");
+  authUrl.searchParams.set("access_type", "offline");
+  authUrl.searchParams.set("prompt", "select_account");
+  authUrl.searchParams.set("state", state);
+
+  return res.redirect(authUrl.toString());
+});
+
+/**
+ * Controller handling Google OAuth callback
+ * GET /api/auth/google/callback
+ */
+export const googleAuthCallback = asyncHandler(async (req, res) => {
+  const { code, error, state } = req.query;
+
+  // 1. Decode state to determine redirect target
+  let frontendUrl = process.env.FRONTEND_URL || process.env.CLIENT_URL || "http://localhost:5173";
+  if (state) {
+    try {
+      const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf-8"));
+      if (decoded.returnTo) {
+        frontendUrl = getFrontendUrl(decoded.returnTo);
+      }
+    } catch {
+      // Fall back to default frontendUrl
+    }
+  }
+
+  // 2. Handle Google OAuth error (e.g., user clicked Cancel)
+  if (error) {
+    return res.redirect(buildRedirectUrl(frontendUrl, { error: `Google login was cancelled: ${error}` }));
+  }
+
+  if (!code) {
+    return res.redirect(buildRedirectUrl(frontendUrl, { error: "Authorization code was not provided by Google." }));
+  }
+
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const callbackUrl = getGoogleCallbackUrl(req);
+
+  if (!clientId || !clientSecret) {
+    return res.redirect(buildRedirectUrl(frontendUrl, { error: "Server Google OAuth configuration is missing." }));
+  }
+
+  try {
+    // 3. Exchange authorization code for tokens
+    const tokenResponse = await axios.post(
+      "https://oauth2.googleapis.com/token",
+      new URLSearchParams({
+        code: String(code),
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: callbackUrl,
+        grant_type: "authorization_code",
+      }).toString(),
+      {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        timeout: 15000,
+      }
+    );
+
+    const { access_token } = tokenResponse.data;
+    if (!access_token) {
+      return res.redirect(buildRedirectUrl(frontendUrl, { error: "Failed to retrieve access token from Google." }));
+    }
+
+    // 4. Retrieve user profile information from Google
+    const profileResponse = await axios.get("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { Authorization: `Bearer ${access_token}` },
+      timeout: 10000,
+    });
+
+    const { sub: googleId, email, name, picture } = profileResponse.data;
+
+    if (!email) {
+      return res.redirect(buildRedirectUrl(frontendUrl, { error: "Google account did not provide an email address." }));
+    }
+
+    // 5. Authenticate or register in database
+    const { user, token, cookieOptions, isNewUser } = await AuthService.googleLoginOrRegister({
+      googleId,
+      email,
+      name,
+      avatarUrl: picture,
+    });
+
+    // 6. Set HttpOnly authentication cookie
+    res.cookie(getCookieName(), token, cookieOptions);
+
+    // 7. Non-blocking email dispatches
+    if (isNewUser) {
+      BrevoEmailService.triggerWelcomeEmail(user);
+      EmailService.triggerRegistrationNotification(user, req);
+    } else {
+      EmailService.triggerLoginNotification(user, req);
+    }
+
+    // 8. Redirect user to frontend or mobile app with auth token
+    return res.redirect(buildRedirectUrl(frontendUrl, { token }));
+  } catch (err) {
+    const errorDetails = err.response?.data?.error_description || err.response?.data?.error || err.message || "Authentication failed";
+    console.error("❌ Google OAuth callback error:", errorDetails);
+    return res.redirect(buildRedirectUrl(frontendUrl, { error: `Google authentication failed: ${errorDetails}` }));
+  }
+});
 
 /**
  * Controller handling user registration
@@ -184,5 +393,62 @@ export const deleteAccount = asyncHandler(async (req, res) => {
 export const exportData = asyncHandler(async (req, res) => {
   const data = await AuthService.exportData(req.user.id);
   return ApiResponse.success(res, 200, "User data exported successfully.", data);
+});
+
+/**
+ * Controller uploading user avatar
+ * POST /api/user/avatar
+ */
+export const uploadAvatar = asyncHandler(async (req, res) => {
+  let fileBuffer = req.file?.buffer;
+
+  if (!fileBuffer && req.body?.image) {
+    const matches = req.body.image.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+    if (matches && matches.length === 3) {
+      const mime = matches[1].toLowerCase();
+      if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(mime)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid image format. Only JPEG, PNG, and WebP are allowed.",
+        });
+      }
+      fileBuffer = Buffer.from(matches[2], "base64");
+    }
+  }
+
+  if (!fileBuffer) {
+    return res.status(400).json({
+      success: false,
+      message: "Please select an image file to upload.",
+    });
+  }
+
+  if (fileBuffer.length > 5 * 1024 * 1024) {
+    return res.status(400).json({
+      success: false,
+      message: "Image file size exceeds the 5MB limit.",
+    });
+  }
+
+  const user = await AuthService.uploadAvatar(req.user.id, fileBuffer);
+  return ApiResponse.success(res, 200, "Profile picture updated successfully.", { user });
+});
+
+/**
+ * Controller deleting user avatar
+ * DELETE /api/user/avatar
+ */
+export const deleteAvatar = asyncHandler(async (req, res) => {
+  const user = await AuthService.deleteAvatar(req.user.id);
+  return ApiResponse.success(res, 200, "Profile picture removed successfully.", { user });
+});
+
+/**
+ * Controller retrieving user profile with avatar
+ * GET /api/user/profile
+ */
+export const getUserProfile = asyncHandler(async (req, res) => {
+  const user = await AuthService.getCurrentUser(req.user.id);
+  return ApiResponse.success(res, 200, "User profile retrieved successfully.", { user });
 });
 

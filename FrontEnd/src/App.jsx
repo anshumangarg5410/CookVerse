@@ -43,6 +43,7 @@ const ShoppingListPage = lazy(() => import("./pages/ShoppingListPage"));
 const DietPlannerPage = lazy(() => import("./pages/DietPlannerPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
+const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"));
 
 // Non-blocking CookVerse Page Loading Fallback
 function PageLoadingFallback() {
@@ -250,6 +251,7 @@ export default function App() {
           <Route path="/login" element={<AuthRedirectHandler mode="login" />} />
           <Route path="/register" element={<AuthRedirectHandler mode="signup" />} />
           <Route path="/signup" element={<AuthRedirectHandler mode="signup" />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
           {/* ── Onboarding Flow (Accessible Before & After Login) ── */}
           <Route

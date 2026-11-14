@@ -26,6 +26,7 @@ export const FALLBACK_API_BASE_URL = isDev ? BACKEND_SERVERS.RENDER : BACKEND_SE
 export const API_ENDPOINTS = {
   REGISTER: `${API_BASE_URL}/auth/register`,
   LOGIN: `${API_BASE_URL}/auth/login`,
+  GOOGLE_AUTH: `${API_BASE_URL}/auth/google`,
   LOGOUT: `${API_BASE_URL}/auth/logout`,
   ME: `${API_BASE_URL}/auth/me`,
   HEALTH: `${API_BASE_URL}/health`,

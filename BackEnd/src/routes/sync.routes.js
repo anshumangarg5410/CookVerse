@@ -38,11 +38,22 @@ import {
   resetThresholdDefaults,
 } from "../controllers/nutritionProfile.controller.js";
 import { updateNutritionProfileSchema } from "../validators/nutritionProfile.validator.js";
+import { avatarUploadMiddleware } from "../middleware/upload.middleware.js";
+import {
+  uploadAvatar,
+  deleteAvatar,
+  getUserProfile,
+} from "../controllers/auth.controller.js";
 
 const router = Router();
 
 // Protect all sync routes with requireAuth
 router.use(requireAuth);
+
+// Profile and Avatar endpoints (/api/user/profile, /api/user/avatar)
+router.get("/profile", getUserProfile);
+router.post("/avatar", avatarUploadMiddleware, uploadAvatar);
+router.delete("/avatar", deleteAvatar);
 
 // Data sync bundle
 router.get("/sync", getSyncData);

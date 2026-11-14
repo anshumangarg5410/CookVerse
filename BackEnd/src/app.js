@@ -32,8 +32,11 @@ app.use(helmet());
 const allowedOrigins = [
   clientUrl,
   process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
   process.env.CORS_ORIGIN,
   "http://localhost:5173",
+  "https://www.anshumangarg5410.tech",
+  "https://anshumangarg5410.tech",
   "http://localhost:3000",
   "http://localhost:8081",
   "http://localhost:19006",

@@ -27,6 +27,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useBackendHealth } from "../../context/BackendHealthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { authService } from "../../services/authService";
+import { GoogleIcon } from "../../components/common/GoogleIcon";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -109,6 +110,15 @@ export default function LoginScreen() {
       setErrorMessage("Unable to connect to CookVerse. Please check your internet connection.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    try {
+      setErrorMessage("");
+      await authService.initiateGoogleLogin();
+    } catch {
+      setErrorMessage("Unable to open Google sign-in. Please try again.");
     }
   };
 
@@ -279,6 +289,49 @@ export default function LoginScreen() {
               ) : (
                 <Text style={styles.loginButtonText}>Log In</Text>
               )}
+            </TouchableOpacity>
+
+            {/* OR CONTINUE WITH Divider */}
+            <View style={styles.dividerRow}>
+              <View
+                style={[
+                  styles.dividerLine,
+                  { backgroundColor: isDark ? "#28231D" : "#EFE6D9" },
+                ]}
+              />
+              <Text
+                style={[
+                  styles.dividerText,
+                  { color: isDark ? "#7A726A" : "#A89E94" },
+                ]}
+              >
+                OR CONTINUE WITH
+              </Text>
+              <View
+                style={[
+                  styles.dividerLine,
+                  { backgroundColor: isDark ? "#28231D" : "#EFE6D9" },
+                ]}
+              />
+            </View>
+
+            {/* Google Sign In Button */}
+            <TouchableOpacity
+              onPress={handleGoogleLogin}
+              disabled={loading || waitingForServer}
+              activeOpacity={0.85}
+              style={[
+                styles.googleButton,
+                {
+                  backgroundColor: isDark ? "#191613" : "#FFFFFF",
+                  borderColor: isDark ? "#332C25" : "#EFE6D9",
+                },
+              ]}
+            >
+              <GoogleIcon size={18} />
+              <Text style={[styles.googleButtonText, { color: colors.textPrimary }]}>
+                Continue with Google
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -464,6 +517,34 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
     letterSpacing: 0.2,
+  },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 18,
+    gap: 12,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+  },
+  googleButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 1,
+  },
+  googleButtonText: {
+    fontSize: 15,
+    fontWeight: "600",
   },
   footerContainer: {
     marginTop: 36,

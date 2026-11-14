@@ -7,6 +7,7 @@
  * Uses expo-secure-store for secure JWT storage across app restarts.
  */
 
+import * as Linking from "expo-linking";
 import { API_ENDPOINTS } from "../constants/api";
 import { storage } from "../utils/storage";
 import { apiFetch } from "./apiClient";
@@ -121,6 +122,51 @@ export const authService = {
       headers["Authorization"] = `Bearer ${token}`;
     }
     return headers;
+  },
+
+  /**
+   * Initiate Google OAuth 2.0 flow for mobile app
+   */
+  async initiateGoogleLogin(): Promise<void> {
+    try {
+      const redirectUri = Linking.createURL("(auth)/callback");
+      const authUrl = `${API_ENDPOINTS.GOOGLE_AUTH}?returnTo=${encodeURIComponent(redirectUri)}`;
+      await Linking.openURL(authUrl);
+    } catch (err) {
+      console.warn("Error initiating Google OAuth:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Complete authentication from deep link token
+   */
+  async handleAuthCallbackToken(token: string): Promise<AuthResponse> {
+    try {
+      if (!token) {
+        return { success: false, message: "No token provided." };
+      }
+
+      await this.setToken(token);
+      const user = await this.getCurrentUser();
+
+      if (!user) {
+        return { success: false, message: "Failed to retrieve user profile." };
+      }
+
+      return {
+        success: true,
+        message: "Successfully logged in with Google!",
+        token,
+        user,
+      };
+    } catch (err: any) {
+      console.warn("Error handling auth callback token:", err);
+      return {
+        success: false,
+        message: err?.message || "Failed to finalize authentication.",
+      };
+    }
   },
 
   /**

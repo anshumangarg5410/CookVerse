@@ -1,7 +1,8 @@
+import mongoose from "mongoose";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
-import User from "../models/user.model.js";
+import { User, SavedRecipe, CustomRecipe, GeneratedRecipe } from "../models/index.js";
 import RecipeService from "../services/recipe.service.js";
 import AiRecipeService from "../services/aiRecipe.service.js";
 
@@ -16,12 +17,18 @@ async function enrichWithUserStatus(recipes, userId) {
   }
 
   try {
-    const user = await User.findById(userId).select("savedRecipes customRecipes");
-    if (!user) return recipes;
+    const [savedDocs, user] = await Promise.all([
+      SavedRecipe.find({ userId }).select("recipeId").lean(),
+      User.findById(userId).select("savedRecipes").lean(),
+    ]);
 
-    const savedIds = new Set((user.savedRecipes || []).map((r) => String(r.id)));
+    const savedIds = new Set([
+      ...(savedDocs || []).map((r) => String(r.recipeId)),
+      ...(user?.savedRecipes || []).map((r) => String(r.id || r.recipeId)),
+    ]);
+
     const markRecipe = (r) => {
-      const idStr = String(r.id);
+      const idStr = String(r.id || r.recipeId || "");
       const mealIdStr = String(r.mealId || "");
       const isSaved =
         savedIds.has(idStr) ||
@@ -172,6 +179,21 @@ export const getRecipeById = asyncHandler(async (req, res) => {
 
   // 1. Check if it's a custom recipe created by the authenticated user
   if (req.user && req.user.id) {
+    const customDoc = await CustomRecipe.findOne({
+      userId: req.user.id,
+      $or: [{ recipeId: String(id) }, { _id: mongoose.isValidObjectId(id) ? id : null }],
+    }).lean();
+
+    if (customDoc) {
+      const isSaved = await SavedRecipe.exists({
+        userId: req.user.id,
+        recipeId: customDoc.recipeId,
+      });
+      return ApiResponse.success(res, 200, "Custom recipe retrieved successfully", {
+        recipe: { ...customDoc, id: customDoc.recipeId, isSaved: Boolean(isSaved) },
+      });
+    }
+
     const user = await User.findById(req.user.id).select("customRecipes savedRecipes");
     if (user && user.customRecipes) {
       const customMatch = user.customRecipes.find((r) => String(r.id) === String(id));
@@ -248,12 +270,15 @@ export const getGeneratedRecipes = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized("Authentication required to access generated recipes");
   }
 
-  const user = await User.findById(userId);
-  if (!user) {
-    throw ApiError.notFound("User not found");
-  }
+  const [generatedDocs, user] = await Promise.all([
+    GeneratedRecipe.find({ userId }).sort({ createdAt: -1 }).lean(),
+    User.findById(userId).select("generatedRecipes").lean(),
+  ]);
 
-  const recipes = Array.isArray(user.generatedRecipes) ? user.generatedRecipes : [];
+  const recipes = (generatedDocs && generatedDocs.length > 0)
+    ? generatedDocs.map((r) => ({ ...r, id: r.recipeId }))
+    : (user?.generatedRecipes || []);
+
   const enriched = await enrichWithUserStatus(recipes, userId);
 
   return ApiResponse.success(res, 200, "Generated recipes retrieved successfully", {
@@ -357,15 +382,20 @@ export const deleteGeneratedRecipe = asyncHandler(async (req, res) => {
   }
 
   const { id } = req.params;
-  const user = await User.findById(userId);
-  if (!user) {
-    throw ApiError.notFound("User not found");
-  }
 
-  user.generatedRecipes = (user.generatedRecipes || []).filter(
-    (r) => String(r.id) !== String(id)
-  );
-  await user.save();
+  await GeneratedRecipe.deleteMany({
+    userId,
+    $or: [{ recipeId: String(id) }, { _id: mongoose.isValidObjectId(id) ? id : null }],
+  });
+
+  // Synchronize user doc for legacy compatibility
+  const user = await User.findById(userId);
+  if (user && Array.isArray(user.generatedRecipes)) {
+    user.generatedRecipes = user.generatedRecipes.filter(
+      (r) => String(r.id) !== String(id) && String(r.recipeId) !== String(id)
+    );
+    await user.save();
+  }
 
   return ApiResponse.success(res, 200, "Recipe removed from generated list", {
     id,

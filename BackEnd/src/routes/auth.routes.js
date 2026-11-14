@@ -12,7 +12,12 @@ import {
   changePassword,
   deleteAccount,
   exportData,
+  googleAuthInitiate,
+  googleAuthCallback,
+  uploadAvatar,
+  deleteAvatar,
 } from "../controllers/auth.controller.js";
+import { avatarUploadMiddleware } from "../middleware/upload.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   registerSchema,
@@ -36,8 +41,15 @@ router.post("/logout", logout);
 router.post("/forgot-password", authRateLimiter, validate(forgotPasswordSchema), forgotPassword);
 router.post("/reset-password", authRateLimiter, validate(resetPasswordSchema), resetPassword);
 
+// Google OAuth 2.0 public endpoints
+router.get("/google", googleAuthInitiate);
+router.get("/google/callback", googleAuthCallback);
+
 // Protected routes requiring valid JWT and schema validation
 router.get("/me", requireAuth, getCurrentUser);
+router.get("/profile", requireAuth, getCurrentUser);
+router.post("/avatar", requireAuth, avatarUploadMiddleware, uploadAvatar);
+router.delete("/avatar", requireAuth, deleteAvatar);
 router.patch("/profile", requireAuth, validate(updateProfileSchema), updateProfile);
 router.get("/preferences", requireAuth, getPreferences);
 router.patch("/preferences", requireAuth, validate(updatePreferencesSchema), updatePreferences);

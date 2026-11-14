@@ -1,8 +1,23 @@
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import User from "../models/user.model.js";
+import {
+  User,
+  SavedRecipe,
+  CustomRecipe,
+  GeneratedRecipe,
+  ScanHistory,
+  SavedProduct,
+  ShoppingList,
+  MealPlan,
+} from "../models/index.js";
 import ApiError from "../utils/ApiError.js";
 import { getDefaultThresholds } from "./nutritionIntelligenceService.js";
+import {
+  isCloudinaryConfigured,
+  uploadImageBuffer,
+  uploadImageFromUrl,
+  deleteImage,
+} from "../config/cloudinary.js";
 
 const getJwtSecret = () => process.env.JWT_SECRET || process.env.ACCESS_TOKEN_SECRET || "cookverse_default_dev_secret_key_99482";
 const getJwtExpiresIn = () => process.env.JWT_EXPIRES_IN || process.env.ACCESS_TOKEN_EXPIRY || "1d";
@@ -166,6 +181,221 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Authenticate or register a user with Google OAuth profile
+   */
+  static async googleLoginOrRegister({ googleId, email, name, avatarUrl }) {
+    if (!email) {
+      throw ApiError.badRequest("Google account must provide an email address.");
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    let user = await User.findOne({
+      $or: [{ googleId }, { email: normalizedEmail }],
+    });
+
+    let isNewUser = false;
+
+    // 1. Verify and format Google profile image
+    let avatarData = {
+      url: "",
+      publicId: "",
+      source: "default",
+    };
+
+    const isGooglePhoto =
+      typeof avatarUrl === "string" &&
+      avatarUrl.startsWith("https://") &&
+      (avatarUrl.includes("googleusercontent.com") ||
+        avatarUrl.includes("ggpht.com") ||
+        avatarUrl.includes("google.com"));
+
+    if (isGooglePhoto) {
+      avatarData.url = avatarUrl;
+      avatarData.source = "google";
+
+      // Server-side import into Cloudinary if configured
+      if (isCloudinaryConfigured()) {
+        try {
+          const uploadRes = await uploadImageFromUrl(avatarUrl, {
+            folder: "cookverse/avatars/google",
+          });
+          if (uploadRes?.secure_url) {
+            avatarData.url = uploadRes.secure_url;
+            avatarData.publicId = uploadRes.public_id;
+            avatarData.source = "google";
+          }
+        } catch (err) {
+          console.warn("Could not import Google photo to Cloudinary, using Google photo directly:", err.message);
+        }
+      }
+    }
+
+    if (user) {
+      let modified = false;
+      if (!user.googleId) {
+        user.googleId = googleId;
+        modified = true;
+      }
+
+      // Do NOT overwrite user's manually uploaded Cloudinary photo
+      const hasCustomUpload = user.avatar?.source === "cloudinary" && user.avatar?.url;
+      if (!hasCustomUpload && avatarData.url) {
+        if (
+          user.avatar?.publicId &&
+          user.avatar.publicId !== avatarData.publicId &&
+          user.avatar.source === "google"
+        ) {
+          deleteImage(user.avatar.publicId).catch(() => null);
+        }
+        user.avatar = avatarData;
+        user.avatarUrl = avatarData.url;
+        modified = true;
+      }
+
+      if (modified) {
+        await user.save();
+      }
+    } else {
+      // New user: Create user with Google profile
+      isNewUser = true;
+      const randomPassword = crypto.randomBytes(32).toString("hex");
+
+      const userPreferences = {
+        dietaryPreference: null,
+        dietaryExclusions: [],
+        allergies: [],
+        favoriteCuisines: [],
+        spiceLevel: "Medium",
+        maxCookingTimeMinutes: 45,
+        defaultServings: 2,
+        skillLevel: "Intermediate",
+      };
+
+      const userNutritionProfile = {
+        onboardingCompleted: false,
+        age: null,
+        sex: null,
+        heightCm: null,
+        currentWeightKg: null,
+        targetWeightKg: null,
+        weightLastUpdated: null,
+        activityLevel: "Moderately Active",
+        healthGoals: ["General healthy eating"],
+        healthGoalsOther: "",
+        dietaryPreferences: [],
+        allergies: [],
+        configuredThresholds: getDefaultThresholds(),
+        thresholdVersion: 1,
+      };
+
+      user = await User.create({
+        name: name ? name.trim() : normalizedEmail.split("@")[0],
+        email: normalizedEmail,
+        password: randomPassword,
+        googleId,
+        avatar: avatarData,
+        avatarUrl: avatarData.url || "",
+        authProvider: "google",
+        role: "user",
+        onboardingCompleted: false,
+        preferences: userPreferences,
+        nutritionProfile: userNutritionProfile,
+      });
+    }
+
+    const token = this.generateToken(
+      {
+        id: user._id ? user._id.toString() : user.id,
+        role: user.role || "user",
+      },
+      getJwtExpiresIn()
+    );
+
+    const cookieOptions = this.getCookieOptions(true);
+
+    return {
+      user: typeof user.toSafeObject === "function" ? user.toSafeObject() : user,
+      token,
+      cookieOptions,
+      isNewUser,
+    };
+  }
+
+  /**
+   * Upload or replace user profile picture via Cloudinary
+   */
+  static async uploadAvatar(userId, fileBuffer) {
+    if (!fileBuffer || fileBuffer.length === 0) {
+      throw ApiError.badRequest("No image data provided for avatar upload.");
+    }
+
+    if (!isCloudinaryConfigured()) {
+      throw ApiError.serviceUnavailable(
+        "Cloudinary is not configured on the server. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+      );
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      throw ApiError.notFound("User not found.");
+    }
+
+    const oldPublicId = user.avatar?.publicId;
+
+    // 1. Upload new image to Cloudinary with square smart cropping
+    const uploadResult = await uploadImageBuffer(fileBuffer, {
+      folder: "cookverse/avatars",
+    });
+
+    // 2. Persist to MongoDB
+    user.avatar = {
+      url: uploadResult.secure_url,
+      publicId: uploadResult.public_id,
+      source: "cloudinary",
+    };
+    user.avatarUrl = uploadResult.secure_url;
+    await user.save();
+
+    // 3. Delete previous image from Cloudinary if it existed
+    if (oldPublicId && oldPublicId !== uploadResult.public_id) {
+      deleteImage(oldPublicId).catch((err) =>
+        console.warn("Could not delete previous avatar from Cloudinary:", err.message)
+      );
+    }
+
+    return typeof user.toSafeObject === "function" ? user.toSafeObject() : user;
+  }
+
+  /**
+   * Delete current user avatar and restore default avatar
+   */
+  static async deleteAvatar(userId) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw ApiError.notFound("User not found.");
+    }
+
+    const oldPublicId = user.avatar?.publicId;
+
+    user.avatar = {
+      url: "",
+      publicId: "",
+      source: "default",
+    };
+    user.avatarUrl = "";
+    await user.save();
+
+    // Clean up asset from Cloudinary
+    if (oldPublicId) {
+      deleteImage(oldPublicId).catch((err) =>
+        console.warn("Could not delete avatar asset from Cloudinary:", err.message)
+      );
+    }
+
+    return typeof user.toSafeObject === "function" ? user.toSafeObject() : user;
   }
 
   /**
@@ -459,11 +689,54 @@ export class AuthService {
       throw ApiError.unauthorized("User account not found.");
     }
 
+    const [
+      savedDocs,
+      customDocs,
+      generatedDocs,
+      shoppingDoc,
+      scanDocs,
+      productDocs,
+      mealPlanDoc,
+    ] = await Promise.all([
+      SavedRecipe.find({ userId: user._id }).sort({ savedAt: -1 }).lean(),
+      CustomRecipe.find({ userId: user._id }).sort({ createdAt: -1 }).lean(),
+      GeneratedRecipe.find({ userId: user._id }).sort({ createdAt: -1 }).lean(),
+      ShoppingList.findOne({ userId: user._id }).lean(),
+      ScanHistory.find({ userId: user._id }).sort({ scannedAt: -1 }).lean(),
+      SavedProduct.find({ userId: user._id }).sort({ savedAt: -1 }).lean(),
+      MealPlan.findOne({ userId: user._id }).sort({ updatedAt: -1 }).lean(),
+    ]);
+
     const safeUser = user.toSafeObject();
     const recipeCollections = user.recipeCollections?.length
       ? user.recipeCollections
       : ["Breakfast", "Lunch", "Dinner", "Snacks", "High Protein", "Family Favorites"];
-    const generatedRecipes = user.generatedRecipes || [];
+
+    const savedRecipes = (savedDocs && savedDocs.length > 0)
+      ? savedDocs.map((r) => ({ ...r, id: r.recipeId }))
+      : (safeUser.savedRecipes || []);
+
+    const customRecipes = (customDocs && customDocs.length > 0)
+      ? customDocs.map((r) => ({ ...r, id: r.recipeId }))
+      : (safeUser.customRecipes || []);
+
+    const generatedRecipes = (generatedDocs && generatedDocs.length > 0)
+      ? generatedDocs.map((r) => ({ ...r, id: r.recipeId }))
+      : (user.generatedRecipes || []);
+
+    const shoppingList = (shoppingDoc?.items && shoppingDoc.items.length > 0)
+      ? shoppingDoc.items
+      : (safeUser.shoppingList || []);
+
+    const scanHistory = (scanDocs && scanDocs.length > 0)
+      ? scanDocs.map((s) => ({ ...s, id: s._id ? String(s._id) : s.barcode }))
+      : (safeUser.scanHistory || []);
+
+    const savedProducts = (productDocs && productDocs.length > 0)
+      ? productDocs.map((p) => ({ ...p, id: p.barcode }))
+      : (safeUser.savedProducts || []);
+
+    const mealPlan = mealPlanDoc?.planData || safeUser.mealPlan || {};
 
     return {
       metadata: {
@@ -472,13 +745,13 @@ export class AuthService {
         exportDate: new Date().toISOString(),
         exportedBy: user.email,
         summary: {
-          savedRecipesCount: (safeUser.savedRecipes || []).length,
-          customRecipesCount: (safeUser.customRecipes || []).length,
+          savedRecipesCount: savedRecipes.length,
+          customRecipesCount: customRecipes.length,
           generatedRecipesCount: generatedRecipes.length,
           recipeCollectionsCount: recipeCollections.length,
-          shoppingListItemsCount: (safeUser.shoppingList || []).length,
-          scannedProductsCount: (safeUser.scanHistory || []).length,
-          savedProductsCount: (safeUser.savedProducts || []).length,
+          shoppingListItemsCount: shoppingList.length,
+          scannedProductsCount: scanHistory.length,
+          savedProductsCount: savedProducts.length,
         },
       },
       profile: {
@@ -499,14 +772,14 @@ export class AuthService {
         appPreferences: safeUser.appPreferences,
         notifications: safeUser.notifications,
       },
-      savedRecipes: safeUser.savedRecipes || [],
-      customRecipes: safeUser.customRecipes || [],
+      savedRecipes,
+      customRecipes,
       recipeCollections,
       generatedRecipes,
-      shoppingList: safeUser.shoppingList || [],
-      mealPlan: safeUser.mealPlan || {},
-      scanHistory: safeUser.scanHistory || [],
-      savedProducts: safeUser.savedProducts || [],
+      shoppingList,
+      mealPlan,
+      scanHistory,
+      savedProducts,
       // Preserved for backwards compatibility
       exportDate: new Date().toISOString(),
       platform: "CookVerse",

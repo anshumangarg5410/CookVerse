@@ -30,6 +30,7 @@ import {
   requestPasswordReset,
   resetPasswordWithToken,
 } from "../../services/authService";
+import { API_BASE_URL } from "../../config/constants";
 import AuthLayout from "./AuthLayout";
 import OnboardingFlow from "../onboarding/OnboardingFlow";
 import {
@@ -496,8 +497,23 @@ export default function AuthModal() {
     }
   };
 
-  // Social login placeholder notice
+  // Handle OAuth error messages returned in URL params
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const authError = params.get("error");
+    if (authError) {
+      toast.error(decodeURIComponent(authError));
+      window.history.replaceState({}, document.title, location.pathname);
+    }
+  }, [location.search, location.pathname]);
+
+  // Social login handler
   const handleSocialClick = (provider) => {
+    if (provider === "Google") {
+      const returnOrigin = window.location.origin;
+      window.location.href = `${API_BASE_URL}/auth/google?returnTo=${encodeURIComponent(returnOrigin)}`;
+      return;
+    }
     setSocialNotice(`${provider} authentication is coming in the next backend update.`);
     setTimeout(() => setSocialNotice(""), 4000);
   };

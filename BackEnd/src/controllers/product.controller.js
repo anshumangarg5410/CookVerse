@@ -13,7 +13,7 @@ import {
   extractPackagingLabel as geminiExtractLabel,
   askProductNutritionQuestion,
 } from "../services/geminiNutritionService.js";
-import User from "../models/user.model.js";
+import { User, ScanHistory, SavedProduct } from "../models/index.js";
 
 /**
  * GET /api/products/barcode/:barcode
@@ -49,13 +49,20 @@ export const getProductByBarcode = asyncHandler(async (req, res) => {
   let userNutritionProfile = null;
   if (req.user && req.user.id) {
     try {
-      const user = await User.findById(req.user.id);
+      const [savedExists, user] = await Promise.all([
+        SavedProduct.exists({ userId: req.user.id, barcode: cleanBarcode }),
+        User.findById(req.user.id).select("nutritionProfile savedProducts").lean(),
+      ]);
+
+      if (savedExists) {
+        isSaved = true;
+      } else if (user && Array.isArray(user.savedProducts)) {
+        isSaved = user.savedProducts.some(
+          (p) => String(p.barcode) === cleanBarcode || String(p.id) === cleanBarcode
+        );
+      }
+
       if (user) {
-        if (Array.isArray(user.savedProducts)) {
-          isSaved = user.savedProducts.some(
-            (p) => String(p.barcode) === cleanBarcode || String(p.id) === cleanBarcode
-          );
-        }
         userNutritionProfile = user.nutritionProfile;
       }
     } catch {}
@@ -93,22 +100,40 @@ export const saveProductToHistory = asyncHandler(async (req, res) => {
     });
   }
 
-  const user = await User.findById(req.user.id);
-  if (!user) {
-    throw ApiError.notFound("User not found");
-  }
-
-  // Add to scanHistory array in user if field exists or update
+  const userId = req.user.id;
   const historyItem = {
     barcode: product.barcode,
-    name: product.name,
-    brand: product.brand,
-    imageUrl: product.imageUrl,
+    productName: product.name || product.productName || "",
+    name: product.name || product.productName || "",
+    brand: product.brand || "",
+    imageUrl: product.imageUrl || product.image || "",
+    image: product.image || product.imageUrl || "",
+    nutritionalInformation: product.nutriments || product.nutritionalInformation || null,
+    nutriscore: product.nutriscore || "",
+    ingredients: product.ingredients || [],
+    scanType: "barcode",
     scannedAt: new Date(),
   };
 
-  // Push to user scanHistory (capped at 50 recent items)
-  await User.findByIdAndUpdate(req.user.id, {
+  // 1. Save to dedicated ScanHistory collection
+  await ScanHistory.create({
+    userId,
+    ...historyItem,
+  }).catch(() => {});
+
+  // 2. Keep at most 50 recent items in ScanHistory for user
+  const excessScans = await ScanHistory.find({ userId })
+    .sort({ scannedAt: -1 })
+    .skip(50)
+    .select("_id")
+    .lean();
+  if (excessScans.length > 0) {
+    const idsToDelete = excessScans.map((s) => s._id);
+    await ScanHistory.deleteMany({ _id: { $in: idsToDelete } }).catch(() => {});
+  }
+
+  // 3. Synchronize user doc for legacy compatibility
+  await User.findByIdAndUpdate(userId, {
     $push: {
       scanHistory: {
         $each: [historyItem],
@@ -116,7 +141,7 @@ export const saveProductToHistory = asyncHandler(async (req, res) => {
         $slice: 50,
       },
     },
-  });
+  }).catch(() => {});
 
   return ApiResponse.success(res, 201, "Product saved to scan history", {
     item: historyItem,
@@ -137,41 +162,51 @@ export const toggleProductFavorite = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized("Authentication required to save favorites");
   }
 
-  const user = await User.findById(req.user.id);
-  if (!user) {
-    throw ApiError.notFound("User not found");
-  }
+  const userId = req.user.id;
+  const barcode = String(product.barcode).trim();
 
-  const savedList = user.savedProducts || [];
-  const exists = savedList.some((p) => String(p.barcode) === String(product.barcode));
+  const existing = await SavedProduct.findOne({ userId, barcode });
 
-  if (exists) {
-    // Remove
-    await User.findByIdAndUpdate(req.user.id, {
-      $pull: { savedProducts: { barcode: String(product.barcode) } },
-    });
+  if (existing) {
+    // Remove from SavedProduct collection
+    await SavedProduct.deleteOne({ _id: existing._id });
+
+    // Synchronize user doc
+    await User.findByIdAndUpdate(userId, {
+      $pull: { savedProducts: { barcode } },
+    }).catch(() => {});
+
     return ApiResponse.success(res, 200, "Product removed from favorites", {
       isSaved: false,
-      barcode: product.barcode,
+      barcode,
     });
   } else {
-    // Add
+    // Add to SavedProduct collection
     const favoriteItem = {
-      barcode: product.barcode,
-      name: product.name,
-      brand: product.brand,
-      quantity: product.quantity,
-      imageUrl: product.imageUrl,
+      userId,
+      productId: barcode,
+      barcode,
+      productName: product.name || product.productName || "",
+      name: product.name || product.productName || "",
+      brand: product.brand || "",
+      quantity: product.quantity || "",
+      imageUrl: product.imageUrl || product.image || "",
+      image: product.image || product.imageUrl || "",
+      nutritionalInformation: product.nutritionalInformation || null,
+      nutriscore: product.nutriscore || "",
       savedAt: new Date(),
     };
 
-    await User.findByIdAndUpdate(req.user.id, {
+    await SavedProduct.create(favoriteItem).catch(() => {});
+
+    // Synchronize user doc
+    await User.findByIdAndUpdate(userId, {
       $push: { savedProducts: favoriteItem },
-    });
+    }).catch(() => {});
 
     return ApiResponse.success(res, 201, "Product added to favorites", {
       isSaved: true,
-      barcode: product.barcode,
+      barcode,
     });
   }
 });
@@ -188,16 +223,33 @@ export const getScanHistory = asyncHandler(async (req, res) => {
     });
   }
 
-  const user = await User.findById(req.user.id).select("scanHistory");
-  if (!user) {
-    throw ApiError.notFound("User not found");
-  }
+  const userId = req.user.id;
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.max(1, parseInt(req.query.limit, 10) || 50);
+  const skip = (page - 1) * limit;
 
-  const history = Array.isArray(user.scanHistory) ? user.scanHistory : [];
+  const [scanDocs, user, total] = await Promise.all([
+    ScanHistory.find({ userId })
+      .sort({ scannedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    User.findById(userId).select("scanHistory").lean(),
+    ScanHistory.countDocuments({ userId }),
+  ]);
+
+  const history = (scanDocs && scanDocs.length > 0)
+    ? scanDocs.map((s) => ({
+        ...s,
+        id: s._id ? String(s._id) : s.barcode,
+      }))
+    : (user?.scanHistory || []);
 
   return ApiResponse.success(res, 200, "Scan history retrieved successfully", {
     history,
-    total: history.length,
+    total: total || history.length,
+    page,
+    totalPages: Math.ceil((total || history.length) / limit),
   });
 });
 
@@ -215,12 +267,18 @@ export const deleteScanHistoryItem = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized("Authentication required to manage history");
   }
 
-  await User.findByIdAndUpdate(req.user.id, {
-    $pull: { scanHistory: { barcode: String(barcode).trim() } },
-  });
+  const userId = req.user.id;
+  const cleanBarcode = String(barcode).trim();
+
+  await Promise.all([
+    ScanHistory.deleteMany({ userId, barcode: cleanBarcode }),
+    User.findByIdAndUpdate(userId, {
+      $pull: { scanHistory: { barcode: cleanBarcode } },
+    }).catch(() => {}),
+  ]);
 
   return ApiResponse.success(res, 200, "Product scan removed from history", {
-    barcode: String(barcode).trim(),
+    barcode: cleanBarcode,
   });
 });
 
@@ -233,9 +291,14 @@ export const clearScanHistory = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized("Authentication required to manage history");
   }
 
-  await User.findByIdAndUpdate(req.user.id, {
-    $set: { scanHistory: [] },
-  });
+  const userId = req.user.id;
+
+  await Promise.all([
+    ScanHistory.deleteMany({ userId }),
+    User.findByIdAndUpdate(userId, {
+      $set: { scanHistory: [] },
+    }).catch(() => {}),
+  ]);
 
   return ApiResponse.success(res, 200, "Scan history cleared successfully", {
     history: [],
@@ -250,15 +313,38 @@ export const getSavedProducts = asyncHandler(async (req, res) => {
   if (!req.user || !req.user.id) {
     return ApiResponse.success(res, 200, "Saved products retrieved", {
       savedProducts: [],
+      total: 0,
     });
   }
 
-  const user = await User.findById(req.user.id).select("savedProducts");
-  const savedProducts = user?.savedProducts || [];
+  const userId = req.user.id;
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.max(1, parseInt(req.query.limit, 10) || 50);
+  const skip = (page - 1) * limit;
+
+  const [productDocs, user, total] = await Promise.all([
+    SavedProduct.find({ userId })
+      .sort({ savedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    User.findById(userId).select("savedProducts").lean(),
+    SavedProduct.countDocuments({ userId }),
+  ]);
+
+  const savedProducts = (productDocs && productDocs.length > 0)
+    ? productDocs.map((p) => ({
+        ...p,
+        id: p.barcode || (p._id ? String(p._id) : undefined),
+        isSaved: true,
+      }))
+    : (user?.savedProducts || []);
 
   return ApiResponse.success(res, 200, "Saved products retrieved successfully", {
     savedProducts,
-    total: savedProducts.length,
+    total: total || savedProducts.length,
+    page,
+    totalPages: Math.ceil((total || savedProducts.length) / limit),
   });
 });
 

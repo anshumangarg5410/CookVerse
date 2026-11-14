@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import * as Linking from "expo-linking";
 import { authService, UserData } from "../services/authService";
 import { storage } from "../utils/storage";
 import { waitForBackendReady } from "../services/healthService";
@@ -173,6 +174,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storage.setItem(PERSONALIZATION_STORAGE_KEY, "true").catch(() => null);
     }
   }, []);
+
+  // Handle incoming OAuth deep links (e.g. cookverse://(auth)/callback?token=...)
+  useEffect(() => {
+    let isMounted = true;
+
+    const handleDeepLink = async (urlStr: string | null) => {
+      if (!urlStr) return;
+      try {
+        const parsed = Linking.parse(urlStr);
+        const token = parsed.queryParams?.token;
+        if (token && typeof token === "string") {
+          setIsLoading(true);
+          const res = await authService.handleAuthCallbackToken(token);
+          if (res.success && res.user && isMounted) {
+            loginUser(res.user as UserSession, false);
+          }
+          if (isMounted) setIsLoading(false);
+        }
+      } catch (err) {
+        console.warn("Deep link auth error:", err);
+      }
+    };
+
+    Linking.getInitialURL().then(handleDeepLink);
+
+    const subscription = Linking.addEventListener("url", (event) => {
+      handleDeepLink(event.url);
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.remove();
+    };
+  }, [loginUser]);
 
   const logoutUser = useCallback(async () => {
     try {
