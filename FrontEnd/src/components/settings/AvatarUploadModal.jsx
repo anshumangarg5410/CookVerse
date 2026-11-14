@@ -19,7 +19,7 @@ export default function AvatarUploadModal({ isOpen, onClose, selectedFile, previ
   const currentAvatar = getUserAvatar(user?.avatar || user?.avatarUrl, isDark);
   const hasCustomAvatar = Boolean(
     user?.avatar?.url ||
-    (user?.avatarUrl && !user.avatarUrl.includes("demoProfielPic"))
+    (typeof user?.avatarUrl === "string" && !user.avatarUrl.includes("demoProfielPic"))
   );
 
   const handleConfirmUpload = async () => {

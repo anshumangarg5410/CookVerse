@@ -13,9 +13,10 @@ export default function HowCookVerseWorks({ avatar = "male" }) {
   const { user } = useAuth();
 
   // Match avatar gender preference if configured, default to consistent character
+  const avatarUrlStr = typeof user?.avatar === "string" ? user.avatar : user?.avatar?.url || user?.avatarUrl || "";
   const isFemale =
     user?.gender === "female" ||
-    user?.avatar?.includes("female") ||
+    (typeof avatarUrlStr === "string" && avatarUrlStr.toLowerCase().includes("female")) ||
     avatar === "female";
 
   const steps = [
