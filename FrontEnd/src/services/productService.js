@@ -1,5 +1,11 @@
 import { API_ENDPOINTS } from "../config/constants.js";
 import { apiFetch } from "./apiClient.js";
+import {
+  isGuestModeActive,
+  getGuestScanHistory,
+  saveGuestScan,
+  DEMO_SCANS,
+} from "./guestDemoData.js";
 
 /**
  * Product & Food Scanner Service for CookVerse Frontend
@@ -12,6 +18,9 @@ export const productService = {
   async getProductByBarcode(barcode) {
     if (!barcode) return { success: false, message: "Barcode is required" };
     const cleanBarcode = String(barcode).trim();
+
+    // Check demo scan items first for instant guest/demo response
+    const demoMatch = DEMO_SCANS.find((s) => s.barcode === cleanBarcode);
 
     try {
       const res = await apiFetch(
@@ -26,6 +35,9 @@ export const productService = {
 
       const json = await res.json();
       if (!res.ok) {
+        if (demoMatch) {
+          return { success: true, data: demoMatch };
+        }
         return {
           success: false,
           statusCode: res.status,
@@ -38,6 +50,9 @@ export const productService = {
         data: json.data?.product || json.data,
       };
     } catch (err) {
+      if (demoMatch) {
+        return { success: true, data: demoMatch };
+      }
       return {
         success: false,
         isNetworkError: true,
@@ -50,6 +65,10 @@ export const productService = {
    * Fetch authenticated user's scan history
    */
   async getScanHistory() {
+    if (isGuestModeActive()) {
+      return getGuestScanHistory();
+    }
+
     try {
       const res = await apiFetch(
         API_ENDPOINTS.PRODUCT_HISTORY,
@@ -85,6 +104,10 @@ export const productService = {
    */
   async saveProductToHistory(product) {
     if (!product || !product.barcode) return { success: false };
+
+    if (isGuestModeActive()) {
+      return saveGuestScan(product);
+    }
 
     try {
       const res = await fetch(API_ENDPOINTS.PRODUCT_HISTORY, {

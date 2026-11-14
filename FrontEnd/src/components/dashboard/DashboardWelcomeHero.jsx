@@ -69,6 +69,16 @@ export default function DashboardWelcomeHero({ searchInputRef }) {
       <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between min-h-[300px] p-6 sm:p-8 lg:p-10 gap-6">
         {/* ── Left Content (Text + Search + Chips) ── */}
         <div className="w-full lg:max-w-[56%] flex flex-col justify-center">
+          {/* Guest Mode Indicator Badge */}
+          {user?.isGuest && (
+            <div className="mb-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FF922E]/15 text-[#FF922E] border border-[#FF922E]/30">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Guest Demo Mode — All features unlocked with sample data</span>
+              </span>
+            </div>
+          )}
+
           {/* Welcome Heading */}
           <div className="mb-2">
             <h2
@@ -76,9 +86,9 @@ export default function DashboardWelcomeHero({ searchInputRef }) {
                 isDark ? "text-[#FFF8EF]" : "text-stone-900"
               }`}
             >
-              Welcome back,{" "}
+              {user?.isGuest ? "Welcome, " : "Welcome back, "}
               <span className="text-[#FF922E] inline-block hover:scale-105 transition-transform origin-left">
-                {userName}!
+                {user?.isGuest ? "Guest Explorer" : userName}!
               </span>{" "}
               <span className="inline-block animate-pulse">👋</span>
             </h2>
@@ -87,7 +97,9 @@ export default function DashboardWelcomeHero({ searchInputRef }) {
                 isDark ? "text-stone-300" : "text-stone-600"
               }`}
             >
-              What would you like to cook today?
+              {user?.isGuest
+                ? "Explore CookVerse's AI recipe generator, grocery scanner, and meal board without an account."
+                : "What would you like to cook today?"}
             </p>
           </div>
 

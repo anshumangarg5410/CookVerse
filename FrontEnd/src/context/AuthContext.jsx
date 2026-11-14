@@ -2,6 +2,11 @@ import { createContext, useContext, useState, useEffect, useCallback } from "rea
 import { useQueryClient } from "@tanstack/react-query";
 import { getCurrentUser, logoutUser as apiLogoutUser } from "../services/authService";
 import { waitForBackendReady } from "../services/healthService";
+import {
+  initGuestDemoData,
+  clearGuestSession,
+  isGuestModeActive,
+} from "../services/guestDemoData";
 
 const AuthContext = createContext(null);
 
@@ -24,7 +29,25 @@ export function AuthProvider({ children }) {
 
     async function verifySession() {
       try {
-        const hasStoredUser = Boolean(localStorage.getItem("cookverse_user"));
+        const stored = localStorage.getItem("cookverse_user");
+        let parsed = null;
+        try {
+          if (stored) parsed = JSON.parse(stored);
+        } catch {
+          // ignore
+        }
+
+        // If active session is a guest session, initialize demo state & skip backend verification
+        if (parsed?.isGuest || isGuestModeActive()) {
+          initGuestDemoData();
+          if (isMounted) {
+            setUser((prev) => prev?.isGuest ? prev : parsed);
+            setIsLoading(false);
+          }
+          return;
+        }
+
+        const hasStoredUser = Boolean(stored);
         if (hasStoredUser) {
           // If the user has a stored session, allow the waking backend up to 25s to spin up
           await waitForBackendReady(25000);
@@ -48,6 +71,7 @@ export function AuthProvider({ children }) {
                 avatarUrl: fetchedUser.avatarUrl || fetchedUser.avatar?.url || prev?.avatarUrl || "",
                 onboardingCompleted: fetchedUser.onboardingCompleted ?? prev?.onboardingCompleted ?? false,
                 preferences: fetchedUser.preferences || prev?.preferences || {},
+                isGuest: false,
               };
               localStorage.setItem("cookverse_user", JSON.stringify(updated));
               return updated;
@@ -93,22 +117,49 @@ export function AuthProvider({ children }) {
       avatarUrl: userData.avatarUrl || userData.avatar?.url || "",
       onboardingCompleted: userData.onboardingCompleted ?? false,
       preferences: userData.preferences || {},
+      isGuest: false,
     };
+    clearGuestSession();
     setUser(sessionUser);
     localStorage.setItem("cookverse_user", JSON.stringify(sessionUser));
   }, []);
 
+  const loginAsGuest = useCallback(() => {
+    initGuestDemoData();
+    const guestUser = {
+      id: "guest_" + Math.random().toString(36).substring(2, 9),
+      name: "Guest Explorer",
+      email: "",
+      role: "guest",
+      isGuest: true,
+      avatar: { url: "/logo/onlylogo.png", source: "guest" },
+      avatarUrl: "/logo/onlylogo.png",
+      onboardingCompleted: true,
+      preferences: {
+        healthGoals: ["General healthy eating"],
+        dietaryPreferences: ["Balanced"],
+        allergies: [],
+      },
+    };
+    setUser(guestUser);
+    localStorage.setItem("cookverse_user", JSON.stringify(guestUser));
+    return guestUser;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
-      await apiLogoutUser();
+      if (!user?.isGuest) {
+        await apiLogoutUser();
+      }
     } catch (err) {
       console.warn("Backend logout warning:", err);
     } finally {
       queryClient.clear();
+      clearGuestSession();
       setUser(null);
       localStorage.removeItem("cookverse_user");
     }
-  }, [queryClient]);
+  }, [queryClient, user]);
 
   const updateUser = useCallback((updatedUserData) => {
     setUser((prev) => {
@@ -121,8 +172,10 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     isAuthenticated: !!user,
+    isGuest: Boolean(user?.isGuest),
     isLoading,
     login,
+    loginAsGuest,
     logout,
     updateUser,
   };

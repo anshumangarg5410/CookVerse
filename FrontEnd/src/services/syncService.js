@@ -1,11 +1,28 @@
 import { API_ENDPOINTS } from "../config/constants.js";
 import { apiFetch } from "./apiClient.js";
 import { getAuthHeaders } from "./authService.js";
+import {
+  isGuestModeActive,
+  getGuestSyncData,
+  updateGuestShoppingList,
+  addGuestShoppingItem,
+  updateGuestShoppingItem,
+  deleteGuestShoppingItem,
+  toggleGuestSavedRecipe,
+  deleteGuestSavedRecipe,
+  updateGuestMealPlan,
+  getGuestCustomRecipes,
+  createGuestCustomRecipe,
+} from "./guestDemoData.js";
 
 /**
  * Fetch all synchronized user data
  */
 export async function fetchSyncData() {
+  if (isGuestModeActive()) {
+    return getGuestSyncData();
+  }
+
   try {
     const res = await apiFetch(
       API_ENDPOINTS.SYNC,
@@ -28,6 +45,10 @@ export async function fetchSyncData() {
  * Update full shopping list on the backend
  */
 export async function syncShoppingList(items) {
+  if (isGuestModeActive()) {
+    return updateGuestShoppingList(items);
+  }
+
   try {
     const res = await fetch(API_ENDPOINTS.SHOPPING_LIST, {
       method: "PUT",
@@ -47,6 +68,10 @@ export async function syncShoppingList(items) {
  * Add a single grocery item to shopping list
  */
 export async function addShoppingItem({ name, category }) {
+  if (isGuestModeActive()) {
+    return addGuestShoppingItem({ name, category });
+  }
+
   try {
     const res = await fetch(API_ENDPOINTS.SHOPPING_LIST, {
       method: "POST",
@@ -66,6 +91,10 @@ export async function addShoppingItem({ name, category }) {
  * Toggle or update an item in the shopping list
  */
 export async function updateShoppingItem(id, updates) {
+  if (isGuestModeActive()) {
+    return updateGuestShoppingItem(id, updates);
+  }
+
   try {
     const res = await fetch(`${API_ENDPOINTS.SHOPPING_LIST}/${id}`, {
       method: "PATCH",
@@ -85,6 +114,10 @@ export async function updateShoppingItem(id, updates) {
  * Delete an item from the shopping list
  */
 export async function deleteShoppingItem(id) {
+  if (isGuestModeActive()) {
+    return deleteGuestShoppingItem(id);
+  }
+
   try {
     const res = await fetch(`${API_ENDPOINTS.SHOPPING_LIST}/${id}`, {
       method: "DELETE",
@@ -103,6 +136,10 @@ export async function deleteShoppingItem(id) {
  * Toggle a recipe in saved favorites
  */
 export async function toggleSavedRecipe(recipe) {
+  if (isGuestModeActive()) {
+    return toggleGuestSavedRecipe(recipe);
+  }
+
   try {
     const res = await fetch(API_ENDPOINTS.SAVED_RECIPES, {
       method: "POST",
@@ -122,6 +159,10 @@ export async function toggleSavedRecipe(recipe) {
  * Remove a recipe from saved favorites
  */
 export async function deleteSavedRecipe(id) {
+  if (isGuestModeActive()) {
+    return deleteGuestSavedRecipe(id);
+  }
+
   try {
     const res = await fetch(`${API_ENDPOINTS.SAVED_RECIPES}/${id}`, {
       method: "DELETE",
@@ -140,6 +181,10 @@ export async function deleteSavedRecipe(id) {
  * Update weekly meal plan
  */
 export async function syncMealPlan(mealPlan) {
+  if (isGuestModeActive()) {
+    return updateGuestMealPlan(mealPlan);
+  }
+
   try {
     const res = await fetch(API_ENDPOINTS.MEAL_PLAN, {
       method: "PUT",
@@ -159,6 +204,10 @@ export async function syncMealPlan(mealPlan) {
  * Retrieve user custom recipes
  */
 export async function getCustomRecipes() {
+  if (isGuestModeActive()) {
+    return getGuestCustomRecipes();
+  }
+
   try {
     const res = await fetch(API_ENDPOINTS.CUSTOM_RECIPES, {
       method: "GET",
@@ -177,6 +226,10 @@ export async function getCustomRecipes() {
  * Create a new custom recipe
  */
 export async function createCustomRecipe(recipeData) {
+  if (isGuestModeActive()) {
+    return createGuestCustomRecipe(recipeData);
+  }
+
   try {
     const res = await fetch(API_ENDPOINTS.CUSTOM_RECIPES, {
       method: "POST",

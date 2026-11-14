@@ -1,5 +1,11 @@
 import { API_ENDPOINTS } from "../config/constants.js";
 import { apiFetch } from "./apiClient.js";
+import {
+  isGuestModeActive,
+  generateGuestDemoRecipe,
+  toggleGuestSavedRecipe,
+  DEMO_RECIPES,
+} from "./guestDemoData.js";
 
 /**
  * Generate a personalized AI recipe on demand (unpersisted preview)
@@ -38,6 +44,18 @@ export async function generateAiRecipe(payload) {
       isSaved: Boolean(data.data?.isSaved),
     };
   } catch (err) {
+    // If user is in guest mode or offline, fallback to the intelligent offline demo recipe engine
+    if (isGuestModeActive()) {
+      const demoRecipe = generateGuestDemoRecipe(payload);
+      return {
+        success: true,
+        recipe: demoRecipe,
+        canProduceRecipe: true,
+        isDemoSimulation: true,
+        isSaved: false,
+      };
+    }
+
     return {
       success: false,
       message: err.message || "Failed to generate AI recipe",
@@ -50,6 +68,15 @@ export async function generateAiRecipe(payload) {
  * @param {Object} recipe
  */
 export async function saveGeneratedRecipe(recipe) {
+  if (isGuestModeActive()) {
+    toggleGuestSavedRecipe(recipe);
+    return {
+      success: true,
+      recipe: { ...recipe, isSaved: true },
+      isSaved: true,
+    };
+  }
+
   try {
     const endpoint = API_ENDPOINTS.AI_SAVE_RECIPE;
     const res = await apiFetch(endpoint, {
@@ -81,6 +108,10 @@ export async function saveGeneratedRecipe(recipe) {
  * Fetch all AI generated recipes for the authenticated user
  */
 export async function fetchGeneratedRecipes() {
+  if (isGuestModeActive()) {
+    return { success: true, recipes: DEMO_RECIPES };
+  }
+
   try {
     const res = await apiFetch(
       API_ENDPOINTS.GENERATED_RECIPES,

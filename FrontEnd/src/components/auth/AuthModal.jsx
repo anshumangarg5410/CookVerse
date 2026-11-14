@@ -43,10 +43,20 @@ import {
 export default function AuthModal() {
   const { isDark } = useTheme();
   const { isOpen, activeTab, setActiveTab, closeAuth } = useAuthModal();
-  const { login, isAuthenticated } = useAuth();
+  const { login, loginAsGuest, isAuthenticated } = useAuth();
   const { isHealthy, waitForReady } = useBackendHealth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const handleContinueAsGuest = () => {
+    loginAsGuest();
+    closeAuth();
+    toast.success("Welcome, Guest Explorer! Enjoy exploring CookVerse demo mode.", {
+      icon: "✨",
+      duration: 3500,
+    });
+    navigate("/dashboard");
+  };
 
   // Mode: "auth" (login or signup) | "forgotPassword" | "resetPassword"
   const [viewMode, setViewMode] = useState("auth");
@@ -1013,6 +1023,35 @@ export default function AuthModal() {
                         </button>
                       </div>
 
+                      {/* Guest Mode Entry Action */}
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={handleContinueAsGuest}
+                          className={`w-full p-3 sm:p-3.5 rounded-2xl border transition-all duration-200 flex items-center justify-between text-left group cursor-pointer ${
+                            isDark
+                              ? "bg-gradient-to-r from-[#FF9F43]/15 via-white/[0.04] to-transparent border-[#FF9F43]/35 hover:border-[#FF9F43]/70 hover:bg-[#FF9F43]/20 shadow-sm"
+                              : "bg-gradient-to-r from-[#FFF6EC] via-orange-50/50 to-white border-orange-200/90 hover:border-orange-400 hover:shadow-md"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center bg-[#FF9F43]/20 text-[#FF9F43] shrink-0 group-hover:scale-105 transition-transform">
+                              <Sparkles className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <p className="text-xs sm:text-sm font-bold tracking-tight text-[#FF9F43] dark:text-[#FFB060] flex items-center gap-1.5">
+                                <span>Continue as Guest</span>
+                                <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded-md bg-[#FF9F43]/20 text-[#FF9F43]">Demo</span>
+                              </p>
+                              <p className={`text-[10px] sm:text-[11px] leading-tight mt-0.5 ${themeSubtext}`}>
+                                Just exploring? Experience CookVerse without creating an account or sharing your personal information.
+                              </p>
+                            </div>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-[#FF9F43] shrink-0 group-hover:translate-x-1 transition-transform ml-2" />
+                        </button>
+                      </div>
+
                       {/* Social Provider Notice if clicked */}
                       {socialNotice && (
                         <p className="text-center text-[11px] text-[#FF9F43] animate-fade-in">
@@ -1199,6 +1238,35 @@ export default function AuthModal() {
                             >
                               <FaGithub className={`w-3.5 h-3.5 ${isDark ? "text-neutral-200" : "text-neutral-800"}`} />
                               <span className="hidden sm:inline">GitHub</span>
+                            </button>
+                          </div>
+
+                          {/* Guest Mode Entry Action */}
+                          <div className="pt-2">
+                            <button
+                              type="button"
+                              onClick={handleContinueAsGuest}
+                              className={`w-full p-2.5 sm:p-3 rounded-2xl border transition-all duration-200 flex items-center justify-between text-left group cursor-pointer ${
+                                isDark
+                                  ? "bg-gradient-to-r from-[#FF9F43]/15 via-white/[0.04] to-transparent border-[#FF9F43]/35 hover:border-[#FF9F43]/70 hover:bg-[#FF9F43]/20 shadow-sm"
+                                  : "bg-gradient-to-r from-[#FFF6EC] via-orange-50/50 to-white border-orange-200/90 hover:border-orange-400 hover:shadow-md"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-[#FF9F43]/20 text-[#FF9F43] shrink-0 group-hover:scale-105 transition-transform">
+                                  <Sparkles className="w-3.5 h-3.5" />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-bold tracking-tight text-[#FF9F43] dark:text-[#FFB060] flex items-center gap-1.5">
+                                    <span>Continue as Guest</span>
+                                    <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded-md bg-[#FF9F43]/20 text-[#FF9F43]">Demo</span>
+                                  </p>
+                                  <p className={`text-[10px] leading-tight mt-0.5 ${themeSubtext}`}>
+                                    Just exploring? Experience CookVerse without creating an account or sharing personal info.
+                                  </p>
+                                </div>
+                              </div>
+                              <ArrowRight className="w-3.5 h-3.5 text-[#FF9F43] shrink-0 group-hover:translate-x-1 transition-transform ml-2" />
                             </button>
                           </div>
                         </form>

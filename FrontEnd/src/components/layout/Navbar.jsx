@@ -140,7 +140,15 @@ export default function Navbar() {
   }
 
   // Active Section Spy for Landing Page Scrollspy
-  const [activeSection, setActiveSection] = useState("home");
+  const [activeSection, setActiveSection] = useState(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const hashId = window.location.hash.replace("#", "");
+      if (["features", "recipes", "how-it-works"].includes(hashId)) {
+        return hashId;
+      }
+    }
+    return "home";
+  });
 
   useEffect(() => {
     if (location.pathname !== "/") {
@@ -149,7 +157,7 @@ export default function Navbar() {
 
     const handleScroll = () => {
       // Prioritize top home section when near top
-      if (window.scrollY < 240) {
+      if (window.scrollY < 200) {
         setActiveSection("home");
         return;
       }
@@ -162,8 +170,9 @@ export default function Navbar() {
       for (const sectionId of sections) {
         const element = document.getElementById(sectionId);
         if (element) {
-          const top = element.offsetTop;
-          if (scrollPosition >= top) {
+          const top = element.getBoundingClientRect().top + window.scrollY;
+          const bottom = top + element.offsetHeight;
+          if (scrollPosition >= top && window.scrollY <= bottom) {
             current = sectionId;
             break;
           }
@@ -177,17 +186,14 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [location.pathname]);
 
-  // Active state indicators
+  // Active state indicators (Clean exclusivity - prevents multiple items highlighting at once)
   const isLanding = location.pathname === "/";
   const isHomeActive = isLanding && activeSection === "home";
-  const isHowItWorksActive =
-    isLanding && (activeSection === "how-it-works" || location.hash === "#how-it-works");
+  const isHowItWorksActive = isLanding && activeSection === "how-it-works";
   const isFeaturesActive =
-    location.pathname === "/features" ||
-    (isLanding && (activeSection === "features" || location.hash === "#features"));
+    location.pathname === "/features" || (isLanding && activeSection === "features");
   const isRecipesActive =
-    location.pathname === "/recipes" ||
-    (isLanding && (activeSection === "recipes" || location.hash === "#recipes"));
+    location.pathname === "/recipes" || (isLanding && activeSection === "recipes");
   const isPricingActive = location.pathname === "/pricing";
   const isAboutActive = location.pathname === "/about";
   const isContactActive = location.pathname === "/contact";
@@ -212,7 +218,7 @@ export default function Navbar() {
         const element = document.getElementById(targetId);
         if (element) {
           const navbarOffset = 96;
-          const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+          const elementPosition = element.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({
             top: Math.max(0, elementPosition - navbarOffset),
             behavior: "smooth",
@@ -525,6 +531,11 @@ export default function Navbar() {
                   <span className="hidden sm:inline-block text-xs sm:text-sm font-semibold max-w-[85px] sm:max-w-[110px] truncate">
                     {displayName}
                   </span>
+                  {user?.isGuest && (
+                    <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded-full bg-[#FF9F43]/20 text-[#FF9F43] border border-[#FF9F43]/30">
+                      Guest
+                    </span>
+                  )}
                   <ChevronDown className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
@@ -550,69 +561,133 @@ export default function Navbar() {
                         />
                         <div className="min-w-0">
                           <p className="text-sm font-bold truncate">{displayName}</p>
-                          <p className="text-xs opacity-65 truncate">{user?.email || "chef@cookverse.com"}</p>
-                          <span className="inline-block mt-0.5 text-[10px] font-semibold text-[#FF9F43] bg-[#FF9F43]/15 px-2 py-0.5 rounded-full">
-                            Active Chef
+                          <p className="text-xs opacity-65 truncate">
+                            {user?.isGuest ? "Account: Guest Mode" : (user?.email || "chef@cookverse.com")}
+                          </p>
+                          <span
+                            className={`inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              user?.isGuest
+                                ? "text-[#FF9F43] bg-[#FF9F43]/20 border border-[#FF9F43]/30"
+                                : "text-emerald-500 bg-emerald-500/15"
+                            }`}
+                          >
+                            {user?.isGuest ? "Guest Mode" : "Active Chef"}
                           </span>
                         </div>
                       </div>
 
-                      <div className="space-y-0.5 text-xs font-medium">
-                        <Link
-                          to="/dashboard"
-                          onClick={() => setProfileDropdownOpen(false)}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
-                          }`}
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-[#FF9F43]" />
-                          Dashboard
-                        </Link>
+                      {user?.isGuest ? (
+                        /* ── Guest Specific Menu Actions (Requirement 8) ── */
+                        <div className="space-y-1 text-xs font-medium">
+                          <Link
+                            to="/dashboard"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                            }`}
+                          >
+                            <LayoutDashboard className="w-4 h-4 text-[#FF9F43]" />
+                            <span>Explore Demo Features</span>
+                          </Link>
 
-                        <Link
-                          to="/settings"
-                          onClick={() => setProfileDropdownOpen(false)}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
-                          }`}
-                        >
-                          <Settings className="w-4 h-4 text-[#FF9F43]" />
-                          Profile & Settings
-                        </Link>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileDropdownOpen(false);
+                              openSignUp();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-bold text-[#FF9F43] transition-colors cursor-pointer ${
+                              isDark ? "hover:bg-[#FF9F43]/15" : "hover:bg-orange-50"
+                            }`}
+                          >
+                            <Sparkles className="w-4 h-4" />
+                            <span>Create an Account</span>
+                          </button>
 
-                        <Link
-                          to="/saved-recipes"
-                          onClick={() => setProfileDropdownOpen(false)}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
-                          }`}
-                        >
-                          <Heart className="w-4 h-4 text-rose-500" />
-                          Saved Recipes
-                        </Link>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileDropdownOpen(false);
+                              openLogin();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors cursor-pointer ${
+                              isDark ? "hover:bg-white/10 text-white/90" : "hover:bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            <Settings className="w-4 h-4 text-stone-400" />
+                            <span>Sign In</span>
+                          </button>
 
-                        <Link
-                          to="/meal-planner"
-                          onClick={() => setProfileDropdownOpen(false)}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
-                            isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
-                          }`}
-                        >
-                          <Calendar className="w-4 h-4 text-emerald-500" />
-                          Weekly Meal Plan
-                        </Link>
-                      </div>
+                          <div className="h-px bg-white/10 my-1.5" />
 
-                      <div className="h-px bg-white/10 my-2" />
+                          <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>Exit Guest Mode</span>
+                          </button>
+                        </div>
+                      ) : (
+                        /* ── Registered User Menu Actions ── */
+                        <div className="space-y-0.5 text-xs font-medium">
+                          <Link
+                            to="/dashboard"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                            }`}
+                          >
+                            <LayoutDashboard className="w-4 h-4 text-[#FF9F43]" />
+                            Dashboard
+                          </Link>
 
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        Sign Out of CookVerse
-                      </button>
+                          <Link
+                            to="/settings"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                            }`}
+                          >
+                            <Settings className="w-4 h-4 text-[#FF9F43]" />
+                            Profile & Settings
+                          </Link>
+
+                          <Link
+                            to="/saved-recipes"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                            }`}
+                          >
+                            <Heart className="w-4 h-4 text-rose-500" />
+                            Saved Recipes
+                          </Link>
+
+                          <Link
+                            to="/meal-planner"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors ${
+                              isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                            }`}
+                          >
+                            <Calendar className="w-4 h-4 text-emerald-500" />
+                            Weekly Meal Plan
+                          </Link>
+
+                          <div className="h-px bg-white/10 my-2" />
+
+                          <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            Sign Out of CookVerse
+                          </button>
+                        </div>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -726,8 +801,17 @@ export default function Navbar() {
                       className="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF9F43]"
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-bold truncate">{displayName}</p>
-                      <p className="text-xs opacity-65 truncate">{user?.email || "chef@cookverse.com"}</p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-bold truncate">{displayName}</p>
+                        {user?.isGuest && (
+                          <span className="px-1.5 py-0.2 text-[9px] font-extrabold uppercase rounded-full bg-[#FF9F43]/20 text-[#FF9F43]">
+                            Guest
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs opacity-65 truncate">
+                        {user?.isGuest ? "Account: Guest Mode" : (user?.email || "chef@cookverse.com")}
+                      </p>
                     </div>
                   </div>
                   <ThemeToggle />

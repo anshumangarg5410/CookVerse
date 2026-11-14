@@ -20,6 +20,7 @@ import AuthModal from "./components/auth/AuthModal";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import SpoonCursor from "./components/cursor/SpoonCursor";
 import BackendOfflineModal from "./components/common/BackendOfflineModal";
+import GuestConversionModal from "./components/auth/GuestConversionModal";
 import { useTheme } from "./context/ThemeContext";
 import { useAuth } from "./context/AuthContext";
 import { useAuthModal } from "./context/AuthModalContext";
@@ -192,7 +193,7 @@ function ScrollReset() {
         const elem = document.getElementById(id);
         if (elem) {
           const navbarOffset = 96;
-          const elementPosition = elem.getBoundingClientRect().top + window.pageYOffset;
+          const elementPosition = elem.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({
             top: Math.max(0, elementPosition - navbarOffset),
             behavior: "smooth",
@@ -202,13 +203,15 @@ function ScrollReset() {
         return false;
       };
 
-      // Try immediately or retry as soon as DOM component finishes mounting
+      // Try immediately or retry as soon as DOM component and page transitions finish mounting
       if (!scrollToHash()) {
         const timer1 = setTimeout(scrollToHash, 60);
         const timer2 = setTimeout(scrollToHash, 250);
+        const timer3 = setTimeout(scrollToHash, 480);
         return () => {
           clearTimeout(timer1);
           clearTimeout(timer2);
+          clearTimeout(timer3);
         };
       }
     } else {
@@ -434,6 +437,9 @@ export default function App() {
 
       {/* Global Auth Modal */}
       <AuthModal />
+
+      {/* Global Guest Registration Conversion Modal */}
+      <GuestConversionModal />
 
       {/* Global Backend Offline Blocking Modal */}
       <BackendOfflineModal />

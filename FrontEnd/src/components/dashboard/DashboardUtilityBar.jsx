@@ -73,8 +73,9 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
     }
   };
 
-  const avatarSrc = getUserAvatar(user?.avatar || user?.avatarUrl, isDark);
-  const userName = user?.name || "Chef";
+  const isGuest = Boolean(user?.isGuest);
+  const avatarSrc = isGuest ? "/logo/onlylogo.png" : getUserAvatar(user?.avatar || user?.avatarUrl, isDark);
+  const userName = isGuest ? "Guest Explorer" : (user?.name || "Chef");
 
   const DEFAULT_NOTIFICATIONS = [
     {
@@ -581,6 +582,14 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
           {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
 
+        {/* Subtle Guest Mode Indicator Pill (Requirement 2) */}
+        {isGuest && (
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FF9F43]/15 text-[#FF9F43] border border-[#FF9F43]/30">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF9F43]" />
+            <span>Guest Mode</span>
+          </span>
+        )}
+
         {/* User Profile Avatar with Dropdown */}
         <div className="relative">
           <button
@@ -599,7 +608,11 @@ export default function DashboardUtilityBar({ onOpenMobileMenu, onFocusSearch })
                 alt={userName}
                 className="w-7 h-7 rounded-full object-cover ring-1 ring-[#FF922E]/50"
               />
-              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-[#32D583] ring-1 ring-[#100C08]" />
+              <span
+                className={`absolute bottom-0 right-0 w-2 h-2 rounded-full ring-1 ring-[#100C08] ${
+                  isGuest ? "bg-[#FF9F43]" : "bg-[#32D583]"
+                }`}
+              />
             </div>
             <span
               className={`hidden sm:inline text-xs font-bold max-w-[100px] truncate ${

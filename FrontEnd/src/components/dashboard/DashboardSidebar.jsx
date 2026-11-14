@@ -76,9 +76,10 @@ export default function DashboardSidebar({ mobileOpen = false, onCloseMobile }) 
     { id: "settings", name: "Settings", path: "/settings", icon: Settings },
   ];
 
-  const avatarSrc = getUserAvatar(user?.avatarUrl || user?.avatar, isDark);
-  const userName = user?.name || "Chef";
-  const userPlan = user?.plan || "Free Plan";
+  const isGuest = Boolean(user?.isGuest);
+  const avatarSrc = isGuest ? "/logo/onlylogo.png" : getUserAvatar(user?.avatarUrl || user?.avatar, isDark);
+  const userName = isGuest ? "Guest Explorer" : (user?.name || "Chef");
+  const userPlan = isGuest ? "Guest Mode (Demo)" : (user?.plan || "Free Plan");
 
   // Check if a nav item is currently active
   const isItemActive = (path) => {
