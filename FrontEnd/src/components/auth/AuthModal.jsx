@@ -18,7 +18,7 @@ import {
   ChevronRight,
   Plus,
 } from "lucide-react";
-import { FaGoogle, FaApple, FaGithub } from "react-icons/fa6";
+import { FaGoogle } from "react-icons/fa6";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuthModal } from "../../context/AuthModalContext";
@@ -995,33 +995,15 @@ export default function AuthModal() {
                         </span>
                       </div>
 
-                      {/* Social Login Buttons */}
-                      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => handleSocialClick("Google")}
-                          className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                        >
-                          <FaGoogle className="w-3.5 h-3.5 text-[#EA4335]" />
-                          <span className="hidden sm:inline">Google</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSocialClick("Apple")}
-                          className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                        >
-                          <FaApple className={`w-3.5 h-3.5 ${isDark ? "text-white" : "text-black"}`} />
-                          <span className="hidden sm:inline">Apple</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSocialClick("GitHub")}
-                          className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                        >
-                          <FaGithub className={`w-3.5 h-3.5 ${isDark ? "text-neutral-200" : "text-neutral-800"}`} />
-                          <span className="hidden sm:inline">GitHub</span>
-                        </button>
-                      </div>
+                      {/* Google Authentication */}
+                      <button
+                        type="button"
+                        onClick={() => handleSocialClick("Google")}
+                        className={`w-full flex items-center justify-center gap-2.5 py-2.5 sm:py-3 px-4 rounded-xl ${themeSocialBtn} border text-xs sm:text-sm font-semibold transition-all cursor-pointer hover:shadow-sm`}
+                      >
+                        <FaGoogle className="w-4 h-4 text-[#EA4335]" />
+                        <span>Continue with Google</span>
+                      </button>
 
                       {/* Guest Mode Entry Action */}
                       <div className="pt-2">
@@ -1213,33 +1195,15 @@ export default function AuthModal() {
                             </span>
                           </div>
 
-                          {/* Social Login Buttons */}
-                          <div className="grid grid-cols-3 gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleSocialClick("Google")}
-                              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                            >
-                              <FaGoogle className="w-3.5 h-3.5 text-[#EA4335]" />
-                              <span className="hidden sm:inline">Google</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleSocialClick("Apple")}
-                              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                            >
-                              <FaApple className={`w-3.5 h-3.5 ${isDark ? "text-white" : "text-black"}`} />
-                              <span className="hidden sm:inline">Apple</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleSocialClick("GitHub")}
-                              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl ${themeSocialBtn} border text-xs font-medium transition-all cursor-pointer`}
-                            >
-                              <FaGithub className={`w-3.5 h-3.5 ${isDark ? "text-neutral-200" : "text-neutral-800"}`} />
-                              <span className="hidden sm:inline">GitHub</span>
-                            </button>
-                          </div>
+                          {/* Google Authentication */}
+                          <button
+                            type="button"
+                            onClick={() => handleSocialClick("Google")}
+                            className={`w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl ${themeSocialBtn} border text-xs sm:text-sm font-semibold transition-all cursor-pointer hover:shadow-sm`}
+                          >
+                            <FaGoogle className="w-4 h-4 text-[#EA4335]" />
+                            <span>Continue with Google</span>
+                          </button>
 
                           {/* Guest Mode Entry Action */}
                           <div className="pt-2">
