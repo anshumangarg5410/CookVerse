@@ -33,6 +33,8 @@ import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import IngredientDecoder from "./IngredientDecoder";
 import NutritionAiAssistantModal from "./NutritionAiAssistantModal";
+import foodLogService from "../../services/foodLogService";
+import { toast } from "sonner";
 import productService from "../../services/productService";
 
 /**
@@ -72,6 +74,72 @@ export default function ProductDetailsColumn({
   const [isEditingCustomGrams, setIsEditingCustomGrams] = useState(false);
   const [assessment, setAssessment] = useState(product?.personalizedAssessment || null);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isLoggingFood, setIsLoggingFood] = useState(false);
+
+  const handleLogToFoodDiary = async () => {
+    if (!product || isLoggingFood) return;
+    setIsLoggingFood(true);
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const hour = new Date().getHours();
+      let mealType = "snacks";
+      if (hour < 11) mealType = "breakfast";
+      else if (hour >= 11 && hour < 15) mealType = "lunch";
+      else if (hour >= 15 && hour < 18) mealType = "snacks";
+      else mealType = "dinner";
+
+      const baseCal =
+        Number(product.nutritionPer100g?.calories ?? product.nutriments?.energy) || 150;
+      const basePro =
+        Number(product.nutritionPer100g?.protein ?? product.nutriments?.protein) || 0;
+      const baseCarb =
+        Number(product.nutritionPer100g?.carbohydrates ?? product.nutriments?.carbohydrates) || 0;
+      const baseFat =
+        Number(product.nutritionPer100g?.totalFat ?? product.nutriments?.fat) || 0;
+
+      // Extract health verdict notes if available
+      let verdict = "neutral";
+      const notes = [];
+      if (assessment) {
+        if (assessment.ingredientAnalysis?.hasAllergenConflict) {
+          verdict = "alert";
+          notes.push("Contains declared allergens");
+        } else if (assessment.overallAssessment?.level === "high" || assessment.overallAssessment?.level === "caution") {
+          verdict = "caution";
+          notes.push("Exceeds personal thresholds");
+        } else {
+          verdict = "healthy";
+          notes.push("Healthy & Compatible");
+        }
+      }
+
+      const itemData = {
+        name: product.name || product.product_name || "Scanned Food",
+        brand: product.brand || "",
+        mealType,
+        servingSize: product.servingSize || `${activeServingGrams}g`,
+        quantity: 1,
+        calories: Math.round(baseCal),
+        protein: Math.round(basePro * 10) / 10,
+        carbs: Math.round(baseCarb * 10) / 10,
+        fat: Math.round(baseFat * 10) / 10,
+        source: "barcode",
+        sourceId: product.barcode,
+        imageUrl: product.imageUrl || product.image || "",
+        healthVerdict: verdict,
+        healthNotes: notes,
+      };
+
+      await foodLogService.addItem(today, itemData);
+      toast.success(`"${itemData.name}" logged to today's ${mealType.toUpperCase()}!`, {
+        icon: "🔥",
+      });
+    } catch (err) {
+      toast.error("Could not log scanned food to diary.");
+    } finally {
+      setIsLoggingFood(false);
+    }
+  };
 
   useEffect(() => {
     setImageFailed(false);
@@ -496,6 +564,17 @@ export default function ProductDetailsColumn({
                   <span>Scan Another</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={handleLogToFoodDiary}
+                disabled={isLoggingFood}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-black bg-[#FF922E] hover:bg-[#FF7A1A] transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                title="Log this food item to today's food diary"
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>{isLoggingFood ? "Logged!" : "Log to Diary"}</span>
+              </button>
 
               <button
                 type="button"

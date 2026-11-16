@@ -56,7 +56,13 @@ export const validateQuery = (schema) => (req, _res, next) => {
     return next(new ApiError(400, firstErrorMessage, formattedErrors));
   }
 
-  req.query = result.data;
+  try {
+    req.query = result.data;
+  } catch {
+    if (req.query && typeof req.query === "object") {
+      Object.assign(req.query, result.data);
+    }
+  }
   next();
 };
 

@@ -48,6 +48,7 @@ export const API_ENDPOINTS = {
   PRODUCT_HISTORY: `${API_BASE_URL}/products/history`,
   PRODUCT_FAVORITES: `${API_BASE_URL}/products/favorites`,
   PRODUCT_LABEL_ANALYSIS: `${API_BASE_URL}/products/label-analysis`,
+  FOOD_LOG: `${API_BASE_URL}/food-log`,
   PRODUCT_ASSESS: `${API_BASE_URL}/products/assess`,
   PRODUCT_EXTRACT_LABEL: `${API_BASE_URL}/products/extract-label`,
   PRODUCT_ASK_NUTRITION: `${API_BASE_URL}/products/ask-nutrition`,

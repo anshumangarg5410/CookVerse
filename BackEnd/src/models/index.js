@@ -7,6 +7,7 @@ import SavedProduct from "./SavedProduct.js";
 import ShoppingList from "./ShoppingList.js";
 import MealPlan from "./MealPlan.js";
 import Subscriber from "./Subscriber.js";
+import FoodLog from "./FoodLog.js";
 
 export {
   User,
@@ -18,6 +19,7 @@ export {
   ShoppingList,
   MealPlan,
   Subscriber,
+  FoodLog,
 };
 
 export default {
@@ -30,4 +32,5 @@ export default {
   ShoppingList,
   MealPlan,
   Subscriber,
+  FoodLog,
 };

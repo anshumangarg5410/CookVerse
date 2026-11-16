@@ -483,7 +483,75 @@ const STORAGE_KEYS = {
   CUSTOM_RECIPES: "cookverse_guest_custom_recipes",
   SCANS: "cookverse_guest_scans",
   GENERATED_RECIPES: "cookverse_guest_generated_recipes",
+  FOOD_LOG: "cookverse_guest_food_log",
 };
+
+export const DEMO_FOOD_LOG = [
+  {
+    _id: "demo-item-1",
+    name: "Rolled Oats with Berries & Chia",
+    brand: "CookVerse Pantry",
+    mealType: "breakfast",
+    servingSize: "1 bowl (250g)",
+    quantity: 1,
+    calories: 340,
+    protein: 12,
+    carbs: 58,
+    fat: 6,
+    source: "manual",
+    healthVerdict: "healthy",
+    healthNotes: ["High in soluble fiber", "100% Whole Grain"],
+    loggedAt: new Date().toISOString(),
+  },
+  {
+    _id: "demo-item-2",
+    name: "Mediterranean Grilled Chicken & Quinoa",
+    brand: "Chef's Plate",
+    mealType: "lunch",
+    servingSize: "1 plate (350g)",
+    quantity: 1,
+    calories: 520,
+    protein: 42,
+    carbs: 44,
+    fat: 16,
+    source: "custom_recipe",
+    healthVerdict: "healthy",
+    healthNotes: ["High Protein (42g)", "Heart-healthy fats"],
+    loggedAt: new Date().toISOString(),
+  },
+  {
+    _id: "demo-item-3",
+    name: "Greek Yogurt with Raw Honey",
+    brand: "Amul Greek",
+    mealType: "snacks",
+    servingSize: "1 cup (150g)",
+    quantity: 1,
+    calories: 180,
+    protein: 15,
+    carbs: 20,
+    fat: 4,
+    source: "barcode",
+    healthVerdict: "healthy",
+    healthNotes: ["Rich in probiotics", "Excellent calcium source"],
+    loggedAt: new Date().toISOString(),
+  },
+  {
+    _id: "demo-item-4",
+    name: "Baked Salmon with Steamed Asparagus",
+    brand: "Fresh Catch",
+    mealType: "dinner",
+    servingSize: "1 fillet + greens",
+    quantity: 1,
+    calories: 560,
+    protein: 40,
+    carbs: 12,
+    fat: 28,
+    source: "ai_recipe",
+    healthVerdict: "healthy",
+    healthNotes: ["Rich in Omega-3 fatty acids", "Low carb"],
+    loggedAt: new Date().toISOString(),
+  },
+];
 
 /**
  * Check whether the active session is a Guest session
@@ -882,6 +950,161 @@ export function generateGuestDemoRecipe(payload = {}) {
 }
 
 /**
+ * Food Log Operations in Guest Mode
+ */
+export function getGuestFoodLog(date = new Date().toISOString().slice(0, 10)) {
+  try {
+    let logsMap = {};
+    const stored = sessionStorage.getItem(STORAGE_KEYS.FOOD_LOG);
+    if (stored) {
+      logsMap = JSON.parse(stored);
+    }
+
+    if (!logsMap[date]) {
+      // Seed initial demo log for today if not yet created
+      logsMap[date] = [...DEMO_FOOD_LOG];
+      sessionStorage.setItem(STORAGE_KEYS.FOOD_LOG, JSON.stringify(logsMap));
+    }
+
+    const entries = logsMap[date] || [];
+    let totalCalories = 0;
+    let totalProtein = 0;
+    let totalCarbs = 0;
+    let totalFat = 0;
+
+    const meals = {
+      breakfast: { calories: 0, protein: 0, carbs: 0, fat: 0, itemsCount: 0 },
+      lunch: { calories: 0, protein: 0, carbs: 0, fat: 0, itemsCount: 0 },
+      snacks: { calories: 0, protein: 0, carbs: 0, fat: 0, itemsCount: 0 },
+      dinner: { calories: 0, protein: 0, carbs: 0, fat: 0, itemsCount: 0 },
+    };
+
+    for (const e of entries) {
+      const cal = Number(e.calories) || 0;
+      const pro = Number(e.protein) || 0;
+      const carb = Number(e.carbs) || 0;
+      const fat = Number(e.fat) || 0;
+      const m = e.mealType || "snacks";
+
+      totalCalories += cal;
+      totalProtein += pro;
+      totalCarbs += carb;
+      totalFat += fat;
+
+      if (meals[m]) {
+        meals[m].calories += cal;
+        meals[m].protein += pro;
+        meals[m].carbs += carb;
+        meals[m].fat += fat;
+        meals[m].itemsCount += 1;
+      }
+    }
+
+    const targets = {
+      dailyCalories: 2000,
+      proteinGrams: 130,
+      carbsGrams: 220,
+      fatGrams: 65,
+    };
+
+    const remainingCalories = Math.max(0, targets.dailyCalories - totalCalories);
+    const calorieProgressPercent = Math.min(
+      100,
+      Math.round((totalCalories / targets.dailyCalories) * 100)
+    );
+
+    return {
+      success: true,
+      data: {
+        date,
+        entries,
+        summary: {
+          totalCalories: Math.round(totalCalories),
+          totalProtein: Math.round(totalProtein * 10) / 10,
+          totalCarbs: Math.round(totalCarbs * 10) / 10,
+          totalFat: Math.round(totalFat * 10) / 10,
+          meals,
+        },
+        targets,
+        remainingCalories,
+        calorieProgressPercent,
+      },
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+export function addGuestFoodLogItem(date, item) {
+  try {
+    let logsMap = {};
+    const stored = sessionStorage.getItem(STORAGE_KEYS.FOOD_LOG);
+    if (stored) {
+      logsMap = JSON.parse(stored);
+    }
+
+    if (!logsMap[date]) {
+      logsMap[date] = [];
+    }
+
+    const newItem = {
+      ...item,
+      _id: "guest-food-" + Date.now(),
+      loggedAt: new Date().toISOString(),
+    };
+
+    logsMap[date] = [newItem, ...logsMap[date]];
+    sessionStorage.setItem(STORAGE_KEYS.FOOD_LOG, JSON.stringify(logsMap));
+
+    return getGuestFoodLog(date);
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+export function deleteGuestFoodLogItem(date, itemId) {
+  try {
+    let logsMap = {};
+    const stored = sessionStorage.getItem(STORAGE_KEYS.FOOD_LOG);
+    if (stored) {
+      logsMap = JSON.parse(stored);
+    }
+
+    if (logsMap[date]) {
+      logsMap[date] = logsMap[date].filter(
+        (e) => String(e._id) !== String(itemId)
+      );
+      sessionStorage.setItem(STORAGE_KEYS.FOOD_LOG, JSON.stringify(logsMap));
+    }
+
+    return getGuestFoodLog(date);
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+export function updateGuestFoodLogItem(date, itemId, updateData) {
+  try {
+    let logsMap = {};
+    const stored = sessionStorage.getItem(STORAGE_KEYS.FOOD_LOG);
+    if (stored) {
+      logsMap = JSON.parse(stored);
+    }
+
+    if (logsMap[date]) {
+      logsMap[date] = logsMap[date].map((e) =>
+        String(e._id) === String(itemId) ? { ...e, ...updateData } : e
+      );
+      sessionStorage.setItem(STORAGE_KEYS.FOOD_LOG, JSON.stringify(logsMap));
+    }
+
+    return getGuestFoodLog(date);
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+/**
  * Clear guest session state completely
  */
 export function clearGuestSession() {
@@ -893,6 +1116,7 @@ export function clearGuestSession() {
     sessionStorage.removeItem(STORAGE_KEYS.CUSTOM_RECIPES);
     sessionStorage.removeItem(STORAGE_KEYS.SCANS);
     sessionStorage.removeItem(STORAGE_KEYS.GENERATED_RECIPES);
+    sessionStorage.removeItem(STORAGE_KEYS.FOOD_LOG);
     localStorage.removeItem(STORAGE_KEYS.IS_GUEST);
   } catch (err) {
     console.warn("Could not clear guest session storage:", err);

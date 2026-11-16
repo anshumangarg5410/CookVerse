@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { getRecipeImage } from "./recipeAssets";
+import foodLogService from "../../services/foodLogService";
+import { toast } from "sonner";
 
 export default function RecipeDetailModal({
   recipe,
@@ -38,7 +40,58 @@ export default function RecipeDetailModal({
     }));
   };
 
-  const recipeImgSrc = getRecipeImage(recipe);
+  const [isLogging, setIsLogging] = useState(false);
+
+  const handleQuickLog = async () => {
+    if (isLogging) return;
+    setIsLogging(true);
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const servings = Number(recipe.servings) || 1;
+      const totalCal =
+        Number(recipe.nutritionalInformation?.calories ?? recipe.calories) || 350;
+      const totalPro =
+        Number(recipe.nutritionalInformation?.protein ?? recipe.protein) || 12;
+      const totalCarbs =
+        Number(recipe.nutritionalInformation?.carbohydrates ?? recipe.carbs) || 35;
+      const totalFat =
+        Number(recipe.nutritionalInformation?.fat ?? recipe.fat) || 10;
+
+      // Guess meal category based on current hour:
+      const hour = new Date().getHours();
+      let mealType = "lunch";
+      if (hour < 11) mealType = "breakfast";
+      else if (hour >= 11 && hour < 15) mealType = "lunch";
+      else if (hour >= 15 && hour < 18) mealType = "snacks";
+      else mealType = "dinner";
+
+      const itemData = {
+        name: recipe.title || recipe.name || "Recipe",
+        brand: "CookVerse Recipe",
+        mealType,
+        servingSize: `1 serving (of ${servings})`,
+        quantity: 1,
+        calories: Math.round(totalCal / servings),
+        protein: Math.round((totalPro / servings) * 10) / 10,
+        carbs: Math.round((totalCarbs / servings) * 10) / 10,
+        fat: Math.round((totalFat / servings) * 10) / 10,
+        source: recipe.isAI ? "ai_recipe" : "custom_recipe",
+        sourceId: String(recipe.id || recipe.recipeId || ""),
+        imageUrl: recipe.image || recipe.imageUrl || "",
+        healthVerdict: "healthy",
+        healthNotes: ["Nutritionally balanced home-cooked dish"],
+      };
+
+      await foodLogService.addItem(today, itemData);
+      toast.success(`"${itemData.name}" logged to today's ${mealType.toUpperCase()}!`, {
+        icon: "🔥",
+      });
+    } catch (err) {
+      toast.error("Could not log to food diary.");
+    } finally {
+      setIsLogging(false);
+    }
+  };
 
   // Instructions format: array of step objects or raw string
   const rawInstructions = recipe.rawInstructions || (typeof recipe.instructions === "string" ? recipe.instructions : "");
@@ -83,6 +136,17 @@ export default function RecipeDetailModal({
             </button>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleQuickLog}
+                disabled={isLogging}
+                className="px-3.5 py-2 rounded-full bg-[#FF922E] hover:bg-[#FF7A1A] text-black font-extrabold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-md disabled:opacity-50"
+                title="Log to today's Food Diary"
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>{isLogging ? "Logged!" : "Log to Diary"}</span>
+              </button>
+
               {recipe.isUserCreated && onEdit && (
                 <button
                   type="button"

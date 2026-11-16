@@ -54,26 +54,25 @@ export default function DashboardSidebar({ mobileOpen = false, onCloseMobile }) 
     };
   }, []);
 
-  // Section A: Main Menu
+  // Section A: Tracking & Discovery (Main Menu)
   const mainMenu = [
     { id: "dashboard", name: "Dashboard", path: "/dashboard", icon: Home },
+    { id: "food-scanner", name: "Food Scanner", path: "/ingredient-scanner", icon: ScanLine },
     { id: "ai-recipes", name: "AI Recipes", path: "/recipes", icon: Sparkles },
-    { id: "my-recipes", name: "My Recipes", path: "/cookbook", icon: CookingPot },
+    { id: "my-recipes", name: "My Recipes", path: "/my-recipes", icon: CookingPot },
+    { id: "saved-recipes", name: "Saved Recipes", path: "/saved-recipes", icon: Heart },
     { id: "meal-planner", name: "Meal Planner", path: "/meal-planner", icon: Calendar },
-    { id: "ingredient-scanner", name: "Ingredient Scanner", path: "/ingredient-scanner", icon: ScanLine },
     { id: "nutrition", name: "Nutrition Insights", path: "/nutrition", icon: Leaf },
-    { id: "diet-planner", name: "AI Diet Planner", path: "/diet-planner", icon: BarChart2 },
   ];
 
-  // Section B: My Collection
+  // Section B: Collection & Extras
   const myCollection = [
-    { id: "saved-recipes", name: "Saved Recipes", path: "/saved-recipes", icon: Heart },
     { id: "shopping-list", name: "Shopping List", path: "/shopping-list", icon: ShoppingCart },
   ];
 
   // Section C: Account
   const accountMenu = [
-    { id: "settings", name: "Settings", path: "/settings", icon: Settings },
+    { id: "settings", name: "Settings & Profile", path: "/settings", icon: Settings },
   ];
 
   const isGuest = Boolean(user?.isGuest);

@@ -13,6 +13,7 @@ import scannerRoutes from "./routes/scannerRoutes.js";
 import newsletterRoutes from "./routes/newsletter.routes.js";
 import supportRoutes from "./routes/support.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
+import foodLogRoutes from "./routes/foodLog.routes.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.middleware.js";
 import { globalApiRateLimiter } from "./middleware/rateLimit.middleware.js";
 
@@ -126,6 +127,7 @@ app.use("/api/scanner", scannerRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/support", supportRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/food-log", foodLogRoutes);
 
 // 7. Not Found (404) & Centralized Error Handlers
 app.use(notFoundHandler);
