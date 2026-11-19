@@ -28,6 +28,8 @@ import {
   Star,
   Layers,
   Heart,
+  ShieldAlert,
+  Sparkles,
 } from "lucide-react-native";
 
 import { useTheme } from "../context/ThemeContext";
@@ -43,6 +45,7 @@ import {
   SettingsLogoutButton,
   SettingsModals,
   ModalType,
+  IngredientExclusionsModal,
 } from "./settings";
 
 const IMG_DECOR_LEAVES = require("../assets/images/settings/settings-decorative-leaves.png");
@@ -59,6 +62,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { currentUser, updateUserPreferences } = useAuth();
 
   const [activeModal, setActiveModal] = useState<ModalType>("none");
+  const [isExclusionsModalVisible, setIsExclusionsModalVisible] = useState(false);
 
   // Notification switches
   const [recipeRecs, setRecipeRecs] = useState(
@@ -133,8 +137,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             icon={<User size={18} color={colors.primary} strokeWidth={2.4} />}
             label="Edit Profile & Preferences"
             subtitle="Manage your personal details, dietary choices and health goals."
-            showDivider={false}
+            showDivider={true}
             onPress={() => router.push("/edit-profile")}
+          />
+          <SettingsRow
+            icon={<ShieldAlert size={18} color="#EF4444" strokeWidth={2.4} />}
+            label="AI Ingredient Exclusions"
+            subtitle="Exclude sugar, palm oil, or allergens. AI flags all hidden aliases."
+            showDivider={false}
+            onPress={() => setIsExclusionsModalVisible(true)}
           />
         </SettingsSection>
 
@@ -298,6 +309,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <SettingsModals
         activeModal={activeModal}
         onClose={() => setActiveModal("none")}
+      />
+
+      <IngredientExclusionsModal
+        visible={isExclusionsModalVisible}
+        onClose={() => setIsExclusionsModalVisible(false)}
       />
     </SafeAreaView>
   );

@@ -25,6 +25,7 @@ import {
   CookingTipCard,
   ContinueCookingSection,
   HomeScanActionGrid,
+  DailyCalorieSummaryCard,
 } from "../../components/home";
 import { HomeRecipeItem } from "../../components/home/RecipeCardItem";
 
@@ -217,6 +218,9 @@ export default function HomeScreen() {
 
         {/* 2. PERSONALIZED HERO WITH CHEF ROBOT */}
         <HomeHero />
+
+        {/* 2B. DAILY CALORIE COUNTER & FOOD TRACKING DASHBOARD */}
+        <DailyCalorieSummaryCard />
 
         {/* 3. AI RECIPE SEARCH */}
         <AIRecipeSearch onSearchSubmit={handleSearchSubmit} />

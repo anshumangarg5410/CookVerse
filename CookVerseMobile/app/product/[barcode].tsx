@@ -10,6 +10,7 @@ import {
   Share,
   Dimensions,
   Animated,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -33,12 +34,16 @@ import {
   Tag,
   FileText,
   RotateCcw,
+  Utensils,
+  Bot,
 } from "lucide-react-native";
 
 import { useTheme } from "../../context/ThemeContext";
 import { productService } from "../../services/productService";
+import { foodLogService } from "../../services/foodLogService";
 import { ScannedProduct } from "../../types";
 import IngredientDecoderMobile from "../../components/scanner/IngredientDecoderMobile";
+import NutritionAiModal from "../../components/scanner/NutritionAiModal";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -59,6 +64,8 @@ export default function ProductDetailsScreen() {
   const [servingMode, setServingMode] = useState<"serving" | "100g">("serving");
   const [activeServingGrams, setActiveServingGrams] = useState<number>(100);
   const [assessment, setAssessment] = useState<any>(null);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isLoggingFood, setIsLoggingFood] = useState(false);
 
   // Animated transition
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -149,6 +156,64 @@ export default function ProductDetailsScreen() {
     setTimeout(() => {
       setIsCopied(false);
     }, 2000);
+  };
+
+  const handleLogFood = async (mealType: "breakfast" | "lunch" | "snacks" | "dinner" = "snacks") => {
+    if (!product || isLoggingFood) return;
+
+    setIsLoggingFood(true);
+    const today = new Date().toISOString().slice(0, 10);
+    const baseCal = displayCalories ?? 100;
+    const basePro = displayProtein ?? 0;
+    const baseCarb = displayCarbs ?? 0;
+    const baseFat = displayFat ?? 0;
+
+    const itemData = {
+      name: product.name || product.productName || "Scanned Product",
+      brand: product.brand || undefined,
+      mealType,
+      servingSize: product.servingSize || `${activeServingGrams}g`,
+      quantity: 1,
+      calories: Math.round(Number(baseCal)),
+      protein: Math.round(Number(basePro) * 10) / 10,
+      carbs: Math.round(Number(baseCarb) * 10) / 10,
+      fat: Math.round(Number(baseFat) * 10) / 10,
+      source: "barcode" as const,
+      sourceId: product.barcode,
+      imageUrl: product.imageUrl || undefined,
+      healthVerdict: assessment?.healthVerdict?.status || undefined,
+      healthNotes: assessment?.healthVerdict?.verdictReason || undefined,
+    };
+
+    try {
+      const res = await foodLogService.addItem(today, itemData);
+      if (res.success) {
+        Alert.alert(
+          "Logged to Diary!",
+          `"${itemData.name}" has been logged to today's ${mealType.toUpperCase()} (${itemData.calories} kcal).`
+        );
+      } else {
+        Alert.alert("Notice", res.message || "Failed to log food to diary.");
+      }
+    } catch {
+      Alert.alert("Notice", "Could not log food to diary.");
+    } finally {
+      setIsLoggingFood(false);
+    }
+  };
+
+  const promptMealSlotAndLog = () => {
+    Alert.alert(
+      "Log to Food Diary",
+      `Add "${product?.name}" to which meal?`,
+      [
+        { text: "Breakfast", onPress: () => handleLogFood("breakfast") },
+        { text: "Lunch", onPress: () => handleLogFood("lunch") },
+        { text: "Snacks", onPress: () => handleLogFood("snacks") },
+        { text: "Dinner", onPress: () => handleLogFood("dinner") },
+        { text: "Cancel", style: "cancel" },
+      ]
+    );
   };
 
   // ─────────────────────────────────────────────────────────────
@@ -294,6 +359,29 @@ export default function ProductDetailsScreen() {
         </TouchableOpacity>
 
         <View style={styles.headerRightActions}>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => setIsAiModalOpen(true)}
+            style={[
+              styles.headerAiBtn,
+              {
+                backgroundColor: isDark ? "rgba(168, 85, 247, 0.15)" : "#F3E8FF",
+                borderColor: isDark ? "rgba(168, 85, 247, 0.3)" : "#E9D5FF",
+              },
+            ]}
+          >
+            <Sparkles size={14} color="#A855F7" />
+            <Text style={styles.headerAiBtnText}>Ask AI</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={promptMealSlotAndLog}
+            style={[styles.headerIconBtn, { backgroundColor: isDark ? "#1E1A17" : "#F4ECE1" }]}
+          >
+            <Utensils size={16} color={colors.primary} />
+          </TouchableOpacity>
+
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={handleShare}
@@ -492,6 +580,99 @@ export default function ProductDetailsScreen() {
                 </Text>
               </View>
             </View>
+
+            {/* ── PROMINENT HEALTHY / UNHEALTHY CLASSIFICATION CARD ── */}
+            {assessment?.healthVerdict && (
+              <View
+                style={[
+                  styles.verdictCard,
+                  {
+                    backgroundColor:
+                      assessment.healthVerdict.status === "unhealthy"
+                        ? isDark
+                          ? "rgba(239, 68, 68, 0.16)"
+                          : "#FEE2E2"
+                        : assessment.healthVerdict.status === "caution"
+                        ? isDark
+                          ? "rgba(245, 158, 11, 0.16)"
+                          : "#FEF3C7"
+                        : isDark
+                        ? "rgba(16, 185, 129, 0.16)"
+                        : "#DCFCE7",
+                    borderColor:
+                      assessment.healthVerdict.status === "unhealthy"
+                        ? "rgba(239, 68, 68, 0.45)"
+                        : assessment.healthVerdict.status === "caution"
+                        ? "rgba(245, 158, 11, 0.45)"
+                        : "rgba(16, 185, 129, 0.45)",
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.verdictIconWrap,
+                    {
+                      backgroundColor:
+                        assessment.healthVerdict.status === "unhealthy"
+                          ? "#EF4444"
+                          : assessment.healthVerdict.status === "caution"
+                          ? "#F59E0B"
+                          : "#10B981",
+                    },
+                  ]}
+                >
+                  {assessment.healthVerdict.status === "unhealthy" || assessment.healthVerdict.status === "caution" ? (
+                    <AlertTriangle size={18} color="#FFFFFF" strokeWidth={2.5} />
+                  ) : (
+                    <Check size={18} color="#FFFFFF" strokeWidth={3} />
+                  )}
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <View style={styles.verdictTitleRow}>
+                    <Text
+                      style={[
+                        styles.verdictBadgeText,
+                        {
+                          color:
+                            assessment.healthVerdict.status === "unhealthy"
+                              ? isDark
+                                ? "#FCA5A5"
+                                : "#B91C1C"
+                              : assessment.healthVerdict.status === "caution"
+                              ? isDark
+                                ? "#FCD34D"
+                                : "#B45309"
+                              : isDark
+                              ? "#86EFAC"
+                              : "#15803D",
+                        },
+                      ]}
+                    >
+                      {assessment.healthVerdict.badgeText ||
+                        (assessment.healthVerdict.status === "unhealthy" ? "Unhealthy Item" : "Healthy Item")}
+                    </Text>
+
+                    {assessment.healthVerdict.score !== undefined && (
+                      <View style={styles.healthScorePill}>
+                        <Text style={styles.healthScoreText}>
+                          Score: {assessment.healthVerdict.score}/100
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <Text
+                    style={[
+                      styles.verdictReasonText,
+                      { color: isDark ? "rgba(255, 255, 255, 0.88)" : "#374151" },
+                    ]}
+                  >
+                    {assessment.healthVerdict.verdictReason || assessment.healthVerdict.summary}
+                  </Text>
+                </View>
+              </View>
+            )}
 
             <Text style={[styles.personalizedBannerSummary, { color: colors.textPrimary }]}>
               {assessment?.summary || "Evaluated against WHO & public health standards and your health profile."}
@@ -1333,17 +1514,51 @@ export default function ProductDetailsScreen() {
             </View>
           )}
 
-          {/* ── BOTTOM BUTTON: SCAN ANOTHER PRODUCT ── */}
-          <TouchableOpacity
-            activeOpacity={0.88}
-            onPress={() => router.back()}
-            style={[styles.bottomScanAnotherBtn, { backgroundColor: colors.primary }]}
-          >
-            <RotateCcw size={16} color="#FFFFFF" strokeWidth={2.4} />
-            <Text style={styles.bottomScanAnotherText}>Scan Another Product</Text>
-          </TouchableOpacity>
+          {/* ── BOTTOM ACTIONS: LOG TO DIARY & SCAN ANOTHER ── */}
+          <View style={styles.bottomButtonsRow}>
+            <TouchableOpacity
+              activeOpacity={0.88}
+              onPress={promptMealSlotAndLog}
+              disabled={isLoggingFood}
+              style={[
+                styles.bottomLogDiaryBtn,
+                {
+                  backgroundColor: isDark ? "rgba(255, 146, 46, 0.15)" : "#FFF7ED",
+                  borderColor: isDark ? "rgba(255, 146, 46, 0.35)" : "#FFEDD5",
+                },
+              ]}
+            >
+              {isLoggingFood ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <>
+                  <Utensils size={16} color={colors.primary} strokeWidth={2.4} />
+                  <Text style={[styles.bottomLogDiaryText, { color: colors.primary }]}>
+                    Log to Food Diary
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.88}
+              onPress={() => router.back()}
+              style={[styles.bottomScanAnotherBtn, { backgroundColor: colors.primary }]}
+            >
+              <RotateCcw size={16} color="#FFFFFF" strokeWidth={2.4} />
+              <Text style={styles.bottomScanAnotherText}>Scan Another</Text>
+            </TouchableOpacity>
+          </View>
         </Animated.View>
       </ScrollView>
+
+      {/* ── AI NUTRITIONIST ASSISTANT MODAL ── */}
+      <NutritionAiModal
+        visible={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        product={product}
+        healthGoals={assessment?.userGoals || []}
+      />
     </SafeAreaView>
   );
 }
@@ -1369,6 +1584,20 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
+  },
+  headerAiBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    height: 38,
+    paddingHorizontal: 12,
+    borderRadius: 19,
+    borderWidth: 1,
+  },
+  headerAiBtnText: {
+    color: "#A855F7",
+    fontSize: 12.5,
+    fontWeight: "700",
   },
   headerRightActions: {
     flexDirection: "row",
@@ -1845,6 +2074,71 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
+  // Healthy / Unhealthy Verdict Card
+  verdictCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+    padding: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  verdictIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  verdictTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  verdictBadgeText: {
+    fontSize: 13.5,
+    fontWeight: "800",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  healthScorePill: {
+    backgroundColor: "rgba(0, 0, 0, 0.25)",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  healthScoreText: {
+    fontSize: 10.5,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  verdictReasonText: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+
+  // Bottom Buttons
+  bottomButtonsRow: {
+    gap: 10,
+    marginTop: 14,
+  },
+  bottomLogDiaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 14,
+    borderRadius: 24,
+    gap: 8,
+    borderWidth: 1.5,
+  },
+  bottomLogDiaryText: {
+    fontSize: 14.5,
+    fontWeight: "800",
+  },
+
   // Scan Another CTA
   bottomScanAnotherBtn: {
     flexDirection: "row",
@@ -1853,7 +2147,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 24,
     gap: 8,
-    marginTop: 10,
     shadowColor: "#FF7200",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,

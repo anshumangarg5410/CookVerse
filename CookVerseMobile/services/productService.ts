@@ -212,16 +212,30 @@ export const productService = {
    * Ask AI nutrition question regarding a scanned product
    */
   async askProductNutrition(params: {
+    product?: any;
+    userQuestion?: string;
+    question?: string;
     barcode?: string;
-    productName: string;
-    question: string;
+    productName?: string;
     productSummary?: any;
     assessment?: any;
+    healthGoals?: string[];
   }): Promise<any> {
     try {
+      const payload = {
+        product: params.product || {
+          barcode: params.barcode,
+          name: params.productName,
+          productName: params.productName,
+          ...params.productSummary,
+        },
+        userQuestion: params.userQuestion || params.question || "Analyze this food product's nutrition and ingredients.",
+        healthGoals: params.healthGoals || [],
+      };
+
       const res = await authenticatedMobileFetch(API_ENDPOINTS.PRODUCT_ASK_NUTRITION, {
         method: "POST",
-        body: JSON.stringify(params),
+        body: JSON.stringify(payload),
       });
       if (res.ok) {
         return await res.json();
@@ -230,6 +244,91 @@ export const productService = {
       throw new Error(err?.message || "Failed to get AI answer");
     } catch (err) {
       console.warn("[productService] askProductNutrition failed:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Add an ingredient exclusion with AI alias expansion
+   */
+  async addExcludedIngredient(ingredientName: string): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.NUTRITION_EXCLUSIONS, {
+        method: "POST",
+        body: JSON.stringify({ ingredientName }),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      const err = await res.json().catch(() => null);
+      throw new Error(err?.message || "Failed to add ingredient exclusion");
+    } catch (err) {
+      console.warn("[productService] addExcludedIngredient failed:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Remove an ingredient exclusion rule
+   */
+  async removeExcludedIngredient(name: string): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(
+        `${API_ENDPOINTS.NUTRITION_EXCLUSIONS}/${encodeURIComponent(name)}`,
+        {
+          method: "DELETE",
+        }
+      );
+      if (res.ok) {
+        return await res.json();
+      }
+      const err = await res.json().catch(() => null);
+      throw new Error(err?.message || "Failed to delete ingredient exclusion");
+    } catch (err) {
+      console.warn("[productService] removeExcludedIngredient failed:", err);
+      throw err;
+    }
+  },
+
+  /**
+   * Expand ingredient exclusion using AI
+   */
+  async expandIngredientExclusion(ingredientName: string): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.AI_EXPAND_EXCLUSIONS, {
+        method: "POST",
+        body: JSON.stringify({ ingredientName }),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      return { success: false, aliases: [] };
+    } catch (err) {
+      console.warn("[productService] expandIngredientExclusion failed:", err);
+      return { success: false, aliases: [] };
+    }
+  },
+
+  /**
+   * Estimate food nutrition using Gemini AI
+   */
+  async estimateFoodNutrition(params: {
+    foodName: string;
+    servingSize?: string;
+    brand?: string;
+  }): Promise<any> {
+    try {
+      const res = await authenticatedMobileFetch(API_ENDPOINTS.AI_ESTIMATE_NUTRITION, {
+        method: "POST",
+        body: JSON.stringify(params),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      const err = await res.json().catch(() => null);
+      throw new Error(err?.message || "Failed to estimate food nutrition");
+    } catch (err) {
+      console.warn("[productService] estimateFoodNutrition failed:", err);
       throw err;
     }
   },
