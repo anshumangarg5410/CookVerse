@@ -1,496 +1,412 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Calendar,
-  ArrowLeft,
-  Bell,
-  Heart,
-  Sparkles,
-  Clock,
-  Apple,
-  ChefHat,
-  CheckCircle2,
-  Utensils,
-  X,
-  Mail,
-  Zap,
-  ShoppingBag,
-} from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 
-// ── 4 Feature Preview Cards (per specifications) ──
-const FEATURE_PREVIEWS = [
-  {
-    id: "smart-planning",
-    title: "Smart Planning",
-    subtitle: "Plan your meals for the week.",
-    icon: Calendar,
-    color: "text-[#FF922E]",
-    badgeBg: "bg-[#FF922E]/15",
-    details:
-      "Intelligent 7-day culinary calendar with drag-and-drop scheduling for breakfast, lunch, dinner, and healthy snacks.",
-  },
-  {
-    id: "nutrition-tracking",
-    title: "Nutrition Tracking",
-    subtitle: "Keep track of your nutrition goals.",
-    icon: Apple,
-    color: "text-[#10B981]",
-    badgeBg: "bg-[#10B981]/15",
-    details:
-      "Automated macro and calorie balancing that dynamically adapts your plan to your daily protein and energy targets.",
-  },
-  {
-    id: "personalized",
-    title: "Personalized",
-    subtitle: "Discover meals based on your preferences.",
-    icon: Zap,
-    color: "text-[#F59E0B]",
-    badgeBg: "bg-[#F59E0B]/15",
-    details:
-      "AI recommendations tailored to your dietary restrictions, favorite cuisines, and household portion sizes.",
-  },
-  {
-    id: "save-time",
-    title: "Save Time",
-    subtitle: "Spend less time planning and more time cooking.",
-    icon: Clock,
-    color: "text-[#3B82F6]",
-    badgeBg: "bg-[#3B82F6]/15",
-    details:
-      "Smart grocery list compilation and batch prep recommendations to reclaim hours of cooking time every week.",
-  },
-];
+// Meal Planner Sub-components
+import MealPlannerHero from "../components/mealPlanner/MealPlannerHero";
+import PlanSettingsPanel from "../components/mealPlanner/PlanSettingsPanel";
+import PlannerTabs from "../components/mealPlanner/PlannerTabs";
+import WeeklyCalendar from "../components/mealPlanner/WeeklyCalendar";
+import DailyNutritionOverview from "../components/mealPlanner/DailyNutritionOverview";
+import PlansLibraryTab from "../components/mealPlanner/PlansLibraryTab";
+import SavedPlansTab from "../components/mealPlanner/SavedPlansTab";
+import EmailHistoryTab from "../components/mealPlanner/EmailHistoryTab";
+import MealQuickActions from "../components/mealPlanner/MealQuickActions";
+
+// Interactive Modals
+import AddMealFoodModal from "../components/mealPlanner/AddMealFoodModal";
+import HowItWorksModal from "../components/mealPlanner/HowItWorksModal";
+import GrocerySyncModal from "../components/mealPlanner/GrocerySyncModal";
+import SmartRemindersModal from "../components/mealPlanner/SmartRemindersModal";
+import ExportPlanModal from "../components/mealPlanner/ExportPlanModal";
+import CustomizeTargetsModal from "../components/mealPlanner/CustomizeTargetsModal";
+
+// Data Models
+import {
+  INITIAL_WEEKLY_DAYS,
+  INITIAL_WEEKLY_PLAN,
+  DEFAULT_EMAIL_SETTINGS,
+  SAVED_PLANS_MOCK,
+  EMAIL_HISTORY_MOCK,
+} from "../components/mealPlanner/defaultMealPlanData";
+
+const STORAGE_KEY = "cookverse_meal_plan_state_v2";
 
 export default function MealPlannerPage() {
   const { isDark } = useTheme();
   const { user } = useAuth();
-  const navigate = useNavigate();
 
-  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
-  const [notifyEmail, setNotifyEmail] = useState(user?.email || "");
-  const [isSubscribed, setIsSubscribed] = useState(false);
-  const [selectedFeature, setSelectedFeature] = useState(null);
+  // Active Tab: "my-plan" | "plans-library" | "saved-plans" | "email-history"
+  const [activeTab, setActiveTab] = useState("my-plan");
 
-  const handleNotifySubmit = (e) => {
-    e.preventDefault();
-    if (!notifyEmail.trim()) {
-      toast.error("Please enter a valid email address.");
-      return;
+  // Calendar & Day Selection (default "wed" matching reference design)
+  const [selectedDayId, setSelectedDayId] = useState("wed");
+  const [weekOffset, setWeekOffset] = useState(0);
+
+  // Meal Plan State
+  const [weeklyPlan, setWeeklyPlan] = useState(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.weeklyPlan) return parsed.weeklyPlan;
+      }
+    } catch {}
+    return INITIAL_WEEKLY_PLAN;
+  });
+
+  // Email Settings State
+  const [emailSettings, setEmailSettings] = useState(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.emailSettings) return parsed.emailSettings;
+      }
+    } catch {}
+    return {
+      ...DEFAULT_EMAIL_SETTINGS,
+      sendToEmail: user?.email || DEFAULT_EMAIL_SETTINGS.sendToEmail,
+    };
+  });
+
+  // Saved Plans & Email History
+  const [savedPlans, setSavedPlans] = useState(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.savedPlans) return parsed.savedPlans;
+      }
+    } catch {}
+    return SAVED_PLANS_MOCK;
+  });
+
+  const [emailHistory, setEmailHistory] = useState(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.emailHistory) return parsed.emailHistory;
+      }
+    } catch {}
+    return EMAIL_HISTORY_MOCK;
+  });
+
+  // Save changes to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          weeklyPlan,
+          emailSettings,
+          savedPlans,
+          emailHistory,
+        })
+      );
+    } catch (err) {
+      console.warn("Failed to persist meal planner state:", err);
     }
-    setIsSubscribed(true);
-    toast.success("You're on the early access list! We'll notify you as soon as Meal Planner is ready.", {
-      icon: "🎉",
-      duration: 4500,
+  }, [weeklyPlan, emailSettings, savedPlans, emailHistory]);
+
+  // Modal Controls
+  const [isAddFoodModalOpen, setIsAddFoodModalOpen] = useState(false);
+  const [targetMealSlotForAdd, setTargetMealSlotForAdd] = useState("breakfast");
+  const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
+  const [isGrocerySyncOpen, setIsGrocerySyncOpen] = useState(false);
+  const [isRemindersOpen, setIsRemindersOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
+
+  // Active Day Data
+  const currentDayData = weeklyPlan[selectedDayId] || INITIAL_WEEKLY_PLAN.wed;
+  const currentDayMeta =
+    INITIAL_WEEKLY_DAYS.find((d) => d.id === selectedDayId) || INITIAL_WEEKLY_DAYS[2];
+
+  // Week range label
+  const weekRangeLabel =
+    weekOffset === 0
+      ? "Nov 17 – Nov 23, 2026"
+      : weekOffset > 0
+      ? `Nov ${17 + weekOffset * 7} – Nov ${23 + weekOffset * 7}, 2026`
+      : `Nov ${17 + weekOffset * 7} – Nov ${23 + weekOffset * 7}, 2026`;
+
+  // Handlers for Meal Management
+  const handleOpenAddFood = (mealSlot) => {
+    setTargetMealSlotForAdd(mealSlot);
+    setIsAddFoodModalOpen(true);
+  };
+
+  const handleAddFoodItem = (mealSlot, newItem) => {
+    setWeeklyPlan((prev) => {
+      const day = prev[selectedDayId] || { meals: {} };
+      const currentList = day.meals?.[mealSlot] || [];
+      return {
+        ...prev,
+        [selectedDayId]: {
+          ...day,
+          meals: {
+            ...day.meals,
+            [mealSlot]: [...currentList, newItem],
+          },
+        },
+      };
     });
-    setIsNotifyModalOpen(false);
+  };
+
+  const handleRemoveFoodItem = (mealSlot, itemId) => {
+    setWeeklyPlan((prev) => {
+      const day = prev[selectedDayId];
+      if (!day || !day.meals) return prev;
+      const filtered = (day.meals[mealSlot] || []).filter((i) => i.id !== itemId);
+      return {
+        ...prev,
+        [selectedDayId]: {
+          ...day,
+          meals: {
+            ...day.meals,
+            [mealSlot]: filtered,
+          },
+        },
+      };
+    });
+    toast.info("Food item removed from plan.");
+  };
+
+  const handleViewRecipe = (item) => {
+    toast.info(`Viewing details for "${item.name}"`, {
+      description: `Nutritional breakdown: ${item.calories} kcal, P: ${item.protein}g, C: ${item.carbs}g, F: ${item.fat}g`,
+      duration: 3500,
+    });
+  };
+
+  // Create New Plan (Reset or Re-randomize plan)
+  const handleCreateNewPlan = () => {
+    setWeeklyPlan(INITIAL_WEEKLY_PLAN);
+    setActiveTab("my-plan");
+    setSelectedDayId("wed");
+    toast.success("New personalized meal plan created! 🌟", {
+      description: "Feel free to customize individual meals or apply a curated template.",
+      duration: 3500,
+    });
+  };
+
+  // Apply Template from Library
+  const handleApplyTemplate = (template) => {
+    setWeeklyPlan(INITIAL_WEEKLY_PLAN);
+    setActiveTab("my-plan");
+  };
+
+  // Load Saved Plan
+  const handleLoadSavedPlan = (plan) => {
+    setWeeklyPlan(INITIAL_WEEKLY_PLAN);
+    setActiveTab("my-plan");
+  };
+
+  const handleDeleteSavedPlan = (id) => {
+    setSavedPlans((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  // Save Settings from Settings Panel
+  const handleSaveSettings = (newSettings) => {
+    setEmailSettings(newSettings);
+  };
+
+  // Customize Targets Handler
+  const handleSaveTargets = ({ targetCalories, targetProtein, targetCarbs, targetFat, applyToAllDays }) => {
+    setWeeklyPlan((prev) => {
+      const updated = { ...prev };
+      if (applyToAllDays) {
+        INITIAL_WEEKLY_DAYS.forEach((d) => {
+          if (updated[d.id]) {
+            updated[d.id] = {
+              ...updated[d.id],
+              targetCalories,
+              targetProtein,
+              targetCarbs,
+              targetFat,
+            };
+          }
+        });
+      } else {
+        if (updated[selectedDayId]) {
+          updated[selectedDayId] = {
+            ...updated[selectedDayId],
+            targetCalories,
+            targetProtein,
+            targetCarbs,
+            targetFat,
+          };
+        }
+      }
+      return updated;
+    });
   };
 
   return (
     <DashboardLayout>
-      <div className="relative w-full max-w-7xl mx-auto py-2 sm:py-6">
-        {/* ── Main Hero Section Card ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className={`relative w-full rounded-3xl sm:rounded-[36px] border p-6 sm:p-10 lg:p-14 overflow-hidden transition-all duration-300 shadow-xl ${
-            isDark
-              ? "bg-gradient-to-br from-[#1C1611] via-[#16120D] to-[#120E0A] border-white/10 shadow-black/40"
-              : "bg-gradient-to-br from-[#FFFBF5] via-[#FFF5EB] to-[#FFEBD6] border-[#F2E5D5] shadow-orange-950/5"
-          }`}
-        >
-          {/* Subtle Ambient Radial Lighting */}
-          <div
-            className={`absolute top-0 right-1/4 w-[460px] h-[460px] rounded-full pointer-events-none blur-3xl opacity-30 ${
-              isDark ? "bg-[#FF922E]/10" : "bg-[#FF922E]/20"
-            }`}
-          />
-          <div
-            className={`absolute -bottom-24 -left-24 w-80 h-80 rounded-full pointer-events-none blur-3xl opacity-20 ${
-              isDark ? "bg-[#32D583]/5" : "bg-[#FFB067]/25"
-            }`}
-          />
+      <div className="relative w-full max-w-[1640px] mx-auto py-2 sm:py-4 space-y-6 sm:space-y-7">
+        {/* ── Main Two-Column Layout ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+          {/* ═══════════════════════════════════════════════════════
+              LEFT / CENTRAL COLUMN: Hero, Tabs, Plan, Quick Actions (8 Cols)
+             ═══════════════════════════════════════════════════════ */}
+          <div className="lg:col-span-8 xl:col-span-8 flex flex-col space-y-6 sm:space-y-7 min-w-0">
+            {/* ── 1. Hero Section ── */}
+            <MealPlannerHero
+              onCreateNewPlan={handleCreateNewPlan}
+              onHowItWorks={() => setIsHowItWorksOpen(true)}
+            />
 
-          {/* Decorative Floating Leaves (Matching Reference Art) */}
-          <div className="absolute top-12 left-1/3 w-3 h-3 rounded-full bg-[#10B981]/30 blur-[1px] pointer-events-none hidden sm:block" />
-          <div className="absolute bottom-16 left-12 w-4 h-4 rounded-full bg-[#FF922E]/20 blur-[1px] pointer-events-none hidden sm:block" />
+            {/* ── 2. Navigation Tabs (My Plan, Plans Library, Saved Plans, Email History) ── */}
+            <PlannerTabs activeTab={activeTab} onSelectTab={setActiveTab} />
 
-          {/* ── Two-Column Layout on Desktop ── */}
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* ── LEFT COLUMN: Text & Actions (7 Cols) ── */}
-            <div className="lg:col-span-7 flex flex-col items-start space-y-6 sm:space-y-7">
-              {/* Top Small Label / Badge */}
-              <div
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase transition-colors ${
-                  isDark
-                    ? "bg-[#FF922E]/15 border border-[#FF922E]/30 text-[#FF922E]"
-                    : "bg-[#FFF0E0] border border-[#FF922E]/35 text-[#E67E22] shadow-2xs"
-                }`}
-              >
-                <Calendar className="w-3.5 h-3.5 text-[#FF922E]" />
-                <span>MEAL PLANNER</span>
-              </div>
-
-              {/* Main Heading: "Meal Planner is in Progress" */}
-              <div className="space-y-1.5">
-                <h1
-                  className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] font-serif ${
-                    isDark ? "text-[#FFF8EF]" : "text-stone-900"
-                  }`}
+            {/* ── 3. Tab Contents ── */}
+            <AnimatePresence mode="wait">
+              {activeTab === "my-plan" && (
+                <motion.div
+                  key="my-plan"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.25 }}
+                  className="space-y-6"
                 >
-                  Meal Planner <br className="hidden sm:inline" />
-                  <span className="inline-flex items-baseline">
-                    is&nbsp;
-                    <span className="relative text-transparent bg-clip-text bg-gradient-to-r from-[#FF922E] to-[#FF7A00]">
-                      in Progress
-                      {/* Stylized Underline Glow */}
-                      <span className="absolute bottom-1 left-0 right-0 h-1 bg-[#FF922E]/25 rounded-full -z-10" />
-                    </span>
-                  </span>
-                </h1>
+                  {/* Weekly Calendar Card */}
+                  <div
+                    className={`rounded-3xl border p-5 sm:p-6 transition-all duration-300 shadow-xl ${
+                      isDark
+                        ? "bg-[#18130E] border-white/10 shadow-black/30"
+                        : "bg-white border-[#EFE6D9] shadow-orange-950/5"
+                    }`}
+                  >
+                    <WeeklyCalendar
+                      days={INITIAL_WEEKLY_DAYS}
+                      selectedDayId={selectedDayId}
+                      onSelectDay={setSelectedDayId}
+                      weekRangeLabel={weekRangeLabel}
+                      onPrevWeek={() => setWeekOffset((prev) => prev - 1)}
+                      onNextWeek={() => setWeekOffset((prev) => prev + 1)}
+                      onCustomize={() => setIsCustomizeOpen(true)}
+                    />
+                  </div>
 
-                {/* Supporting Text */}
-                <p
-                  className={`text-sm sm:text-base leading-relaxed max-w-xl pt-2 font-normal ${
-                    isDark ? "text-stone-300/85" : "text-stone-600"
-                  }`}
+                  {/* Daily Nutrition & 4 Meal Slots Card */}
+                  <DailyNutritionOverview
+                    dayData={currentDayData}
+                    dayTitle={currentDayMeta.fullDate}
+                    onOpenAddFood={handleOpenAddFood}
+                    onRemoveFood={handleRemoveFoodItem}
+                    onViewRecipe={handleViewRecipe}
+                  />
+
+                  {/* Quick Actions (Auto Grocery Sync, Smart Reminders, Export Plan) */}
+                  <MealQuickActions
+                    onGrocerySync={() => setIsGrocerySyncOpen(true)}
+                    onSmartReminders={() => setIsRemindersOpen(true)}
+                    onExportPlan={() => setIsExportOpen(true)}
+                  />
+                </motion.div>
+              )}
+
+              {activeTab === "plans-library" && (
+                <motion.div
+                  key="plans-library"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.25 }}
                 >
-                  We're working hard to bring you a smart and personalized meal planning
-                  experience. Soon, you'll be able to plan your meals, track your
-                  nutrition, and stay on top of your health goals.
-                </p>
-              </div>
+                  <PlansLibraryTab onApplyTemplate={handleApplyTemplate} />
+                </motion.div>
+              )}
 
-              {/* ── Feature Preview Cards (4 Compact Columns) ── */}
-              <div
-                className={`w-full rounded-2xl sm:rounded-3xl p-3 sm:p-4 border grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 transition-colors ${
-                  isDark
-                    ? "bg-[#18130E]/80 border-white/10"
-                    : "bg-white/85 border-[#EFE6D9] shadow-xs"
-                }`}
-              >
-                {FEATURE_PREVIEWS.map((card) => {
-                  const Icon = card.icon;
-                  return (
-                    <button
-                      key={card.id}
-                      type="button"
-                      onClick={() => setSelectedFeature(card)}
-                      className={`text-left p-2.5 sm:p-3 rounded-xl sm:rounded-2xl transition-all duration-200 group cursor-pointer ${
-                        isDark
-                          ? "hover:bg-white/5 active:bg-white/10"
-                          : "hover:bg-[#FFF8F0] active:bg-[#FFF0E0]"
-                      }`}
-                    >
-                      <div
-                        className={`w-8 h-8 rounded-xl ${card.badgeBg} flex items-center justify-center mb-2 transition-transform duration-200 group-hover:scale-110`}
-                      >
-                        <Icon className={`w-4 h-4 ${card.color}`} />
-                      </div>
-                      <h2
-                        className={`text-xs font-bold tracking-tight line-clamp-1 ${
-                          isDark ? "text-stone-200" : "text-stone-800"
-                        }`}
-                      >
-                        {card.title}
-                      </h2>
-                      <p
-                        className={`text-[11px] leading-tight line-clamp-2 mt-0.5 ${
-                          isDark ? "text-stone-400" : "text-stone-500"
-                        }`}
-                      >
-                        {card.subtitle}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* ── Primary Action Area ── */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 pt-1 w-full sm:w-auto">
-                {/* Primary Button: Back to Dashboard (per Section 6 specifications) */}
-                <Link
-                  to="/dashboard"
-                  className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#FF922E] hover:bg-[#E67E22] active:scale-[0.98] text-white font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all duration-200 cursor-pointer w-full sm:w-auto"
+              {activeTab === "saved-plans" && (
+                <motion.div
+                  key="saved-plans"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.25 }}
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Back to Dashboard</span>
-                </Link>
+                  <SavedPlansTab
+                    savedPlans={savedPlans}
+                    onLoadSavedPlan={handleLoadSavedPlan}
+                    onDeleteSavedPlan={handleDeleteSavedPlan}
+                  />
+                </motion.div>
+              )}
 
-                {/* Secondary Action: Get Notified (Matching Reference Screenshot) */}
-                <button
-                  type="button"
-                  onClick={() => setIsNotifyModalOpen(true)}
-                  className={`flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-xs sm:text-sm border transition-all duration-200 cursor-pointer w-full sm:w-auto ${
-                    isDark
-                      ? "bg-white/5 hover:bg-white/10 text-stone-200 border-white/10"
-                      : "bg-white/90 hover:bg-white text-stone-700 hover:text-stone-900 border-[#E5D7C7] shadow-2xs"
-                  }`}
+              {activeTab === "email-history" && (
+                <motion.div
+                  key="email-history"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.25 }}
                 >
-                  <Bell className="w-4 h-4 text-[#FF922E]" />
-                  <span>{isSubscribed ? "Subscribed ✓" : "Get Notified"}</span>
-                </button>
-              </div>
-
-              {/* Reassuring Message (per Section 6 specifications) */}
-              <p
-                className={`text-xs flex items-center gap-1.5 font-medium ${
-                  isDark ? "text-stone-400" : "text-stone-500"
-                }`}
-              >
-                <span>Stay tuned for something delicious! 🍽️</span>
-                <span className="hidden sm:inline opacity-40">•</span>
-                <span className="hidden sm:inline">We'll let you know as soon as it's ready!</span>
-              </p>
-            </div>
-
-            {/* ── RIGHT COLUMN: Chef Robot Illustration (5 Cols) ── */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center relative">
-              {/* Cute Floating "Healthy Meals Happy You! 🧡" Speech Bubble */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className={`absolute -top-3 sm:-top-5 right-2 sm:right-6 z-20 px-3.5 py-1.5 rounded-2xl border shadow-lg backdrop-blur-md select-none pointer-events-none flex items-center gap-1.5 text-xs font-bold transition-all ${
-                  isDark
-                    ? "bg-[#1F1812]/90 border-white/15 text-[#FFF8EF] shadow-black/50"
-                    : "bg-white/95 border-[#EFE2D2] text-stone-800 shadow-orange-950/10"
-                }`}
-              >
-                <span className="text-[#FF922E] text-sm">🧡</span>
-                <span className="tracking-tight">Healthy Meals Happy You!</span>
-              </motion.div>
-
-              {/* The 3D Chef Robot with Meal Plan Checklist & Vegetables */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-                className="relative w-full max-w-[380px] sm:max-w-[430px] lg:max-w-none flex items-center justify-center"
-              >
-                <img
-                  src="/assets/meal-planner/meal_planner_hero_checklist_chef.png"
-                  alt="CookVerse Robot Chef planning healthy weekly meals"
-                  className="w-full h-auto object-contain max-h-[380px] sm:max-h-[420px] drop-shadow-2xl select-none transition-transform duration-300 hover:scale-[1.02]"
-                  loading="eager"
-                />
-              </motion.div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── Additional Visual Touchpoint: Upcoming Features Preview Strip ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-6 sm:mt-8">
-          <div
-            className={`rounded-3xl p-5 sm:p-6 border flex items-center gap-4 transition-all ${
-              isDark ? "bg-[#18130E] border-white/10" : "bg-white border-[#EFE6D9] shadow-2xs"
-            }`}
-          >
-            <div className="w-16 h-16 rounded-2xl bg-[#FF922E]/10 border border-[#FF922E]/20 flex items-center justify-center overflow-hidden flex-shrink-0">
-              <img
-                src="/assets/meal-planner/weekly_plan_board.png"
-                alt="Weekly calendar"
-                className="w-12 h-12 object-contain"
-              />
-            </div>
-            <div>
-              <h3 className={`text-sm font-bold ${isDark ? "text-stone-100" : "text-stone-900"}`}>
-                Weekly Calendar Grid
-              </h3>
-              <p className={`text-xs mt-1 leading-relaxed ${isDark ? "text-stone-400" : "text-stone-500"}`}>
-                Interactive 7-day culinary schedule tailored to your household.
-              </p>
-            </div>
+                  <EmailHistoryTab emailHistory={emailHistory} />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <div
-            className={`rounded-3xl p-5 sm:p-6 border flex items-center gap-4 transition-all ${
-              isDark ? "bg-[#18130E] border-white/10" : "bg-white border-[#EFE6D9] shadow-2xs"
-            }`}
-          >
-            <div className="w-16 h-16 rounded-2xl bg-[#10B981]/10 border border-[#10B981]/20 flex items-center justify-center overflow-hidden flex-shrink-0">
-              <img
-                src="/assets/meal-planner/fresh_ingredients_basket.png"
-                alt="Fresh ingredients basket"
-                className="w-12 h-12 object-contain"
-              />
-            </div>
-            <div>
-              <h3 className={`text-sm font-bold ${isDark ? "text-stone-100" : "text-stone-900"}`}>
-                Auto Grocery Sync
-              </h3>
-              <p className={`text-xs mt-1 leading-relaxed ${isDark ? "text-stone-400" : "text-stone-500"}`}>
-                Compiled ingredient lists automatically formatted for easy shopping.
-              </p>
-            </div>
-          </div>
-
-          <div
-            className={`rounded-3xl p-5 sm:p-6 border flex items-center gap-4 transition-all ${
-              isDark ? "bg-[#18130E] border-white/10" : "bg-white border-[#EFE6D9] shadow-2xs"
-            }`}
-          >
-            <div className="w-16 h-16 rounded-2xl bg-[#3B82F6]/10 border border-[#3B82F6]/20 flex items-center justify-center overflow-hidden flex-shrink-0">
-              <img
-                src="/assets/meal-planner/meal_prep_containers.png"
-                alt="Meal prep containers"
-                className="w-12 h-12 object-contain"
-              />
-            </div>
-            <div>
-              <h3 className={`text-sm font-bold ${isDark ? "text-stone-100" : "text-stone-900"}`}>
-                Prep & Batch Cooking
-              </h3>
-              <p className={`text-xs mt-1 leading-relaxed ${isDark ? "text-stone-400" : "text-stone-500"}`}>
-                Smart Sunday prep steps so dinner is ready in under 15 minutes.
-              </p>
-            </div>
+          {/* ═══════════════════════════════════════════════════════
+              RIGHT COLUMN: Dedicated Plan Settings Panel (4 Cols)
+             ═══════════════════════════════════════════════════════ */}
+          <div className="lg:col-span-4 xl:col-span-4 lg:sticky lg:top-6">
+            <PlanSettingsPanel
+              settings={emailSettings}
+              onSaveSettings={handleSaveSettings}
+            />
           </div>
         </div>
 
-        {/* ── Feature Detail Modal (Interactive Information) ── */}
-        <AnimatePresence>
-          {selectedFeature && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className={`w-full max-w-md rounded-3xl p-6 border shadow-2xl transition-all ${
-                  isDark
-                    ? "bg-[#1A140F] border-white/15 text-[#FFF8EF]"
-                    : "bg-white border-stone-200 text-stone-900"
-                }`}
-              >
-                <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-white/10 mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`p-2 rounded-xl ${selectedFeature.badgeBg}`}>
-                      {React.createElement(selectedFeature.icon, {
-                        className: `w-5 h-5 ${selectedFeature.color}`,
-                      })}
-                    </div>
-                    <h3 className="font-bold text-base">{selectedFeature.title}</h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedFeature(null)}
-                    className="p-1 rounded-full text-stone-400 hover:text-stone-200 cursor-pointer"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
+        {/* ── Interactive Modals ── */}
+        <AddMealFoodModal
+          isOpen={isAddFoodModalOpen}
+          onClose={() => setIsAddFoodModalOpen(false)}
+          targetMealType={targetMealSlotForAdd}
+          onAddFood={handleAddFoodItem}
+        />
 
-                <p
-                  className={`text-sm leading-relaxed mb-5 ${
-                    isDark ? "text-stone-300" : "text-stone-600"
-                  }`}
-                >
-                  {selectedFeature.details}
-                </p>
+        <HowItWorksModal
+          isOpen={isHowItWorksOpen}
+          onClose={() => setIsHowItWorksOpen(false)}
+        />
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-[11px] font-semibold text-[#FF922E]">
-                    Coming in CookVerse 2.0
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedFeature(null)}
-                    className="px-4 py-2 rounded-xl bg-[#FF922E] hover:bg-[#E67E22] text-white text-xs font-bold cursor-pointer"
-                  >
-                    Got It
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+        <GrocerySyncModal
+          isOpen={isGrocerySyncOpen}
+          onClose={() => setIsGrocerySyncOpen(false)}
+        />
 
-        {/* ── Get Notified Modal ── */}
-        <AnimatePresence>
-          {isNotifyModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className={`w-full max-w-md rounded-3xl p-6 border shadow-2xl transition-all ${
-                  isDark
-                    ? "bg-[#1A140F] border-white/15 text-[#FFF8EF]"
-                    : "bg-white border-stone-200 text-stone-900"
-                }`}
-              >
-                <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-white/10 mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-2xl bg-[#FF922E]/15 border border-[#FF922E]/30 flex items-center justify-center text-[#FF922E]">
-                      <Bell className="w-4.5 h-4.5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-base">Get Early Access</h3>
-                      <p className="text-xs text-stone-400">Be first to try Meal Planner</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsNotifyModalOpen(false)}
-                    className="p-1 rounded-full text-stone-400 hover:text-stone-200 cursor-pointer"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
+        <SmartRemindersModal
+          isOpen={isRemindersOpen}
+          onClose={() => setIsRemindersOpen(false)}
+        />
 
-                <form onSubmit={handleNotifySubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 opacity-80">
-                      Your Email Address
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
-                      <input
-                        type="email"
-                        required
-                        value={notifyEmail}
-                        onChange={(e) => setNotifyEmail(e.target.value)}
-                        placeholder="you@cookverse.com"
-                        className={`w-full pl-10 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm border outline-none ${
-                          isDark
-                            ? "bg-[#120E0A] border-white/10 focus:border-[#FF922E] text-white"
-                            : "bg-white border-stone-200 focus:border-[#FF922E] text-stone-800"
-                        }`}
-                      />
-                    </div>
-                  </div>
+        <ExportPlanModal
+          isOpen={isExportOpen}
+          onClose={() => setIsExportOpen(false)}
+          dayData={currentDayData}
+          weekLabel={weekRangeLabel}
+        />
 
-                  <p className="text-[11px] text-stone-400">
-                    We'll only notify you when the meal planner is live. No spam ever.
-                  </p>
-
-                  <div className="flex items-center justify-end gap-2.5 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsNotifyModalOpen(false)}
-                      className={`px-4 py-2.5 rounded-2xl text-xs font-semibold ${
-                        isDark ? "hover:bg-white/10 text-stone-400" : "hover:bg-stone-100 text-stone-600"
-                      }`}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-5 py-2.5 rounded-2xl bg-[#FF922E] hover:bg-[#E67E22] text-white text-xs font-bold shadow-md shadow-orange-500/25 cursor-pointer"
-                    >
-                      Notify Me
-                    </button>
-                  </div>
-                </form>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+        <CustomizeTargetsModal
+          isOpen={isCustomizeOpen}
+          onClose={() => setIsCustomizeOpen(false)}
+          initialTargets={{
+            targetCalories: currentDayData.targetCalories,
+            targetProtein: currentDayData.targetProtein,
+            targetCarbs: currentDayData.targetCarbs,
+            targetFat: currentDayData.targetFat,
+          }}
+          onSaveTargets={handleSaveTargets}
+        />
       </div>
     </DashboardLayout>
   );
