@@ -85,16 +85,7 @@ export const packagingLabelExtractionSchema = z.object({
  * Validation schema for asking food nutrition questions via Gemini
  */
 export const nutritionQuestionSchema = z.object({
-  product: z
-    .object({
-      name: z.string().optional(),
-      brand: z.string().optional(),
-      servingSize: z.string().nullable().optional(),
-      nutritionPer100g: z.record(z.any()).optional(),
-      ingredientsText: z.string().nullable().optional(),
-      allergens: z.array(z.string()).optional(),
-    })
-    .passthrough(),
-  userQuestion: z.string({ required_error: "Question is required" }).trim().min(2).max(1000),
-  healthGoals: z.array(z.string()).optional(),
+  product: z.record(z.any()),
+  userQuestion: z.string({ required_error: "Question is required" }).trim().min(1).max(2000),
+  healthGoals: z.union([z.array(z.string()), z.string()]).optional(),
 });

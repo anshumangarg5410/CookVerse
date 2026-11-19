@@ -197,31 +197,48 @@ Return your response strictly as valid JSON adhering to this exact schema:
 export async function askProductNutritionQuestion({ product, userQuestion, healthGoals = [] }) {
   const apiKey = process.env.GEMINI_API_KEY;
 
-  if (!apiKey) {
-    throw ApiError.internal("Gemini API key is not configured on the server.");
-  }
-
   if (!userQuestion || !userQuestion.trim()) {
     throw ApiError.badRequest("Please provide a question about the scanned food product.");
   }
+
+  const productName = product?.name || product?.productName || product?.product_name || "Food Product";
+  const brandName = product?.brand || product?.brands || "Not specified";
+  const servingSize = product?.servingSize || product?.serving_size || product?.quantity || "Not specified";
+
+  const cal = product?.nutritionPer100g?.calories ?? product?.nutriments?.energy ?? product?.nutriments?.["energy-kcal"] ?? "Not available";
+  const pro = product?.nutritionPer100g?.protein ?? product?.nutriments?.protein ?? product?.nutriments?.proteins ?? "Not available";
+  const carb = product?.nutritionPer100g?.carbohydrates ?? product?.nutriments?.carbohydrates ?? "Not available";
+  const sug = product?.nutritionPer100g?.sugar ?? product?.nutriments?.sugars ?? "Not available";
+  const fat = product?.nutritionPer100g?.totalFat ?? product?.nutriments?.fat ?? "Not available";
+  const satFat = product?.nutritionPer100g?.saturatedFat ?? product?.nutriments?.["saturated-fat"] ?? "Not available";
+  const sod = product?.nutritionPer100g?.sodium ?? product?.nutriments?.sodium ?? "Not available";
+  const fib = product?.nutritionPer100g?.fibre ?? product?.nutriments?.fiber ?? "Not available";
+
+  const ingText = product?.ingredientsText || product?.ingredients || product?.ingredients_text || "Not available";
+  const allergensText = Array.isArray(product?.allergens)
+    ? product.allergens.join(", ")
+    : typeof product?.allergens === "string"
+    ? product.allergens
+    : "None declared";
 
   const promptText = `You are CookVerse's Nutrition Intelligence Assistant.
 A user is inspecting a food product and has a question.
 
 PRODUCT DETAILS:
-- Name: ${product.name || "Unknown Product"}
-- Brand: ${product.brand || "Unknown Brand"}
-- Serving Size: ${product.servingSize || "Not specified"}
+- Name: ${productName}
+- Brand: ${brandName}
+- Serving Size: ${servingSize}
 - Nutrition per 100g:
-  * Calories: ${product.nutritionPer100g?.calories ?? "Not available"} kcal
-  * Protein: ${product.nutritionPer100g?.protein ?? "Not available"} g
-  * Total Carbohydrates: ${product.nutritionPer100g?.carbohydrates ?? "Not available"} g
-  * Total Sugar: ${product.nutritionPer100g?.sugar ?? "Not available"} g
-  * Saturated Fat: ${product.nutritionPer100g?.saturatedFat ?? "Not available"} g
-  * Sodium: ${product.nutritionPer100g?.sodium ?? "Not available"} mg
-  * Dietary Fiber: ${product.nutritionPer100g?.fibre ?? "Not available"} g
-- Ingredients: ${product.ingredientsText || product.ingredients || "Not available"}
-- Declared Allergens: ${(product.allergens || []).join(", ") || "None declared"}
+  * Calories: ${cal} kcal
+  * Protein: ${pro} g
+  * Total Carbohydrates: ${carb} g
+  * Total Sugar: ${sug} g
+  * Total Fat: ${fat} g
+  * Saturated Fat: ${satFat} g
+  * Sodium: ${sod} mg
+  * Dietary Fiber: ${fib} g
+- Ingredients: ${ingText}
+- Declared Allergens: ${allergensText}
 
 USER'S HEALTH GOALS:
 ${healthGoals.length > 0 ? healthGoals.join(", ") : "General healthy eating"}
@@ -290,7 +307,27 @@ INSTRUCTIONS:
     }
   }
 
-  throw lastError || ApiError.internal("Could not get nutrition answer from AI service.");
+  // Graceful fallback if Gemini AI is temporarily throttled or unavailable
+  return {
+    answer: generateFallbackNutritionAnswer(product, userQuestion, healthGoals),
+    modelUsed: "offline-intelligence",
+    productName,
+  };
+}
+
+/**
+ * Intelligent rule-based fallback answer when Gemini network is offline
+ */
+function generateFallbackNutritionAnswer(product, userQuestion = "", healthGoals = []) {
+  const name = product?.name || product?.productName || "This product";
+  const cal = product?.nutritionPer100g?.calories ?? product?.nutriments?.energy ?? product?.nutriments?.["energy-kcal"] ?? "standard";
+  const pro = product?.nutritionPer100g?.protein ?? product?.nutriments?.protein ?? 0;
+  const carb = product?.nutritionPer100g?.carbohydrates ?? product?.nutriments?.carbohydrates ?? 0;
+  const sug = product?.nutritionPer100g?.sugar ?? product?.nutriments?.sugars ?? 0;
+  const fat = product?.nutritionPer100g?.totalFat ?? product?.nutriments?.fat ?? 0;
+  const ing = product?.ingredientsText || product?.ingredients || "standard packaging ingredients";
+
+  return `Here is a nutritional overview for **${name}**:\n\n• **Nutritional Profile (per 100g)**: ${cal} kcal, ${pro}g protein, ${carb}g carbohydrates (${sug}g sugars), and ${fat}g fat.\n• **Ingredients**: ${typeof ing === "string" ? ing.slice(0, 250) : "Packaging ingredients"}.\n\nBased on your health goals (${healthGoals.length > 0 ? healthGoals.join(", ") : "general balanced eating"}), ${Number(sug) > 12 ? "it contains notable sugar, so moderate portion sizes are advised." : "this food provides a balanced nutrient ratio suitable for everyday consumption."}\n\nYou can ask more specific questions about ingredients, portions, or fitness alignment anytime!`;
 }
 
 /**

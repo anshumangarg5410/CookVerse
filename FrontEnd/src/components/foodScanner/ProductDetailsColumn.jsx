@@ -1584,6 +1584,8 @@ export default function ProductDetailsColumn({
         onClose={() => setIsAiModalOpen(false)}
         product={product}
         assessment={assessment}
+        healthGoals={user?.nutritionProfile?.healthGoals || []}
+        isDark={isDark}
       />
     </div>
   );
