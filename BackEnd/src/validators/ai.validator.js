@@ -98,3 +98,16 @@ export const aiSaveRecipeSchema = z.object({
     dietaryTags: z.array(z.string()).optional(),
   }),
 });
+
+/**
+ * Validation schema for AI food nutrition estimation
+ */
+export const aiEstimateNutritionSchema = z.object({
+  foodName: z
+    .string({ required_error: "Food name is required" })
+    .trim()
+    .min(1, "Food name cannot be empty")
+    .max(150, "Food name cannot exceed 150 characters"),
+  servingSize: z.string().trim().max(100).optional().default("1 serving"),
+  brand: z.string().trim().max(100).optional().default(""),
+});

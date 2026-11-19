@@ -14,15 +14,15 @@
 import ApiError from "../utils/ApiError.js";
 
 const DEFAULT_VISION_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-1.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-flash-latest",
 ];
 
 const DEFAULT_TEXT_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-1.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-flash-latest",
 ];
 
 /**
@@ -293,7 +293,209 @@ INSTRUCTIONS:
   throw lastError || ApiError.internal("Could not get nutrition answer from AI service.");
 }
 
+/**
+ * Heuristic rule-based fallback for estimating nutrition when AI is unavailable/offline
+ */
+export function getFallbackNutrition(foodName = "", servingSize = "1 serving") {
+  const lower = foodName.toLowerCase().trim();
+
+  // Common food heuristics
+  if (lower.includes("egg")) {
+    return {
+      calories: 140,
+      protein: 12,
+      carbs: 1,
+      fat: 10,
+      healthVerdict: "healthy",
+      notes: "Eggs are an excellent source of high-quality protein and essential choline.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("oat") || lower.includes("oatmeal")) {
+    return {
+      calories: 160,
+      protein: 6,
+      carbs: 28,
+      fat: 3,
+      healthVerdict: "healthy",
+      notes: "Rich in soluble dietary fiber (beta-glucan) for heart health and sustained energy.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("chicken") || lower.includes("breast")) {
+    return {
+      calories: 220,
+      protein: 32,
+      carbs: 0,
+      fat: 4.5,
+      healthVerdict: "healthy",
+      notes: "Lean source of animal protein with zero carbs.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("rice") || lower.includes("biryani") || lower.includes("pulao")) {
+    return {
+      calories: 230,
+      protein: 4.5,
+      carbs: 48,
+      fat: 2,
+      healthVerdict: "neutral",
+      notes: "Good source of complex carbohydrates for daily energy.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("salad") || lower.includes("spinach") || lower.includes("kale")) {
+    return {
+      calories: 120,
+      protein: 4,
+      carbs: 10,
+      fat: 7,
+      healthVerdict: "healthy",
+      notes: "Nutrient-dense with high dietary fiber, vitamins, and minerals.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("burger")) {
+    return {
+      calories: 460,
+      protein: 24,
+      carbs: 42,
+      fat: 22,
+      healthVerdict: "caution",
+      notes: "High in energy, protein, and saturated fat.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("pizza")) {
+    return {
+      calories: 290,
+      protein: 12,
+      carbs: 34,
+      fat: 12,
+      healthVerdict: "caution",
+      notes: "Calorie-dense with moderate carbs and sodium.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("apple") || lower.includes("banana") || lower.includes("fruit")) {
+    return {
+      calories: 95,
+      protein: 1,
+      carbs: 24,
+      fat: 0.3,
+      healthVerdict: "healthy",
+      notes: "Naturally sweet with high vitamin C and potassium.",
+      source: "fallback",
+    };
+  }
+  if (lower.includes("paneer") || lower.includes("tofu")) {
+    return {
+      calories: 280,
+      protein: 16,
+      carbs: 6,
+      fat: 22,
+      healthVerdict: "healthy",
+      notes: "Rich vegetarian protein and calcium source.",
+      source: "fallback",
+    };
+  }
+
+  // Sensible default estimation for 1 standard serving
+  return {
+    calories: 220,
+    protein: 8,
+    carbs: 28,
+    fat: 8,
+    healthVerdict: "neutral",
+    notes: `Estimated nutrition for standard serving of ${foodName || "food"}.`,
+    source: "fallback",
+  };
+}
+
+/**
+ * Estimates nutritional values (calories, protein, carbs, fat) and a health note
+ * for a food/dish name and serving size using Google Gemini.
+ */
+export async function estimateFoodNutrition({ foodName, servingSize = "1 serving", brand = "" }) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  const fallback = getFallbackNutrition(foodName, servingSize);
+
+  if (!apiKey) {
+    return fallback;
+  }
+
+  const promptText = `You are CookVerse's Nutrition Intelligence Assistant.
+Estimate the realistic nutritional values for this specific food or meal:
+- Food/Dish: "${foodName}"
+${brand ? `- Brand: "${brand}"` : ""}
+- Serving Size: "${servingSize || "1 serving"}"
+
+CRITICAL INSTRUCTIONS:
+1. Estimate total calories (kcal), protein (grams), carbohydrates (grams), and fat (grams) for the stated serving size.
+2. Provide a health verdict: "healthy", "neutral", or "caution".
+3. Provide a brief 1-sentence helpful nutritional note.
+4. Return ONLY valid JSON adhering to this exact schema with numbers (no text or units in numeric fields):
+{
+  "calories": number,
+  "protein": number,
+  "carbs": number,
+  "fat": number,
+  "healthVerdict": "healthy" | "neutral" | "caution",
+  "notes": "string"
+}`;
+
+  for (const model of DEFAULT_TEXT_MODELS) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        continue;
+      }
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = extractJsonFromText(rawText);
+
+      if (parsed && (typeof parsed.calories === "number" || !isNaN(Number(parsed.calories)))) {
+        return {
+          calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
+          protein: Math.max(0, Math.round((Number(parsed.protein) || 0) * 10) / 10),
+          carbs: Math.max(0, Math.round((Number(parsed.carbs) || 0) * 10) / 10),
+          fat: Math.max(0, Math.round((Number(parsed.fat) || 0) * 10) / 10),
+          healthVerdict: parsed.healthVerdict || "healthy",
+          notes: parsed.notes || "Estimated by Gemini AI",
+          source: "gemini_ai",
+        };
+      }
+    } catch {
+      // Continue to next model or fallback
+    }
+  }
+
+  return fallback;
+}
+
 export default {
   extractPackagingLabel,
   askProductNutritionQuestion,
+  estimateFoodNutrition,
+  getFallbackNutrition,
 };

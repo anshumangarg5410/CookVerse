@@ -4,6 +4,7 @@ import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
 import { User, SavedRecipe, GeneratedRecipe } from "../models/index.js";
 import AiRecipeService from "../services/aiRecipe.service.js";
+import { estimateFoodNutrition } from "../services/geminiNutritionService.js";
 
 /**
  * Generates an AI recipe on demand from user preferences (preview only)
@@ -183,4 +184,20 @@ export const saveRecipe = asyncHandler(async (req, res) => {
     recipe: savedEntry,
     savedRecipesCount,
   });
+});
+
+/**
+ * Estimates nutritional values for a manual food entry using AI
+ * POST /api/ai/estimate-nutrition
+ */
+export const estimateNutrition = asyncHandler(async (req, res) => {
+  const { foodName, servingSize, brand } = req.body;
+  const result = await estimateFoodNutrition({ foodName, servingSize, brand });
+
+  return ApiResponse.success(
+    res,
+    200,
+    "Nutritional breakdown estimated successfully",
+    result
+  );
 });

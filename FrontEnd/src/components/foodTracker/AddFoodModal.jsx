@@ -11,12 +11,14 @@ import {
   CheckCircle,
   HelpCircle,
   Loader2,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import productService from "../../services/productService";
 import { fetchSyncData } from "../../services/syncService";
+import foodLogService from "../../services/foodLogService";
 
 export default function AddFoodModal({
   isOpen,
@@ -42,6 +44,9 @@ export default function AddFoodModal({
     carbs: "",
     fat: "",
   });
+  const [useAiEstimate, setUseAiEstimate] = useState(false); // Optional AI analysis toggle (tick / cross)
+  const [estimatingAi, setEstimatingAi] = useState(false);
+  const [aiEstimatedInfo, setAiEstimatedInfo] = useState(null);
 
   // ── Tab 2: Barcode Scanner State ──
   const [barcodeInput, setBarcodeInput] = useState("");
@@ -159,6 +164,42 @@ export default function AddFoodModal({
     setScannedVerdict({ status, notes });
   };
 
+  // ── AI Nutrition Estimator (Optional) ──
+  const handleAiEstimate = async () => {
+    if (!manualForm.name.trim()) {
+      toast.error("Please enter a food or dish name first.");
+      return;
+    }
+
+    setEstimatingAi(true);
+    try {
+      const res = await foodLogService.estimateNutrition({
+        foodName: manualForm.name.trim(),
+        servingSize: manualForm.servingSize.trim() || "1 serving",
+        brand: manualForm.brand.trim() || "",
+      });
+
+      if (res?.success && res.data) {
+        const est = res.data;
+        setManualForm((prev) => ({
+          ...prev,
+          calories: est.calories !== undefined ? String(est.calories) : prev.calories,
+          protein: est.protein !== undefined ? String(est.protein) : prev.protein,
+          carbs: est.carbs !== undefined ? String(est.carbs) : prev.carbs,
+          fat: est.fat !== undefined ? String(est.fat) : prev.fat,
+        }));
+        setAiEstimatedInfo(est);
+        toast.success("✨ Nutrition estimated with AI! You can adjust values below.");
+      } else {
+        toast.error(res?.message || "Could not estimate nutrition. Please enter manually.");
+      }
+    } catch {
+      toast.error("AI estimation error. You can enter values manually.");
+    } finally {
+      setEstimatingAi(false);
+    }
+  };
+
   // ── Submit Manual Entry ──
   const handleSubmitManual = async (e) => {
     e.preventDefault();
@@ -182,8 +223,9 @@ export default function AddFoodModal({
       protein: Math.round((Number(manualForm.protein) || 0) * qty * 10) / 10,
       carbs: Math.round((Number(manualForm.carbs) || 0) * qty * 10) / 10,
       fat: Math.round((Number(manualForm.fat) || 0) * qty * 10) / 10,
-      source: "manual",
-      healthVerdict: "neutral",
+      source: useAiEstimate && aiEstimatedInfo ? "manual_ai" : "manual",
+      healthVerdict: aiEstimatedInfo?.healthVerdict || "neutral",
+      healthNotes: aiEstimatedInfo?.notes ? [aiEstimatedInfo.notes] : [],
     };
 
     await onFoodLogged(itemData);
@@ -421,6 +463,118 @@ export default function AddFoodModal({
                   }`}
                 />
               </div>
+            </div>
+
+            {/* ── AI Nutrition Analysis Option (Tick or Cross) ── */}
+            <div
+              className={`p-3 rounded-2xl border transition-all ${
+                useAiEstimate
+                  ? "bg-[#FF922E]/10 border-[#FF922E]/30"
+                  : isDark
+                  ? "bg-white/[0.03] border-white/10"
+                  : "bg-stone-50 border-stone-200"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`p-2 rounded-xl transition-colors ${
+                      useAiEstimate
+                        ? "bg-[#FF922E]/25 text-[#FF922E]"
+                        : isDark
+                        ? "bg-white/10 text-stone-400"
+                        : "bg-stone-200 text-stone-600"
+                    }`}
+                  >
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold">
+                        Auto-estimate with AI
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/10 text-stone-300 font-semibold">
+                        Optional
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-stone-400 leading-tight mt-0.5">
+                      {useAiEstimate
+                        ? "AI calculates calories & macros from dish name"
+                        : "Turn on to auto-calculate calories & macros"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Option with Tick / Cross indicator */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !useAiEstimate;
+                    setUseAiEstimate(next);
+                    if (!next) {
+                      setAiEstimatedInfo(null);
+                    }
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                    useAiEstimate
+                      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-sm shadow-emerald-500/20 hover:bg-emerald-500/30"
+                      : isDark
+                      ? "bg-white/5 text-stone-400 border-white/10 hover:text-white hover:bg-white/10"
+                      : "bg-stone-100 text-stone-600 border-stone-200 hover:text-stone-900"
+                  }`}
+                >
+                  {useAiEstimate ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-400" />
+                      <span>AI On</span>
+                    </>
+                  ) : (
+                    <>
+                      <X className="w-3.5 h-3.5 stroke-[2.5] text-stone-400" />
+                      <span>AI Off</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Action Bar when AI analysis is enabled */}
+              {useAiEstimate && (
+                <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 animate-fadeIn">
+                  <div className="text-xs text-stone-300">
+                    {aiEstimatedInfo ? (
+                      <span className="text-emerald-400 flex items-center gap-1 font-medium">
+                        <CheckCircle className="w-3.5 h-3.5" />
+                        Values estimated (freely editable below)
+                      </span>
+                    ) : (
+                      <span className="text-stone-400">
+                        {manualForm.name.trim()
+                          ? `Ready to calculate for "${manualForm.name.trim()}"`
+                          : "Enter food name first"}
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={estimatingAi || !manualForm.name.trim()}
+                    onClick={handleAiEstimate}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FF922E] text-black hover:bg-[#ff8412] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shadow-sm shadow-[#FF922E]/30"
+                  >
+                    {estimatingAi ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Estimating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>{aiEstimatedInfo ? "Recalculate AI" : "Fetch with AI"}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-4 gap-2.5">

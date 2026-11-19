@@ -5,10 +5,12 @@ import { aiRateLimiter } from "../middleware/rateLimit.middleware.js";
 import {
   aiGenerateRecipeSchema,
   aiSaveRecipeSchema,
+  aiEstimateNutritionSchema,
 } from "../validators/ai.validator.js";
 import {
   generateRecipe,
   saveRecipe,
+  estimateNutrition,
 } from "../controllers/ai.controller.js";
 
 const router = Router();
@@ -35,6 +37,16 @@ router.post(
   "/save-recipe",
   validate(aiSaveRecipeSchema),
   saveRecipe
+);
+
+/**
+ * Estimate nutritional content of a food entry using Gemini AI
+ * POST /api/ai/estimate-nutrition
+ */
+router.post(
+  "/estimate-nutrition",
+  validate(aiEstimateNutritionSchema),
+  estimateNutrition
 );
 
 export default router;

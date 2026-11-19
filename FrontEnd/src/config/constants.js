@@ -59,6 +59,7 @@ export const API_ENDPOINTS = {
   GENERATE_RECIPES: `${API_BASE_URL}/recipes/generate`,
   AI_GENERATE_RECIPE: `${API_BASE_URL}/ai/generate-recipe`,
   AI_SAVE_RECIPE: `${API_BASE_URL}/ai/save-recipe`,
+  AI_ESTIMATE_NUTRITION: `${API_BASE_URL}/ai/estimate-nutrition`,
   COLLECTIONS: `${API_BASE_URL}/user/collections`,
   IMPORT_RECIPE: `${API_BASE_URL}/user/recipes/import`,
   SUPPORT: `${API_BASE_URL}/support/contact`,
