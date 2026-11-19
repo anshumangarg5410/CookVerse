@@ -299,7 +299,7 @@ export const productService = {
   /**
    * Ask plain-language nutrition follow-up question via Gemini
    */
-  async askProductNutrition({ product, userQuestion, healthGoals = [] }) {
+  async askProductNutrition({ product, userQuestion, healthGoals = [], chatHistory = [] }) {
     try {
       const res = await apiFetch(API_ENDPOINTS.PRODUCT_ASK_NUTRITION, {
         method: "POST",
@@ -308,7 +308,7 @@ export const productService = {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({ product, userQuestion, healthGoals }),
+        body: JSON.stringify({ product, userQuestion, healthGoals, chatHistory }),
       });
 
       const json = await res.json();

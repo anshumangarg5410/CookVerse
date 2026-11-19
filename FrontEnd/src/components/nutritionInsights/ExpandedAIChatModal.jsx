@@ -59,16 +59,37 @@ export default function ExpandedAIChatModal({ isOpen, onClose }) {
     setIsTyping(true);
 
     setTimeout(() => {
-      let aiResponseText = `Based on your recent 7-day intake, your average daily calories are **1,850 kcal** against your 2,000 kcal target. Your macronutrient ratio is balanced at 27% protein, 34% carbs, and 31% healthy fats!`;
+      const lower = text.toLowerCase();
+      const allPastUserTexts = [...messages, userMsg]
+        .filter((m) => m.sender === "user")
+        .map((m) => m.text.toLowerCase());
 
-      if (text.toLowerCase().includes("protein")) {
-        aiResponseText = `You're currently hitting **109g of your 130g protein goal (84%)** today. To reach 100%, consider adding a 150g serving of Greek yogurt (15g protein) or grilled tofu/paneer (18g protein) with your dinner.`;
-      } else if (text.toLowerCase().includes("fibre") || text.toLowerCase().includes("fiber")) {
-        aiResponseText = `Your daily fibre intake is currently **12g**, which is below the recommended 25-30g. Adding a bowl of rolled oats with berries or chia seeds to breakfast will boost you by +8g easily.`;
-      } else if (text.toLowerCase().includes("dinner") || text.toLowerCase().includes("meal")) {
-        aiResponseText = `Here's a balanced dinner recommendation: **Baked Salmon with Steamed Asparagus & Quinoa** (560 kcal, 42g protein, 24g carbs, 14g fat). It fits neatly into your remaining 400 kcal budget!`;
-      } else if (text.toLowerCase().includes("week") || text.toLowerCase().includes("diet")) {
+      const talkedAboutProtein = allPastUserTexts.some((t) => t.includes("protein"));
+      const talkedAboutFibre = allPastUserTexts.some((t) => t.includes("fibre") || t.includes("fiber"));
+      const talkedAboutDinner = allPastUserTexts.some((t) => t.includes("dinner") || t.includes("meal") || t.includes("recipe"));
+
+      let aiResponseText = "";
+
+      if (lower.includes("protein") || (talkedAboutProtein && (lower.includes("more") || lower.includes("how") || lower.includes("reach") || lower.includes("increase")))) {
+        if (lower.includes("how") || lower.includes("reach") || lower.includes("increase") || lower.includes("sources")) {
+          aiResponseText = `To close that remaining **21g protein gap** today, you could enjoy a bowl of high-protein Greek yogurt (15g), a scoop of whey protein (24g), or 150g grilled cottage cheese / paneer (22g). That easily pushes you to your 130g target!`;
+        } else {
+          aiResponseText = `You're currently hitting **109g of your 130g protein goal (84%)** today. You are only 21g away from 100%, which is a 12% improvement compared to your previous week.`;
+        }
+      } else if (lower.includes("fibre") || lower.includes("fiber") || (talkedAboutFibre && (lower.includes("fix") || lower.includes("increase") || lower.includes("fruits")))) {
+        aiResponseText = `Your daily fibre intake is currently **12g**, which is below the recommended 25-30g. As we noted, adding a bowl of rolled oats with berries or chia seeds to breakfast will boost you by +8g easily.`;
+      } else if (lower.includes("dinner") || lower.includes("recipe") || lower.includes("meal") || (talkedAboutDinner && (lower.includes("another") || lower.includes("else") || lower.includes("vegetarian")))) {
+        if (lower.includes("vegetarian") || lower.includes("veg") || lower.includes("vegan")) {
+          aiResponseText = `For a high-protein vegetarian dinner, try **Tofu & Edamame Quinoa Bowl with Sesame Tahini** (520 kcal, 38g protein, 11g fibre). It fits right into your remaining calorie budget!`;
+        } else {
+          aiResponseText = `Here's a balanced dinner recommendation: **Baked Salmon with Steamed Asparagus & Quinoa** (560 kcal, 42g protein, 24g carbs, 14g fat). It fits neatly into your remaining 400 kcal budget!`;
+        }
+      } else if (lower.includes("week") || lower.includes("diet") || lower.includes("summary")) {
         aiResponseText = `Overall this week, you tracked meals on 6 out of 7 days (86% consistency!). Your daily calorie variance was within ±5%, which is excellent for sustained energy levels.`;
+      } else if (lower.includes("why") || lower.includes("explain")) {
+        aiResponseText = `Based on your recent food log, your nutrient balance is strongest in whole grains and healthy fats, but slightly lower in soluble dietary fiber. Keeping calorie intake consistent prevents evening energy crashes and aids muscle recovery.`;
+      } else {
+        aiResponseText = `Got it! Considering your recent log (1,600 kcal consumed of your 2,000 kcal target, with 109g protein and 82/100 quality score), your current nutritional trajectory is strong. Feel free to ask about specific meals, macro adjustments, or grocery prep!`;
       }
 
       setMessages((prev) => [

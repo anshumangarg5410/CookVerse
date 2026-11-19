@@ -530,7 +530,7 @@ export const extractPackagingLabel = asyncHandler(async (req, res) => {
  * Answers food and nutrition questions about a scanned product using Gemini
  */
 export const askProductNutrition = asyncHandler(async (req, res) => {
-  const { product, userQuestion, healthGoals } = req.body;
+  const { product, userQuestion, healthGoals, chatHistory } = req.body;
 
   if (!product || !userQuestion) {
     throw ApiError.badRequest("Product details and question are required.");
@@ -550,6 +550,7 @@ export const askProductNutrition = asyncHandler(async (req, res) => {
     product,
     userQuestion,
     healthGoals: activeGoals,
+    chatHistory: Array.isArray(chatHistory) ? chatHistory : [],
   });
 
   return ApiResponse.success(res, 200, "Nutrition answer generated", result);

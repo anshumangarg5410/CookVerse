@@ -193,8 +193,9 @@ Return your response strictly as valid JSON adhering to this exact schema:
 
 /**
  * Answers a user's question about a scanned food product in plain, accessible language.
+ * Operates like ChatGPT with continuous multi-turn conversational memory and context awareness.
  */
-export async function askProductNutritionQuestion({ product, userQuestion, healthGoals = [] }) {
+export async function askProductNutritionQuestion({ product, userQuestion, healthGoals = [], chatHistory = [] }) {
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!userQuestion || !userQuestion.trim()) {
@@ -221,37 +222,68 @@ export async function askProductNutritionQuestion({ product, userQuestion, healt
     ? product.allergens
     : "None declared";
 
-  const promptText = `You are CookVerse's Nutrition Intelligence Assistant.
-A user is inspecting a food product and has a question.
+  const systemInstructionText = `You are CookVerse's Nutrition Intelligence Assistant — an interactive conversational AI just like ChatGPT, specializing in food packaging, ingredient analysis, and nutrition intelligence.
 
-PRODUCT DETAILS:
-- Name: ${productName}
+CURRENT PRODUCT CONTEXT:
+- Food Product: ${productName}
 - Brand: ${brandName}
 - Serving Size: ${servingSize}
 - Nutrition per 100g:
-  * Calories: ${cal} kcal
+  * Calories / Energy: ${cal} kcal
   * Protein: ${pro} g
-  * Total Carbohydrates: ${carb} g
-  * Total Sugar: ${sug} g
-  * Total Fat: ${fat} g
-  * Saturated Fat: ${satFat} g
+  * Carbohydrates: ${carb} g (Total Sugar: ${sug} g)
+  * Total Fat: ${fat} g (Saturated Fat: ${satFat} g)
   * Sodium: ${sod} mg
   * Dietary Fiber: ${fib} g
 - Ingredients: ${ingText}
 - Declared Allergens: ${allergensText}
 
-USER'S HEALTH GOALS:
+USER HEALTH GOALS:
 ${healthGoals.length > 0 ? healthGoals.join(", ") : "General healthy eating"}
 
-USER QUESTION:
-"${userQuestion.trim()}"
+CONVERSATIONAL RULES (ONE-GO CONTINUOUS CHAT):
+1. Continuous Memory: Treat this as an ongoing, one-go conversational chat like ChatGPT. Remember what was discussed previously in this chat and refer back to prior points naturally.
+2. Natural Flow: DO NOT repeat a canned greeting or self-introduction (e.g. "Hello! I'm CookVerse's...") on every message. Answer follow-up questions directly and conversationally.
+3. Understand Contextual References: If the user says "why?", "is that bad?", "how much can I eat?", "what about its sodium?", or "what should I eat instead?", immediately recognize what "it" or "that" refers to based on the product facts and preceding messages.
+4. Objective & Educational: Explain ingredients, additives, sugars, and fats simply and practically without clinical jargon or scaremongering.
+5. Formatting: Use markdown (bold highlights, clean bullet points) so the answer is engaging and effortless to read.`;
 
-INSTRUCTIONS:
-1. Provide an objective, educational, and accessible explanation.
-2. DO NOT make clinical or medical diagnoses, prescribe meal plans, or claim a food is universally "toxic" or "100% healthy".
-3. Use plain language to explain any complex chemical/additive names in ingredients (e.g. explain that citric acid provides tartness/preservation, or soy lecithin is an emulsifier).
-4. If a requested nutrition value is missing, clearly state that the packaging data does not disclose it.
-5. Keep your response concise (2-4 brief paragraphs).`;
+  // Build alternating multi-turn contents for Gemini
+  const contents = [];
+
+  if (Array.isArray(chatHistory) && chatHistory.length > 0) {
+    for (const msg of chatHistory) {
+      if (!msg || !msg.text || !msg.text.trim()) continue;
+      const role = (msg.role === "user" || msg.sender === "user") ? "user" : "model";
+      const text = msg.text.trim();
+
+      if (contents.length > 0 && contents[contents.length - 1].role === role) {
+        // Merge consecutive messages of same role to avoid Gemini 400 error
+        contents[contents.length - 1].parts[0].text += `\n\n${text}`;
+      } else {
+        contents.push({ role, parts: [{ text }] });
+      }
+    }
+  }
+
+  // Ensure first turn starts with "user"
+  if (contents.length > 0 && contents[0].role === "model") {
+    contents.unshift({
+      role: "user",
+      parts: [{ text: `Analyze ${productName} and give me a complete nutrition overview.` }],
+    });
+  }
+
+  // Append the latest user question
+  const currentQuery = userQuestion.trim();
+  if (contents.length > 0 && contents[contents.length - 1].role === "user") {
+    contents[contents.length - 1].parts[0].text += `\n\n${currentQuery}`;
+  } else {
+    contents.push({
+      role: "user",
+      parts: [{ text: currentQuery }],
+    });
+  }
 
   let lastError = null;
 
@@ -267,10 +299,13 @@ INSTRUCTIONS:
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
+          system_instruction: {
+            parts: [{ text: systemInstructionText }],
+          },
+          contents,
           generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 600,
+            temperature: 0.5,
+            maxOutputTokens: 800,
           },
         }),
       });
@@ -283,6 +318,28 @@ INSTRUCTIONS:
         if (response.status === 404 || response.status === 503) {
           lastError = new Error(`Model ${model} unavailable (${response.status}): ${errMsg}`);
           continue;
+        }
+        // If system_instruction was rejected, retry by embedding system prompt in first user turn
+        if (response.status === 400 && errMsg.includes("system_instruction")) {
+          const fallbackContents = JSON.parse(JSON.stringify(contents));
+          if (fallbackContents[0]) {
+            fallbackContents[0].parts[0].text = `${systemInstructionText}\n\n---\n${fallbackContents[0].parts[0].text}`;
+          }
+          const retryRes = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: fallbackContents,
+              generationConfig: { temperature: 0.5, maxOutputTokens: 800 },
+            }),
+          });
+          if (retryRes.ok) {
+            const data = await retryRes.json();
+            const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (answer) {
+              return { answer: answer.trim(), modelUsed: model, productName };
+            }
+          }
         }
         throw ApiError.internal(`AI service returned error: ${errMsg}`);
       }
@@ -297,7 +354,7 @@ INSTRUCTIONS:
       return {
         answer: answer.trim(),
         modelUsed: model,
-        productName: product.name,
+        productName,
       };
     } catch (err) {
       lastError = err;
@@ -309,7 +366,7 @@ INSTRUCTIONS:
 
   // Graceful fallback if Gemini AI is temporarily throttled or unavailable
   return {
-    answer: generateFallbackNutritionAnswer(product, userQuestion, healthGoals),
+    answer: generateFallbackNutritionAnswer(product, userQuestion, healthGoals, chatHistory),
     modelUsed: "offline-intelligence",
     productName,
   };
@@ -318,15 +375,37 @@ INSTRUCTIONS:
 /**
  * Intelligent rule-based fallback answer when Gemini network is offline
  */
-function generateFallbackNutritionAnswer(product, userQuestion = "", healthGoals = []) {
+function generateFallbackNutritionAnswer(product, userQuestion = "", healthGoals = [], chatHistory = []) {
   const name = product?.name || product?.productName || "This product";
   const cal = product?.nutritionPer100g?.calories ?? product?.nutriments?.energy ?? product?.nutriments?.["energy-kcal"] ?? "standard";
   const pro = product?.nutritionPer100g?.protein ?? product?.nutriments?.protein ?? 0;
   const carb = product?.nutritionPer100g?.carbohydrates ?? product?.nutriments?.carbohydrates ?? 0;
   const sug = product?.nutritionPer100g?.sugar ?? product?.nutriments?.sugars ?? 0;
   const fat = product?.nutritionPer100g?.totalFat ?? product?.nutriments?.fat ?? 0;
+  const satFat = product?.nutritionPer100g?.saturatedFat ?? product?.nutriments?.["saturated-fat"] ?? 0;
+  const sod = product?.nutritionPer100g?.sodium ?? product?.nutriments?.sodium ?? 0;
   const ing = product?.ingredientsText || product?.ingredients || "standard packaging ingredients";
 
+  const lowerQ = userQuestion.toLowerCase();
+
+  // If this is a follow-up in an ongoing conversation, provide targeted contextual answers
+  if (Array.isArray(chatHistory) && chatHistory.length > 0) {
+    if (lowerQ.includes("sodium") || lowerQ.includes("salt")) {
+      return `Regarding sodium in **${name}**: It contains **${sod} mg of sodium per 100g**. For reference, the WHO recommends under 2,000 mg/day for adults. Higher sodium in snacks can contribute to water retention, so enjoy it in moderation.`;
+    }
+    if (lowerQ.includes("sugar") || lowerQ.includes("sweet")) {
+      return `Regarding sugar in **${name}**: It contains **${sug}g of total sugar per 100g**. ${Number(sug) > 10 ? "This is a noticeable amount, so it is best kept as an occasional treat." : "This is relatively modest in simple sugars."}`;
+    }
+    if (lowerQ.includes("fat") || lowerQ.includes("oil")) {
+      return `Regarding fats in **${name}**: It contains **${fat}g of total fat** (with **${satFat}g saturated fat**) per 100g. Processed savory snacks frequently use refined vegetable oils (such as palm oil), so keeping portion sizes mindful helps avoid excess saturated fat intake.`;
+    }
+    if (lowerQ.includes("alternative") || lowerQ.includes("replace") || lowerQ.includes("instead")) {
+      return `If you're looking for healthier alternatives to **${name}**, consider: roasted makhana (fox nuts) with olive oil and spices, air-popped popcorn, roasted chickpeas, or vegetable sticks with hummus. These provide satisfying crunch with significantly less saturated fat and sodium!`;
+    }
+    return `In response to your follow-up about **${name}**: Considering its nutrient density (${cal} kcal, ${pro}g protein, ${fat}g fat), it works best when enjoyed mindfully. Balancing it with high-fiber whole foods throughout the rest of your day will keep you on track with your goals!`;
+  }
+
+  // Initial overview
   return `Here is a nutritional overview for **${name}**:\n\n• **Nutritional Profile (per 100g)**: ${cal} kcal, ${pro}g protein, ${carb}g carbohydrates (${sug}g sugars), and ${fat}g fat.\n• **Ingredients**: ${typeof ing === "string" ? ing.slice(0, 250) : "Packaging ingredients"}.\n\nBased on your health goals (${healthGoals.length > 0 ? healthGoals.join(", ") : "general balanced eating"}), ${Number(sug) > 12 ? "it contains notable sugar, so moderate portion sizes are advised." : "this food provides a balanced nutrient ratio suitable for everyday consumption."}\n\nYou can ask more specific questions about ingredients, portions, or fitness alignment anytime!`;
 }
 
