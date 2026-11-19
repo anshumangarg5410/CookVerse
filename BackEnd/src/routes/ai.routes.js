@@ -11,6 +11,7 @@ import {
   generateRecipe,
   saveRecipe,
   estimateNutrition,
+  expandExclusions,
 } from "../controllers/ai.controller.js";
 
 const router = Router();
@@ -47,6 +48,15 @@ router.post(
   "/estimate-nutrition",
   validate(aiEstimateNutritionSchema),
   estimateNutrition
+);
+
+/**
+ * Expands an ingredient to all its hidden/chemical packaging aliases using Gemini AI
+ * POST /api/ai/expand-exclusions
+ */
+router.post(
+  "/expand-exclusions",
+  expandExclusions
 );
 
 export default router;

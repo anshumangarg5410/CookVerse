@@ -530,9 +530,108 @@ CRITICAL INSTRUCTIONS:
   return fallback;
 }
 
+/**
+ * Uses Gemini AI to expand an ingredient or category into all its hidden,
+ * chemical, industrial, and derivative names (e.g. sugar -> maltodextrin, dextrose, etc.)
+ */
+export async function expandIngredientExclusion(ingredientName = "") {
+  const clean = String(ingredientName || "").trim().toLowerCase();
+  if (!clean) return [];
+
+  // Fallback map for instant matching & offline reliability
+  const FALLBACK_EXCLUSION_MAP = {
+    sugar: [
+      "sugar", "added sugar", "maltodextrin", "dextrose", "high fructose corn syrup", "corn syrup",
+      "glucose", "fructose", "sucrose", "maltose", "invert sugar", "cane juice", "cane sugar",
+      "molasses", "agave nectar", "brown rice syrup", "isomalt", "sorbitol", "maltitol", "xylitol",
+      "syrup", "caramel", "beet sugar", "confectioner's sugar", "treacle", "turbinado", "panela",
+      "dextran", "ethyl maltol", "barley malt", "grape sugar", "date sugar", "evaporated cane juice"
+    ],
+    dairy: [
+      "dairy", "milk", "toned milk", "cow milk", "buffalo milk", "whey", "whey protein", "casein",
+      "caseinate", "sodium caseinate", "calcium caseinate", "lactose", "butter", "butterfat", "cream",
+      "heavy cream", "sour cream", "cheese", "paneer", "ghee", "curd", "yogurt", "milk solids",
+      "skimmed milk", "whole milk powder", "buttermilk"
+    ],
+    "palm oil": [
+      "palm oil", "palmitate", "palmolein", "fractionated palm oil", "palm kernel oil",
+      "hydrogenated palm oil", "elaeis guineensis", "palm fruit oil", "palmate"
+    ],
+    gluten: [
+      "gluten", "wheat", "wheat flour", "maida", "durum wheat", "semolina", "spelt", "kamut",
+      "barley", "rye", "malt", "brewer's yeast", "triticale", "graham flour", "farina"
+    ],
+    "artificial sweeteners": [
+      "aspartame", "sucralose", "acesulfame potassium", "acesulfame-k", "saccharin", "neotame",
+      "advantame", "cyclamate", "splenda", "equal", "sweet'n low"
+    ],
+    preservatives: [
+      "sodium benzoate", "potassium sorbate", "bha", "bht", "sodium nitrite", "sodium nitrate",
+      "sulfur dioxide", "sulfites", "calcium propionate", "benzoic acid", "sorbic acid"
+    ],
+    msg: [
+      "monosodium glutamate", "msg", "hydrolyzed vegetable protein", "autolyzed yeast", "yeast extract",
+      "glutamic acid", "calcium glutamate", "monopotassium glutamate"
+    ],
+  };
+
+  const directFallback = FALLBACK_EXCLUSION_MAP[clean];
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return directFallback || [clean];
+  }
+
+  const promptText = `The user wants to exclude "${clean}" from all food products they consume.
+Identify and list all chemical names, hidden packaging aliases, syrups, derivatives, and industrial terms for this ingredient that commonly appear on packaged food ingredient labels (for example: if "sugar", include maltodextrin, high fructose corn syrup, dextrose, glucose, fructose, sucrose, maltose, cane juice, molasses, invert sugar, etc.).
+Return ONLY a valid JSON array of lowercase strings. Ensure all entries are lowercase strings without punctuation.`;
+
+  for (const model of DEFAULT_TEXT_MODELS) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) continue;
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = extractJsonFromText(rawText);
+
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const uniqueList = Array.from(
+          new Set([clean, ...parsed.map((item) => String(item).toLowerCase().trim()).filter(Boolean)])
+        );
+        return uniqueList;
+      }
+    } catch {
+      // Continue to next model or fallback
+    }
+  }
+
+  return directFallback || [clean];
+}
+
 export default {
   extractPackagingLabel,
   askProductNutritionQuestion,
   estimateFoodNutrition,
   getFallbackNutrition,
+  expandIngredientExclusion,
 };

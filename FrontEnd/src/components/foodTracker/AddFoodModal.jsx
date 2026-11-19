@@ -116,19 +116,53 @@ export default function AddFoodModal({
 
   /**
    * Evaluate whether product is healthy/suitable for this specific user
+   * based on configured thresholds and AI-expanded excluded ingredients
    */
   const evaluatePersonalizedHealth = (product) => {
     const profile = user?.nutritionProfile || {};
     const allergies = profile.allergies || [];
+    const excludedRules = profile.excludedIngredients || [];
     const thresholds = profile.configuredThresholds || {};
     const sugarLimit = Number(thresholds.sugar?.value ?? thresholds.sugar) || 12.5;
+    const satFatLimit = Number(thresholds.saturatedFat?.value ?? thresholds.saturatedFat) || 3.0;
     const sodiumLimit = Number(thresholds.sodium?.value ?? thresholds.sodium) || 0.3;
 
     const ingText = (product.ingredients || product.ingredientsText || "").toLowerCase();
     const notes = [];
     let status = "healthy";
 
-    // 1. Allergen Check (Critical Alert)
+    // 1. AI Excluded Ingredients Check (Override to Unhealthy)
+    const matchedExclusions = [];
+    for (const rule of excludedRules) {
+      const rootName = (rule.name || "").toLowerCase().trim();
+      const aliases = Array.isArray(rule.expandedAliases) ? rule.expandedAliases : [];
+      const terms = Array.from(new Set([rootName, ...aliases])).filter((t) => t.length >= 3);
+
+      for (const term of terms) {
+        const regex = new RegExp(`\\b${term.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&")}\\b`, "i");
+        if (regex.test(ingText) || ingText.includes(term)) {
+          matchedExclusions.push({
+            rule: rule.name,
+            matched: term,
+            isAi: term !== rootName,
+          });
+          break;
+        }
+      }
+    }
+
+    if (matchedExclusions.length > 0) {
+      status = "alert";
+      for (const m of matchedExclusions) {
+        notes.push(
+          m.isAi
+            ? `Contains ${m.matched} (Matches your excluded '${m.rule}' via AI expansion)`
+            : `Contains ${m.matched} (Matches your excluded ingredient rule '${m.rule}')`
+        );
+      }
+    }
+
+    // 2. Allergen Check (Critical Alert)
     const detectedAllergies = [];
     for (const allergy of allergies) {
       if (allergy && ingText.includes(allergy.toLowerCase())) {
@@ -141,7 +175,7 @@ export default function AddFoodModal({
       notes.push(`Contains ${detectedAllergies.join(", ")} (Matches your allergy profile!)`);
     }
 
-    // 2. Sugar Limit Check
+    // 3. Sugar Limit Check
     const sugarVal =
       Number(product.nutritionPer100g?.sugar ?? product.nutriments?.sugars) || 0;
     if (sugarVal > sugarLimit) {
@@ -149,7 +183,15 @@ export default function AddFoodModal({
       notes.push(`High Sugar: contains ${sugarVal}g (Your personal threshold is ${sugarLimit}g)`);
     }
 
-    // 3. Sodium Limit Check
+    // 4. Saturated Fat Check
+    const satFatVal =
+      Number(product.nutritionPer100g?.saturatedFat ?? product.nutriments?.["saturated-fat"]) || 0;
+    if (satFatVal > satFatLimit) {
+      if (status !== "alert") status = "caution";
+      notes.push(`High Saturated Fat: contains ${satFatVal}g (Your limit is ${satFatLimit}g)`);
+    }
+
+    // 5. Sodium Limit Check
     const sodiumVal =
       Number(product.nutritionPer100g?.sodium ?? product.nutriments?.sodium) || 0;
     if (sodiumVal > sodiumLimit) {
@@ -158,7 +200,7 @@ export default function AddFoodModal({
     }
 
     if (notes.length === 0) {
-      notes.push("Matches your nutrition goals and free from declared allergens");
+      notes.push("Fits all your nutritional thresholds and free from excluded ingredients");
     }
 
     setScannedVerdict({ status, notes });

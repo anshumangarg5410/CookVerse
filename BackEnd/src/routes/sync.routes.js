@@ -36,8 +36,13 @@ import {
   getNutritionProfile,
   updateNutritionProfile,
   resetThresholdDefaults,
+  addExcludedIngredient,
+  removeExcludedIngredient,
 } from "../controllers/nutritionProfile.controller.js";
-import { updateNutritionProfileSchema } from "../validators/nutritionProfile.validator.js";
+import {
+  updateNutritionProfileSchema,
+  addExclusionSchema,
+} from "../validators/nutritionProfile.validator.js";
 import { avatarUploadMiddleware } from "../middleware/upload.middleware.js";
 import {
   uploadAvatar,
@@ -102,6 +107,14 @@ router.route("/nutrition-profile")
   .put(validate(updateNutritionProfileSchema), updateNutritionProfile);
 
 router.post("/nutrition-profile/reset-defaults", resetThresholdDefaults);
+
+// AI-powered ingredient exclusions management
+router.post(
+  "/nutrition-profile/exclusions",
+  validate(addExclusionSchema),
+  addExcludedIngredient
+);
+router.delete("/nutrition-profile/exclusions/:name", removeExcludedIngredient);
 
 export default router;
 

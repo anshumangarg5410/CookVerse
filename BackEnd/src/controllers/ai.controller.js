@@ -4,7 +4,10 @@ import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
 import { User, SavedRecipe, GeneratedRecipe } from "../models/index.js";
 import AiRecipeService from "../services/aiRecipe.service.js";
-import { estimateFoodNutrition } from "../services/geminiNutritionService.js";
+import {
+  estimateFoodNutrition,
+  expandIngredientExclusion,
+} from "../services/geminiNutritionService.js";
 
 /**
  * Generates an AI recipe on demand from user preferences (preview only)
@@ -200,4 +203,21 @@ export const estimateNutrition = asyncHandler(async (req, res) => {
     "Nutritional breakdown estimated successfully",
     result
   );
+});
+
+/**
+ * Expands an ingredient into all its chemical/hidden forms using AI
+ * POST /api/ai/expand-exclusions
+ */
+export const expandExclusions = asyncHandler(async (req, res) => {
+  const { ingredient } = req.body;
+  if (!ingredient || !ingredient.trim()) {
+    throw ApiError.badRequest("Ingredient parameter is required.");
+  }
+
+  const aliases = await expandIngredientExclusion(ingredient.trim());
+  return ApiResponse.success(res, 200, "Ingredient exclusion expanded via AI", {
+    name: ingredient.trim(),
+    aliases,
+  });
 });

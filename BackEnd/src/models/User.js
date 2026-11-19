@@ -127,6 +127,16 @@ const userSchema = new mongoose.Schema(
         type: [String],
         default: [],
       },
+      excludedIngredients: {
+        type: [
+          {
+            name: { type: String, required: true },
+            expandedAliases: { type: [String], default: [] },
+            addedAt: { type: Date, default: Date.now },
+          },
+        ],
+        default: [],
+      },
       configuredThresholds: {
         type: Object,
         default: () => ({ ...getDefaultThresholds() }),
@@ -350,6 +360,7 @@ userSchema.methods.toSafeObject = function () {
       healthGoalsOther: this.nutritionProfile?.healthGoalsOther || "",
       dietaryPreferences: this.nutritionProfile?.dietaryPreferences || [],
       allergies: this.nutritionProfile?.allergies || [],
+      excludedIngredients: this.nutritionProfile?.excludedIngredients || [],
       configuredThresholds: this.nutritionProfile?.configuredThresholds || getDefaultThresholds(),
       thresholdVersion: this.nutritionProfile?.thresholdVersion || 1,
       lastUpdated: this.nutritionProfile?.lastUpdated || this.updatedAt || new Date(),

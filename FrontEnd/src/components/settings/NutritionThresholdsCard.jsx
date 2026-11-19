@@ -13,6 +13,11 @@ import {
   Activity,
   Heart,
   Save,
+  Ban,
+  Trash2,
+  Plus,
+  Loader2,
+  ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "../../context/AuthContext";
@@ -32,6 +37,12 @@ export default function NutritionThresholdsCard() {
   // Threshold edit state
   const [thresholds, setThresholds] = useState({});
   const [customizingKey, setCustomizingKey] = useState(null);
+
+  // AI Ingredient Exclusions state
+  const [excludedIngredients, setExcludedIngredients] = useState([]);
+  const [newExclusionInput, setNewExclusionInput] = useState("");
+  const [addingExclusion, setAddingExclusion] = useState(false);
+  const [expandedExclusionKey, setExpandedExclusionKey] = useState(null);
 
   // Biometrics edit state
   const [isEditingBiometrics, setIsEditingBiometrics] = useState(false);
@@ -53,6 +64,9 @@ export default function NutritionThresholdsCard() {
 
         const initialThresholds = res.data.nutritionProfile?.configuredThresholds || {};
         setThresholds(initialThresholds);
+
+        const exclusions = res.data.nutritionProfile?.excludedIngredients || [];
+        setExcludedIngredients(exclusions);
 
         // Biometrics
         setHeightCm(res.data.nutritionProfile?.heightCm ? String(res.data.nutritionProfile.heightCm) : "");
@@ -160,6 +174,66 @@ export default function NutritionThresholdsCard() {
       toast.error(err.message || "Failed to reset thresholds.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  // ── AI Ingredient Exclusion Handlers ──
+  const handleAddExclusion = async (ingredientName) => {
+    const clean = String(ingredientName || newExclusionInput).trim();
+    if (!clean) {
+      toast.error("Please enter an ingredient name to exclude.");
+      return;
+    }
+
+    setAddingExclusion(true);
+    try {
+      const res = await productService.addExcludedIngredient(clean);
+      if (res.success && res.excludedIngredients) {
+        setExcludedIngredients(res.excludedIngredients);
+        setNewExclusionInput("");
+        const aliasCount = res.rule?.expandedAliases?.length || 0;
+        toast.success(
+          `✨ AI exclusion rule for '${clean}' active! Blocked ${aliasCount} derivatives (e.g. maltodextrin, syrups).`
+        );
+        if (updateUser && user) {
+          updateUser({
+            ...user,
+            nutritionProfile: {
+              ...(user.nutritionProfile || {}),
+              excludedIngredients: res.excludedIngredients,
+            },
+          });
+        }
+      } else {
+        toast.error(res.message || "Failed to add ingredient exclusion.");
+      }
+    } catch {
+      toast.error("Network error adding exclusion.");
+    } finally {
+      setAddingExclusion(false);
+    }
+  };
+
+  const handleRemoveExclusion = async (name) => {
+    try {
+      const res = await productService.removeExcludedIngredient(name);
+      if (res.success && res.excludedIngredients) {
+        setExcludedIngredients(res.excludedIngredients);
+        toast.success(`Removed '${name}' from exclusions.`);
+        if (updateUser && user) {
+          updateUser({
+            ...user,
+            nutritionProfile: {
+              ...(user.nutritionProfile || {}),
+              excludedIngredients: res.excludedIngredients,
+            },
+          });
+        }
+      } else {
+        toast.error(res.message || "Failed to remove exclusion.");
+      }
+    } catch {
+      toast.error("Network error removing exclusion.");
     }
   };
 
@@ -507,6 +581,199 @@ export default function NutritionThresholdsCard() {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* ── 🛡️ AI INGREDIENT EXCLUSIONS BLOCKLIST ("What I Don't Want") ── */}
+      <div className="space-y-4 pt-4 border-t border-black/[0.08] dark:border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-rose-500/15 text-rose-500 border border-rose-500/25">
+                <Ban className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-stone-900 dark:text-white">
+                AI Ingredient Exclusions & Blocklist
+              </h3>
+            </div>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-2xl leading-relaxed">
+              Add ingredients you strictly want to avoid (e.g., <strong>sugar</strong>, <strong>palm oil</strong>, <strong>preservatives</strong>).
+              CookVerse AI automatically identifies all chemical derivatives and hidden synonyms (e.g. excluding <em>sugar</em> automatically catches <strong>maltodextrin</strong>, <strong>dextrose</strong>, and <strong>corn syrups</strong>). Any product containing them is immediately categorized as <strong>Unhealthy</strong>.
+            </p>
+          </div>
+        </div>
+
+        {/* Add Input Bar with AI Expansion */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleAddExclusion(newExclusionInput);
+          }}
+          className="flex flex-col sm:flex-row gap-2.5"
+        >
+          <div className="relative flex-1">
+            <input
+              type="text"
+              placeholder="e.g. Sugar, Palm Oil, Artificial Sweeteners, MSG, Preservatives..."
+              value={newExclusionInput}
+              onChange={(e) => setNewExclusionInput(e.target.value)}
+              className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm outline-none transition-all ${
+                isDark
+                  ? "bg-[#1E1610] border-white/10 text-white focus:border-[#FF922E]"
+                  : "bg-white border-stone-200 text-stone-900 focus:border-[#FF922E]"
+              }`}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={addingExclusion || !newExclusionInput.trim()}
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FF922E] text-black font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer shadow-sm shadow-[#FF7A1A]/30 shrink-0"
+          >
+            {addingExclusion ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>AI Expanding Derivatives...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                <span>Add with AI Exclusion</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Quick Suggestions */}
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-400">
+          <span className="text-[11px] font-semibold text-stone-400">Quick Exclusions:</span>
+          {[
+            { label: "Sugar (all forms: maltodextrin, dextrose...)", value: "sugar" },
+            { label: "Palm Oil (all derivatives)", value: "palm oil" },
+            { label: "Artificial Sweeteners (aspartame, sucralose...)", value: "artificial sweeteners" },
+            { label: "Preservatives (benzoates, nitrates...)", value: "preservatives" },
+          ].map((s) => (
+            <button
+              key={s.value}
+              type="button"
+              disabled={addingExclusion}
+              onClick={() => handleAddExclusion(s.value)}
+              className="px-2.5 py-1 rounded-xl text-[11px] font-medium border border-white/10 bg-white/5 hover:border-[#FF922E]/40 hover:text-[#FF922E] transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1"
+            >
+              <Plus className="w-3 h-3" />
+              <span>{s.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Active Exclusions Cards */}
+        {excludedIngredients.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            {excludedIngredients.map((rule) => {
+              const aliases = Array.isArray(rule.expandedAliases) ? rule.expandedAliases : [];
+              const isExpanded = expandedExclusionKey === rule.name;
+
+              return (
+                <div
+                  key={rule.name}
+                  className={`p-3.5 rounded-2xl border transition-all ${
+                    isDark
+                      ? "bg-[#1A1410] border-rose-500/20 shadow-sm"
+                      : "bg-rose-50/50 border-rose-200"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-stone-900 dark:text-white capitalize">
+                          {rule.name}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1">
+                          <ShieldAlert className="w-3 h-3" />
+                          Unhealthy Override Active
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-400 mt-1">
+                        Protects against <strong>{aliases.length}</strong> hidden chemical names & variants
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExclusion(rule.name)}
+                      className="p-1.5 rounded-lg text-stone-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      title="Remove exclusion rule"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Expand / View AI-Protected Aliases */}
+                  <div className="mt-2.5 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedExclusionKey(isExpanded ? null : rule.name)}
+                      className="text-[11px] font-semibold text-[#FF922E] flex items-center gap-1 hover:underline cursor-pointer"
+                    >
+                      <span>
+                        {isExpanded
+                          ? `Hide protected aliases`
+                          : `View all ${aliases.length} AI-blocked aliases (e.g. maltodextrin, syrups)`}
+                      </span>
+                      {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                    </button>
+
+                    {isExpanded && (
+                      <div className="mt-2 flex flex-wrap gap-1 p-2 rounded-xl bg-black/20 border border-white/5 max-h-36 overflow-y-auto">
+                        {aliases.map((alias, i) => (
+                          <span
+                            key={i}
+                            className="px-2 py-0.5 rounded-md text-[10.5px] font-medium bg-rose-500/10 text-rose-300 border border-rose-500/20"
+                          >
+                            {alias}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="p-4 rounded-2xl border border-dashed border-white/10 text-center text-xs text-stone-400">
+            No ingredient exclusions added yet. Add "Sugar", "Palm Oil", or other unwanted ingredients above to enable automated AI detection.
+          </div>
+        )}
+      </div>
+
+      {/* ── REAL-TIME HEALTHY / UNHEALTHY CLASSIFICATION ALGORITHM SUMMARY ── */}
+      <div className="mt-6 p-4 sm:p-5 rounded-2xl border bg-[#FF922E]/5 border-[#FF922E]/20 text-xs space-y-2.5">
+        <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-white">
+          <Sparkles className="w-4 h-4 text-[#FF922E]" />
+          <span>How CookVerse Classifies Products: Healthy vs Unhealthy</span>
+        </div>
+        <p className="text-stone-400 leading-relaxed">
+          Our classification algorithm assesses scanned foods against your personal profile in real-time:
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 space-y-1">
+            <span className="font-bold flex items-center gap-1.5 text-xs text-emerald-400">
+              <Check className="w-3.5 h-3.5" />
+              Healthy Classification
+            </span>
+            <p className="text-[11px] text-stone-300 leading-normal">
+              Sugar, Saturated Fat, Sodium, and Calories remain comfortably within your configured limits, boosted by high protein or dietary fiber. Free from all your excluded ingredients.
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 space-y-1">
+            <span className="font-bold flex items-center gap-1.5 text-xs text-rose-400">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              Unhealthy Classification
+            </span>
+            <p className="text-[11px] text-stone-300 leading-normal">
+              Triggered immediately if ANY excluded ingredient (including AI derivatives like maltodextrin for sugar) is detected, or if 2 or more nutritional thresholds are breached.
+            </p>
+          </div>
         </div>
       </div>
     </div>

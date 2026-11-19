@@ -422,6 +422,106 @@ export const productService = {
       };
     }
   },
+
+  /**
+   * Add an ingredient to user's exclusion list with automatic AI expansion of all derivatives
+   */
+  async addExcludedIngredient(ingredientName) {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.NUTRITION_EXCLUSIONS, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ ingredientName }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to add ingredient exclusion");
+      }
+
+      return {
+        success: true,
+        data: json.data,
+        rule: json.data?.rule,
+        excludedIngredients: json.data?.excludedIngredients,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
+
+  /**
+   * Remove an ingredient from user's exclusion list
+   */
+  async removeExcludedIngredient(name) {
+    try {
+      const res = await apiFetch(
+        `${API_ENDPOINTS.NUTRITION_EXCLUSIONS}/${encodeURIComponent(name)}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        }
+      );
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to remove exclusion");
+      }
+
+      return {
+        success: true,
+        data: json.data,
+        excludedIngredients: json.data?.excludedIngredients,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+      };
+    }
+  },
+
+  /**
+   * AI preview of ingredient expansion
+   */
+  async expandIngredientExclusion(ingredient) {
+    try {
+      const res = await apiFetch(API_ENDPOINTS.AI_EXPAND_EXCLUSIONS, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ ingredient }),
+      });
+
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.message || "Failed to expand ingredient via AI");
+      }
+
+      return {
+        success: true,
+        data: json.data,
+        aliases: json.data?.aliases || [],
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.message,
+        aliases: [ingredient],
+      };
+    }
+  },
 };
 
 export default productService;

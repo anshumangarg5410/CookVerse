@@ -697,6 +697,55 @@ export default function ProductDetailsColumn({
             </span>
           </div>
 
+          {/* Prominent Healthy / Unhealthy Classification Card */}
+          {assessment?.healthVerdict && (
+            <div
+              className={`p-3.5 rounded-2xl border flex items-start gap-3 transition-all ${
+                assessment.healthVerdict.status === "unhealthy"
+                  ? "bg-rose-500/15 border-rose-500/40 text-rose-200"
+                  : assessment.healthVerdict.status === "caution"
+                  ? "bg-amber-500/15 border-amber-500/40 text-amber-200"
+                  : "bg-emerald-500/15 border-emerald-500/40 text-emerald-200"
+              }`}
+            >
+              <div
+                className={`p-2 rounded-xl shrink-0 ${
+                  assessment.healthVerdict.status === "unhealthy"
+                    ? "bg-rose-500/20 text-rose-400"
+                    : assessment.healthVerdict.status === "caution"
+                    ? "bg-amber-500/20 text-amber-400"
+                    : "bg-emerald-500/20 text-emerald-400"
+                }`}
+              >
+                {assessment.healthVerdict.status === "unhealthy" ? (
+                  <AlertTriangle className="w-5 h-5" />
+                ) : assessment.healthVerdict.status === "caution" ? (
+                  <AlertTriangle className="w-5 h-5" />
+                ) : (
+                  <Check className="w-5 h-5 stroke-[3]" />
+                )}
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-extrabold text-sm uppercase tracking-wide">
+                    {assessment.healthVerdict.badgeText || (
+                      assessment.healthVerdict.status === "unhealthy" ? "Unhealthy Item" : "Healthy Item"
+                    )}
+                  </span>
+                  {assessment.healthVerdict.score && (
+                    <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-black/25 font-bold">
+                      Health Score: {assessment.healthVerdict.score}/100
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs font-medium leading-relaxed mt-1 opacity-90">
+                  {assessment.healthVerdict.verdictReason || assessment.healthVerdict.summary}
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Goal-aligned nuanced summary */}
           <p className="text-xs sm:text-sm text-stone-800 dark:text-stone-200 font-medium leading-relaxed">
             {assessment?.summary || "Nutritional evaluation aligned with verified public-health benchmarks."}

@@ -17,6 +17,15 @@ export const updateNutritionProfileSchema = z.object({
   healthGoalsOther: z.string().trim().max(300).optional(),
   dietaryPreferences: z.array(z.string().trim().max(50)).max(20).optional(),
   allergies: z.array(z.string().trim().max(50)).max(30).optional(),
+  excludedIngredients: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1),
+        expandedAliases: z.array(z.string()).optional().default([]),
+        addedAt: z.union([z.string(), z.date()]).optional(),
+      })
+    )
+    .optional(),
   configuredThresholds: z
     .record(
       z.object({
@@ -25,4 +34,15 @@ export const updateNutritionProfileSchema = z.object({
       })
     )
     .optional(),
+});
+
+/**
+ * Validator schema for adding an ingredient exclusion (with automatic AI expansion)
+ */
+export const addExclusionSchema = z.object({
+  ingredientName: z
+    .string({ required_error: "Ingredient name is required" })
+    .trim()
+    .min(1, "Ingredient name cannot be empty")
+    .max(100, "Ingredient name cannot exceed 100 characters"),
 });

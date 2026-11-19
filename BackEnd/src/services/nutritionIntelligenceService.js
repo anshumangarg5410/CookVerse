@@ -716,12 +716,23 @@ export function assessProductWithProfile({ product, nutritionProfile = null, cus
     summarySentences.push(`⚠️ Contains ingredients matching your declared allergens: ${names}.`);
   }
 
+  // ── Overall Health Classification Algorithm ──
+  const healthVerdict = evaluateOverallHealthVerdict({
+    amounts,
+    activeThresholds,
+    classificationsMap,
+    product,
+    nutritionProfile,
+  });
+
   return {
     isValid: true,
     servingInfo: amounts,
     summary: summarySentences.join(" "),
     primaryGoal,
     userGoals: healthGoals,
+    healthVerdict,
+    overallHealthVerdict: healthVerdict.status, // "healthy" | "unhealthy" | "caution"
     nutrients: nutrientAssessments,
     classifications: classificationsMap,
     ingredientsAnalysis: ingredientAnalysis,
@@ -743,6 +754,218 @@ export function assessProductWithProfile({ product, nutritionProfile = null, cus
   };
 }
 
+/**
+ * Robust classification algorithm that determines whether an item is Healthy or Unhealthy
+ * based upon:
+ * 1. AI-expanded excluded ingredients (e.g. sugar -> maltodextrin, dextrose, etc.)
+ * 2. User-configured nutrient screening thresholds (sugar, sat fat, sodium, calories, protein, fiber)
+ */
+export function evaluateOverallHealthVerdict({
+  amounts,
+  activeThresholds,
+  classificationsMap = {},
+  product,
+  nutritionProfile = null,
+}) {
+  const rawIngText = String(
+    product?.ingredientsText || product?.ingredients || product?.ingredients_text || ""
+  ).toLowerCase();
+
+  // ── 1. Critical Check: Excluded Ingredients (Hard override) ──
+  const excludedRules = Array.isArray(nutritionProfile?.excludedIngredients)
+    ? nutritionProfile.excludedIngredients
+    : [];
+
+  const matchedExclusions = [];
+
+  for (const rule of excludedRules) {
+    const rootName = String(rule.name || "").toLowerCase().trim();
+    const aliases = Array.isArray(rule.expandedAliases) ? rule.expandedAliases : [];
+    const checkTerms = Array.from(new Set([rootName, ...aliases]))
+      .map((t) => String(t).toLowerCase().trim())
+      .filter((t) => t.length >= 3);
+
+    for (const term of checkTerms) {
+      const escaped = term.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+      const regex = new RegExp(`\\b${escaped}\\b`, "i");
+      if (regex.test(rawIngText) || rawIngText.includes(term)) {
+        matchedExclusions.push({
+          ruleName: rule.name,
+          matchedIngredient: term,
+          isAiExpanded: term !== rootName,
+        });
+        break; // Stop at first match for this exclusion rule
+      }
+    }
+  }
+
+  // Also check declared user allergies
+  const allergies = Array.isArray(nutritionProfile?.allergies) ? nutritionProfile.allergies : [];
+  const matchedAllergies = [];
+  for (const allergy of allergies) {
+    if (allergy && String(allergy).trim().length >= 3) {
+      const aLower = String(allergy).toLowerCase().trim();
+      const escaped = aLower.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+      const regex = new RegExp(`\\b${escaped}\\b`, "i");
+      if (regex.test(rawIngText) || rawIngText.includes(aLower)) {
+        matchedAllergies.push(allergy);
+      }
+    }
+  }
+
+  // If ANY excluded ingredient or allergy is found: CATEGORIZE AS UNHEALTHY
+  if (matchedExclusions.length > 0) {
+    const details = matchedExclusions
+      .map((m) =>
+        m.isAiExpanded
+          ? `${m.matchedIngredient} (Derived from excluded '${m.ruleName}' via AI)`
+          : `${m.matchedIngredient} (Matches your exclusion '${m.ruleName}')`
+      )
+      .join(", ");
+
+    return {
+      status: "unhealthy",
+      badgeText: "Unhealthy (Excluded Ingredient Detected)",
+      score: 15,
+      isExclusionViolation: true,
+      matchedExclusions,
+      matchedAllergies,
+      verdictReason: `Contains forbidden ingredient: ${details}`,
+      summary: `Categorized as UNHEALTHY: Contains ${details}.`,
+    };
+  }
+
+  if (matchedAllergies.length > 0) {
+    return {
+      status: "unhealthy",
+      badgeText: "Unhealthy (Allergen Detected)",
+      score: 10,
+      isExclusionViolation: true,
+      matchedExclusions: [],
+      matchedAllergies,
+      verdictReason: `Contains declared allergens: ${matchedAllergies.join(", ")}`,
+      summary: `Categorized as UNHEALTHY: Contains declared allergen (${matchedAllergies.join(", ")}) matching your profile.`,
+    };
+  }
+
+  // ── 2. Nutrient Screening Thresholds Check ──
+  const exceededLimits = [];
+  let penaltyPoints = 0;
+  let bonusPoints = 0;
+
+  // Check Sugar
+  const sugarVal = amounts?.perServing?.sugar ?? amounts?.per100g?.sugar;
+  const sugarThreshold = Number(activeThresholds?.sugar?.value ?? 12.5);
+  if (sugarVal !== undefined && sugarVal !== null && !isNaN(Number(sugarVal))) {
+    const s = Number(sugarVal);
+    if (s > sugarThreshold * 1.5) {
+      penaltyPoints += 2.5;
+      exceededLimits.push({ name: "Sugar", val: s, limit: sugarThreshold, unit: "g" });
+    } else if (s > sugarThreshold) {
+      penaltyPoints += 1.5;
+      exceededLimits.push({ name: "Sugar", val: s, limit: sugarThreshold, unit: "g" });
+    }
+  }
+
+  // Check Saturated Fat
+  const satFatVal = amounts?.perServing?.saturatedFat ?? amounts?.per100g?.saturatedFat;
+  const satFatThreshold = Number(activeThresholds?.saturatedFat?.value ?? 3.0);
+  if (satFatVal !== undefined && satFatVal !== null && !isNaN(Number(satFatVal))) {
+    const sf = Number(satFatVal);
+    if (sf > satFatThreshold * 1.5) {
+      penaltyPoints += 2.0;
+      exceededLimits.push({ name: "Saturated Fat", val: sf, limit: satFatThreshold, unit: "g" });
+    } else if (sf > satFatThreshold) {
+      penaltyPoints += 1.0;
+      exceededLimits.push({ name: "Saturated Fat", val: sf, limit: satFatThreshold, unit: "g" });
+    }
+  }
+
+  // Check Sodium
+  const sodiumVal = amounts?.perServing?.sodium ?? amounts?.per100g?.sodium;
+  const sodiumThreshold = Number(activeThresholds?.sodium?.value ?? 300);
+  if (sodiumVal !== undefined && sodiumVal !== null && !isNaN(Number(sodiumVal))) {
+    const sod = Number(sodiumVal);
+    if (sod > sodiumThreshold * 1.5) {
+      penaltyPoints += 2.0;
+      exceededLimits.push({ name: "Sodium", val: sod, limit: sodiumThreshold, unit: "mg" });
+    } else if (sod > sodiumThreshold) {
+      penaltyPoints += 1.0;
+      exceededLimits.push({ name: "Sodium", val: sod, limit: sodiumThreshold, unit: "mg" });
+    }
+  }
+
+  // Check Calories
+  const calVal = amounts?.perServing?.calories ?? amounts?.per100g?.calories;
+  const calThreshold = Number(activeThresholds?.calories?.value ?? 250);
+  if (calVal !== undefined && calVal !== null && !isNaN(Number(calVal))) {
+    const c = Number(calVal);
+    if (c > calThreshold * 1.6) {
+      penaltyPoints += 1.0;
+      exceededLimits.push({ name: "Calories", val: c, limit: calThreshold, unit: "kcal" });
+    }
+  }
+
+  // Check Protein (Positive Nutrient)
+  const proVal = amounts?.perServing?.protein ?? amounts?.per100g?.protein;
+  const proThreshold = Number(activeThresholds?.protein?.value ?? 10.0);
+  if (proVal !== undefined && Number(proVal) >= proThreshold) {
+    bonusPoints += 1.5;
+  }
+
+  // Check Fiber (Positive Nutrient)
+  const fibVal = amounts?.perServing?.fiber ?? amounts?.per100g?.fiber;
+  const fibThreshold = Number(activeThresholds?.fiber?.value ?? 3.0);
+  if (fibVal !== undefined && Number(fibVal) >= fibThreshold) {
+    bonusPoints += 1.0;
+  }
+
+  const netScore = Math.max(10, Math.min(100, Math.round(85 - penaltyPoints * 18 + bonusPoints * 10)));
+
+  // Categorize as UNHEALTHY if multiple thresholds are breached or penalty is high
+  if (penaltyPoints >= 2.0 || exceededLimits.length >= 2) {
+    const names = exceededLimits.map((e) => `${e.name} (${e.val}${e.unit} vs limit ${e.limit}${e.unit})`).join(", ");
+    return {
+      status: "unhealthy",
+      badgeText: "Unhealthy (Exceeds Thresholds)",
+      score: netScore,
+      isExclusionViolation: false,
+      matchedExclusions: [],
+      matchedAllergies: [],
+      exceededLimits,
+      verdictReason: `Exceeds your screening threshold for: ${names}`,
+      summary: `Categorized as UNHEALTHY: ${names}.`,
+    };
+  }
+
+  if (penaltyPoints >= 1.0) {
+    const names = exceededLimits.map((e) => `${e.name} (${e.val}${e.unit})`).join(", ");
+    return {
+      status: "caution",
+      badgeText: "Moderate (Threshold Caution)",
+      score: netScore,
+      isExclusionViolation: false,
+      matchedExclusions: [],
+      matchedAllergies: [],
+      exceededLimits,
+      verdictReason: `Slightly exceeds threshold for: ${names}`,
+      summary: `Caution: ${names} exceeds your configured threshold.`,
+    };
+  }
+
+  return {
+    status: "healthy",
+    badgeText: "Healthy (Fits Your Thresholds)",
+    score: netScore,
+    isExclusionViolation: false,
+    matchedExclusions: [],
+    matchedAllergies: [],
+    exceededLimits: [],
+    verdictReason: "All nutrients comply with your configured screening thresholds",
+    summary: "Categorized as HEALTHY: Aligns with your configured screening limits and contains no excluded ingredients.",
+  };
+}
+
 export default {
   AUTHORITATIVE_STANDARDS,
   getDefaultThresholds,
@@ -751,4 +974,5 @@ export default {
   calculateNutrientAmounts,
   analyzeIngredientsForGoals,
   assessProductWithProfile,
+  evaluateOverallHealthVerdict,
 };

@@ -7,6 +7,7 @@ import {
   getDefaultThresholds,
   calculateAdultBmi,
 } from "../services/nutritionIntelligenceService.js";
+import { expandIngredientExclusion } from "../services/geminiNutritionService.js";
 
 /**
  * GET /api/user/nutrition-profile
@@ -117,6 +118,9 @@ export const updateNutritionProfile = asyncHandler(async (req, res) => {
     healthGoalsOther: incoming.healthGoalsOther !== undefined ? incoming.healthGoalsOther : current.healthGoalsOther || "",
     dietaryPreferences: Array.isArray(incoming.dietaryPreferences) ? incoming.dietaryPreferences : current.dietaryPreferences || [],
     allergies: Array.isArray(incoming.allergies) ? incoming.allergies : current.allergies || [],
+    excludedIngredients: Array.isArray(incoming.excludedIngredients)
+      ? incoming.excludedIngredients
+      : current.excludedIngredients || [],
     configuredThresholds: updatedThresholds,
     thresholdVersion: (current.thresholdVersion || 1) + 1,
     lastUpdated: new Date(),
@@ -189,8 +193,103 @@ export const resetThresholdDefaults = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * POST /api/user/nutrition-profile/exclusions
+ * Adds an excluded ingredient and automatically expands all hidden/chemical aliases using AI
+ */
+export const addExcludedIngredient = asyncHandler(async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    throw ApiError.unauthorized("Authentication required.");
+  }
+
+  const { ingredientName } = req.body;
+  if (!ingredientName || !ingredientName.trim()) {
+    throw ApiError.badRequest("Ingredient name is required.");
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw ApiError.notFound("User account not found.");
+  }
+
+  const cleanName = ingredientName.trim();
+
+  // Use Gemini AI to automatically expand all hidden forms, chemical names, and derivatives
+  const aliases = await expandIngredientExclusion(cleanName);
+
+  if (!user.nutritionProfile) user.nutritionProfile = {};
+  if (!Array.isArray(user.nutritionProfile.excludedIngredients)) {
+    user.nutritionProfile.excludedIngredients = [];
+  }
+
+  // Remove existing rule if same name
+  user.nutritionProfile.excludedIngredients = user.nutritionProfile.excludedIngredients.filter(
+    (e) => e.name.toLowerCase() !== cleanName.toLowerCase()
+  );
+
+  const newRule = {
+    name: cleanName,
+    expandedAliases: aliases,
+    addedAt: new Date(),
+  };
+
+  user.nutritionProfile.excludedIngredients.unshift(newRule);
+  user.markModified("nutritionProfile");
+  await user.save();
+
+  const safe = user.toSafeObject();
+  return ApiResponse.success(
+    res,
+    201,
+    `Added exclusion for '${cleanName}' with ${aliases.length} AI-expanded variants.`,
+    {
+      rule: newRule,
+      excludedIngredients: safe.nutritionProfile.excludedIngredients,
+      nutritionProfile: safe.nutritionProfile,
+    }
+  );
+});
+
+/**
+ * DELETE /api/user/nutrition-profile/exclusions/:name
+ * Removes an excluded ingredient rule
+ */
+export const removeExcludedIngredient = asyncHandler(async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) {
+    throw ApiError.unauthorized("Authentication required.");
+  }
+
+  const nameToRemove = decodeURIComponent(req.params.name || "").trim().toLowerCase();
+  if (!nameToRemove) {
+    throw ApiError.badRequest("Exclusion name parameter is required.");
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw ApiError.notFound("User account not found.");
+  }
+
+  if (user.nutritionProfile && Array.isArray(user.nutritionProfile.excludedIngredients)) {
+    user.nutritionProfile.excludedIngredients = user.nutritionProfile.excludedIngredients.filter(
+      (e) => e.name.toLowerCase() !== nameToRemove
+    );
+    user.markModified("nutritionProfile");
+    await user.save();
+  }
+
+  const safe = user.toSafeObject();
+  return ApiResponse.success(res, 200, `Removed exclusion rule for '${nameToRemove}'.`, {
+    excludedIngredients: safe.nutritionProfile.excludedIngredients,
+    nutritionProfile: safe.nutritionProfile,
+  });
+});
+
 export default {
   getNutritionProfile,
   updateNutritionProfile,
   resetThresholdDefaults,
+  addExcludedIngredient,
+  removeExcludedIngredient,
 };
