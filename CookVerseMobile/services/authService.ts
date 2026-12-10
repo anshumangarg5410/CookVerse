@@ -129,7 +129,7 @@ export const authService = {
    */
   async initiateGoogleLogin(): Promise<void> {
     try {
-      const redirectUri = Linking.createURL("(auth)/callback");
+      const redirectUri = Linking.createURL("callback");
       const authUrl = `${API_ENDPOINTS.GOOGLE_AUTH}?returnTo=${encodeURIComponent(redirectUri)}`;
       await Linking.openURL(authUrl);
     } catch (err) {

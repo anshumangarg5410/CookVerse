@@ -19,7 +19,7 @@
   <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/API-Express.js-000000?logo=express&logoColor=white" alt="Express" /></a>
   <a href="https://mongodb.com/"><img src="https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?logo=mongodb&logoColor=white" alt="MongoDB Atlas" /></a>
   <a href="https://jwt.io/"><img src="https://img.shields.io/badge/Auth-JWT%20%26%20SecureStore-black?logo=jsonwebtokens" alt="JWT Authentication" /></a>
-  <a href="https://expo.dev/artifacts/eas/Ew3FhmtewJu7toFl89X2n9FS-uXZO8OICEMxLINzBe8.apk"><img src="https://img.shields.io/badge/Download%20APK-Android-FF9828?logo=android&logoColor=white" alt="Download Android APK" /></a>
+  <a href="https://expo.dev/artifacts/eas/LiAHW6Qj2oBUf2gEuMxq0drqPHHpcKVqoDmNMUaYgp8.apk"><img src="https://img.shields.io/badge/Download%20APK-Android-FF9828?logo=android&logoColor=white" alt="Download Android APK" /></a>
 </p>
 
 ---
@@ -37,7 +37,7 @@ Powered by a shared **Node.js + Express + MongoDB Atlas** backend, both the **Re
 | Platform | Deployment / Access | Status |
 |:---|:---|:---|
 | **Web Platform** | 🚀 [https://cookverse5410.vercel.app](https://cookverse5410.vercel.app) | Live |
-| **Android App (APK)** | 📲 [Download CookVerse APK](https://expo.dev/artifacts/eas/Ew3FhmtewJu7toFl89X2n9FS-uXZO8OICEMxLINzBe8.apk) | Ready to Install |
+| **Android App (APK)** | 📲 [Download CookVerse APK](https://expo.dev/artifacts/eas/LiAHW6Qj2oBUf2gEuMxq0drqPHHpcKVqoDmNMUaYgp8.apk) | Ready to Install |
 | **Mobile App (Source)** | 📱 `CookVerseMobile/` (Expo SDK 57 • Android) | Operational |
 | **Cloud Backend** | ⚡ `https://cookverse-axix.onrender.com/api` | Live & Monitored |
 | **Database** | 🍃 MongoDB Atlas Cloud Cluster | Active |
@@ -228,7 +228,7 @@ npm run dev
 
 #### Option A: Direct APK Installation (Android)
 Download and install the pre-built standalone CookVerse Android application:
-- **Direct Download**: 📲 [CookVerse Android APK](https://expo.dev/artifacts/eas/Ew3FhmtewJu7toFl89X2n9FS-uXZO8OICEMxLINzBe8.apk)
+- **Direct Download**: 📲 [CookVerse Android APK](https://expo.dev/artifacts/eas/LiAHW6Qj2oBUf2gEuMxq0drqPHHpcKVqoDmNMUaYgp8.apk)
 
 #### Option B: Run via Expo Go
 ```bash

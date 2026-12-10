@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -10,7 +10,6 @@ import { BackendHealthProvider } from "../context/BackendHealthContext";
 import { AuthModal } from "../components/AuthModal";
 import { UpdateNotification } from "../components/UpdateNotification";
 import { BackendOfflineModal } from "../components/common/BackendOfflineModal";
-import { AnimatedSplashScreen } from "../components/splash/AnimatedSplashScreen";
 import { AuthLoadingScreen } from "../components/AuthLoadingScreen";
 
 function AuthGatekeeper() {
@@ -140,31 +139,7 @@ function RootNavigator() {
   );
 }
 
-function AppStartupOverlay({ onFinish }: { onFinish: () => void }) {
-  const { isLoading } = useAuth();
-  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
-
-  useEffect(() => {
-    // Brief entrance window (~900ms) to allow mascot animation to enter smoothly without flashing
-    const timer = setTimeout(() => {
-      setMinTimeElapsed(true);
-    }, 900);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const isReady = !isLoading && minTimeElapsed;
-
-  return (
-    <AnimatedSplashScreen
-      isReady={isReady}
-      onFinish={onFinish}
-    />
-  );
-}
-
 export default function RootLayout() {
-  const [isSplashComplete, setIsSplashComplete] = useState(false);
-
   return (
     <SafeAreaProvider>
       <ThemeProvider>
@@ -174,9 +149,6 @@ export default function RootLayout() {
               <RootNavigator />
               <UpdateNotification />
               <BackendOfflineModal />
-              {!isSplashComplete && (
-                <AppStartupOverlay onFinish={() => setIsSplashComplete(true)} />
-              )}
             </UpdateProvider>
           </AuthProvider>
         </BackendHealthProvider>

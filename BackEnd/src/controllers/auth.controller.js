@@ -71,6 +71,10 @@ const buildRedirectUrl = (baseUrl, params = {}) => {
   }
 
   const cleanBase = baseUrl.replace(/\/+$/, "");
+  if (cleanBase.endsWith("/callback")) {
+    const separator = cleanBase.includes("?") ? "&" : "?";
+    return `${cleanBase}${searchParams ? separator + searchParams : ""}`;
+  }
   if (params.error) {
     return `${cleanBase}/login?${searchParams}`;
   }

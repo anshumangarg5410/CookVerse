@@ -4,18 +4,18 @@ import { Check, ArrowRight, ArrowLeft, Globe, AlertCircle } from "lucide-react";
 import ProgressBar from "./ProgressBar";
 
 const CUISINES = [
-  { id: "Indian", name: "Indian", emoji: "🍛", desc: "Aromatic curries & spices" },
-  { id: "Italian", name: "Italian", emoji: "🍝", desc: "Pastas, risottos & sauces" },
-  { id: "Chinese", name: "Chinese", emoji: "🥢", desc: "Wok stir-fries & dim sum" },
-  { id: "Mexican", name: "Mexican", emoji: "🌮", desc: "Tacos, salsas & spices" },
-  { id: "Thai", name: "Thai", emoji: "🍲", desc: "Sweet, sour & spicy dishes" },
-  { id: "Mediterranean", name: "Mediterranean", emoji: "🫒", desc: "Fresh herbs & olive oil" },
-  { id: "Japanese", name: "Japanese", emoji: "🍣", desc: "Sushi, ramen & umami" },
-  { id: "Korean", name: "Korean", emoji: "🍱", desc: "Bibimbap, kimchi & BBQ" },
-  { id: "American", name: "American", emoji: "🍔", desc: "Burgers, BBQ & classics" },
-  { id: "Middle Eastern", name: "Middle Eastern", emoji: "🥙", desc: "Falafel, hummus & mezze" },
-  { id: "French", name: "French", emoji: "🥐", desc: "Pastries & classic sauces" },
-  { id: "Other", name: "Other", emoji: "🌍", desc: "Global culinary fusion" },
+  { id: "Punjabi", name: "Punjabi", emoji: "🫓", desc: "Parathas, makki roti & rich curries" },
+  { id: "Hyderabadi", name: "Hyderabadi", emoji: "🍛", desc: "Dum biryani, haleem & mirchi ka salan" },
+  { id: "South Indian", name: "South Indian", emoji: "🥥", desc: "Dosa, idli, sambar & coastal flavors" },
+  { id: "Gujarati", name: "Gujarati", emoji: "🥘", desc: "Dhokla, thepla & sweet-savory thali" },
+  { id: "Rajasthani", name: "Rajasthani", emoji: "🏜️", desc: "Dal baati churma & spiced specialties" },
+  { id: "Maharashtrian", name: "Maharashtrian", emoji: "🌶️", desc: "Misal pav, puran poli & vada pav" },
+  { id: "Bengali", name: "Bengali", emoji: "🐟", desc: "Mustard curries, luchi & mishti" },
+  { id: "Mughlai", name: "Mughlai", emoji: "🍖", desc: "Kebabs, korma & royal gravies" },
+  { id: "Kashmiri", name: "Kashmiri", emoji: "🍵", desc: "Rogan josh, yakhni & saffron kahwa" },
+  { id: "Goan", name: "Goan", emoji: "🍤", desc: "Coconut curries, xacuti & coastal" },
+  { id: "Bihari", name: "Bihari", emoji: "🔥", desc: "Litti chokha, sattu & rustic classics" },
+  { id: "Indo-Chinese", name: "Indo-Chinese", emoji: "🥡", desc: "Manchurian, hakka noodles & momos" },
 ];
 
 export default function CuisineStep({

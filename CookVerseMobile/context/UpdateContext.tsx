@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { AppState, AppStateStatus, Platform } from "react-native";
 import * as Updates from "expo-updates";
+import { storage } from "../utils/storage";
+
+const JUST_UPDATED_KEY = "cookverse_just_updated_ota";
+const LAST_UPDATE_ID_KEY = "cookverse_last_seen_update_id";
 
 export type UpdateStatus = "idle" | "checking" | "available" | "downloading" | "ready" | "applying" | "error";
 
@@ -10,12 +14,14 @@ interface UpdateContextType {
   isChecking: boolean;
   isDownloading: boolean;
   isNotificationVisible: boolean;
+  isPostUpdateNoticeVisible: boolean;
   isDownloaded: boolean;
   lastCheckedTime: Date | null;
   updateError: string | null;
   checkForUpdates: (manual?: boolean) => Promise<{ available: boolean; message: string }>;
   applyUpdateNow: () => Promise<void>;
   dismissUpdateLater: () => void;
+  dismissPostUpdateNotice: () => void;
   setIsNotificationVisible: (visible: boolean) => void;
 }
 
@@ -33,6 +39,7 @@ export const UpdateProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isDownloading, setIsDownloading] = useState(false);
   const [isDownloaded, setIsDownloaded] = useState(false);
   const [isNotificationVisible, setIsNotificationVisible] = useState(false);
+  const [isPostUpdateNoticeVisible, setIsPostUpdateNoticeVisible] = useState(false);
   const [lastCheckedTime, setLastCheckedTime] = useState<Date | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
 
@@ -73,13 +80,17 @@ export const UpdateProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
         if (checkResult.isAvailable) {
           setIsUpdateAvailable(true);
-          setUpdateStatus("available");
+          setUpdateStatus("downloading");
+          setIsDownloading(true);
 
-          const isSilenced = Date.now() < dismissedUntilRef.current;
-          if (manual || !isSilenced) {
-            setIsNotificationVisible(true);
-          }
-          return { available: true, message: "A new version of CookVerse is available." };
+          // Automatically download and apply OTA update without prompting
+          await Updates.fetchUpdateAsync();
+          setIsDownloaded(true);
+          setUpdateStatus("applying");
+
+          await storage.setItem(JUST_UPDATED_KEY, "1");
+          await Updates.reloadAsync();
+          return { available: true, message: "Updating CookVerse..." };
         } else {
           setIsUpdateAvailable(false);
           setUpdateStatus("idle");
@@ -96,6 +107,7 @@ export const UpdateProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return { available: false, message: errorMsg };
       } finally {
         setIsChecking(false);
+        setIsDownloading(false);
       }
     },
     [isChecking, isDownloading, isUpdateAvailable]
@@ -123,6 +135,7 @@ export const UpdateProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
 
       setUpdateStatus("applying");
+      await storage.setItem(JUST_UPDATED_KEY, "1");
 
       // Reload application into the new bundle
       await Updates.reloadAsync();
@@ -144,12 +157,42 @@ export const UpdateProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     dismissedUntilRef.current = Date.now() + DISMISS_COOLDOWN_MS;
   }, []);
 
-  // Automatic non-blocking check on app startup (after 3.5s delay for smooth initial render)
+  const dismissPostUpdateNotice = useCallback(() => {
+    setIsPostUpdateNoticeVisible(false);
+  }, []);
+
+  // Detect if the app just launched into a newly applied OTA update
+  useEffect(() => {
+    (async () => {
+      try {
+        const justUpdatedFlag = await storage.getItem(JUST_UPDATED_KEY);
+        if (justUpdatedFlag === "1") {
+          await storage.removeItem(JUST_UPDATED_KEY);
+          setIsPostUpdateNoticeVisible(true);
+        }
+
+        const currentUpdateId = Updates.updateId;
+        if (currentUpdateId) {
+          const lastSeenId = await storage.getItem(LAST_UPDATE_ID_KEY);
+          if (lastSeenId && lastSeenId !== currentUpdateId) {
+            setIsPostUpdateNoticeVisible(true);
+          }
+          if (lastSeenId !== currentUpdateId) {
+            await storage.setItem(LAST_UPDATE_ID_KEY, currentUpdateId);
+          }
+        }
+      } catch (err) {
+        console.warn("[CookVerse Updates] Post-update check error:", err);
+      }
+    })();
+  }, []);
+
+  // Automatic non-blocking check on app startup
   useEffect(() => {
     if (Updates.isEnabled) {
       const startupTimer = setTimeout(() => {
         checkForUpdates(false);
-      }, 3500);
+      }, 1200);
       return () => clearTimeout(startupTimer);
     }
   }, [checkForUpdates]);
@@ -181,11 +224,13 @@ export const UpdateProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         isDownloading,
         isDownloaded,
         isNotificationVisible,
+        isPostUpdateNoticeVisible,
         lastCheckedTime,
         updateError,
         checkForUpdates,
         applyUpdateNow,
         dismissUpdateLater,
+        dismissPostUpdateNotice,
         setIsNotificationVisible,
       }}
     >
