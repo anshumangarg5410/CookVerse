@@ -248,6 +248,45 @@ export const foodLogService = {
   },
 
   /**
+   * Fetch weekly nutrition trends
+   */
+  async getTrends(days: number = 7): Promise<{
+    success: boolean;
+    data?: {
+      trends: Array<{
+        date: string;
+        calories: number;
+        protein: number;
+        carbs: number;
+        fat: number;
+        targetCalories: number;
+      }>;
+      targets: {
+        dailyCalories: number;
+        proteinGrams?: number;
+        carbsGrams?: number;
+        fatGrams?: number;
+      };
+    };
+    message?: string;
+  }> {
+    try {
+      const res = await authenticatedMobileFetch(
+        `${API_ENDPOINTS.FOOD_LOG}/trends?days=${encodeURIComponent(String(days))}`,
+        { method: "GET" }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        return { success: true, data: json?.data };
+      }
+      const err = await res.json().catch(() => null);
+      return { success: false, message: err?.message || "Failed to load trends" };
+    } catch (err: any) {
+      return { success: false, message: err?.message || "Failed to load trends" };
+    }
+  },
+
+  /**
    * AI Estimate nutrition for food dish name
    */
   async estimateNutrition(params: {

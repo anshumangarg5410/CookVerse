@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
+import { fetchSyncData, syncMealPlan } from "../services/syncService";
 
 // Meal Planner Sub-components
 import MealPlannerHero from "../components/mealPlanner/MealPlannerHero";
@@ -96,7 +97,32 @@ export default function MealPlannerPage() {
     return EMAIL_HISTORY_MOCK;
   });
 
-  // Save changes to localStorage
+  const hasHydratedRemoteRef = useRef(false);
+  const skipNextRemoteSyncRef = useRef(false);
+
+  // Hydrate weeklyPlan from backend /api/user/sync when authenticated
+  useEffect(() => {
+    if (!user) return;
+    let isMounted = true;
+    fetchSyncData()
+      .then((res) => {
+        if (!isMounted) return;
+        const remotePlan = res?.data?.mealPlan;
+        if (remotePlan && typeof remotePlan === "object" && Object.keys(remotePlan).length > 0) {
+          skipNextRemoteSyncRef.current = true;
+          setWeeklyPlan((prev) => ({ ...prev, ...remotePlan }));
+        }
+        hasHydratedRemoteRef.current = true;
+      })
+      .catch(() => {
+        hasHydratedRemoteRef.current = true;
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [user]);
+
+  // Save changes to localStorage and sync to backend
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -111,7 +137,21 @@ export default function MealPlannerPage() {
     } catch (err) {
       console.warn("Failed to persist meal planner state:", err);
     }
-  }, [weeklyPlan, emailSettings, savedPlans, emailHistory]);
+
+    if (!user || !hasHydratedRemoteRef.current) return;
+    if (skipNextRemoteSyncRef.current) {
+      skipNextRemoteSyncRef.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      syncMealPlan(weeklyPlan).catch((err) => {
+        console.warn("Failed to sync meal plan to backend:", err);
+      });
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [weeklyPlan, emailSettings, savedPlans, emailHistory, user]);
 
   // Modal Controls
   const [isAddFoodModalOpen, setIsAddFoodModalOpen] = useState(false);
