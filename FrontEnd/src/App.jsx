@@ -20,7 +20,6 @@ import AuthModal from "./components/auth/AuthModal";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import SpoonCursor from "./components/cursor/SpoonCursor";
 import BackendOfflineModal from "./components/common/BackendOfflineModal";
-import GuestConversionModal from "./components/auth/GuestConversionModal";
 import { useTheme } from "./context/ThemeContext";
 import { useAuth } from "./context/AuthContext";
 import { useAuthModal } from "./context/AuthModalContext";
@@ -437,9 +436,6 @@ export default function App() {
 
       {/* Global Auth Modal */}
       <AuthModal />
-
-      {/* Global Guest Registration Conversion Modal */}
-      <GuestConversionModal />
 
       {/* Global Backend Offline Blocking Modal */}
       <BackendOfflineModal />

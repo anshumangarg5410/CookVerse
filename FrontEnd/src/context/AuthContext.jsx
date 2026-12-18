@@ -37,11 +37,12 @@ export function AuthProvider({ children }) {
           // ignore
         }
 
-        // If active session is a guest session, initialize demo state & skip backend verification
+        // Clear any leftover legacy guest session
         if (parsed?.isGuest || isGuestModeActive()) {
-          initGuestDemoData();
+          clearGuestSession();
+          localStorage.removeItem("cookverse_user");
           if (isMounted) {
-            setUser((prev) => prev?.isGuest ? prev : parsed);
+            setUser(null);
             setIsLoading(false);
           }
           return;
@@ -124,28 +125,6 @@ export function AuthProvider({ children }) {
     localStorage.setItem("cookverse_user", JSON.stringify(sessionUser));
   }, []);
 
-  const loginAsGuest = useCallback(() => {
-    initGuestDemoData();
-    const guestUser = {
-      id: "guest_" + Math.random().toString(36).substring(2, 9),
-      name: "Guest Explorer",
-      email: "",
-      role: "guest",
-      isGuest: true,
-      avatar: { url: "/logo/onlylogo.png", source: "guest" },
-      avatarUrl: "/logo/onlylogo.png",
-      onboardingCompleted: true,
-      preferences: {
-        healthGoals: ["General healthy eating"],
-        dietaryPreferences: ["Balanced"],
-        allergies: [],
-      },
-    };
-    setUser(guestUser);
-    localStorage.setItem("cookverse_user", JSON.stringify(guestUser));
-    return guestUser;
-  }, []);
-
   const logout = useCallback(async () => {
     try {
       if (!user?.isGuest) {
@@ -172,10 +151,9 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     isAuthenticated: !!user,
-    isGuest: Boolean(user?.isGuest),
+    isGuest: false,
     isLoading,
     login,
-    loginAsGuest,
     logout,
     updateUser,
   };

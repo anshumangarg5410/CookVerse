@@ -168,6 +168,12 @@ export default function ProductDetailsScreen() {
     const baseCarb = displayCarbs ?? 0;
     const baseFat = displayFat ?? 0;
 
+    const rawStatus = String(assessment?.healthVerdict?.status || "").toLowerCase();
+    const mappedVerdict =
+      rawStatus === "healthy" || rawStatus === "caution" || rawStatus === "alert" || rawStatus === "neutral"
+        ? rawStatus
+        : "neutral";
+
     const itemData = {
       name: product.name || product.productName || "Scanned Product",
       brand: product.brand || undefined,
@@ -181,8 +187,10 @@ export default function ProductDetailsScreen() {
       source: "barcode" as const,
       sourceId: product.barcode,
       imageUrl: product.imageUrl || undefined,
-      healthVerdict: assessment?.healthVerdict?.status || undefined,
-      healthNotes: assessment?.healthVerdict?.verdictReason || undefined,
+      healthVerdict: mappedVerdict as any,
+      healthNotes: assessment?.healthVerdict?.verdictReason
+        ? [String(assessment.healthVerdict.verdictReason)]
+        : [],
     };
 
     try {

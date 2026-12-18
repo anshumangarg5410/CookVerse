@@ -20,8 +20,8 @@ export interface FoodDiaryItem {
   source?: "manual" | "barcode" | "recipe" | "ai_recipe";
   sourceId?: string;
   imageUrl?: string;
-  healthVerdict?: "healthy" | "unhealthy" | "caution";
-  healthNotes?: string;
+  healthVerdict?: "healthy" | "unhealthy" | "caution" | "alert" | "neutral";
+  healthNotes?: string[] | string;
   loggedAt?: string;
 }
 
@@ -95,6 +95,40 @@ function computeDailySummary(meals: DailyFoodLog["meals"], calorieGoal = 2000): 
   };
 }
 
+function normalizeDailyFoodLog(raw: any, fallbackDate: string): DailyFoodLog {
+  const meals: DailyFoodLog["meals"] = {
+    breakfast: Array.isArray(raw?.meals?.breakfast) ? raw.meals.breakfast : [],
+    lunch: Array.isArray(raw?.meals?.lunch) ? raw.meals.lunch : [],
+    snacks: Array.isArray(raw?.meals?.snacks) ? raw.meals.snacks : [],
+    dinner: Array.isArray(raw?.meals?.dinner) ? raw.meals.dinner : [],
+  };
+
+  if (Array.isArray(raw?.entries) && !raw?.meals) {
+    raw.entries.forEach((entry: any) => {
+      const slot = String(entry?.mealType || "snacks").toLowerCase() as keyof DailyFoodLog["meals"];
+      const targetSlot = slot in meals ? slot : "snacks";
+      meals[targetSlot].push(entry);
+    });
+  }
+
+  const calorieGoal =
+    Number(raw?.targets?.dailyCalories ?? raw?.summary?.calorieGoal) || 2000;
+  const computed = computeDailySummary(meals, calorieGoal);
+
+  return {
+    date: raw?.date || fallbackDate,
+    meals,
+    summary: {
+      calorieGoal,
+      totalCalories: raw?.summary?.totalCalories ?? computed.totalCalories,
+      remainingCalories: raw?.remainingCalories ?? raw?.summary?.remainingCalories ?? computed.remainingCalories,
+      totalProtein: raw?.summary?.totalProtein ?? computed.totalProtein,
+      totalCarbs: raw?.summary?.totalCarbs ?? computed.totalCarbs,
+      totalFat: raw?.summary?.totalFat ?? computed.totalFat,
+    },
+  };
+}
+
 export const foodLogService = {
   /**
    * Fetch daily food log and summary for a given date (YYYY-MM-DD)
@@ -113,12 +147,13 @@ export const foodLogService = {
       if (res.ok) {
         const json = await res.json();
         if (json?.data) {
+          const normalized = normalizeDailyFoodLog(json.data, date);
           // Cache locally
           await storage.setItem(
             `${LOCAL_FOOD_LOG_PREFIX}${date}`,
-            JSON.stringify(json.data)
+            JSON.stringify(normalized)
           );
-          return { success: true, data: json.data };
+          return { success: true, data: normalized };
         }
       }
     } catch (err) {
@@ -129,7 +164,7 @@ export const foodLogService = {
     try {
       const local = await storage.getItem(`${LOCAL_FOOD_LOG_PREFIX}${date}`);
       if (local) {
-        return { success: true, data: JSON.parse(local) };
+        return { success: true, data: normalizeDailyFoodLog(JSON.parse(local), date) };
       }
     } catch {}
 
@@ -168,11 +203,12 @@ export const foodLogService = {
       if (res.ok) {
         const json = await res.json();
         if (json?.data) {
+          const normalized = normalizeDailyFoodLog(json.data, date);
           await storage.setItem(
             `${LOCAL_FOOD_LOG_PREFIX}${date}`,
-            JSON.stringify(json.data)
+            JSON.stringify(normalized)
           );
-          return { success: true, data: json.data };
+          return { success: true, data: normalized };
         }
       }
     } catch (err) {
@@ -182,16 +218,10 @@ export const foodLogService = {
     // Local fallback
     try {
       const local = await storage.getItem(`${LOCAL_FOOD_LOG_PREFIX}${date}`);
-      let log: DailyFoodLog = local
-        ? JSON.parse(local)
-        : {
-            date,
-            summary: { calorieGoal: 2000, totalCalories: 0, remainingCalories: 2000, totalProtein: 0, totalCarbs: 0, totalFat: 0 },
-            meals: { breakfast: [], lunch: [], snacks: [], dinner: [] },
-          };
+      const log: DailyFoodLog = normalizeDailyFoodLog(local ? JSON.parse(local) : null, date);
 
-      const mealSlot = (item.mealType || "breakfast").toLowerCase() as keyof DailyFoodLog["meals"];
-      if (!log.meals[mealSlot]) log.meals[mealSlot] = [];
+      const rawSlot = (item.mealType || "breakfast").toLowerCase() as keyof DailyFoodLog["meals"];
+      const mealSlot: keyof DailyFoodLog["meals"] = rawSlot in log.meals ? rawSlot : "snacks";
 
       const newItem: FoodDiaryItem = {
         ...item,
@@ -222,8 +252,9 @@ export const foodLogService = {
       if (res.ok) {
         const json = await res.json();
         if (json?.data) {
-          await storage.setItem(`${LOCAL_FOOD_LOG_PREFIX}${date}`, JSON.stringify(json.data));
-          return { success: true, data: json.data };
+          const normalized = normalizeDailyFoodLog(json.data, date);
+          await storage.setItem(`${LOCAL_FOOD_LOG_PREFIX}${date}`, JSON.stringify(normalized));
+          return { success: true, data: normalized };
         }
       }
     } catch (err) {
@@ -234,7 +265,7 @@ export const foodLogService = {
     try {
       const local = await storage.getItem(`${LOCAL_FOOD_LOG_PREFIX}${date}`);
       if (local) {
-        const log: DailyFoodLog = JSON.parse(local);
+        const log: DailyFoodLog = normalizeDailyFoodLog(JSON.parse(local), date);
         (["breakfast", "lunch", "snacks", "dinner"] as (keyof DailyFoodLog["meals"])[]).forEach((slot) => {
           log.meals[slot] = log.meals[slot].filter((i) => i.id !== itemId && i._id !== itemId);
         });

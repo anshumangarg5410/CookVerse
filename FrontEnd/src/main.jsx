@@ -9,7 +9,6 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { BackendHealthProvider } from "./context/BackendHealthContext";
 import { AuthModalProvider } from "./context/AuthModalContext";
 import { AuthProvider } from "./context/AuthContext";
-import { GuestConversionProvider } from "./context/GuestConversionContext";
 
 // Create a single stable QueryClient instance with performance-tuned defaults
 const queryClient = new QueryClient({
@@ -33,11 +32,9 @@ if (rootElement) {
           <BackendHealthProvider>
             <AuthProvider>
               <AuthModalProvider>
-                <GuestConversionProvider>
-                  <BrowserRouter>
-                    <App />
-                  </BrowserRouter>
-                </GuestConversionProvider>
+                <BrowserRouter>
+                  <App />
+                </BrowserRouter>
               </AuthModalProvider>
             </AuthProvider>
           </BackendHealthProvider>
